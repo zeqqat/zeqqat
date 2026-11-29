@@ -403,8 +403,8 @@ with its first instance (`primaryConnection`).
 The bare `/mcp` endpoint is **gone**, and so is the old `/c/<org>/...`
 connection URL (`/c/` is reserved for collections). Every token belongs to
 exactly one connection. `instance_grant` (the old per-agent permissions)
-is no longer consulted by the MCP path; the per-agent matrix still shown
-on the agent page is a leftover to remove.
+is no longer consulted by the MCP path; the `<ws>/permissions` matrix is a
+leftover to remove.
 
 **Activity: requests and calls.**
 `zeqqat_search`, `zeqqat_describe` and the run tools require a one-line
@@ -571,25 +571,67 @@ also says what `currentUser` and `currentAccount` are. Every built-in declares a
 (`{ context, result }`; the run tools' result is any JSON). JSON keys the
 agent sees are camelCase; Postgres columns stay snake_case.
 
-## Auth for connecting agents: CIMD, not DCR
+## Auth for connecting agents: CIMD first, DCR too
 
-Client identification uses [Client ID Metadata
+Client identification prefers [Client ID Metadata
 Documents](https://datatracker.ietf.org/doc/draft-ietf-oauth-client-id-metadata-document/)
 — a client's `client_id` is an `https://` URL to its own self-hosted
 registration document, fetched and validated live on every
-`/oauth/authorize` request. Dynamic Client Registration
-(`POST /oauth/register`) was removed. This is a deliberate choice for this
-server specifically (every client that matters — Claude's hosted surfaces,
-Claude Code — already supports CIMD), not a claim that DCR is deprecated
-generally.
+`/oauth/authorize` request. Claude's surfaces and Claude Code use it.
 
-Two things a naive CIMD implementation gets wrong:
-- The document's own `client_name` is self-asserted and must never be
-  trusted as the relying-party identity — the consent screen shows the
-  `client_id` URL's **host** instead, computed server-side.
+Clients that don't do CIMD (Gemini, Perplexity and most others) register
+first through Dynamic Client Registration, `POST /oauth/register` (RFC
+7591, `lib/oauth-register.ts`, listed as `registration_endpoint`). Every
+client is public: the answer always says `token_endpoint_auth_method:
+"none"` whatever was asked, and PKCE is required either way. Limits:
+10 registrations per IP per hour, at most 10 redirect URIs, each https,
+http on a loopback host, or an app's own scheme (with a dot, or a known
+app's like `cursor://`); never `javascript:`, `data:` or a fragment.
+Issued ids start `zq_dcr_`; one with no grant a day after it registered
+is deleted on the next registration.
+
+Things a naive implementation gets wrong:
+- A client's own `client_name` is self-asserted and never the
+  relying-party identity. For CIMD the consent screen shows the
+  `client_id` URL's **host**, computed server-side. For DCR, when every
+  redirect goes to one https host, that host is the name; only a native
+  app (loopback or its own scheme) keeps its name, capped at 40.
 - Native clients (Claude Code) use loopback redirect URIs with no fixed
   port (RFC 8252 §7.3) — `validateRedirectUri` matches loopback host+path
   with the port ignored, in addition to exact match.
+
+## Agents pages
+
+An **agent** is one person's agent (Claude, Cursor, Gemini...) signed in
+through one MCP URL: the same Claude on two MCP URLs is two agents, since
+each URL gives it different access (`lib/agent-list.ts`, grouped from
+`oauth_grant` by MCP URL + person + client). Workspace admins see
+everyone's agents, everyone else only their own. `<ws>/agents` and
+`/<username>/agents` (every workspace the viewer can open in the account,
+each card naming its workspace when there are several) list them: count
+head with "Connect an agent", then a card per agent with two paired rows
+(agent and its calls line; the MCP URL and whose agent it is, or its last
+call when it's yours), shrinking only when the second row's sides would
+touch (@username first, then the name). An old Zeqqat tool list is a
+faint amber line under the agent's name. `<ws>/agents/<id>` is the same
+card, then Calls (its requests) and Manage (connected, MCP URL, what it is
+known as, Disconnect: revokes its grants and tokens on that URL).
+`.../agents/connect` is centered: the MCP URL (a dropdown when the person
+may use more than one; admins all, members the ones they were given,
+public ones for all) and a tile per agent (`AGENTS` in `lib/agents.ts`,
+steps in `components/AgentPanel.tsx`), ticked when the person already
+connected that agent through the chosen URL. Onboarding's Connect step
+still uses the button list (`components/AgentPicker.tsx`).
+
+**Activity filters.** `<ws>/activity` opens with today's calls per hour,
+then the filter row (`components/activity/ActivityFilters.tsx`, the
+instance Calls tab's pattern): All, the picks as removable pills, and the
+sliders icon with Show (Calls, or Lookups only), Status (Blocked, Failed,
+Secrets hidden), Agents, MCP URLs and People. Picks live in the address
+(`?type=`, `?status=`, `?agent=` by name, `?url=`, `?person=` by username,
+comma separated) and `listRequests` filters in SQL: a request shows when
+one of its calls matches every group with picks; Lookups only is a request
+made only of Zeqqat's own tools.
 
 ## Secret handles
 

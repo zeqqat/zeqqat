@@ -1,94 +1,121 @@
-import { redirect } from "next/navigation";
-import { CallLogList } from "../../../../../components/CallLogList";
-import { AgentMark, DokployMark } from "../../../../../components/Marks";
-import { PermMatrix, type MatrixRow } from "../../../../../components/PermMatrix";
-import { revokeAgentAction } from "../../../../../lib/actions/agents";
-import { getCallsForAgent, toCallView } from "../../../../../lib/calls";
+import { notFound } from "next/navigation";
+import { CrumbLast } from "../../../../../components/AppShell";
+import { AgentHeadCard } from "../../../../../components/Agents";
+import { RequestCard } from "../../../../../components/activity/RequestCard";
+import { agentName } from "../../../../../components/Marks";
+import { ManageRow } from "../../../../../components/McpUrlPage";
+import { listRequests } from "../../../../../lib/activity";
+import { disconnectAgentAction } from "../../../../../lib/actions/agents";
+import { getAgent } from "../../../../../lib/agent-list";
 import { here, requireWorkspace } from "../../../../../lib/guard";
-import { getPermissionMatrix, listConnectedAgents } from "../../../../../lib/permissions";
+import { toCardItem } from "../card-item";
 
-export default async function AgentDetailPage({ params }: { params: Promise<{ id: string }> }) {
+type Tab = "calls" | "manage";
+
+function day(iso: string) {
+  return new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
+}
+
+// One agent (one person's agent on one MCP URL): the same card as the list,
+// then Calls (its requests, as on Activity) and Manage.
+export default async function AgentPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ tab?: string }> }) {
   const base = await here();
+  const { user, ws } = await requireWorkspace();
   const { id } = await params;
-  const { ws } = await requireWorkspace();
-  const isOwner = ws.role === "owner";
+  const { tab: asked } = await searchParams;
+  const agent = await getAgent(user.id, ws, id);
+  if (!agent) notFound();
+  const tab: Tab = asked === "manage" ? "manage" : "calls";
+  const href = (t: Tab) => `${base}/agents/${agent.id}${t === "calls" ? "" : `?tab=${t}`}`;
+  const admin = ws.wsRole === "admin";
+  const mine = agent.person.userId === user.id;
+  const name = agentName(agent.host);
 
-  const agents = await listConnectedAgents(ws.workspaceId);
-  const agent = agents.find((a) => a.oauthClientId === id);
-  if (!agent) redirect(`${base}/agents`);
-
-  const [calls, matrix] = await Promise.all([getCallsForAgent(ws.workspaceId, id, 50), getPermissionMatrix(ws.workspaceId)]);
-  const views = calls.map(toCallView);
-  const blocked = views.filter((c) => c.outcome === "blocked").length;
-  const redacted = views.reduce((n, c) => n + c.redactions, 0);
-
-  const rows: MatrixRow[] = matrix.instances.map((i) => {
-    const c = matrix.cell(i.id, id);
-    return { key: i.id, instanceId: i.id, oauthClientId: id, label: i.alias, icon: <DokployMark />, perm: c.perm, own: c.own };
-  });
+  const cards =
+    tab === "calls"
+      ? await listRequests(
+          { userId: user.id, ws },
+          { limit: 100, userId: agent.person.userId, agentClientIds: [agent.oauthClientId], connectionIds: [agent.url.id] },
+        )
+      : [];
 
   return (
-    <div>
-      <p className="zq-kicker">
-        <a href={`${base}/agents`}>Agents</a> / {agent.host}
-      </p>
-      <h1 className="zq-h" style={{ display: "flex", alignItems: "center", gap: 12 }}>
-        <AgentMark host={agent.host} size={24} />
-        {agent.host}
-      </h1>
+    <div className="zq-mu-page">
+      <CrumbLast text={`${name} · ${agent.url.name}/${agent.url.shortId}`} />
+      <AgentHeadCard item={toCardItem(agent, ws.organizationSlug)} showPerson={admin} viewerId={user.id} />
+      <div className="zq-mu-detail">
+        <nav className="zq-mu-tabs" aria-label="Agent">
+          {(
+            [
+              ["calls", "Calls"],
+              ["manage", "Manage"],
+            ] as const
+          ).map(([t, label]) => (
+            <a key={t} href={href(t)} className={`zq-mu-tab${tab === t ? " is-on" : ""}`} aria-current={tab === t ? "page" : undefined}>
+              {label}
+            </a>
+          ))}
+        </nav>
 
-      <dl className="zq-kv" style={{ marginTop: 16 }}>
-        <dt>Identified by</dt>
-        <dd>{agent.host}, the host of its client ID</dd>
-        <dt>Client ID</dt>
-        <dd>{agent.clientId}</dd>
-        <dt>Connected by</dt>
-        <dd>
-          {agent.connectedBy ?? "Someone on your team"}, {agent.connectedAt.toUTCString().slice(5, 16)}
-        </dd>
-        <dt>Last 50 calls</dt>
-        <dd>
-          {views.length} calls · {blocked} blocked · {redacted} secrets hidden
-        </dd>
-      </dl>
+        {tab === "calls" &&
+          (cards.length === 0 ? (
+            <p className="zq-empty zq-mu-pad">No calls through this MCP URL yet.</p>
+          ) : (
+            <div className="zq-act-list" style={{ marginTop: 14 }}>
+              {cards.map((c) => (
+                <RequestCard key={c.id} card={c} linked base={base} />
+              ))}
+            </div>
+          ))}
 
-      <section className="zq-block">
-        <div className="zq-block-h">
-          <h2 className="zq-block-t">What {agent.host} can do</h2>
-          <span className="zq-block-a" style={{ color: "var(--faint)" }}>
-            Changes apply to its next call
-          </span>
-        </div>
-        {rows.length === 0 ? (
-          <p className="zq-empty">No Dokploy connected to this workspace yet.</p>
-        ) : (
-          <PermMatrix rows={rows} firstCol="Instance" editable={isOwner} />
+        {tab === "manage" && (
+          <div className="zq-mu-panel">
+            <div className="zq-mu-mrow">
+              <div className="zq-mu-mrow-h">
+                <span className="zq-mu-mrow-t">
+                  <b>Connected</b>
+                  <small>
+                    {day(agent.since)}
+                    {!mine && <> by {agent.person.name}</>}
+                  </small>
+                </span>
+              </div>
+            </div>
+            <div className="zq-mu-mrow">
+              <div className="zq-mu-mrow-h">
+                <span className="zq-mu-mrow-t">
+                  <b>MCP URL</b>
+                  <small>
+                    <a className="zq-textlink" href={`${base}/mcp-urls/${agent.url.id}`}>
+                      {agent.url.url}
+                    </a>
+                  </small>
+                </span>
+              </div>
+            </div>
+            <div className="zq-mu-mrow">
+              <div className="zq-mu-mrow-h">
+                <span className="zq-mu-mrow-t">
+                  <b>Known as</b>
+                  <small>{agent.clientId.startsWith("https://") ? agent.clientId : `${agent.host} (registered with Zeqqat)`}</small>
+                </span>
+              </div>
+            </div>
+            <ManageRow
+              title="Disconnect"
+              value={`Signs ${name} out of this MCP URL. Its next call is refused`}
+              button="Disconnect"
+              submit={`Disconnect ${name}`}
+              formId="ag-disconnect"
+              danger
+            >
+              <form action={disconnectAgentAction} id="ag-disconnect">
+                <input type="hidden" name="agent_id" value={agent.id} />
+              </form>
+            </ManageRow>
+          </div>
         )}
-      </section>
-
-      <section className="zq-block">
-        <div className="zq-block-h">
-          <h2 className="zq-block-t">Calls</h2>
-        </div>
-        <CallLogList calls={views} showInstance filters />
-      </section>
-
-      <section className="zq-block">
-        <div className="zq-confirm">
-          <h2 className="zq-block-t">Disconnect {agent.host}</h2>
-          <p className="zq-note" style={{ marginTop: 8 }}>
-            {isOwner
-              ? "Revokes its sign-in for everyone in this workspace. Its next call fails until someone connects it again. Activity history stays."
-              : "Revokes your connection of this agent. Its next call from you fails until you connect it again."}
-          </p>
-          <form action={revokeAgentAction} className="zq-row-actions" style={{ marginTop: 14 }}>
-            <input type="hidden" name="oauth_client_id" value={id} />
-            <button type="submit" className="zq-action zq-action-danger">
-              Disconnect
-            </button>
-          </form>
-        </div>
-      </section>
+      </div>
     </div>
   );
 }

@@ -1,38 +1,39 @@
 import { parseConnectionPath } from "./connection-paths";
 
-export type AgentKey = "claude" | "claudecode" | "chatgpt" | "cursor" | "grok" | "muse" | "other";
+export type AgentKey =
+  | "claude"
+  | "claudecode"
+  | "chatgpt"
+  | "cursor"
+  | "grok"
+  | "muse"
+  | "gemini"
+  | "perplexity"
+  | "windsurf"
+  | "other";
 
-// Order is deliberate: Claude, Claude Code, ChatGPT, Cursor, Grok, Muse.
-// VS Code is left out on purpose (few people use it as their agent now);
-// "Another MCP client" covers it.
+// Order is deliberate: Claude, Claude Code, ChatGPT, Cursor, Grok, Muse,
+// then Gemini, Perplexity and Windsurf. VS Code is left out on purpose (few
+// people use it as their agent now); "Another MCP client" covers it.
+// `label` is the onboarding button's text, `name` the agent's own name (the
+// tile on the Agents connect page, and what lib/agent-list.ts matches).
 export const AGENTS: {
   key: AgentKey;
   label: string;
+  name: string;
   logo: string | null;
   mono: boolean;
 }[] = [
-  {
-    key: "claude",
-    label: "Add to Claude",
-    logo: "/logos/claude.svg",
-    mono: false,
-  },
-  {
-    key: "claudecode",
-    label: "Claude Code",
-    logo: "/logos/claude.svg",
-    mono: false,
-  },
-  { key: "chatgpt", label: "ChatGPT", logo: "/logos/chatgpt.svg", mono: true },
-  {
-    key: "cursor",
-    label: "Add to Cursor",
-    logo: "/logos/cursor.svg",
-    mono: true,
-  },
-  { key: "grok", label: "Grok", logo: "/logos/grok.svg", mono: true },
-  { key: "muse", label: "Muse", logo: "/logos/muse.png", mono: false },
-  { key: "other", label: "Another MCP client", logo: null, mono: true },
+  { key: "claude", label: "Add to Claude", name: "Claude", logo: "/logos/claude.svg", mono: false },
+  { key: "claudecode", label: "Claude Code", name: "Claude Code", logo: "/logos/claude.svg", mono: false },
+  { key: "chatgpt", label: "ChatGPT", name: "ChatGPT", logo: "/logos/chatgpt.svg", mono: true },
+  { key: "cursor", label: "Add to Cursor", name: "Cursor", logo: "/logos/cursor.svg", mono: true },
+  { key: "grok", label: "Grok", name: "Grok", logo: "/logos/grok.svg", mono: true },
+  { key: "muse", label: "Muse", name: "Muse", logo: "/logos/muse.png", mono: false },
+  { key: "gemini", label: "Gemini", name: "Gemini", logo: "/logos/gemini.svg", mono: false },
+  { key: "perplexity", label: "Perplexity", name: "Perplexity", logo: "/logos/perplexity.svg", mono: true },
+  { key: "windsurf", label: "Windsurf", name: "Windsurf", logo: "/logos/windsurf.svg", mono: true },
+  { key: "other", label: "Another MCP client", name: "Another agent", logo: null, mono: true },
 ];
 
 // Install links. Only the ones the vendor documents:

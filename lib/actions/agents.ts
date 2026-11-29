@@ -1,35 +1,21 @@
 "use server";
 
-import { and, eq, inArray, isNull } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
-import { db } from "../../db";
-import { oauthGrant, oauthToken } from "../../db/schema";
+import { redirect } from "next/navigation";
+import { disconnectAgent, getAgent } from "../agent-list";
 import { here, requireWorkspace } from "../guard";
 
-// Disconnects an agent from this workspace. An owner disconnects it for
-// everyone who connected it; a member can only disconnect their own
-// connection. Revoking the grant is enough on its own: mcp-auth.ts rejects
-// any request whose grant has a revokedAt, so it takes effect on the
-// agent's very next call. Tokens are revoked too, for a tidy log.
-export async function revokeAgentAction(formData: FormData) {
+// Signs one agent out of its MCP URL (every grant of that person's agent on
+// it). Admins can disconnect anyone's agent in the workspace; everyone else
+// only their own (getAgent only finds what the viewer may see). It takes
+// effect on the agent's next call: lib/mcp-auth.ts refuses revoked grants.
+export async function disconnectAgentAction(formData: FormData) {
   const base = await here();
   const { user, ws } = await requireWorkspace();
-  const oauthClientId = formData.get("oauth_client_id")?.toString();
-  if (!oauthClientId) return;
-
-  const where = and(
-    eq(oauthGrant.workspaceId, ws.workspaceId),
-    eq(oauthGrant.oauthClientId, oauthClientId),
-    isNull(oauthGrant.revokedAt),
-    ...(ws.role === "owner" ? [] : [eq(oauthGrant.userId, user.id)]),
-  );
-  const grants = await db.select({ id: oauthGrant.id }).from(oauthGrant).where(where);
-  const ids = grants.map((g) => g.id);
-  if (ids.length === 0) return;
-
-  const now = new Date();
-  await db.update(oauthGrant).set({ revokedAt: now }).where(inArray(oauthGrant.id, ids));
-  await db.update(oauthToken).set({ revokedAt: now }).where(inArray(oauthToken.grantId, ids));
-
-  revalidatePath(`${base}`, "layout");
+  const id = formData.get("agent_id")?.toString() ?? "";
+  const agent = await getAgent(user.id, ws, id);
+  if (!agent) redirect(`${base}/agents`);
+  await disconnectAgent(agent);
+  revalidatePath(base, "layout");
+  redirect(`${base}/agents?disconnected=1`);
 }

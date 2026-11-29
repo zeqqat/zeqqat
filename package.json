@@ -1,6 +1,6 @@
 {
   "name": "zeqqat",
-  "version": "0.8.11",
+  "version": "0.9.0",
   "private": true,
   "packageManager": "pnpm@9.15.4",
   "scripts": {

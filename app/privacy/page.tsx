@@ -45,8 +45,7 @@ export default function Privacy() {
             <li>We use it only to run the service for you: sign you in, make the calls your agents ask for, and show you the log.</li>
             <li>We do not sell your data and we do not use it to train AI models.</li>
             <li>
-              Website analytics use a self-hosted Umami instance that sets no cookies and does not track you across
-              sites. When you sign up, it also records the site you first came from and the first page you saw, so we
+              Website analytics use a self-hosted Umami instance that does not track you across sites. When you sign up, it also records the site you first came from and the first page you saw, so we
               know which pages and links bring people in.
             </li>
           </ul>

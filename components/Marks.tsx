@@ -38,12 +38,20 @@ export function IntegrationMark({
   );
 }
 
-const AGENT_LOGOS:{ match: RegExp; src: string; mono: boolean; name: string }[] = [
-  { match: /(^|\.)claude\.(ai|com)$|(^|\.)anthropic\.com$/, src: "/logos/claude.svg", mono: false, name: "Claude" },
-  { match: /(^|\.)(chatgpt|openai)\.com$/, src: "/logos/chatgpt.svg", mono: true, name: "ChatGPT" },
-  { match: /(^|\.)cursor\.(com|sh)$/, src: "/logos/cursor.svg", mono: true, name: "Cursor" },
-  { match: /(^|\.)github\.com$/, src: "/logos/copilot.svg", mono: true, name: "GitHub Copilot" },
-  { match: /(^|\.)google\.com$/, src: "/logos/gemini.svg", mono: false, name: "Gemini" },
+// `match` is tested against the client's verified host (CIMD) or, for an
+// app that registered itself (DCR, often a desktop or terminal app), the
+// name or redirect host it registered with.
+const AGENT_LOGOS: { match: RegExp; src: string; mono: boolean; name: string }[] = [
+  { match: /claude code/i, src: "/logos/claude.svg", mono: false, name: "Claude Code" },
+  { match: /(^|\.)claude\.(ai|com)$|(^|\.)anthropic\.com$|^claude\b/i, src: "/logos/claude.svg", mono: false, name: "Claude" },
+  { match: /(^|\.)(chatgpt|openai)\.com$|^(chatgpt|openai)\b/i, src: "/logos/chatgpt.svg", mono: true, name: "ChatGPT" },
+  { match: /(^|\.)cursor\.(com|sh)$|^cursor\b/i, src: "/logos/cursor.svg", mono: true, name: "Cursor" },
+  { match: /(^|\.)github\.com$|copilot/i, src: "/logos/copilot.svg", mono: true, name: "GitHub Copilot" },
+  { match: /(^|\.)google\.com$|^gemini\b/i, src: "/logos/gemini.svg", mono: false, name: "Gemini" },
+  { match: /(^|\.)perplexity\.ai$|^perplexity\b/i, src: "/logos/perplexity.svg", mono: true, name: "Perplexity" },
+  { match: /(^|\.)(windsurf|codeium)\.com$|^(windsurf|codeium)\b/i, src: "/logos/windsurf.svg", mono: true, name: "Windsurf" },
+  { match: /(^|\.)(grok\.com|x\.ai)$|^grok\b/i, src: "/logos/grok.svg", mono: true, name: "Grok" },
+  { match: /(^|\.)meta\.ai$|^muse\b/i, src: "/logos/muse.png", mono: false, name: "Muse" },
 ];
 
 // Friendly name for a client we recognise by its verified host. Anything

@@ -126,6 +126,13 @@ async function main() {
 
   // The official Dokploy catalog has to belong to someone.
   await syncOfficialCatalog();
+  // Sign-up makes no workspace; make the personal one, as Setup would.
+  const [personal] = await db
+    .select({ id: schema.organization.id })
+    .from(schema.organization)
+    .where(and(eq(schema.organization.ownerUserId, user.id), eq(schema.organization.kind, "personal")));
+  await db.update(schema.organization).set({ setupCompletedAt: new Date() }).where(eq(schema.organization.id, personal.id));
+  await db.insert(schema.workspace).values({ id: newId(), organizationId: personal.id, slug: "default", name: "Default", setupCompletedAt: new Date() });
   const [ws] = await listUserWorkspaces(user.id);
   const [dokploy] = await db.select().from(schema.integration).where(eq(schema.integration.slug, "dokploy")).limit(1);
 

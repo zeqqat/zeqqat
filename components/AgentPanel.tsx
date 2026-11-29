@@ -42,11 +42,14 @@ function UrlBox({ label, text }: { label: string; text: string }) {
 // move often, so when one changes, check the source again and update the date:
 //   Claude      https://claude.com/docs/connectors/custom/add-unlisted
 //   Claude Code https://code.claude.com/docs/en/mcp
-//   ChatGPT     https://help.openai.com/en/articles/12584461 (renamed Apps to Plugins, mid 2026)
+//   ChatGPT     https://help.openai.com/en/articles/12584461 (no developer mode since late 2026: Plugins, Add, Create custom MCP server)
 //   Cursor      https://cursor.com/docs/mcp/install-links
 //   Grok        https://docs.x.ai/grok/connectors
 //   Grok Bot    https://composio.dev/content/how-to-add-mcp-servers-to-grok-bot (no xAI doc yet)
 //   Muse        https://anythingmcp.com/guides/clients/muse (no Meta doc found)
+//   Gemini CLI  https://github.com/google-gemini/gemini-cli (docs/tools/mcp-server.md)
+//   Perplexity  https://www.perplexity.ai/help-center/en/articles/13915507-adding-custom-remote-connectors
+//   Windsurf    https://docs.windsurf.com/windsurf/cascade/mcp (checked 2026-11-29)
 //
 // Claude and Cursor open from their buttons (AgentPicker); their panels say
 // what to click once the app is open.
@@ -94,22 +97,19 @@ export function AgentPanel({ agent, mcpUrl }: { agent: AgentKey; mcpUrl: string 
           <UrlBox label="MCP server URL" text={mcpUrl} />
           <ol className="zq-steps">
             <li>
-              In ChatGPT, open <b>Settings → Security and login</b> and turn on <b>Developer mode</b>
-            </li>
-            <li>
               Open{" "}
               <a className="zq-textlink" href={CHATGPT_PLUGINS_URL} target="_blank" rel="noreferrer">
-                <b>Plugins</b>
+                <b>chatgpt.com/plugins</b>
               </a>
-              , click <b>+</b>, then <b>Create MCP app</b>
+              , click <b>Add</b>, then <b>Create custom MCP server</b>
             </li>
             <li>
-              Paste the URL, keep <b>OAuth</b>, click <b>Create</b> and sign in
+              Name it <b>Zeqqat</b>, paste the URL, keep <b>OAuth</b>, click <b>Create</b> and sign in
             </li>
           </ol>
           <p className="zq-note">
-            On Business and Enterprise, an admin turns on developer mode under{" "}
-            <b>Settings → Apps → Advanced settings</b>.
+            On Business and Enterprise, an admin allows custom MCP servers first, under <b>Create custom MCP servers</b> in
+            workspace settings.
           </p>
         </div>
       );
@@ -174,6 +174,68 @@ export function AgentPanel({ agent, mcpUrl }: { agent: AgentKey; mcpUrl: string 
           </p>
         </div>
       );
+    case "gemini": {
+      const cmd = `gemini mcp add --transport http zeqqat ${mcpUrl}`;
+      return (
+        <div>
+          <UrlBox label="Gemini CLI" text={cmd} />
+          <ol className="zq-steps">
+            <li>
+              Run it, then start Gemini CLI and run <code>/mcp auth zeqqat</code>
+            </li>
+            <li>Sign in when the browser opens</li>
+          </ol>
+          <p className="zq-note">In the Gemini app, add a custom connector with this URL and sign in when asked.</p>
+          <UrlBox label="MCP server URL" text={mcpUrl} />
+        </div>
+      );
+    }
+    case "perplexity":
+      return (
+        <div>
+          <UrlBox label="MCP server URL" text={mcpUrl} />
+          <ol className="zq-steps">
+            <li>
+              In Perplexity, open <b>Settings → Connectors</b> and click <b>+ Custom connector</b>, then <b>Remote</b>
+            </li>
+            <li>
+              Name it <b>Zeqqat</b>, paste the URL, choose <b>OAuth</b> and click <b>Add</b>
+            </li>
+            <li>Sign in when Perplexity asks</li>
+          </ol>
+          <p className="zq-note">Custom connectors need Pro, Max or Enterprise. On Enterprise, an admin turns them on first.</p>
+        </div>
+      );
+    case "windsurf": {
+      const config = `{
+  "mcpServers": {
+    "zeqqat": {
+      "serverUrl": "${mcpUrl}"
+    }
+  }
+}`;
+      return (
+        <div>
+          <div className="zq-cbox">
+            <div className="zq-cbox-top">
+              <span className="zq-cbox-label">~/.codeium/windsurf/mcp_config.json</span>
+              <CopyButton text={config} />
+            </div>
+            <pre className="zq-cbox-block">
+              <code>{config}</code>
+            </pre>
+          </div>
+          <ol className="zq-steps">
+            <li>
+              In Windsurf, open <b>Cascade → MCP servers → View raw config</b> and add this
+            </li>
+            <li>
+              Click <b>Refresh</b> and sign in when the browser opens
+            </li>
+          </ol>
+        </div>
+      );
+    }
     case "other":
       return (
         <div>

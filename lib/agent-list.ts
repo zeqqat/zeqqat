@@ -1,0 +1,216 @@
+import { and, eq, gte, inArray, isNull, max, sql } from "drizzle-orm";
+import { db } from "../db";
+import { callLog, connection, connectionMember, oauthClient, oauthGrant, oauthToken, organization, user, workspace } from "../db/schema";
+import { connectionUrl } from "./connections";
+import { appCallsOnly } from "./overview";
+import { agentHost } from "./permissions";
+import { staleAgents } from "./tools-changed";
+import type { UserWorkspace } from "./workspace";
+
+// The Agents pages (<ws>/agents, /<username>/agents and one agent's page).
+// An agent here is one person's agent (Claude, Cursor...) signed in through
+// one MCP URL: the same Claude on two MCP URLs is two agents, because each
+// URL gives it different access. Workspace admins see everyone's agents;
+// everyone else sees only their own.
+
+export type AgentUsage = { days: number[]; hours: number[] };
+
+export type AgentItem = {
+  id: string; // the newest grant's id; the page is <ws>/agents/<id>
+  host: string; // verified host (CIMD) or the name it registered with
+  clientId: string;
+  person: { userId: string; name: string; username: string | null; image: string | null };
+  url: { id: string; name: string; shortId: string; url: string; prefix: string };
+  workspace: { id: string; name: string; slug: string };
+  since: string; // ISO, first sign-in through this URL
+  lastCall: string | null; // ISO
+  stale: boolean;
+  usage: AgentUsage;
+  // Internal, for queries; not shown.
+  oauthClientId: string;
+  grantIds: string[];
+};
+
+const dayStart = (d = new Date()) => {
+  const x = new Date(d);
+  x.setUTCHours(0, 0, 0, 0);
+  return x;
+};
+
+export async function listAgents(viewerId: string, workspaces: Pick<UserWorkspace, "workspaceId" | "wsRole">[]): Promise<AgentItem[]> {
+  if (workspaces.length === 0) return [];
+  const admin = workspaces.filter((w) => w.wsRole === "admin").map((w) => w.workspaceId);
+  const own = workspaces.filter((w) => w.wsRole !== "admin").map((w) => w.workspaceId);
+  const scope = sql`(${admin.length ? inArray(oauthGrant.workspaceId, admin) : sql`false`} or (${own.length ? inArray(oauthGrant.workspaceId, own) : sql`false`} and ${eq(oauthGrant.userId, viewerId)}))`;
+
+  const rows = await db
+    .select({
+      grantId: oauthGrant.id,
+      createdAt: oauthGrant.createdAt,
+      userId: user.id,
+      name: user.name,
+      image: user.image,
+      oauthClientId: oauthClient.id,
+      clientId: oauthClient.clientId,
+      clientName: oauthClient.clientName,
+      connId: connection.id,
+      connName: connection.name,
+      shortId: connection.shortId,
+      orgSlug: organization.slug,
+      wsId: workspace.id,
+      wsName: workspace.name,
+      wsSlug: workspace.slug,
+    })
+    .from(oauthGrant)
+    .innerJoin(user, eq(user.id, oauthGrant.userId))
+    .innerJoin(oauthClient, eq(oauthClient.id, oauthGrant.oauthClientId))
+    .innerJoin(connection, eq(connection.id, oauthGrant.connectionId))
+    .innerJoin(organization, eq(organization.id, connection.organizationId))
+    .innerJoin(workspace, eq(workspace.id, oauthGrant.workspaceId))
+    .where(and(scope, isNull(oauthGrant.revokedAt), isNull(connection.deletedAt)))
+    .orderBy(oauthGrant.createdAt);
+  if (rows.length === 0) return [];
+
+  const userIds = [...new Set(rows.map((r) => r.userId))];
+  const handles = await db
+    .select({ userId: organization.ownerUserId, slug: organization.slug })
+    .from(organization)
+    .where(and(eq(organization.kind, "personal"), inArray(organization.ownerUserId, userIds)));
+
+  const byKey = new Map<string, AgentItem>();
+  for (const r of rows) {
+    const key = `${r.connId}:${r.userId}:${r.oauthClientId}`;
+    const had = byKey.get(key);
+    if (had) {
+      had.id = r.grantId; // newest grant wins the page id
+      had.grantIds.push(r.grantId);
+      continue;
+    }
+    const url = connectionUrl(r.orgSlug, r.connName, r.shortId);
+    byKey.set(key, {
+      id: r.grantId,
+      host: agentHost(r.clientId, r.clientName),
+      clientId: r.clientId,
+      person: { userId: r.userId, name: r.name, username: handles.find((h) => h.userId === r.userId)?.slug ?? null, image: r.image },
+      url: { id: r.connId, name: r.connName, shortId: r.shortId, url, prefix: url.slice(0, url.length - `${r.connName}/${r.shortId}`.length) },
+      workspace: { id: r.wsId, name: r.wsName, slug: r.wsSlug },
+      since: r.createdAt.toISOString(),
+      lastCall: null,
+      stale: false,
+      usage: { days: Array(30).fill(0), hours: Array(24).fill(0) },
+      oauthClientId: r.oauthClientId,
+      grantIds: [r.grantId],
+    });
+  }
+  const items = [...byKey.values()];
+
+  // Calls to apps per agent: 30 UTC days and today's hours, and the last call
+  // of any kind.
+  const connIds = [...new Set(items.map((i) => i.url.id))];
+  const today = dayStart();
+  const from = new Date(today.getTime() - 29 * 86_400_000);
+  const inScope = and(inArray(callLog.connectionId, connIds), inArray(callLog.userId, userIds));
+  const keyOf = sql<string>`${callLog.connectionId} || ':' || ${callLog.userId} || ':' || ${callLog.oauthClientId}`;
+  const [dayRows, hourRows, lastRows, stale] = await Promise.all([
+    db
+      .select({ k: keyOf, day: sql<string>`to_char(date_trunc('day', ${callLog.createdAt} at time zone 'UTC'), 'YYYY-MM-DD')`, n: sql<number>`count(*)::int` })
+      .from(callLog)
+      .where(and(inScope, appCallsOnly, gte(callLog.createdAt, from)))
+      .groupBy(sql`1`, sql`2`),
+    db
+      .select({ k: keyOf, hour: sql<number>`extract(hour from ${callLog.createdAt} at time zone 'UTC')::int`, n: sql<number>`count(*)::int` })
+      .from(callLog)
+      .where(and(inScope, appCallsOnly, gte(callLog.createdAt, today)))
+      .groupBy(sql`1`, sql`2`),
+    db.select({ k: keyOf, at: max(callLog.createdAt) }).from(callLog).where(inScope).groupBy(sql`1`),
+    staleAgents({}),
+  ]);
+  for (const r of dayRows) {
+    const u = byKey.get(r.k)?.usage;
+    const i = 29 - Math.round((today.getTime() - new Date(`${r.day}T00:00:00Z`).getTime()) / 86_400_000);
+    if (u && i >= 0 && i < 30) u.days[i] = r.n;
+  }
+  for (const r of hourRows) {
+    const u = byKey.get(r.k)?.usage;
+    if (u && r.hour >= 0 && r.hour < 24) u.hours[r.hour] = r.n;
+  }
+  for (const r of lastRows) {
+    const it = byKey.get(r.k);
+    if (it && r.at) it.lastCall = r.at.toISOString();
+  }
+  for (const s of stale) {
+    const it = byKey.get(`${s.connectionId}:${s.userId}:${s.clientId}`);
+    if (it) it.stale = true;
+  }
+
+  const week = (i: AgentItem) => i.usage.days.slice(23).reduce((a, b) => a + b, 0);
+  return items.sort((a, b) => week(b) - week(a) || (b.lastCall ?? b.since).localeCompare(a.lastCall ?? a.since));
+}
+
+// One agent, by any of its grant ids, if the viewer may see it.
+export async function getAgent(viewerId: string, ws: Pick<UserWorkspace, "workspaceId" | "wsRole">, grantId: string): Promise<AgentItem | null> {
+  if (!/^[0-9a-f-]{36}$/.test(grantId)) return null;
+  const all = await listAgents(viewerId, [ws]);
+  return all.find((a) => a.grantIds.includes(grantId)) ?? null;
+}
+
+// Signs the agent out of this MCP URL: every grant of this person's agent
+// on it, and their tokens. Its next call is refused (lib/mcp-auth.ts checks
+// revokedAt).
+export async function disconnectAgent(item: AgentItem) {
+  const now = new Date();
+  await db.update(oauthGrant).set({ revokedAt: now }).where(and(inArray(oauthGrant.id, item.grantIds), isNull(oauthGrant.revokedAt)));
+  await db.update(oauthToken).set({ revokedAt: now }).where(and(inArray(oauthToken.grantId, item.grantIds), isNull(oauthToken.revokedAt)));
+}
+
+// The MCP URLs this person may connect an agent with, in the given
+// workspaces: every live URL for admins, the ones they were given for
+// everyone else (lib/workspace.ts mayUseConnection), public ones for all.
+export type ConnectOption = { id: string; url: string; name: string; shortId: string; prefix: string; workspace: string; isPublic: boolean };
+
+export async function connectOptions(viewerId: string, workspaces: Pick<UserWorkspace, "workspaceId" | "wsRole" | "workspaceName">[]): Promise<ConnectOption[]> {
+  if (workspaces.length === 0) return [];
+  const ids = workspaces.map((w) => w.workspaceId);
+  const rows = await db
+    .select({ c: connection, orgSlug: organization.slug })
+    .from(connection)
+    .innerJoin(organization, eq(organization.id, connection.organizationId))
+    .where(and(inArray(connection.workspaceId, ids), isNull(connection.deletedAt)))
+    .orderBy(connection.createdAt);
+  const mine = new Set(
+    (await db.select({ id: connectionMember.connectionId }).from(connectionMember).where(eq(connectionMember.userId, viewerId))).map((r) => r.id),
+  );
+  const now = Date.now();
+  return rows
+    .filter(({ c }) => !(c.sunsetAt && c.sunsetAt.getTime() <= now))
+    .filter(({ c }) => {
+      const w = workspaces.find((x) => x.workspaceId === c.workspaceId);
+      return w?.wsRole === "admin" || c.authMode === "public" || mine.has(c.id);
+    })
+    .map(({ c, orgSlug }) => {
+      const url = connectionUrl(orgSlug, c.name, c.shortId);
+      return {
+        id: c.id,
+        url,
+        name: c.name,
+        shortId: c.shortId,
+        prefix: url.slice(0, url.length - `${c.name}/${c.shortId}`.length),
+        workspace: workspaces.find((x) => x.workspaceId === c.workspaceId)?.workspaceName ?? "",
+        isPublic: c.authMode === "public",
+      };
+    });
+}
+
+// Which agents the viewer has already connected through each MCP URL
+// (its host or registered name), to tick those tiles on the connect page.
+export async function myConnected(viewerId: string, connectionIds: string[]): Promise<Record<string, string[]>> {
+  if (connectionIds.length === 0) return {};
+  const rows = await db
+    .select({ connId: oauthGrant.connectionId, clientId: oauthClient.clientId, clientName: oauthClient.clientName })
+    .from(oauthGrant)
+    .innerJoin(oauthClient, eq(oauthClient.id, oauthGrant.oauthClientId))
+    .where(and(eq(oauthGrant.userId, viewerId), inArray(oauthGrant.connectionId, connectionIds), isNull(oauthGrant.revokedAt)));
+  const out: Record<string, string[]> = {};
+  for (const r of rows) if (r.connId) (out[r.connId] ??= []).push(agentHost(r.clientId, r.clientName));
+  return out;
+}

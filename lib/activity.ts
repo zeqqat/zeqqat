@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, gte, inArray, isNull, isNotNull, max, min, notLike, sql } from "drizzle-orm";
+import { and, asc, desc, eq, gte, inArray, isNull, isNotNull, max, min, notLike, or, sql, type SQL } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 import { db } from "../db";
 import {
@@ -299,40 +299,57 @@ export function buildCard(id: string, reason: string, calls: ActivityCall[], leg
   };
 }
 
-export async function listRequests(
-  v: Viewer,
-  opts: {
-    limit?: number;
-    personUsername?: string;
-    // Overview tiles: only requests with a call since this time, a blocked
-    // call, or a response the scrubber redacted. They count the current
-    // workspace, so these filters narrow to it too.
-    since?: Date;
-    show?: "blocked" | "redacted" | null;
-  } = {},
-): Promise<RequestCard[]> {
+export type RequestFilter = {
+  limit?: number;
+  personUsername?: string;
+  // Overview tiles: only requests with a call since this time, a blocked
+  // call, or a response the scrubber redacted. They count the current
+  // workspace, so these filters narrow to it too.
+  since?: Date;
+  show?: "blocked" | "redacted" | null;
+  // Activity's filters, each "any of these". A request shows when one of
+  // its calls matches every group that has picks.
+  people?: string[]; // usernames
+  userId?: string;
+  agentClientIds?: string[]; // oauth_client ids
+  connectionIds?: string[];
+  statuses?: ("blocked" | "error" | "hidden")[];
+  // calls: requests with at least one call to an app; lookups: requests
+  // made only of Zeqqat's own tools (search, describe...).
+  type?: "calls" | "lookups" | null;
+};
+
+export async function listRequests(v: Viewer, opts: RequestFilter = {}): Promise<RequestCard[]> {
   const limit = opts.limit ?? 50;
   const narrowed = Boolean(opts.since || opts.show);
   const wsIds = narrowed ? [v.ws.workspaceId] : await visibleWorkspaceIds(v);
   const inView = inArray(callLog.workspaceId, wsIds);
+  const redacted = sql`position(${REDACTED_MARK} in ${callLog.responseBody}::text) > 0`;
+  const statusConds = (opts.statuses ?? []).map((st) => (st === "hidden" ? redacted : eq(callLog.outcome, st)));
   // Narrowed by a tile: match the tile's count, which leaves out Zeqqat's
   // own tools, so a request made only of lookups doesn't show up here.
   const callFilter = and(
-    narrowed ? appCallsOnly : undefined,
+    narrowed || opts.type === "calls" || statusConds.length ? appCallsOnly : undefined,
     opts.since ? gte(callLog.createdAt, opts.since) : undefined,
     opts.show === "blocked" ? eq(callLog.outcome, "blocked") : undefined,
-    opts.show === "redacted" ? sql`position(${REDACTED_MARK} in ${callLog.responseBody}::text) > 0` : undefined,
+    opts.show === "redacted" ? redacted : undefined,
+    statusConds.length ? or(...statusConds) : undefined,
+    opts.agentClientIds?.length ? inArray(callLog.oauthClientId, opts.agentClientIds) : undefined,
+    opts.connectionIds?.length ? inArray(callLog.connectionId, opts.connectionIds) : undefined,
   );
 
-  let personFilter = undefined;
-  if (opts.personUsername) {
-    const [p] = await db
+  let personFilter: SQL | undefined = opts.userId ? eq(callLog.userId, opts.userId) : undefined;
+  const usernames = [...(opts.personUsername ? [opts.personUsername] : []), ...(opts.people ?? [])];
+  if (usernames.length) {
+    const ps = await db
       .select({ id: organization.ownerUserId })
       .from(organization)
-      .where(and(eq(organization.slug, opts.personUsername), eq(organization.kind, "personal")))
-      .limit(1);
-    personFilter = eq(callLog.userId, p?.id ?? NO_ID);
+      .where(and(inArray(organization.slug, usernames), eq(organization.kind, "personal")));
+    const ids = ps.map((p) => p.id).filter((x): x is string => !!x);
+    personFilter = and(personFilter, inArray(callLog.userId, ids.length ? ids : [NO_ID]));
   }
+  const onlyLookups = opts.type === "lookups";
+  const lookupsOnly = sql`bool_and(${callLog.toolName} like 'zeqqat\\_%' or ${callLog.toolName} like 'zeqqat-%')`;
 
   const [grouped, legacy] = await Promise.all([
     db
@@ -340,10 +357,14 @@ export async function listRequests(
       .from(callLog)
       .where(and(inView, isNotNull(callLog.requestId), personFilter, callFilter))
       .groupBy(callLog.requestId)
+      .having(onlyLookups ? lookupsOnly : undefined)
       .orderBy(desc(max(callLog.createdAt)))
       .limit(limit),
-    // Calls from before reasons were required: each is its own card.
-    db
+    // Calls from before reasons were required: each is its own card. They
+    // never hold lookups.
+    onlyLookups
+      ? Promise.resolve([] as { id: string; at: Date }[])
+      : db
       .select({ id: callLog.id, at: callLog.createdAt })
       .from(callLog)
       .where(
@@ -440,5 +461,52 @@ export async function getCall(
     total: siblings.length || 1,
     prev: index > 0 ? siblings[index - 1] : null,
     next: index >= 0 && index < siblings.length - 1 ? siblings[index + 1] : null,
+  };
+}
+
+// ---------- Filter choices ----------
+
+// What Activity's filter can pick from: the agents, people and MCP URLs
+// that appear in the calls the viewer can see. Agents are grouped by the
+// name the dashboard shows (several sign-ins of "Claude" are one choice).
+export type ActivityFacets = {
+  agents: { name: string; host: string; clientIds: string[] }[];
+  people: { username: string; name: string; image: string | null; id: string }[];
+  urls: { id: string; name: string; shortId: string }[];
+};
+
+export async function activityFacets(v: Viewer, agentNameOf: (host: string) => string): Promise<ActivityFacets> {
+  const wsIds = await visibleWorkspaceIds(v);
+  const inView = inArray(callLog.workspaceId, wsIds);
+  const [clients, people, urls] = await Promise.all([
+    db
+      .selectDistinct({ id: oauthClient.id, clientId: oauthClient.clientId, clientName: oauthClient.clientName })
+      .from(callLog)
+      .innerJoin(oauthClient, eq(oauthClient.id, callLog.oauthClientId))
+      .where(inView),
+    db
+      .selectDistinct({ id: user.id, name: user.name, image: user.image, username: personalOrg.slug })
+      .from(callLog)
+      .innerJoin(user, eq(user.id, callLog.userId))
+      .innerJoin(personalOrg, and(eq(personalOrg.ownerUserId, user.id), eq(personalOrg.kind, "personal")))
+      .where(inView),
+    db
+      .selectDistinct({ id: connection.id, name: connection.name, shortId: connection.shortId })
+      .from(callLog)
+      .innerJoin(connection, eq(connection.id, callLog.connectionId))
+      .where(inView),
+  ]);
+  const agents = new Map<string, ActivityFacets["agents"][number]>();
+  for (const c of clients) {
+    const host = agentHost(c.clientId, c.clientName);
+    const name = agentNameOf(host);
+    const a = agents.get(name) ?? { name, host, clientIds: [] };
+    a.clientIds.push(c.id);
+    agents.set(name, a);
+  }
+  return {
+    agents: [...agents.values()].sort((a, b) => a.name.localeCompare(b.name)),
+    people: people.sort((a, b) => a.name.localeCompare(b.name)),
+    urls: urls.sort((a, b) => a.name.localeCompare(b.name) || a.shortId.localeCompare(b.shortId)),
   };
 }

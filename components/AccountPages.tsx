@@ -14,7 +14,7 @@ import { WorkspaceAvatar } from "./PathSwitch";
 // a big count on the left and its add button on the right, their bottoms
 // on one line (Gaita, 2026-11-19).
 
-function Modal({ title, onClose, children }: { title: string; onClose: () => void; children: React.ReactNode }) {
+export function Modal({ title, onClose, children }: { title: string; onClose: () => void; children: React.ReactNode }) {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
     document.addEventListener("keydown", onKey);

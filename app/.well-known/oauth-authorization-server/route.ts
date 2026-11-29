@@ -12,13 +12,15 @@ export async function GET() {
     authorization_endpoint: `${base}/oauth/authorize`,
     token_endpoint: `${base}/oauth/token`,
     revocation_endpoint: `${base}/oauth/revoke`,
+    registration_endpoint: `${base}/oauth/register`,
     response_types_supported: ["code"],
     grant_types_supported: ["authorization_code", "refresh_token"],
     code_challenge_methods_supported: ["S256"],
-    // No registration_endpoint: DCR is dropped in favor of CIMD. Both
-    // conditions below must hold for Claude to select CIMD over DCR — the
-    // second because a CIMD client authenticates as public (no secret) at
-    // the token endpoint, which is already true for every client here.
+    // CIMD first, DCR (registration_endpoint) for clients that don't do
+    // CIMD, like Gemini and Perplexity. Both conditions below must hold for
+    // Claude to pick CIMD over DCR: the second because a CIMD client
+    // authenticates as public (no secret) at the token endpoint, which is
+    // true for every client here, registered ones included.
     client_id_metadata_document_supported: true,
     token_endpoint_auth_methods_supported: ["none"],
     scopes_supported: ["mcp"],

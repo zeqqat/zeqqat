@@ -43,12 +43,21 @@ function mcpIcons() {
   } catch {
     return [];
   }
+  // PNGs first: some agents (ChatGPT) don't draw an SVG icon.
   return [
-    { src: `${base}/zeqqat.svg`, mimeType: "image/svg+xml", sizes: ["any"] },
+    { src: `${base}/zeqqat-512.png`, mimeType: "image/png", sizes: ["512x512"] },
     { src: `${base}/zeqqat-256.png`, mimeType: "image/png", sizes: ["256x256"] },
+    { src: `${base}/zeqqat.svg`, mimeType: "image/svg+xml", sizes: ["any"] },
   ];
 }
-const serverInfo = () => ({ name: "zeqqat", version: APP_VERSION, icons: mcpIcons() });
+const serverInfo = () => ({ name: "zeqqat", title: "Zeqqat", version: APP_VERSION, icons: mcpIcons(), websiteUrl: siteUrl() });
+function siteUrl() {
+  try {
+    return publicUrl().replace(/\/$/, "");
+  } catch {
+    return "https://zeqqat.com";
+  }
+}
 const SUPPORTED_MODERN_VERSIONS = ["2026-07-28"];
 const SUPPORTED_LEGACY_VERSIONS = ["2025-11-25"];
 

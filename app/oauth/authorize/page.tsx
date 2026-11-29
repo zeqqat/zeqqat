@@ -160,7 +160,7 @@ export default async function AuthorizePage({
   if (!client) {
     return errorPage(
       "Couldn't verify this client",
-      "client_id must be an https:// URL to a Client ID Metadata Document Zeqqat could reach and validate. If this client just registered, try again in a moment.",
+      "Zeqqat doesn't know this client_id. It must be an https:// URL to a Client ID Metadata Document Zeqqat can reach, or an id from /oauth/register. Remove Zeqqat from your agent and add it again.",
     );
   }
 
