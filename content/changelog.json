@@ -1,5 +1,13 @@
 [
   {
+    "version": "0.8.11",
+    "date": "2026-11-29",
+    "at": "2026-11-29T07:22:04Z",
+    "changes": [
+      "Blog: How to Host an MCP Server on Your Own VPS (with HTTPS and a Key)"
+    ]
+  },
+  {
     "version": "0.8.10",
     "date": "2026-11-28",
     "at": "2026-11-28T07:23:18Z",
