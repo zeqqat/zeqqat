@@ -1,5 +1,13 @@
 [
   {
+    "version": "0.9.1",
+    "date": "2026-11-29",
+    "at": "2026-11-29T16:34:06Z",
+    "changes": [
+      "ChatGPT steps: add Zeqqat's icon in ChatGPT's own form (the only icon ChatGPT shows), with a download link."
+    ]
+  },
+  {
     "version": "0.9.0",
     "date": "2026-11-29",
     "at": "2026-11-29T16:25:05Z",

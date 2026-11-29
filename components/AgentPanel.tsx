@@ -42,7 +42,7 @@ function UrlBox({ label, text }: { label: string; text: string }) {
 // move often, so when one changes, check the source again and update the date:
 //   Claude      https://claude.com/docs/connectors/custom/add-unlisted
 //   Claude Code https://code.claude.com/docs/en/mcp
-//   ChatGPT     https://help.openai.com/en/articles/12584461 (no developer mode since late 2026: Plugins, Add, Create custom MCP server)
+//   ChatGPT     https://help.openai.com/en/articles/12584461 (checked in ChatGPT 2026-11-29: Plugins, Add, Add custom MCP server; the icon is a PNG upload in that form, 256px, under 10 KB; ChatGPT ignores the server's own icons)
 //   Cursor      https://cursor.com/docs/mcp/install-links
 //   Grok        https://docs.x.ai/grok/connectors
 //   Grok Bot    https://composio.dev/content/how-to-add-mcp-servers-to-grok-bot (no xAI doc yet)
@@ -101,7 +101,14 @@ export function AgentPanel({ agent, mcpUrl }: { agent: AgentKey; mcpUrl: string 
               <a className="zq-textlink" href={CHATGPT_PLUGINS_URL} target="_blank" rel="noreferrer">
                 <b>chatgpt.com/plugins</b>
               </a>
-              , click <b>Add</b>, then <b>Create custom MCP server</b>
+              , click <b>Add</b>, then <b>Add custom MCP server</b>
+            </li>
+            <li>
+              For <b>Icon</b>, add{" "}
+              <a className="zq-textlink" href="/zeqqat-256.png" download="zeqqat.png">
+                Zeqqat&rsquo;s icon
+              </a>
+              . ChatGPT only shows the icon you add here
             </li>
             <li>
               Name it <b>Zeqqat</b>, paste the URL, keep <b>OAuth</b>, click <b>Create</b> and sign in
