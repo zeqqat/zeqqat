@@ -1,5 +1,13 @@
 [
   {
+    "version": "0.9.9",
+    "date": "2026-11-30",
+    "at": "2026-11-30T17:23:31Z",
+    "changes": [
+      "New /i/logo page: Zeqqat's logo in four styles (square, rounded, mark, white mark), as SVG and PNG from 16 to 1024 px, each a click to download"
+    ]
+  },
+  {
     "version": "0.9.8",
     "date": "2026-11-30",
     "at": "2026-11-30T14:40:15Z",

@@ -40,6 +40,7 @@ export function pageFingerprints(): Record<string, string> {
     "/terms": sha(read("app/terms/page.tsx")),
     "/about": sha(read("app/about/page.tsx")),
     "/privacy": sha(read("app/privacy/page.tsx")),
+    "/i/logo": sha(read("app/i/logo/page.tsx")),
   };
   for (const r of REPLAYS) {
     out[`/demo/${r.slug}`] = sha(read("app/demo/[slug]/page.tsx"), read("components/DemoReplay.tsx"), JSON.stringify(r));
