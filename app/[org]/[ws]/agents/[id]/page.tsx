@@ -27,7 +27,6 @@ export default async function AgentPage({ params, searchParams }: { params: Prom
   if (!agent) notFound();
   const tab: Tab = asked === "manage" ? "manage" : "calls";
   const href = (t: Tab) => `${base}/agents/${agent.id}${t === "calls" ? "" : `?tab=${t}`}`;
-  const admin = ws.wsRole === "admin";
   const mine = agent.person.userId === user.id;
   const name = agentName(agent.host);
 
@@ -42,7 +41,7 @@ export default async function AgentPage({ params, searchParams }: { params: Prom
   return (
     <div className="zq-mu-page">
       <CrumbLast text={`${name} · ${agent.url.name}/${agent.url.shortId}`} />
-      <AgentHeadCard item={toCardItem(agent, ws.organizationSlug)} showPerson={admin} viewerId={user.id} />
+      <AgentHeadCard item={toCardItem(agent, ws.organizationSlug)} viewerId={user.id} />
       <div className="zq-mu-detail">
         <nav className="zq-mu-tabs" aria-label="Agent">
           {(

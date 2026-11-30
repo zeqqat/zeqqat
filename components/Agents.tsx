@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AGENTS, claudeInstallLink, cursorInstallLink, type AgentKey } from "../lib/agents";
 import { InfoBubble } from "./activity/InfoBubble";
 import { Modal } from "./AccountPages";
@@ -69,55 +69,35 @@ function AgentName({ host, stale }: { host: string; stale: boolean }) {
   );
 }
 
-// The second row shrinks only when its two sides are about to touch: the
-// person's @username goes first, then their name (the avatar stays). The
-// MCP URL is never cut.
-function useFitRow() {
-  const ref = useRef<HTMLDivElement>(null);
-  useLayoutEffect(() => {
-    const row = ref.current;
-    if (!row) return;
-    const fit = () => {
-      row.classList.remove("is-short", "is-icon");
-      const fits = () => row.scrollWidth <= row.clientWidth;
-      if (!fits()) row.classList.add("is-short");
-      if (!fits()) row.classList.add("is-icon");
-    };
-    fit();
-    const ro = new ResizeObserver(fit);
-    ro.observe(row);
-    return () => ro.disconnect();
-  }, []);
-  return ref;
-}
-
+// One agent: the owner's avatar, and beside it three lines: name and
+// @username ("you" pill on your own), the MCP URL, then the agent with its
+// calls on the right. Nothing sits right of the first two lines. Everyone
+// sees the same card; members just see only their own agents. The period
+// switch changes only this card. On a narrow card the number itself opens
+// the switch ("Calls today", "Calls this week"...) and "this week" goes.
 export function AgentCard({
   item,
   period,
   onPeriod,
-  showPerson,
   showWorkspace = false,
   linked = true,
   viewerId,
 }: {
   item: AgentCardItem;
-  viewerId: string;
   period: Period;
   onPeriod: (p: Period) => void;
-  // Admins see whose agent it is when it isn't their own; for anyone else
-  // every agent is theirs.
-  showPerson: boolean;
   showWorkspace?: boolean;
   linked?: boolean;
+  viewerId: string;
 }) {
   const router = useRouter();
-  const rowRef = useFitRow();
   const values = urlSeries(item.usage, period);
+  const total = fmt(sum(values));
   const link = linked
     ? {
         role: "link",
         tabIndex: 0,
-        "aria-label": `${agentName(item.host)}, ${item.url.name}/${item.url.shortId}`,
+        "aria-label": `${agentName(item.host)}, ${item.person.name}, ${item.url.name}/${item.url.shortId}`,
         onClick: () => router.push(item.href),
         onKeyDown: (e: React.KeyboardEvent<HTMLDivElement>) => {
           if (e.key === "Enter" && e.target === e.currentTarget) router.push(item.href);
@@ -126,41 +106,36 @@ export function AgentCard({
     : {};
   return (
     <div className={`zq-mu-card zq-ag-card${linked ? "" : " is-static"}`} {...link}>
-      <div className="zq-ag-row">
-        <span className="zq-ag-who">
-          <span className="zq-ag-logo">
-            <AgentMark host={item.host} size={20} />
-          </span>
-          <AgentName host={item.host} stale={item.stale} />
-        </span>
-        <span className="zq-mu-use">
-          <Spark values={values} label={`Calls ${period}`} />
-          <span className="zq-mu-calls">
-            <b>{fmt(sum(values))}</b>
-            <PeriodPick value={period} onChange={onPeriod} />
-          </span>
-        </span>
-      </div>
-      <div className="zq-ag-row zq-ag-row2" ref={rowRef}>
-        <span className="zq-ag-via" title={`${item.url.prefix}${item.url.name}/${item.url.shortId}`}>
+      <Avatar p={{ id: item.person.userId, name: item.person.name, image: item.person.image }} className="zq-mu-av zq-ag-av" />
+      <div className="zq-ag-col">
+        <div className="zq-ag-line zq-ag-nm">
+          <b>{item.person.name}</b>
+          {item.person.username && <span className="zq-ag-un">@{item.person.username}</span>}
+          {item.person.userId === viewerId && <span className="zq-acc-you">you</span>}
+        </div>
+        <div className="zq-ag-line zq-ag-via" title={`${item.url.prefix}${item.url.name}/${item.url.shortId}`}>
           <Icon name="link" />
           <code>
             {item.url.name}/{item.url.shortId}
           </code>
           {showWorkspace && <span className="zq-ag-ws">{item.workspace.name}</span>}
-        </span>
-        {showPerson && item.person.userId !== viewerId ? (
-          <span className="zq-ag-person">
-            <Avatar p={{ id: item.person.userId, name: item.person.name, image: item.person.image }} className="zq-mu-av zq-ag-av" />
-            <span className="zq-mu-pn zq-ag-pn">
-              <b>{item.person.name}</b> {item.person.username && <span>@{item.person.username}</span>}
+        </div>
+        <div className="zq-ag-row">
+          <span className="zq-ag-who">
+            <span className="zq-ag-logo">
+              <AgentMark host={item.host} size={16} />
             </span>
+            <AgentName host={item.host} stale={item.stale} />
           </span>
-        ) : (
-          <span className="zq-mu-pd" suppressHydrationWarning>
-            {item.lastCall ? `last call ${ago(item.lastCall)}` : `connected ${ago(item.since)}`}
+          <span className="zq-ag-use">
+            <Spark values={values} label={`Calls ${period}`} />
+            <span className="zq-ag-wide">
+              <b>{total}</b>
+              <PeriodPick value={period} onChange={onPeriod} />
+            </span>
+            <PeriodPick className="zq-ag-narrow" value={period} onChange={onPeriod} trigger={<b>{total}</b>} prefix="Calls " />
           </span>
-        )}
+        </div>
       </div>
     </div>
   );
@@ -169,7 +144,6 @@ export function AgentCard({
 export function AgentList({
   items,
   connectHref,
-  showPerson,
   showWorkspace = false,
   empty,
   viewerId,
@@ -177,11 +151,9 @@ export function AgentList({
   items: AgentCardItem[];
   viewerId: string;
   connectHref: string | null;
-  showPerson: boolean;
   showWorkspace?: boolean;
   empty: string;
 }) {
-  const [period, setPeriod] = useState<Period>("week");
   const [own, setOwn] = useState<Record<string, Period>>({});
   return (
     <div>
@@ -198,7 +170,7 @@ export function AgentList({
           )}
           <InfoBubble title="Agents" inline>
             Claude, ChatGPT, Cursor and the others, signed in to Zeqqat through an MCP URL. The same agent on two MCP URLs shows
-            twice, because each URL gives it different access. Admins see everyone&rsquo;s agents; everyone else sees their own.
+            twice, because each URL gives it different access.
           </InfoBubble>
         </span>
       </div>
@@ -212,12 +184,8 @@ export function AgentList({
             <AgentCard
               key={item.id}
               item={item}
-              period={own[item.id] ?? period}
-              onPeriod={(p) => {
-                if (items.length === 1) setPeriod(p);
-                setOwn((o) => ({ ...o, [item.id]: p }));
-              }}
-              showPerson={showPerson}
+              period={own[item.id] ?? "week"}
+              onPeriod={(p) => setOwn((o) => ({ ...o, [item.id]: p }))}
               showWorkspace={showWorkspace}
               viewerId={viewerId}
             />
@@ -228,11 +196,11 @@ export function AgentList({
   );
 }
 
-export function AgentHeadCard({ item, showPerson, viewerId }: { item: AgentCardItem; showPerson: boolean; viewerId: string }) {
+export function AgentHeadCard({ item, viewerId }: { item: AgentCardItem; viewerId: string }) {
   const [period, setPeriod] = useState<Period>("week");
   return (
     <div className="zq-mu-list is-one">
-      <AgentCard item={item} period={period} onPeriod={setPeriod} showPerson={showPerson} linked={false} viewerId={viewerId} />
+      <AgentCard item={item} period={period} onPeriod={setPeriod} linked={false} viewerId={viewerId} />
     </div>
   );
 }

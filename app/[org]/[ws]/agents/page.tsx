@@ -24,7 +24,6 @@ export default async function AgentsPage({ searchParams }: { searchParams: Promi
       <AgentList
         items={items.map((i) => toCardItem(i, ws.organizationSlug))}
         connectHref={`${base}/agents/connect`}
-        showPerson={admin}
         viewerId={user.id}
         empty={admin ? "No agents yet. Connect one with an MCP URL." : "You haven't connected an agent yet."}
       />

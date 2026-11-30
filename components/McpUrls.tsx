@@ -182,14 +182,31 @@ export function Spark({ values, label, w = 96, h = 24 }: { values: number[]; lab
 // "this week" with a dotted line on hover; a click opens the choices.
 export { PERIOD_LABEL, series as urlSeries };
 
-export function PeriodPick({ value, onChange, align = "right" }: { value: Period; onChange: (p: Period) => void; align?: "left" | "right" }) {
+// `trigger` replaces the button's text (the Agents card on a phone shows the
+// number there), and `prefix` goes before every choice ("Calls today").
+export function PeriodPick({
+  value,
+  onChange,
+  align = "right",
+  trigger,
+  prefix,
+  className,
+}: {
+  value: Period;
+  onChange: (p: Period) => void;
+  align?: "left" | "right";
+  trigger?: React.ReactNode;
+  prefix?: string;
+  className?: string;
+}) {
   const [open, setOpen] = useState(false);
   const ref = useOutside(open, () => setOpen(false));
   return (
-    <span ref={ref} className="zq-mu-per">
+    <span ref={ref} className={`zq-mu-per${className ? ` ${className}` : ""}`}>
       <button
         type="button"
         className="zq-mu-per-b"
+        aria-label={trigger ? `${prefix ?? ""}${PERIOD_LABEL[value]}` : undefined}
         aria-haspopup="menu"
         aria-expanded={open}
         onClick={(e) => {
@@ -198,7 +215,7 @@ export function PeriodPick({ value, onChange, align = "right" }: { value: Period
           setOpen((v) => !v);
         }}
       >
-        {PERIOD_LABEL[value]}
+        {trigger ?? PERIOD_LABEL[value]}
       </button>
       {open && (
         <span className={`zq-mu-per-m is-${align}`} role="menu" onClick={(e) => e.stopPropagation()}>
@@ -215,7 +232,7 @@ export function PeriodPick({ value, onChange, align = "right" }: { value: Period
                 setOpen(false);
               }}
             >
-              {PERIOD_LABEL[p][0].toUpperCase() + PERIOD_LABEL[p].slice(1)}
+              {prefix ? `${prefix}${PERIOD_LABEL[p]}` : PERIOD_LABEL[p][0].toUpperCase() + PERIOD_LABEL[p].slice(1)}
             </button>
           ))}
         </span>

@@ -606,13 +606,16 @@ An **agent** is one person's agent (Claude, Cursor, Gemini...) signed in
 through one MCP URL: the same Claude on two MCP URLs is two agents, since
 each URL gives it different access (`lib/agent-list.ts`, grouped from
 `oauth_grant` by MCP URL + person + client). Workspace admins see
-everyone's agents, everyone else only their own. `<ws>/agents` and
-`/<username>/agents` (every workspace the viewer can open in the account,
-each card naming its workspace when there are several) list them: count
-head with "Connect an agent", then a card per agent with two paired rows
-(agent and its calls line; the MCP URL and whose agent it is, or its last
-call when it's yours), shrinking only when the second row's sides would
-touch (@username first, then the name). An old Zeqqat tool list is a
+everyone's agents, everyone else only their own; the card is the same for
+both. `<ws>/agents` and `/<username>/agents` (every workspace the viewer can
+open in the account, each card naming its workspace when there are several)
+list them: count head with "Connect an agent", then a card per agent: the
+owner's avatar with three lines beside it (name and @username, with a "you"
+pill on your own; the MCP URL; the agent, with its calls graph and number on
+the right). Nothing sits right of the first two lines. Each card has its own
+period switch ("this week ▾"); on a narrow card (container query, 460px) the
+number itself opens it ("Calls today", "Calls this week", "Calls this
+month") and the words go. An old Zeqqat tool list is a
 faint amber line under the agent's name. `<ws>/agents/<id>` is the same
 card, then Calls (its requests) and Manage (connected, MCP URL, what it is
 known as, Disconnect: revokes its grants and tokens on that URL).

@@ -7788,37 +7788,71 @@ button.zq-demo-open {
 }
 
 /* ===== Agents (components/Agents.tsx) =====
-   The list: a card per agent (one person's agent on one MCP URL), two rows
-   that pair up: the agent and its calls line, then the MCP URL it came
-   through and whose it is (admins) or its last call (everyone else).
-   The connect page: one centered column, the MCP URL, then a grid of
-   agent tiles. */
+   A card: the owner's avatar, then three lines beside it: name and
+   @username, the MCP URL, and the agent with its calls on the right.
+   Nothing sits right of the first two. On a narrow card the number opens
+   the period switch and "this week" goes (container query). */
+.zq-ag-card {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr);
+  column-gap: 12px;
+  container-type: inline-size;
+}
+.zq-ag-av {
+  width: 36px;
+  height: 36px;
+  font-size: 13px;
+  box-shadow: none;
+}
+.zq-ag-col {
+  min-width: 0;
+}
+.zq-ag-line {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 18px;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.zq-ag-nm b {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--fg);
+  flex: 0 0 auto;
+}
+.zq-ag-un {
+  font-size: 12px;
+  color: var(--faint);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
 .zq-ag-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
   min-width: 0;
-}
-.zq-ag-row + .zq-ag-row {
-  margin-top: 10px;
+  margin-top: 8px;
 }
 .zq-ag-who {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   min-width: 0;
 }
 .zq-ag-logo {
   display: grid;
   place-items: center;
-  width: 20px;
-  height: 20px;
+  width: 16px;
+  height: 16px;
   flex: 0 0 auto;
 }
 .zq-ag-name {
-  font-size: 15px;
-  font-weight: 600;
+  font-size: 13px;
+  font-weight: 500;
   color: var(--fg);
   white-space: nowrap;
   overflow: hidden;
@@ -7826,8 +7860,8 @@ button.zq-demo-open {
 }
 button.zq-ag-name {
   all: unset;
-  font-size: 15px;
-  font-weight: 600;
+  font-size: 13px;
+  font-weight: 500;
   color: var(--fg);
   cursor: pointer;
 }
@@ -7858,17 +7892,54 @@ button.zq-ag-name {
   color: var(--fg);
   white-space: normal;
 }
-.zq-ag-via {
+.zq-ag-use {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex: 0 0 auto;
+  font-size: 12px;
+  white-space: nowrap;
+}
+.zq-ag-wide {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  min-width: 0;
+}
+.zq-ag-wide b,
+.zq-ag-narrow b {
+  font-weight: 600;
+  color: var(--fg);
+}
+.zq-ag-narrow {
+  display: none;
+}
+.zq-ag-narrow .zq-mu-per-b {
+  border-bottom: 1px dashed var(--line2);
+  min-width: 3ch;
+  text-align: right;
+}
+.zq-ag-narrow .zq-mu-per-b::after {
+  display: none;
+}
+.zq-ag-narrow .zq-mu-per-m {
+  min-width: 190px;
+  white-space: nowrap;
+}
+@container (max-width: 460px) {
+  .zq-ag-wide {
+    display: none;
+  }
+  .zq-ag-narrow {
+    display: inline-flex;
+  }
+}
+.zq-ag-via {
   font-size: 12.5px;
   color: var(--dim);
 }
 .zq-ag-via svg {
-  width: 15px;
-  height: 15px;
+  width: 14px;
+  height: 14px;
   flex: 0 0 auto;
   fill: none;
   stroke: currentColor;
@@ -7879,29 +7950,16 @@ button.zq-ag-name {
 .zq-ag-via code {
   font-size: 12.5px;
   color: var(--fg);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  flex: 0 0 auto;
 }
 .zq-ag-ws {
   font-size: 12px;
   color: var(--faint);
-  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .zq-ag-ws::before {
   content: "· ";
-}
-.zq-ag-person {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  min-width: 0;
-}
-.zq-ag-person .zq-ag-av {
-  width: 22px;
-  height: 22px;
-  font-size: 10px;
-  box-shadow: none;
 }
 .zq-mu-card.is-static {
   cursor: default;
@@ -8101,9 +8159,3 @@ button.zq-ag-name {
 .zq-act-filters .zq-ip-fchosen { overflow-x: auto; scrollbar-width: none; }
 .zq-act-filters .zq-ip-fchosen::-webkit-scrollbar { display: none; }
 .zq-act-filters .zq-ip-fpill svg:first-child { width: auto; height: auto; }
-.zq-ag-via { flex: 0 0 auto; }
-.zq-ag-via code { overflow: visible; }
-.zq-ag-row2 { overflow: hidden; }
-.zq-ag-pn { min-width: 0; }
-.zq-ag-row2.is-short .zq-ag-pn span { display: none; }
-.zq-ag-row2.is-icon .zq-ag-pn { display: none; }
