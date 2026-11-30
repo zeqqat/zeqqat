@@ -1,5 +1,13 @@
 [
   {
+    "version": "0.9.10",
+    "date": "2026-11-30",
+    "at": "2026-11-30T17:30:19Z",
+    "changes": [
+      "Logos page: two columns, so the four styles sit in an even grid"
+    ]
+  },
+  {
     "version": "0.9.9",
     "date": "2026-11-30",
     "at": "2026-11-30T17:23:31Z",
