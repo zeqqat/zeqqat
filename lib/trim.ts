@@ -47,6 +47,34 @@ function newestFirst(list: unknown[]): unknown[] {
   return [...list].sort((a, b) => time(b) - time(a));
 }
 
+// project.all minus what an agent rarely needs: empty service lists, ids
+// of the organization, tags. Each service keeps what finding it takes.
+const SERVICE_KEYS: Record<string, string> = {
+  applications: "applicationId", compose: "composeId", postgres: "postgresId", mysql: "mysqlId",
+  mariadb: "mariadbId", mongo: "mongoId", redis: "redisId", libsql: "libsqlId",
+};
+function slimProject(p: unknown): unknown {
+  if (!isObj(p)) return p;
+  const envs = Array.isArray(p.environments) ? p.environments : [];
+  return {
+    projectId: p.projectId,
+    name: p.name,
+    ...(p.description ? { description: p.description } : {}),
+    environments: envs.map((e) => {
+      if (!isObj(e)) return e;
+      const services: Json[] = [];
+      for (const [list, idKey] of Object.entries(SERVICE_KEYS)) {
+        for (const svc of Array.isArray(e[list]) ? e[list] : []) {
+          if (!isObj(svc)) continue;
+          const status = svc.applicationStatus ?? svc.composeStatus;
+          services.push({ type: list === "applications" ? "application" : list, name: svc.name, id: svc[idKey], ...(status ? { status } : {}) });
+        }
+      }
+      return { name: e.name, environmentId: e.environmentId, services };
+    }),
+  };
+}
+
 const DATABASES = new Set(["postgres", "mysql", "mariadb", "mongo", "redis", "libsql"]);
 
 // Returns the (possibly) smaller data and one note per trim.
@@ -80,6 +108,11 @@ export function trimResult(integration: string, toolName: string, data: unknown)
       return { ...b, deployments: newestFirst(b.deployments).slice(0, KEEP_NEWEST) };
     });
     return cut ? { data: { ...data, backups }, notes } : { data, notes };
+  }
+
+  if (toolName === "project.all" && Array.isArray(data)) {
+    notes.push(`Each project shows its environments and their services (type, name, id, status) only. For a project's full details: project.one with projectId.`);
+    return { data: data.map(slimProject), notes };
   }
 
   if (toolName === "compose.templates" && Array.isArray(data)) {

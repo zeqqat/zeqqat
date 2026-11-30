@@ -1,5 +1,13 @@
 [
   {
+    "version": "0.9.8",
+    "date": "2026-11-30",
+    "at": "2026-11-30T14:40:15Z",
+    "changes": [
+      "project.all comes back smaller: each project lists its services by type, name, id and status, and empty lists are gone, so most accounts get the whole list"
+    ]
+  },
+  {
     "version": "0.9.7",
     "date": "2026-11-30",
     "at": "2026-11-30T14:32:51Z",

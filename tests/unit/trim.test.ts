@@ -31,6 +31,16 @@ describe("trimResult", () => {
     expect((r.data as { backups: { deployments: unknown[] }[] }).backups[0].deployments).toHaveLength(3);
     expect(r.notes[0]).toContain('type "backup" and id "b1"');
   });
+  it("slims project.all to services by name and id", () => {
+    const r = trimResult("@zeqqat/dokploy", "project.all", [
+      { projectId: "p1", name: "analytics", description: "", organizationId: "o", env: "", projectTags: [],
+        environments: [{ name: "production", environmentId: "e1", isDefault: true, applications: [], mariadb: [],
+          postgres: [{ postgresId: "pg1", name: "db" }], compose: [{ composeId: "c1", name: "umami", composeStatus: "done" }] }] },
+    ]);
+    expect(r.data).toEqual([{ projectId: "p1", name: "analytics", environments: [{ name: "production", environmentId: "e1",
+      services: [{ type: "compose", name: "umami", id: "c1", status: "done" }, { type: "postgres", name: "db", id: "pg1" }] }] }]);
+    expect(r.notes[0]).toContain("project.one");
+  });
   it("slims compose templates", () => {
     const r = trimResult("@zeqqat/dokploy", "compose.templates", [{ id: "t", name: "T", tags: ["x"], logo: "big", links: {} }]);
     expect(r.data).toEqual([{ id: "t", name: "T", tags: ["x"] }]);
