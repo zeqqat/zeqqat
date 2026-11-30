@@ -2,7 +2,8 @@ import { runToolName } from "./tool-names";
 import { and, eq } from "drizzle-orm";
 import { db } from "../db";
 import { callLog, instance, integrationApiSpecSnapshot } from "../db/schema";
-import { endpointNames, findEndpoint } from "./catalog";
+import { endpointNames, findEndpoint, integrationRef } from "./catalog";
+import { cutText, trimResult } from "./trim";
 import { capJson } from "./call-log";
 import type { McpContext } from "./mcp-auth";
 import { reachableInstances } from "./mcp-context";
@@ -449,10 +450,14 @@ export async function runEndpoint(
       return toolError(`${handleNote}${inst.alias} returned HTTP ${res.status}: ${errBody.slice(0, 500)}`);
     }
 
+    // The log above keeps the full response; the agent gets the trimmed one,
+    // and any text past the limit is cut with a note naming how to get the rest.
     if (scrubbedParsed !== undefined) {
-      return toolOk(scrubbedParsed, handleNote + JSON.stringify(scrubbedParsed).slice(0, 8000));
+      const trimmed = trimResult(integrationRef(endpoint.orgSlug, endpoint.integrationSlug), endpoint.name, scrubbedParsed);
+      const head = handleNote + trimmed.notes.map((n) => `${n}\n`).join("");
+      return toolOk(trimmed.data, cutText(head, JSON.stringify(trimmed.data), endpoint.name));
     }
-    return toolOk(scrubbedText.slice(0, 8000), handleNote + scrubbedText.slice(0, 8000));
+    return toolOk(scrubbedText.slice(0, 8000), cutText(handleNote, scrubbedText, endpoint.name));
   } catch (err) {
     const durationMs = Date.now() - start;
     const message = scrubSecrets(err instanceof Error ? err.message : String(err));

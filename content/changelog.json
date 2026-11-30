@@ -1,5 +1,14 @@
 [
   {
+    "version": "0.9.4",
+    "date": "2026-11-30",
+    "at": "2026-11-30T13:16:56Z",
+    "changes": [
+      "Big Dokploy reads come back smaller: application.one and compose.one keep the 3 newest deployments, database reads keep the 3 newest backup runs, compose.templates keeps id, name and tags. Each trim says which tool gets the rest",
+      "When a result is too long, it now ends with a note saying where it was cut and how to get the rest (for project.all: project.search with limit and offset)"
+    ]
+  },
+  {
     "version": "0.9.3",
     "date": "2026-11-30",
     "at": "2026-11-30T07:20:58Z",
