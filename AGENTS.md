@@ -564,6 +564,17 @@ Connected tab marks that agent with a faint amber line and a one-line tip.
 Tracked per MCP URL + person + agent; it clears once the agent fetches the
 new list. The list's fingerprint leaves tool `icons` out, so a new icon
 never nags anyone. Calls still run: only the person can reconnect.
+`tools_seen` also keeps the Zeqqat version and a hash per tool part
+(description, inputs, outputs, title and hints) for the list the agent has
+and the one it would get, so the notice says the versions and what changed
+(new, removed, which part of which tool) and links the agent's Tools tab.
+When only descriptions or titles changed, the agent is told reconnecting
+can wait and the person sees no banner or amber line (the Tools tab still
+shows it). The banner reads "Your agent has an old Zeqqat tool list
+(v0.9.5). Reconnect Zeqqat to get the new tools (v0.9.6).", with "the new
+tools" a link to `<ws>/agents/<id>?tab=tools` (old version left out when a
+policy change altered the list within one version). Only connected agents
+count (below).
 Other results and `instructions` leave categories, `currentUser` and
 `dashboard` out to stay small. Field descriptions live in the context's
 JSON Schema (`CONTEXT_SCHEMA` in `lib/mcp-server.ts`), but clients don't
@@ -628,8 +639,26 @@ period switch ("this week ▾"); on a narrow card (container query, 460px) the
 number itself opens it ("Calls today", "Calls this week", "Calls this
 month") and the words go. An old Zeqqat tool list is a
 faint amber line under the agent's name. `<ws>/agents/<id>` is the same
-card, then Calls (its requests) and Manage (connected, MCP URL, what it is
-known as, Disconnect: revokes its grants and tokens on that URL).
+card, then Calls (its requests), Tools (its tool list against the newest:
+versions, new, removed and changed tools), History (`agent_event`:
+connected, reconnected, got a new tool list, disconnected by whom) and
+Manage (connected, MCP URL, last seen, sign-in, app, what it is known as,
+Disconnect: revokes its grants and tokens on that URL).
+**Connected means it can still get in** (`liveGrant` in
+`lib/agent-live.ts`): a grant not disconnected in Zeqqat that holds an
+unexpired refresh token (30 days, renewed on each refresh). Agents never
+say goodbye (removing Zeqqat in ChatGPT only drops its tokens), so an
+unused sign-in running out is the only sure sign; the agents list, the
+connect page ticks, the MCP URL and instance counts, the overview count and
+the banner all use it (setup gating does not: an unused agent never locks
+the app again). **Last seen** (`oauth_grant.last_seen_at`, any request or
+token refresh, written at most every 5 minutes) is an estimate. The app
+name, its version and the MCP version come from `initialize`
+(`clientInfo`, `protocolVersion`): the agent's own claim. Agents that
+register again on reconnect (DCR, ChatGPT) get a new `oauth_client`, so
+cards group by MCP URL + person + agent host, not client: a reconnect is
+one card (History says reconnected), and its tool list is judged by the
+registration it used last. `pnpm exec tsx tests/e2e/agent-state-flow.ts`.
 `.../agents/connect` is centered: the MCP URL (a dropdown when the person
 may use more than one; admins all, members the ones they were given,
 public ones for all) and a tile per agent (`AGENTS` in `lib/agents.ts`,

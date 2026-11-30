@@ -1,10 +1,11 @@
 import { and, eq, gte, inArray, isNull, max, sql } from "drizzle-orm";
 import { db } from "../db";
 import { callLog, connection, connectionMember, oauthClient, oauthGrant, oauthToken, organization, user, workspace } from "../db/schema";
+import { liveGrant, recordAgentEvent } from "./agent-live";
 import { connectionUrl } from "./connections";
 import { appCallsOnly } from "./overview";
 import { agentHost } from "./permissions";
-import { staleAgents } from "./tools-changed";
+import { onlyWording, staleAgents } from "./tools-changed";
 import type { UserWorkspace } from "./workspace";
 
 // The Agents pages (<ws>/agents, /<username>/agents and one agent's page).
@@ -26,8 +27,14 @@ export type AgentItem = {
   lastCall: string | null; // ISO
   stale: boolean;
   usage: AgentUsage;
+  // Any sign of life (a request or a token refresh): an estimate, since
+  // agents only call when someone uses them.
+  lastSeen: string | null; // ISO
+  // What the agent said about itself when it last connected (initialize).
+  app: { name: string | null; version: string | null; protocol: string | null };
   // Internal, for queries; not shown.
-  oauthClientId: string;
+  oauthClientId: string; // the registration it used last
+  oauthClientIds: string[]; // every registration of this agent here
   grantIds: string[];
 };
 
@@ -60,6 +67,10 @@ export async function listAgents(viewerId: string, workspaces: Pick<UserWorkspac
       wsId: workspace.id,
       wsName: workspace.name,
       wsSlug: workspace.slug,
+      lastSeenAt: oauthGrant.lastSeenAt,
+      clientApp: oauthGrant.clientApp,
+      clientAppVersion: oauthGrant.clientAppVersion,
+      protocolVersion: oauthGrant.protocolVersion,
     })
     .from(oauthGrant)
     .innerJoin(user, eq(user.id, oauthGrant.userId))
@@ -67,7 +78,7 @@ export async function listAgents(viewerId: string, workspaces: Pick<UserWorkspac
     .innerJoin(connection, eq(connection.id, oauthGrant.connectionId))
     .innerJoin(organization, eq(organization.id, connection.organizationId))
     .innerJoin(workspace, eq(workspace.id, oauthGrant.workspaceId))
-    .where(and(scope, isNull(oauthGrant.revokedAt), isNull(connection.deletedAt)))
+    .where(and(scope, liveGrant, isNull(connection.deletedAt)))
     .orderBy(oauthGrant.createdAt);
   if (rows.length === 0) return [];
 
@@ -77,19 +88,31 @@ export async function listAgents(viewerId: string, workspaces: Pick<UserWorkspac
     .from(organization)
     .where(and(eq(organization.kind, "personal"), inArray(organization.ownerUserId, userIds)));
 
+  // One agent per MCP URL + person + agent host: an agent that registered
+  // again when it reconnected (ChatGPT) counts once, shown by its newest
+  // registration.
   const byKey = new Map<string, AgentItem>();
+  const keyFor = new Map<string, string>(); // conn:user:oauthClient -> card key
   for (const r of rows) {
-    const key = `${r.connId}:${r.userId}:${r.oauthClientId}`;
+    const host = agentHost(r.clientId, r.clientName);
+    const key = `${r.connId}:${r.userId}:${host}`;
+    keyFor.set(`${r.connId}:${r.userId}:${r.oauthClientId}`, key);
+    const seen = r.lastSeenAt?.toISOString() ?? null;
     const had = byKey.get(key);
     if (had) {
       had.id = r.grantId; // newest grant wins the page id
       had.grantIds.push(r.grantId);
+      if (!had.oauthClientIds.includes(r.oauthClientId)) had.oauthClientIds.push(r.oauthClientId);
+      had.oauthClientId = r.oauthClientId;
+      had.clientId = r.clientId;
+      if (seen && (!had.lastSeen || seen > had.lastSeen)) had.lastSeen = seen;
+      if (r.clientApp || r.protocolVersion) had.app = { name: r.clientApp, version: r.clientAppVersion, protocol: r.protocolVersion };
       continue;
     }
     const url = connectionUrl(r.orgSlug, r.connName, r.shortId);
     byKey.set(key, {
       id: r.grantId,
-      host: agentHost(r.clientId, r.clientName),
+      host,
       clientId: r.clientId,
       person: { userId: r.userId, name: r.name, username: handles.find((h) => h.userId === r.userId)?.slug ?? null, image: r.image },
       url: { id: r.connId, name: r.connName, shortId: r.shortId, url, prefix: url.slice(0, url.length - `${r.connName}/${r.shortId}`.length) },
@@ -98,7 +121,10 @@ export async function listAgents(viewerId: string, workspaces: Pick<UserWorkspac
       lastCall: null,
       stale: false,
       usage: { days: Array(30).fill(0), hours: Array(24).fill(0) },
+      lastSeen: seen,
+      app: { name: r.clientApp, version: r.clientAppVersion, protocol: r.protocolVersion },
       oauthClientId: r.oauthClientId,
+      oauthClientIds: [r.oauthClientId],
       grantIds: [r.grantId],
     });
   }
@@ -126,22 +152,24 @@ export async function listAgents(viewerId: string, workspaces: Pick<UserWorkspac
     staleAgents({}),
   ]);
   for (const r of dayRows) {
-    const u = byKey.get(r.k)?.usage;
+    const u = byKey.get(keyFor.get(r.k) ?? "")?.usage;
     const i = 29 - Math.round((today.getTime() - new Date(`${r.day}T00:00:00Z`).getTime()) / 86_400_000);
-    if (u && i >= 0 && i < 30) u.days[i] = r.n;
+    if (u && i >= 0 && i < 30) u.days[i] += r.n;
   }
   for (const r of hourRows) {
-    const u = byKey.get(r.k)?.usage;
-    if (u && r.hour >= 0 && r.hour < 24) u.hours[r.hour] = r.n;
+    const u = byKey.get(keyFor.get(r.k) ?? "")?.usage;
+    if (u && r.hour >= 0 && r.hour < 24) u.hours[r.hour] += r.n;
   }
   for (const r of lastRows) {
-    const it = byKey.get(r.k);
-    if (it && r.at) it.lastCall = r.at.toISOString();
+    const it = byKey.get(keyFor.get(r.k) ?? "");
+    if (it && r.at && (!it.lastCall || r.at.toISOString() > it.lastCall)) it.lastCall = r.at.toISOString();
   }
   for (const s of stale) {
-    const it = byKey.get(`${s.connectionId}:${s.userId}:${s.clientId}`);
-    if (it) it.stale = true;
+    // Only descriptions changed: nothing to fix, so not flagged.
+    const it = byKey.get(`${s.connectionId}:${s.userId}:${s.host}`);
+    if (it && !onlyWording(s.diff)) it.stale = true;
   }
+  for (const it of items) if (it.lastCall && (!it.lastSeen || it.lastCall > it.lastSeen)) it.lastSeen = it.lastCall;
 
   const week = (i: AgentItem) => i.usage.days.slice(23).reduce((a, b) => a + b, 0);
   return items.sort((a, b) => week(b) - week(a) || (b.lastCall ?? b.since).localeCompare(a.lastCall ?? a.since));
@@ -157,8 +185,9 @@ export async function getAgent(viewerId: string, ws: Pick<UserWorkspace, "worksp
 // Signs the agent out of this MCP URL: every grant of this person's agent
 // on it, and their tokens. Its next call is refused (lib/mcp-auth.ts checks
 // revokedAt).
-export async function disconnectAgent(item: AgentItem) {
+export async function disconnectAgent(item: AgentItem, byUserId: string) {
   const now = new Date();
+  for (const g of item.grantIds) await recordAgentEvent(g, "disconnected", { byUserId }).catch(() => {});
   await db.update(oauthGrant).set({ revokedAt: now }).where(and(inArray(oauthGrant.id, item.grantIds), isNull(oauthGrant.revokedAt)));
   await db.update(oauthToken).set({ revokedAt: now }).where(and(inArray(oauthToken.grantId, item.grantIds), isNull(oauthToken.revokedAt)));
 }
@@ -209,7 +238,7 @@ export async function myConnected(viewerId: string, connectionIds: string[]): Pr
     .select({ connId: oauthGrant.connectionId, clientId: oauthClient.clientId, clientName: oauthClient.clientName })
     .from(oauthGrant)
     .innerJoin(oauthClient, eq(oauthClient.id, oauthGrant.oauthClientId))
-    .where(and(eq(oauthGrant.userId, viewerId), inArray(oauthGrant.connectionId, connectionIds), isNull(oauthGrant.revokedAt)));
+    .where(and(eq(oauthGrant.userId, viewerId), inArray(oauthGrant.connectionId, connectionIds), liveGrant));
   const out: Record<string, string[]> = {};
   for (const r of rows) if (r.connId) (out[r.connId] ??= []).push(agentHost(r.clientId, r.clientName));
   return out;

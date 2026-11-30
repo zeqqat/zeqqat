@@ -204,6 +204,13 @@
       "when": 1795429113942,
       "tag": "0028_bitter_darkstar",
       "breakpoints": true
+    },
+    {
+      "idx": 29,
+      "version": "7",
+      "when": 1796048144231,
+      "tag": "0029_thick_lady_vermin",
+      "breakpoints": true
     }
   ]
 }

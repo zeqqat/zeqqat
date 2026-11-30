@@ -1,8 +1,10 @@
 import { createHash } from "node:crypto";
 import { and, eq, inArray, isNull, sql } from "drizzle-orm";
 import { db } from "../db";
-import { connection, oauthClient, organization, toolsSeen, workspace } from "../db/schema";
+import { connection, oauthClient, oauthGrant, organization, toolsSeen, workspace } from "../db/schema";
+import { liveGrant } from "./agent-live";
 import { agentBrand } from "./mcp-urls";
+import { agentHost } from "./permissions";
 
 // Telling agents when the tool list changes. Agents keep the list they
 // fetched (Claude keeps it until you reconnect), so after an update that
@@ -14,33 +16,81 @@ import { agentBrand } from "./mcp-urls";
 // `notifications/tools/list_changed`, then the result as usual (MCP
 // Streamable HTTP lets a server send notifications before the response).
 // Each change is announced once per MCP URL + person + agent.
+//
+// Next to the hash, Zeqqat keeps the version and a hash per part of each
+// tool, for the list the agent fetched and the one it would get now, so the
+// dashboard (the agent's Tools tab) and the agent itself can be told what
+// changed, and whether it matters (only descriptions vs tools gone).
+
+type Tool = Record<string, unknown>;
+export type ToolParts = Record<string, Record<string, string>>;
 
 // Icons are left out: a new or reordered icon is not a new tool list, and
 // agents shouldn't be told to reconnect for it.
+function bare(t: unknown) {
+  if (!t || typeof t !== "object") return t;
+  const { icons: _icons, ...rest } = t as Tool;
+  return rest;
+}
+const h = (v: unknown) => createHash("sha256").update(JSON.stringify(v ?? null)).digest("base64url").slice(0, 12);
+
 export function toolsFingerprint(tools: unknown[]): string {
-  const bare = tools.map((t) => {
-    if (!t || typeof t !== "object") return t;
-    const { icons: _icons, ...rest } = t as Record<string, unknown>;
-    return rest;
-  });
-  return createHash("sha256").update(JSON.stringify(bare)).digest("base64url").slice(0, 22);
+  return createHash("sha256").update(JSON.stringify(tools.map(bare))).digest("base64url").slice(0, 22);
 }
 
-// Remember the list this agent just fetched.
-export async function rememberToolsSeen(key: string, fingerprint: string): Promise<void> {
+// One hash per part a person or agent would care about.
+export function toolParts(tools: unknown[]): ToolParts {
+  const out: ToolParts = {};
+  for (const t of tools.map(bare) as Tool[]) {
+    if (!t || typeof t.name !== "string") continue;
+    out[t.name] = {
+      description: h(t.description),
+      inputs: h(t.inputSchema),
+      outputs: h(t.outputSchema),
+      title: h([t.title, t.annotations]),
+    };
+  }
+  return out;
+}
+
+export type ToolsDiff = { added: string[]; removed: string[]; changed: { name: string; parts: string[] }[] };
+
+export function diffTools(seen: ToolParts | null | undefined, current: ToolParts | null | undefined): ToolsDiff | null {
+  if (!seen || !current) return null;
+  const added = Object.keys(current).filter((n) => !(n in seen));
+  const removed = Object.keys(seen).filter((n) => !(n in current));
+  const changed = Object.keys(current)
+    .filter((n) => n in seen)
+    .map((n) => ({ name: n, parts: Object.keys(current[n]).filter((p) => current[n][p] !== seen[n][p]) }))
+    .filter((c) => c.parts.length > 0);
+  return { added, removed, changed };
+}
+
+// Nothing the agent relies on is gone or works differently: only words
+// (descriptions, titles) changed. Reconnecting can wait.
+export function onlyWording(d: ToolsDiff | null): boolean {
+  return !!d && d.added.length === 0 && d.removed.length === 0 && d.changed.length > 0 && d.changed.every((c) => c.parts.every((p) => p === "description" || p === "title"));
+}
+
+// Remember the list this agent just fetched. Returns whether it differs
+// from the one it had before (for the agent's history).
+export async function rememberToolsSeen(key: string, fingerprint: string, parts: ToolParts, version: string): Promise<boolean> {
+  const [row] = await db.select({ fingerprint: toolsSeen.fingerprint }).from(toolsSeen).where(eq(toolsSeen.key, key));
+  const set = { fingerprint, notified: null, current: fingerprint, seenVersion: version, seenTools: parts, currentVersion: version, currentTools: parts };
   await db
     .insert(toolsSeen)
-    .values({ key, fingerprint, notified: null, current: fingerprint })
-    .onConflictDoUpdate({ target: toolsSeen.key, set: { fingerprint, notified: null, current: fingerprint, updatedAt: sql`now()` } });
+    .values({ key, ...set })
+    .onConflictDoUpdate({ target: toolsSeen.key, set: { ...set, updatedAt: sql`now()` } });
+  return !row || row.fingerprint !== fingerprint;
 }
 
 // On every call: the list Zeqqat would give this agent now, so the
-// dashboard can tell an agent that kept an old list (lib/tools-changed.ts).
-export async function noteCurrentTools(key: string, current: string): Promise<void> {
+// dashboard can tell an agent that kept an old list.
+export async function noteCurrentTools(key: string, current: string, parts: ToolParts, version: string): Promise<void> {
   await db
     .insert(toolsSeen)
-    .values({ key, fingerprint: "", current })
-    .onConflictDoUpdate({ target: toolsSeen.key, set: { current, updatedAt: sql`now()` } });
+    .values({ key, fingerprint: "", current, currentVersion: version, currentTools: parts })
+    .onConflictDoUpdate({ target: toolsSeen.key, set: { current, currentVersion: version, currentTools: parts, updatedAt: sql`now()` } });
 }
 
 // The key for a signed-in caller: MCP URL, person, agent (oauth_client id).
@@ -48,23 +98,93 @@ export function seenKeyFor(connectionId: string, userId: string, oauthClientId: 
   return `${connectionId}:${userId}:${oauthClientId ?? ""}`;
 }
 
-// Agents still working from an old tool list, as "userId:oauthClientId",
-// for one MCP URL or for one person. An agent Zeqqat has seen call since an
-// update but never fetch the list again counts too.
-export async function staleAgents(filter: { connectionId?: string; userId?: string }): Promise<{ connectionId: string; userId: string; clientId: string }[]> {
-  const rows = await db
-    .select({ key: toolsSeen.key, fingerprint: toolsSeen.fingerprint, current: toolsSeen.current })
-    .from(toolsSeen)
-    .where(sql`${toolsSeen.current} is not null and ${toolsSeen.current} <> ${toolsSeen.fingerprint}`);
-  const out: { connectionId: string; userId: string; clientId: string }[] = [];
-  for (const r of rows) {
-    const [connectionId, userId, clientId] = r.key.split(":");
-    if (!userId || !clientId) continue;
-    if (filter.connectionId && connectionId !== filter.connectionId) continue;
-    if (filter.userId && userId !== filter.userId) continue;
-    out.push({ connectionId, userId, clientId });
+// Agents still working from an old tool list. Only connected agents count
+// (lib/agent-live.ts): a disconnected or expired one can't fix it and
+// shouldn't be listed. One entry per MCP URL + person + agent (by host), so
+// an agent that registered again when it reconnected (ChatGPT) and left its
+// old registration behind counts once, by the registration it used last.
+export type StaleAgent = {
+  connectionId: string;
+  userId: string;
+  host: string;
+  clientIds: string[]; // every oauth_client of this agent here
+  grantId: string; // the one it used last
+  seenVersion: string | null;
+  currentVersion: string | null;
+  diff: ToolsDiff | null;
+};
+
+export async function staleAgents(filter: { connectionId?: string; userId?: string }): Promise<StaleAgent[]> {
+  const grants = await db
+    .select({
+      grantId: oauthGrant.id,
+      connectionId: oauthGrant.connectionId,
+      userId: oauthGrant.userId,
+      oauthClientId: oauthGrant.oauthClientId,
+      clientId: oauthClient.clientId,
+      clientName: oauthClient.clientName,
+      lastSeenAt: oauthGrant.lastSeenAt,
+      createdAt: oauthGrant.createdAt,
+    })
+    .from(oauthGrant)
+    .innerJoin(oauthClient, eq(oauthClient.id, oauthGrant.oauthClientId))
+    .where(
+      and(
+        liveGrant,
+        filter.connectionId ? eq(oauthGrant.connectionId, filter.connectionId) : undefined,
+        filter.userId ? eq(oauthGrant.userId, filter.userId) : undefined,
+      ),
+    );
+  if (grants.length === 0) return [];
+  const keys = grants.filter((g) => g.connectionId).map((g) => seenKeyFor(g.connectionId!, g.userId, g.oauthClientId));
+  const seen = await db.select().from(toolsSeen).where(inArray(toolsSeen.key, keys));
+
+  type G = (typeof grants)[number] & { host: string; row?: (typeof seen)[number] };
+  const groups = new Map<string, G[]>();
+  for (const g of grants) {
+    if (!g.connectionId) continue;
+    const host = agentHost(g.clientId, g.clientName);
+    const row = seen.find((s) => s.key === seenKeyFor(g.connectionId!, g.userId, g.oauthClientId));
+    const k = `${g.connectionId}:${g.userId}:${host}`;
+    groups.set(k, [...(groups.get(k) ?? []), { ...g, host, row }]);
+  }
+  const at = (g: G) => Math.max(g.lastSeenAt?.getTime() ?? 0, g.row?.updatedAt.getTime() ?? 0, g.createdAt.getTime());
+  const out: StaleAgent[] = [];
+  for (const list of groups.values()) {
+    const last = [...list].sort((a, b) => at(b) - at(a))[0];
+    const r = last.row;
+    if (!r || !r.current || r.current === r.fingerprint) continue;
+    out.push({
+      connectionId: last.connectionId!,
+      userId: last.userId,
+      host: last.host,
+      clientIds: [...new Set(list.map((g) => g.oauthClientId))],
+      grantId: last.grantId,
+      seenVersion: r.fingerprint ? r.seenVersion : null,
+      currentVersion: r.currentVersion,
+      diff: diffTools(r.seenTools, r.currentTools),
+    });
   }
   return out;
+}
+
+// The tool list an agent has against the one it would get now, for its
+// Tools tab. Null when Zeqqat hasn't seen it fetch or call yet.
+export async function toolListState(connectionId: string, userId: string, oauthClientIds: string[]) {
+  const rows = await db
+    .select()
+    .from(toolsSeen)
+    .where(inArray(toolsSeen.key, oauthClientIds.map((c) => seenKeyFor(connectionId, userId, c))));
+  const r = rows.sort((a, b) => b.updatedAt.getTime() - a.updatedAt.getTime())[0];
+  if (!r) return null;
+  const behind = !!r.current && r.current !== r.fingerprint;
+  return {
+    behind,
+    seenVersion: r.fingerprint ? r.seenVersion : null,
+    currentVersion: r.currentVersion ?? r.seenVersion,
+    diff: behind ? diffTools(r.seenTools, r.currentTools) : { added: [], removed: [], changed: [] },
+    current: Object.keys(r.currentTools ?? r.seenTools ?? {}),
+  };
 }
 
 // Whether to announce a change on this call. True once per new list the
@@ -96,18 +216,43 @@ export function acceptsEventStream(request: Request): boolean {
   return (request.headers.get("accept") ?? "").toLowerCase().includes("text/event-stream");
 }
 
-// Whether this agent is working from an old list right now: the list it
-// last fetched isn't the one it would get. An agent Zeqqat never saw fetch
-// a list (it fetched one before this existed) counts as behind.
-export async function isBehind(key: string, current: string): Promise<boolean> {
-  const [row] = await db.select({ fingerprint: toolsSeen.fingerprint }).from(toolsSeen).where(eq(toolsSeen.key, key));
-  return !row || row.fingerprint !== current;
+// What this agent is told on a call when its list is old: the versions,
+// what changed, whether it really needs to reconnect now, and the page that
+// shows the same changes to the user. Null when it is up to date.
+export async function behindNotice(key: string, current: { fingerprint: string; parts: ToolParts; version: string }, agent: string, changesUrl: string | null): Promise<string | null> {
+  const [row] = await db.select().from(toolsSeen).where(eq(toolsSeen.key, key));
+  if (row && row.fingerprint === current.fingerprint) return null;
+  const had = row?.fingerprint ? row.seenVersion : null;
+  const d = diffTools(row?.fingerprint ? row.seenTools : null, current.parts);
+  const versions = had ? `you have the list from Zeqqat v${had}, Zeqqat is now on v${current.version}` : `Zeqqat changed since ${agent} fetched it (now v${current.version})`;
+  const parts: string[] = [];
+  if (d) {
+    if (d.added.length) parts.push(`new tools: ${d.added.join(", ")}`);
+    if (d.removed.length) parts.push(`removed: ${d.removed.join(", ")}`);
+    if (d.changed.length) parts.push(`changed: ${d.changed.map((c) => `${c.name} (${c.parts.join(", ")})`).join("; ")}`);
+  }
+  const what = parts.length ? ` What changed: ${parts.join(". ")}.` : "";
+  const advice = onlyWording(d)
+    ? ` Only descriptions or titles changed, so every tool you have still works: reconnecting can wait, mention it to the user only if it comes up.`
+    : ` Tell the user to reconnect Zeqqat in ${agent} to get the new tools; until then some tools may be missing or work differently.`;
+  const link = changesUrl ? ` The user can see the changes at ${changesUrl}.` : "";
+  return `Your Zeqqat tool list is out of date: ${versions}.${what}${advice}${link}`;
 }
 
 // One person's agents on an old list, everywhere they're connected, for the
 // banner only they see (components/StaleToolsBanner.tsx). Reconnecting is
-// per MCP URL, so each entry names the agent and the MCP URL.
-export type StaleEntry = { agent: string; mcpUrl: string; account: string; workspace: string };
+// per MCP URL, so each entry names the agent and the MCP URL, and links to
+// that agent's Tools tab, which shows what changed.
+export type StaleEntry = {
+  agent: string;
+  mcpUrl: string;
+  account: string;
+  workspace: string;
+  changes: string; // the agent's Tools tab
+  from: string | null; // the version of the list it has
+  to: string | null; // the version it would get
+  wordingOnly: boolean;
+};
 
 export async function staleForUser(userId: string): Promise<StaleEntry[]> {
   const mine = await staleAgents({ userId });
@@ -118,17 +263,20 @@ export async function staleForUser(userId: string): Promise<StaleEntry[]> {
     .innerJoin(organization, eq(organization.id, connection.organizationId))
     .innerJoin(workspace, eq(workspace.id, connection.workspaceId))
     .where(and(inArray(connection.id, [...new Set(mine.map((m) => m.connectionId))]), isNull(connection.deletedAt)));
-  const clients = await db
-    .select({ id: oauthClient.id, clientId: oauthClient.clientId, name: oauthClient.clientName })
-    .from(oauthClient)
-    .where(inArray(oauthClient.id, [...new Set(mine.map((m) => m.clientId))]));
   const out: StaleEntry[] = [];
   for (const m of mine) {
     const c = conns.find((x) => x.id === m.connectionId);
-    const cl = clients.find((x) => x.id === m.clientId);
-    if (!c || !cl) continue;
-    const e = { agent: agentBrand(cl.clientId, cl.name).label, mcpUrl: `${c.name}/${c.shortId}`, account: c.account, workspace: c.workspace };
-    if (!out.some((o) => o.agent === e.agent && o.mcpUrl === e.mcpUrl && o.account === e.account)) out.push(e);
+    if (!c) continue;
+    out.push({
+      agent: agentBrand(m.host, m.host).label,
+      mcpUrl: `${c.name}/${c.shortId}`,
+      account: c.account,
+      workspace: c.workspace,
+      changes: `/${c.account}/${c.workspace}/agents/${m.grantId}?tab=tools`,
+      from: m.seenVersion,
+      to: m.currentVersion,
+      wordingOnly: onlyWording(m.diff),
+    });
   }
   return out;
 }

@@ -6172,6 +6172,16 @@ button.zq-demo-open {
   text-underline-offset: 3px;
   cursor: pointer;
 }
+/* "the new tools": reads as text, shows it's a link on hover. */
+.zq-stale-link {
+  color: inherit;
+  text-decoration: none;
+}
+.zq-stale-link:hover,
+.zq-stale-link:focus-visible {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
 .zq-stale-list {
   margin: 6px 0 0;
   padding: 0;

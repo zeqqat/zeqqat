@@ -1,4 +1,5 @@
 import { and, desc, eq, gte, notLike, sql } from "drizzle-orm";
+import { liveGrant } from "./agent-live";
 import { db } from "../db";
 import { apiEndpoint, callLog, instance, membership, oauthClient, organization, oauthGrant, user, workspaceMember } from "../db/schema";
 
@@ -34,7 +35,7 @@ export async function getOverviewStats(workspaceId: string) {
     db
       .select({ n: sql<number>`count(distinct ${oauthGrant.oauthClientId})` })
       .from(oauthGrant)
-      .where(and(eq(oauthGrant.workspaceId, workspaceId), sql`${oauthGrant.revokedAt} is null`)),
+      .where(and(eq(oauthGrant.workspaceId, workspaceId), liveGrant)),
     db.select({ n: sql<number>`count(*)` }).from(instance).where(inWorkspace(workspaceId)),
     db
       .select({

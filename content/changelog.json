@@ -1,5 +1,17 @@
 [
   {
+    "version": "0.9.6",
+    "date": "2026-11-30",
+    "at": "2026-11-30T14:22:38Z",
+    "changes": [
+      "Agents: an agent counts as connected only while its sign-in can still be renewed, so one removed inside ChatGPT or Claude drops off once its 30-day sign-in runs out",
+      "Agents: the old tool list banner leaves out disconnected agents, and a ChatGPT reconnect that registers again shows as one agent",
+      "Agents: the banner shows the version your agent has and the newest one, and \"the new tools\" opens the agent's new Tools tab listing what changed",
+      "Agents: agents are told which version they have, what changed, and when only descriptions changed that reconnecting can wait",
+      "Agents: each agent's page has History (connected, reconnected, new tool list, disconnected) and Manage shows last seen, sign-in, app and MCP version"
+    ]
+  },
+  {
     "version": "0.9.5",
     "date": "2026-11-30",
     "at": "2026-11-30T13:31:08Z",

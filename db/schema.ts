@@ -214,6 +214,28 @@ export const oauthGrant = pgTable("oauth_grant", {
   scope: text("scope").notNull(),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   revokedAt: timestamp("revoked_at", { withTimezone: true }),
+  // What the agent says about itself in `initialize` (clientInfo and the MCP
+  // version it asked for), and the last time it showed any sign of life (a
+  // request or a token refresh). Last seen is an estimate: agents only call
+  // when someone uses them (lib/agent-live.ts).
+  clientApp: text("client_app"),
+  clientAppVersion: text("client_app_version"),
+  protocolVersion: text("protocol_version"),
+  lastSeenAt: timestamp("last_seen_at", { withTimezone: true }),
+});
+
+// What happened to an agent (one grant): connected, reconnected, fetched a
+// new tool list, disconnected (and by whom). Expiry isn't stored: it is
+// read from the refresh token (lib/agent-live.ts).
+export const agentEvent = pgTable("agent_event", {
+  id: uuid("id").primaryKey(),
+  grantId: uuid("grant_id")
+    .notNull()
+    .references(() => oauthGrant.id, { onDelete: "cascade" }),
+  kind: text("kind").notNull(),
+  byUserId: uuid("by_user_id").references(() => user.id, { onDelete: "set null" }),
+  detail: jsonb("detail"),
+  at: timestamp("at", { withTimezone: true }).notNull().defaultNow(),
 });
 
 export const oauthToken = pgTable("oauth_token", {
@@ -926,5 +948,12 @@ export const toolsSeen = pgTable("tools_seen", {
   // from `fingerprint` the agent is working from an old list, and the
   // dashboard says so (MCP URL page, Connected; and to the person).
   current: text("current"),
+  // The Zeqqat version and tools behind `fingerprint` and `current`, so the
+  // dashboard and the agent can be told what changed (tool name to a hash
+  // per part: description, inputs, outputs, title and annotations).
+  seenVersion: text("seen_version"),
+  seenTools: jsonb("seen_tools").$type<Record<string, Record<string, string>>>(),
+  currentVersion: text("current_version"),
+  currentTools: jsonb("current_tools").$type<Record<string, Record<string, string>>>(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });

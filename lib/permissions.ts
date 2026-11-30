@@ -1,4 +1,5 @@
-import { and, eq, isNull } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
+import { liveGrant } from "./agent-live";
 import { db } from "../db";
 import { instance, instanceGrant, oauthClient, oauthGrant, user } from "../db/schema";
 
@@ -37,7 +38,7 @@ export async function listConnectedAgents(workspaceId: string): Promise<Connecte
     .from(oauthGrant)
     .innerJoin(oauthClient, eq(oauthClient.id, oauthGrant.oauthClientId))
     .leftJoin(user, eq(user.id, oauthGrant.userId))
-    .where(and(eq(oauthGrant.workspaceId, workspaceId), isNull(oauthGrant.revokedAt)))
+    .where(and(eq(oauthGrant.workspaceId, workspaceId), liveGrant))
     .orderBy(oauthGrant.createdAt);
 
   const byClient = new Map<string, ConnectedAgent>();

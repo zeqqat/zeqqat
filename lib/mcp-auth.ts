@@ -2,6 +2,7 @@ import { and, eq, isNull } from "drizzle-orm";
 import { db } from "../db";
 import { oauthGrant, oauthToken, organization, workspace } from "../db/schema";
 import type { CallerRole } from "./connections";
+import { touchGrant } from "./agent-live";
 import { sha256Hex } from "./oauth-crypto";
 import { mayUseConnection, workspaceRoleFor } from "./workspace";
 
@@ -23,6 +24,8 @@ export type McpContext = {
   workspaceName: string;
   oauthClientId: string | null;
   userId: string | null;
+  // The OAuth grant behind the token (null on public MCP URLs).
+  grantId?: string | null;
   // The connection URL the call came in on (/<org>/mcp/<name>/<id>). Every
   // call has one: the bare /mcp endpoint is retired.
   connectionId: string;
@@ -79,6 +82,7 @@ export async function resolveBearerToken(
   if (!callerRole) return null;
   // Taken off the MCP URL's people list: the token stops working too.
   if (!(await mayUseConnection(grant.userId, wanted, grant.workspaceId))) return null;
+  await touchGrant(grant.id).catch(() => {});
 
   return {
     organizationId: grant.organizationId,
@@ -88,6 +92,7 @@ export async function resolveBearerToken(
     workspaceName: ws.name,
     oauthClientId: grant.oauthClientId,
     userId: grant.userId,
+    grantId: grant.id,
     connectionId: wanted,
     callerRole,
   };

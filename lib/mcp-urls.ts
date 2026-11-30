@@ -1,5 +1,6 @@
 import { and, eq, gte, inArray, isNull, sql } from "drizzle-orm";
-import { staleAgents } from "./tools-changed";
+import { liveGrant } from "./agent-live";
+import { onlyWording, staleAgents } from "./tools-changed";
 import { db } from "../db";
 import { apiEndpoint, callLog, connectionGrant, instance, oauthClient, oauthGrant, organization, policy, user } from "../db/schema";
 import { appCallsOnly } from "./overview";
@@ -89,7 +90,7 @@ export async function urlCounts(connectionIds: string[]) {
     db
       .select({ id: oauthGrant.connectionId, n: sql<number>`count(distinct ${oauthGrant.userId})::int` })
       .from(oauthGrant)
-      .where(and(inArray(oauthGrant.connectionId, connectionIds), isNull(oauthGrant.revokedAt)))
+      .where(and(inArray(oauthGrant.connectionId, connectionIds), liveGrant))
       .groupBy(oauthGrant.connectionId),
     db
       .select({ id: connectionGrant.connectionId, n: sql<number>`count(*)::int` })
@@ -143,7 +144,7 @@ export async function connectedPeople(connectionId: string): Promise<ConnectedPe
     .from(oauthGrant)
     .innerJoin(user, eq(user.id, oauthGrant.userId))
     .innerJoin(oauthClient, eq(oauthClient.id, oauthGrant.oauthClientId))
-    .where(and(eq(oauthGrant.connectionId, connectionId), isNull(oauthGrant.revokedAt)));
+    .where(and(eq(oauthGrant.connectionId, connectionId), liveGrant));
   if (grants.length === 0) return [];
   const ids = [...new Set(grants.map((g) => g.userId))];
   const [handles, calls] = await Promise.all([
@@ -157,7 +158,7 @@ export async function connectedPeople(connectionId: string): Promise<ConnectedPe
       .where(and(eq(callLog.connectionId, connectionId), inArray(callLog.userId, ids), appCallsOnly))
       .groupBy(callLog.userId),
   ]);
-  const stale = new Set((await staleAgents({ connectionId })).map((s) => `${s.userId}:${s.clientId}`));
+  const stale = new Set((await staleAgents({ connectionId })).filter((s) => !onlyWording(s.diff)).flatMap((s) => s.clientIds.map((c) => `${s.userId}:${c}`)));
   const people = new Map<string, ConnectedPerson>();
   for (const g of grants) {
     const p = people.get(g.userId) ?? {

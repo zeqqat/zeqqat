@@ -1,4 +1,5 @@
 import { and, eq, gte, inArray, isNull, sql } from "drizzle-orm";
+import { liveGrant } from "./agent-live";
 import { db } from "../db";
 import { callLog, connection, connectionGrant, instance, oauthGrant } from "../db/schema";
 import { decryptCredential } from "./crypto";
@@ -77,7 +78,7 @@ export async function instanceCounts(instanceIds: string[]) {
       .from(connectionGrant)
       .innerJoin(connection, eq(connection.id, connectionGrant.connectionId))
       .innerJoin(oauthGrant, eq(oauthGrant.connectionId, connectionGrant.connectionId))
-      .where(and(inArray(connectionGrant.instanceId, instanceIds), isNull(connection.deletedAt), isNull(oauthGrant.revokedAt)))
+      .where(and(inArray(connectionGrant.instanceId, instanceIds), isNull(connection.deletedAt), liveGrant))
       .groupBy(connectionGrant.instanceId),
   ]);
   for (const r of u) urls.set(r.id, r.n);

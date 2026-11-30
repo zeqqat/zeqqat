@@ -102,7 +102,7 @@ export async function AppFrame({ level, children }: { level: FrameLevel; childre
 
   // This person's own agents still on an old Zeqqat tool list, wherever
   // they're connected: only they can fix it, by reconnecting. Every page.
-  const stale = await staleForUser(user.id).catch(() => []);
+  const stale = (await staleForUser(user.id).catch(() => [])).filter((e) => !e.wordingOnly);
 
   return (
     <div className="zq">

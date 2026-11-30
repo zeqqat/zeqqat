@@ -1,4 +1,4 @@
-import { and, eq, isNull } from "drizzle-orm";
+import { and, eq, isNull, ne } from "drizzle-orm";
 import { db } from "../db";
 import {
   oauthAuthorizationCode,
@@ -10,7 +10,9 @@ import {
 } from "../db/schema";
 import { findConnectionByPath, parseConnectionPath } from "./connections";
 import { publicUrl } from "./env";
+import { recordAgentEvent, touchGrant } from "./agent-live";
 import { newId } from "./id";
+import { agentHost } from "./permissions";
 import { pkceS256, randomToken, sha256Hex, timingSafeEqual } from "./oauth-crypto";
 
 const ACCESS_TOKEN_TTL_MS = 60 * 60 * 1000; // 1 hour
@@ -189,7 +191,7 @@ async function getOrCreateGrant(params: {
       isNull(oauthGrant.revokedAt),
     ),
   });
-  if (existing) return existing;
+  if (existing) return { id: existing.id, created: false };
 
   const id = newId();
   await db.insert(oauthGrant).values({
@@ -201,7 +203,25 @@ async function getOrCreateGrant(params: {
     connectionId: params.connectionId,
     scope: params.scope,
   });
-  return { id };
+  return { id, created: true };
+}
+
+// Connected or reconnected: reconnected when this person had this agent on
+// this MCP URL before (same grant, or an earlier grant from the same agent,
+// which a re-registering agent like ChatGPT can leave behind).
+async function noteConnect(grant: { id: string; created: boolean }, client: { id: string; clientId: string; clientName: string }, userId: string, connectionId: string | null) {
+  let kind: "connected" | "reconnected" = grant.created ? "connected" : "reconnected";
+  if (grant.created && connectionId) {
+    const host = agentHost(client.clientId, client.clientName);
+    const before = await db
+      .select({ clientId: oauthClient.clientId, clientName: oauthClient.clientName })
+      .from(oauthGrant)
+      .innerJoin(oauthClient, eq(oauthClient.id, oauthGrant.oauthClientId))
+      .where(and(eq(oauthGrant.userId, userId), eq(oauthGrant.connectionId, connectionId), ne(oauthGrant.id, grant.id)));
+    if (before.some((b) => agentHost(b.clientId, b.clientName) === host)) kind = "reconnected";
+  }
+  await recordAgentEvent(grant.id, kind, { byUserId: userId });
+  await touchGrant(grant.id);
 }
 
 async function issueTokenPair(grantId: string) {
@@ -299,6 +319,7 @@ export async function exchangeAuthorizationCode(params: {
     scope: row.scope,
   });
 
+  await noteConnect(grant, client, row.userId, row.connectionId ?? null).catch(() => {});
   const tokens = await issueTokenPair(grant.id);
   return { ...tokens, scope: row.scope };
 }
@@ -328,6 +349,7 @@ export async function refreshAccessToken(params: { refreshToken: string; clientI
     throw new OAuthError("invalid_grant", "Client does not match this refresh token");
   }
 
+  await touchGrant(grant.id).catch(() => {});
   const tokens = await issueTokenPair(grant.id);
   return { ...tokens, scope: grant.scope };
 }

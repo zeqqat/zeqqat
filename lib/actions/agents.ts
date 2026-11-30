@@ -15,7 +15,7 @@ export async function disconnectAgentAction(formData: FormData) {
   const id = formData.get("agent_id")?.toString() ?? "";
   const agent = await getAgent(user.id, ws, id);
   if (!agent) redirect(`${base}/agents`);
-  await disconnectAgent(agent);
+  await disconnectAgent(agent, user.id);
   revalidatePath(base, "layout");
   redirect(`${base}/agents?disconnected=1`);
 }

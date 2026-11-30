@@ -1,3 +1,6 @@
+import { eq } from "drizzle-orm";
+import { db } from "../db";
+import { workspace } from "../db/schema";
 import type { McpContext } from "./mcp-auth";
 import { allowedKinds, buildContext, reachableInstances, type ZeqqatContext } from "./mcp-context";
 import { rateLimit } from "./rate-limit";
@@ -22,7 +25,8 @@ import {
   toolWhoami,
 } from "./mcp-tools";
 import { toolError, type ToolResult } from "./executor";
-import { acceptsEventStream, agentLabel, isBehind, noteCurrentTools, rememberToolsSeen, seenKeyFor, shouldAnnounce, toolsFingerprint, withListChanged } from "./tools-changed";
+import { noteClientInfo, recordAgentEvent } from "./agent-live";
+import { acceptsEventStream, agentLabel, behindNotice, noteCurrentTools, rememberToolsSeen, seenKeyFor, shouldAnnounce, toolParts, toolsFingerprint, withListChanged } from "./tools-changed";
 import { publicUrl } from "./env";
 import { APP_VERSION } from "./version";
 
@@ -652,6 +656,14 @@ async function listTools(ctx: McpContext) {
   return TOOLS.filter((t) => !hidden.has(t.name)).map((t) => ({ ...t, icons }));
 }
 
+// The agent's Tools tab on the dashboard, which shows what changed in its
+// tool list (the same changes the agent is told about).
+async function changesUrl(ctx: McpContext): Promise<string | null> {
+  if (!ctx.grantId) return null;
+  const [ws] = await db.select({ slug: workspace.slug }).from(workspace).where(eq(workspace.id, ctx.workspaceId));
+  return ws ? `${publicUrl()}/${ctx.organizationSlug}/${ws.slug}/agents/${ctx.grantId}?tab=tools` : null;
+}
+
 // Who "this agent" is for remembering its tool list: the MCP URL, the
 // person and the agent (public URLs: the rate key, which carries the IP).
 function seenKey(ctx: McpContext, rateKey: string): string {
@@ -672,6 +684,7 @@ export async function serveMcp(request: Request, ctx: McpContext, rateKey: strin
 
   switch (method) {
     case "initialize": {
+      if (ctx.grantId) await noteClientInfo(ctx.grantId, body?.params).catch(() => {});
       // Legacy handshake (2025-11-25 and earlier), still answered for
       // dual-era compatibility.
       const requested = body?.params?.protocolVersion;
@@ -703,7 +716,8 @@ export async function serveMcp(request: Request, ctx: McpContext, rateKey: strin
 
     case "tools/list": {
       const tools = await listTools(ctx);
-      await rememberToolsSeen(seenKey(ctx, rateKey), toolsFingerprint(tools)).catch(() => {});
+      const fresh = await rememberToolsSeen(seenKey(ctx, rateKey), toolsFingerprint(tools), toolParts(tools), APP_VERSION).catch(() => false);
+      if (fresh && ctx.grantId) await recordAgentEvent(ctx.grantId, "tools", { detail: { version: APP_VERSION } }).catch(() => {});
       return jsonRpcResult(id, {
         tools,
         // Tenant-specific catalog, never cached publicly.
@@ -722,14 +736,16 @@ export async function serveMcp(request: Request, ctx: McpContext, rateKey: strin
       // change)? Note what it should have, so the dashboard can tell, and
       // say so in this result: the agent tells the person to reconnect.
       // Calls are never blocked for it (lib/tools-changed.ts).
-      const fp = toolsFingerprint(await listTools(ctx));
+      const now = await listTools(ctx);
+      const fp = toolsFingerprint(now);
+      const parts = toolParts(now);
       const key = seenKey(ctx, rateKey);
-      if (ctx.userId && (await isBehind(key, fp).catch(() => false))) {
+      if (ctx.userId) {
         const agent = await agentLabel(ctx.oauthClientId).catch(() => "your agent");
-        const behind = `Your Zeqqat tool list is out of date (Zeqqat changed since ${agent} fetched it). Tell the user to reconnect Zeqqat in ${agent} to get the new tools; until then some tools may be missing or work differently.`;
-        ctx = { ...ctx, notice: [ctx.notice, behind].filter(Boolean).join(" ") };
+        const behind = await behindNotice(key, { fingerprint: fp, parts, version: APP_VERSION }, agent, await changesUrl(ctx)).catch(() => null);
+        if (behind) ctx = { ...ctx, notice: [ctx.notice, behind].filter(Boolean).join(" ") };
       }
-      await noteCurrentTools(key, fp).catch(() => {});
+      await noteCurrentTools(key, fp, parts, APP_VERSION).catch(() => {});
       const res = await handleToolsCall(ctx, id, body?.params);
       if (acceptsEventStream(request)) {
         if (await shouldAnnounce(seenKey(ctx, rateKey), fp).catch(() => false)) {
