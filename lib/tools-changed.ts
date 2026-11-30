@@ -15,8 +15,15 @@ import { agentBrand } from "./mcp-urls";
 // Streamable HTTP lets a server send notifications before the response).
 // Each change is announced once per MCP URL + person + agent.
 
+// Icons are left out: a new or reordered icon is not a new tool list, and
+// agents shouldn't be told to reconnect for it.
 export function toolsFingerprint(tools: unknown[]): string {
-  return createHash("sha256").update(JSON.stringify(tools)).digest("base64url").slice(0, 22);
+  const bare = tools.map((t) => {
+    if (!t || typeof t !== "object") return t;
+    const { icons: _icons, ...rest } = t as Record<string, unknown>;
+    return rest;
+  });
+  return createHash("sha256").update(JSON.stringify(bare)).digest("base64url").slice(0, 22);
 }
 
 // Remember the list this agent just fetched.

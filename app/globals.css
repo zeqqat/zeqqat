@@ -8159,3 +8159,9 @@ button.zq-ag-name {
 .zq-act-filters .zq-ip-fchosen { overflow-x: auto; scrollbar-width: none; }
 .zq-act-filters .zq-ip-fchosen::-webkit-scrollbar { display: none; }
 .zq-act-filters .zq-ip-fpill svg:first-child { width: auto; height: auto; }
+.zq-ag-tile-mark {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+}

@@ -43,11 +43,13 @@ function mcpIcons() {
   } catch {
     return [];
   }
-  // PNGs first: some agents (ChatGPT) don't draw an SVG icon.
+  // Square, blue to the edges: agents round the corners themselves, and a
+  // rounded icon left white corners in Claude. PNGs first: some agents
+  // don't draw an SVG icon.
   return [
-    { src: `${base}/zeqqat-512.png`, mimeType: "image/png", sizes: ["512x512"] },
-    { src: `${base}/zeqqat-256.png`, mimeType: "image/png", sizes: ["256x256"] },
-    { src: `${base}/zeqqat.svg`, mimeType: "image/svg+xml", sizes: ["any"] },
+    { src: `${base}/zeqqat-square-512.png`, mimeType: "image/png", sizes: ["512x512"] },
+    { src: `${base}/zeqqat-square-256.png`, mimeType: "image/png", sizes: ["256x256"] },
+    { src: `${base}/zeqqat-square.svg`, mimeType: "image/svg+xml", sizes: ["any"] },
   ];
 }
 const serverInfo = () => ({ name: "zeqqat", title: "Zeqqat", version: APP_VERSION, icons: mcpIcons(), websiteUrl: siteUrl() });

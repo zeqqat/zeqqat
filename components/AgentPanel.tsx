@@ -48,12 +48,14 @@ function UrlBox({ label, text }: { label: string; text: string }) {
 //   Grok Bot    https://composio.dev/content/how-to-add-mcp-servers-to-grok-bot (no xAI doc yet)
 //   Muse        https://anythingmcp.com/guides/clients/muse (no Meta doc found)
 //   Gemini CLI  https://github.com/google-gemini/gemini-cli (docs/tools/mcp-server.md)
-//   Perplexity  https://www.perplexity.ai/help-center/en/articles/13915507-adding-custom-remote-connectors
+//   Perplexity  https://www.perplexity.ai/help-center/en/articles/11502712-local-and-remote-mcps-for-perplexity (2026-11-30: Plugins, Add custom; remote MCP servers work inside uploaded plugins; custom connectors on Pro, Max, Enterprise)
 //   Windsurf    https://docs.windsurf.com/windsurf/cascade/mcp (checked 2026-11-29)
 //
 // Claude and Cursor open from their buttons (AgentPicker); their panels say
 // what to click once the app is open.
-export function AgentPanel({ agent, mcpUrl }: { agent: AgentKey; mcpUrl: string }) {
+// `urlId` (the MCP URL's id) lets Perplexity's steps offer a plugin made for
+// this URL (app/api/agent-plugin/[id]).
+export function AgentPanel({ agent, mcpUrl, urlId }: { agent: AgentKey; mcpUrl: string; urlId?: string }) {
   switch (agent) {
     case "claude":
       return (
@@ -105,7 +107,7 @@ export function AgentPanel({ agent, mcpUrl }: { agent: AgentKey; mcpUrl: string 
             </li>
             <li>
               For <b>Icon</b>, add{" "}
-              <a className="zq-textlink" href="/zeqqat-256.png" download="zeqqat.png">
+              <a className="zq-textlink" href="/zeqqat-square-256.png" download="zeqqat.png">
                 Zeqqat&rsquo;s icon
               </a>
               . ChatGPT only shows the icon you add here
@@ -200,17 +202,33 @@ export function AgentPanel({ agent, mcpUrl }: { agent: AgentKey; mcpUrl: string 
     case "perplexity":
       return (
         <div>
+          {urlId && (
+            <>
+              <a className="zq-action zq-action-primary zq-ag-open" href={`/api/agent-plugin/${urlId}`} download>
+                Download the Zeqqat plugin
+              </a>
+              <ol className="zq-steps">
+                <li>
+                  In Perplexity, open <b>Plugins</b>, click <b>Add custom</b>, then <b>Upload plugin or skill</b>
+                </li>
+                <li>Choose the file you just downloaded. It already points at this MCP URL</li>
+                <li>Connect Zeqqat and sign in when Perplexity asks</li>
+              </ol>
+              <p className="zq-note">On Pro, Max or Enterprise you can also add a custom connector with the URL below (Remote, OAuth).</p>
+            </>
+          )}
           <UrlBox label="MCP server URL" text={mcpUrl} />
-          <ol className="zq-steps">
-            <li>
-              In Perplexity, open <b>Settings → Connectors</b> and click <b>+ Custom connector</b>, then <b>Remote</b>
-            </li>
-            <li>
-              Name it <b>Zeqqat</b>, paste the URL, choose <b>OAuth</b> and click <b>Add</b>
-            </li>
-            <li>Sign in when Perplexity asks</li>
-          </ol>
-          <p className="zq-note">Custom connectors need Pro, Max or Enterprise. On Enterprise, an admin turns them on first.</p>
+          {!urlId && (
+            <ol className="zq-steps">
+              <li>
+                In Perplexity, open <b>Plugins</b> and click <b>Add custom</b>
+              </li>
+              <li>
+                Add a custom connector: name it <b>Zeqqat</b>, paste the URL, choose <b>OAuth</b>
+              </li>
+              <li>Sign in when Perplexity asks</li>
+            </ol>
+          )}
         </div>
       );
     case "windsurf": {

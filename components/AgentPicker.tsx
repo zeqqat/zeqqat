@@ -7,7 +7,7 @@ import { AgentPanel } from "./AgentPanel";
 // One button per agent, like "Continue with Google". Claude and Cursor have
 // install links that open the app with Zeqqat filled in; the rest open a
 // short copy-and-paste panel under their button.
-export function AgentPicker({ mcpUrl }: { mcpUrl: string }) {
+export function AgentPicker({ mcpUrl, urlId }: { mcpUrl: string; urlId?: string }) {
   const [open, setOpen] = useState<AgentKey | null>(null);
   const links: Partial<Record<AgentKey, string>> = {
     claude: claudeInstallLink(mcpUrl),
@@ -52,7 +52,7 @@ export function AgentPicker({ mcpUrl }: { mcpUrl: string }) {
             )}
             {isOpen && (
               <div className="zq-agent-more">
-                <AgentPanel agent={a.key} mcpUrl={mcpUrl} />
+                <AgentPanel agent={a.key} mcpUrl={mcpUrl} urlId={urlId} />
               </div>
             )}
           </div>

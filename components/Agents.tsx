@@ -305,40 +305,63 @@ export function ConnectAgents({
   showWorkspace: boolean;
 }) {
   const [urlId, setUrlId] = useState(initial);
-  const [open, setOpen] = useState<AgentKey | null>(null);
+  const [open, setOpen] = useState<{ key: AgentKey; name: string } | null>(null);
   const cur = options.find((o) => o.id === urlId) ?? options[0];
-  const names = new Set((connected[cur.id] ?? []).map(agentName));
-  const isOn = (key: AgentKey, name: string) => (key === "other" ? [...names].some((n) => !KNOWN.has(n)) : names.has(name));
-  const agent = AGENTS.find((a) => a.key === open);
+  const hosts = connected[cur.id] ?? [];
+  const names = new Set(hosts.map(agentName));
+  // Agents connected through this URL that have no tile of their own get
+  // one, with their logo and name, before "Another agent" (which is never
+  // ticked: it isn't an agent).
+  const extra = [...new Map(hosts.filter((h) => !KNOWN.has(agentName(h))).map((h) => [agentName(h), h])).values()];
+  const agent = open ? AGENTS.find((a) => a.key === open.key) : undefined;
   const links: Partial<Record<AgentKey, string>> = { claude: claudeInstallLink(cur.url), cursor: cursorInstallLink(cur.url) };
+  const tick = (
+    <span className="zq-ag-tick" title={`Connected with ${cur.name}/${cur.shortId}`} aria-label="Connected">
+      <Icon name="done" />
+    </span>
+  );
 
   return (
     <div className="zq-ag-connect">
       <UrlPicker options={options} value={cur.id} onChange={setUrlId} showWorkspace={showWorkspace} />
       <div className="zq-ag-grid">
-        {AGENTS.map((a) => {
-          const on = isOn(a.key, a.name);
+        {AGENTS.filter((a) => a.key !== "other").map((a) => {
+          const on = names.has(a.name);
           return (
-            <button key={a.key} type="button" className={`zq-ag-tile${on ? " is-on" : ""}`} onClick={() => setOpen(a.key)}>
-              {on && (
-                <span className="zq-ag-tick" title={`Connected with ${cur.name}/${cur.shortId}`} aria-label="Connected">
-                  <Icon name="done" />
-                </span>
-              )}
+            <button key={a.key} type="button" className={`zq-ag-tile${on ? " is-on" : ""}`} onClick={() => setOpen({ key: a.key, name: a.name })}>
+              {on && tick}
               <TileLogo logo={a.logo} mono={a.mono} />
               <span className="zq-ag-tile-n">{a.name}</span>
             </button>
           );
         })}
+        {extra.map((h) => (
+          <button key={h} type="button" className="zq-ag-tile is-on" onClick={() => setOpen({ key: "other", name: agentName(h) })}>
+            {tick}
+            <span className="zq-ag-tile-mark">
+              <AgentMark host={h} size={36} />
+            </span>
+            <span className="zq-ag-tile-n">{agentName(h)}</span>
+          </button>
+        ))}
+        {(() => {
+          const a = AGENTS.find((x) => x.key === "other")!;
+          return (
+            <button type="button" className="zq-ag-tile" onClick={() => setOpen({ key: "other", name: a.name })}>
+              <TileLogo logo={a.logo} mono={a.mono} />
+              <span className="zq-ag-tile-n">{a.name}</span>
+            </button>
+          );
+        })()}
       </div>
       {agent && (
-        <Modal title={`Connect ${agent.name}`} onClose={() => setOpen(null)}>
+        <Modal title={`Connect ${open?.key === "other" && open.name !== agent.name ? open.name : agent.name}`} onClose={() => setOpen(null)}>
           {links[agent.key] && (
             <a className="zq-action zq-action-primary zq-ag-open" href={links[agent.key]} target={agent.key === "claude" ? "_blank" : undefined} rel="noreferrer">
               Open {agent.name} ↗
             </a>
           )}
-          <AgentPanel agent={agent.key} mcpUrl={cur.url} />
+          <AgentPanel agent={agent.key} mcpUrl={cur.url} urlId={cur.id} />
         </Modal>
       )}
     </div>

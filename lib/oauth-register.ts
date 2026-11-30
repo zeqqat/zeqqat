@@ -52,7 +52,7 @@ export function redirectUriAllowed(uri: string): boolean {
 
 // What the dashboard and the consent screen call this client. The name a
 // client sends is its own claim, so when every redirect goes to one https
-// host, that host is shown instead (the code can only go there). Native
+// host (or one domain), that is shown instead (the code can only go there). Native
 // apps (loopback or a private scheme) keep their name, capped.
 export function registeredName(clientName: unknown, redirectUris: string[]): string {
   const hosts = new Set<string>();
@@ -63,6 +63,12 @@ export function registeredName(clientName: unknown, redirectUris: string[]): str
     else allHttps = false;
   }
   if (allHttps && hosts.size === 1) return [...hosts][0];
+  // Several https hosts under one domain (the Gemini app sends six, all on
+  // oauth-redirect*.googleusercontent.com): that domain.
+  if (allHttps && hosts.size > 1) {
+    const domains = new Set([...hosts].map((h) => h.split(":")[0].split(".").slice(-2).join(".")));
+    if (domains.size === 1) return [...domains][0];
+  }
   const name = typeof clientName === "string" ? clientName.replace(/[\u0000-\u001f\u007f]/g, "").trim().slice(0, 40) : "";
   return name || "An MCP app";
 }

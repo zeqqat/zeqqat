@@ -562,7 +562,8 @@ page ("Your agent has an old Zeqqat tool list", a click lists which agent on
 which MCP URL: `components/StaleToolsBanner.tsx`), and the MCP URL page's
 Connected tab marks that agent with a faint amber line and a one-line tip.
 Tracked per MCP URL + person + agent; it clears once the agent fetches the
-new list. Calls still run: only the person can reconnect.
+new list. The list's fingerprint leaves tool `icons` out, so a new icon
+never nags anyone. Calls still run: only the person can reconnect.
 Other results and `instructions` leave categories, `currentUser` and
 `dashboard` out to stay small. Field descriptions live in the context's
 JSON Schema (`CONTEXT_SCHEMA` in `lib/mcp-server.ts`), but clients don't
@@ -594,13 +595,23 @@ Things a naive implementation gets wrong:
 - A client's own `client_name` is self-asserted and never the
   relying-party identity. For CIMD the consent screen shows the
   `client_id` URL's **host**, computed server-side. For DCR, when every
-  redirect goes to one https host, that host is the name; only a native
+  redirect goes to one https host, that host is the name; several https
+hosts under one domain give that domain (Gemini registers as "Google"
+with `oauth-redirect*.googleusercontent.com`, so it shows as
+`googleusercontent.com`, which `AGENT_LOGOS` in `components/Marks.tsx`
+maps to Gemini, like `google.com`); only a native
   app (loopback or its own scheme) keeps its name, capped at 40.
 - Native clients (Claude Code) use loopback redirect URIs with no fixed
   port (RFC 8252 §7.3) — `validateRedirectUri` matches loopback host+path
   with the port ignored, in addition to exact match.
 
 ## Agents pages
+
+**Icons are full-bleed squares** (`public/zeqqat-square*.{svg,png}`,
+`app/icon.svg`, `app/favicon.ico`, `mcpIcons()` in `lib/mcp-server.ts`):
+agents round the corners themselves, and a rounded icon shows white
+corners. ChatGPT only shows an icon uploaded in its own form, so its steps
+link `/zeqqat-square-256.png`.
 
 An **agent** is one person's agent (Claude, Cursor, Gemini...) signed in
 through one MCP URL: the same Claude on two MCP URLs is two agents, since
@@ -623,7 +634,14 @@ known as, Disconnect: revokes its grants and tokens on that URL).
 may use more than one; admins all, members the ones they were given,
 public ones for all) and a tile per agent (`AGENTS` in `lib/agents.ts`,
 steps in `components/AgentPanel.tsx`), ticked when the person already
-connected that agent through the chosen URL. Onboarding's Connect step
+connected that agent through the chosen URL. A connected agent Zeqqat
+doesn't know gets its own ticked tile (its mark and name); "Another agent"
+is always last and never ticked. Perplexity has no URL field outside paid
+plans, so its panel offers a plugin download: `GET
+/api/agent-plugin/<mcp-url-id>` (signed in, a URL the person may use)
+returns a zip with `plugin.json` and `mcp.json` (streamable-http to that
+MCP URL), built by `lib/zip.ts`; the person uploads it under Plugins, Add
+custom. Onboarding's Connect step
 still uses the button list (`components/AgentPicker.tsx`).
 
 **Activity filters.** `<ws>/activity` opens with today's calls per hour,

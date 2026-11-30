@@ -1,5 +1,16 @@
 [
   {
+    "version": "0.9.5",
+    "date": "2026-11-30",
+    "at": "2026-11-30T13:31:08Z",
+    "changes": [
+      "Agents: Gemini shows as Gemini, and agents Zeqqat doesn't know get their own tile",
+      "Perplexity: download a ready plugin from the Connect panel and upload it under Plugins",
+      "Zeqqat's icon is blue to the edges in every agent",
+      "A new tool icon no longer asks you to reconnect"
+    ]
+  },
+  {
     "version": "0.9.4",
     "date": "2026-11-30",
     "at": "2026-11-30T13:16:56Z",

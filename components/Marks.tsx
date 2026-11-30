@@ -47,7 +47,9 @@ const AGENT_LOGOS: { match: RegExp; src: string; mono: boolean; name: string }[]
   { match: /(^|\.)(chatgpt|openai)\.com$|^(chatgpt|openai)\b/i, src: "/logos/chatgpt.svg", mono: true, name: "ChatGPT" },
   { match: /(^|\.)cursor\.(com|sh)$|^cursor\b/i, src: "/logos/cursor.svg", mono: true, name: "Cursor" },
   { match: /(^|\.)github\.com$|copilot/i, src: "/logos/copilot.svg", mono: true, name: "GitHub Copilot" },
-  { match: /(^|\.)google\.com$|^gemini\b/i, src: "/logos/gemini.svg", mono: false, name: "Gemini" },
+  // The Gemini app registers itself (DCR) as "Google", with its redirects on
+  // oauth-redirect*.googleusercontent.com.
+  { match: /(^|\.)google\.com$|(^|\.)googleusercontent\.com$|^gemini\b|^google$/i, src: "/logos/gemini.svg", mono: false, name: "Gemini" },
   { match: /(^|\.)perplexity\.ai$|^perplexity\b/i, src: "/logos/perplexity.svg", mono: true, name: "Perplexity" },
   { match: /(^|\.)(windsurf|codeium)\.com$|^(windsurf|codeium)\b/i, src: "/logos/windsurf.svg", mono: true, name: "Windsurf" },
   { match: /(^|\.)(grok\.com|x\.ai)$|^grok\b/i, src: "/logos/grok.svg", mono: true, name: "Grok" },

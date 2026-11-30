@@ -110,7 +110,7 @@ export default async function SetupPage({
         Connect your agent<span className="dot">.</span>
       </h1>
       <div className="zq-ob-col">
-        <AgentPicker mcpUrl={conn.url} />
+        <AgentPicker mcpUrl={conn.url} urlId={conn.id} />
         <AgentWatch />
       </div>
     </div>

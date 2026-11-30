@@ -23,6 +23,14 @@ describe("registeredName", () => {
   it("shows the one https host, not the claimed name", () => {
     expect(registeredName("Claude", ["https://evil.example/cb"])).toBe("evil.example");
   });
+  it("names the shared domain when https redirects span several hosts (Gemini)", () => {
+    expect(
+      registeredName("Google", [
+        "https://oauth-redirect.googleusercontent.com/r/user_bound_custom-mcp-x",
+        "https://oauth-redirect-sandbox.googleusercontent.com/r/user_bound_custom-mcp-x",
+      ]),
+    ).toBe("googleusercontent.com");
+  });
   it("keeps a native app's name, capped and cleaned", () => {
     expect(registeredName("Gemini CLI", ["http://localhost:7777/cb"])).toBe("Gemini CLI");
     expect(registeredName("a\u0000b".padEnd(80, "x"), ["http://localhost/cb"]).length).toBe(40);

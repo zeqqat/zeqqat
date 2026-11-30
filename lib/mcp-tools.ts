@@ -1,3 +1,4 @@
+import { agentName } from "../components/Marks";
 import { and, eq, ilike, inArray, isNull, or, sql } from "drizzle-orm";
 import { wsBase } from "./paths";
 import { db } from "../db";
@@ -579,7 +580,7 @@ function activityCard(c: RequestCard, base: string) {
     id: c.id,
     reason: c.reason,
     by: activityPerson(c),
-    agent: c.agent.host,
+    agent: agentName(c.agent.host),
     startedAt: c.startedAt,
     lastAt: c.lastAt,
     calls: c.states.length,
