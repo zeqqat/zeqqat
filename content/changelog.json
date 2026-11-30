@@ -1,5 +1,13 @@
 [
   {
+    "version": "0.9.7",
+    "date": "2026-11-30",
+    "at": "2026-11-30T14:32:51Z",
+    "changes": [
+      "Agents: an agent whose tool list was saved before versions were kept now shows the current version instead of a blank one"
+    ]
+  },
+  {
     "version": "0.9.6",
     "date": "2026-11-30",
     "at": "2026-11-30T14:22:38Z",

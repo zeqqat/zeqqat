@@ -5,6 +5,7 @@ import { connection, oauthClient, oauthGrant, organization, toolsSeen, workspace
 import { liveGrant } from "./agent-live";
 import { agentBrand } from "./mcp-urls";
 import { agentHost } from "./permissions";
+import { APP_VERSION } from "./version";
 
 // Telling agents when the tool list changes. Agents keep the list they
 // fetched (Claude keeps it until you reconnect), so after an update that
@@ -181,7 +182,9 @@ export async function toolListState(connectionId: string, userId: string, oauthC
   return {
     behind,
     seenVersion: r.fingerprint ? r.seenVersion : null,
-    currentVersion: r.currentVersion ?? r.seenVersion,
+    // Rows from before versions were kept: what it would get now is this
+    // version's list.
+    currentVersion: r.currentVersion ?? APP_VERSION,
     diff: behind ? diffTools(r.seenTools, r.currentTools) : { added: [], removed: [], changed: [] },
     current: Object.keys(r.currentTools ?? r.seenTools ?? {}),
   };
@@ -274,7 +277,7 @@ export async function staleForUser(userId: string): Promise<StaleEntry[]> {
       workspace: c.workspace,
       changes: `/${c.account}/${c.workspace}/agents/${m.grantId}?tab=tools`,
       from: m.seenVersion,
-      to: m.currentVersion,
+      to: m.currentVersion ?? APP_VERSION,
       wordingOnly: onlyWording(m.diff),
     });
   }

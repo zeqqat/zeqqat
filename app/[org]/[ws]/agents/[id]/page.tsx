@@ -124,8 +124,8 @@ export default async function AgentPage({ params, searchParams }: { params: Prom
                 value={
                   tools.behind
                     ? tools.diff && onlyWording(tools.diff)
-                      ? `${name} has the tool list${tools.seenVersion ? ` from v${tools.seenVersion}` : ""}. Zeqqat is on v${tools.currentVersion}. Only descriptions changed, so every tool ${name} has still works. Reconnecting can wait.`
-                      : `${name} has the tool list${tools.seenVersion ? ` from v${tools.seenVersion}` : ""}. Zeqqat is on v${tools.currentVersion}. Reconnect Zeqqat in ${name} to get the new tools.`
+                      ? `${name} has ${tools.seenVersion ? `the tool list from v${tools.seenVersion}` : "an older tool list"}. Zeqqat is on v${tools.currentVersion}. Only descriptions changed, so every tool ${name} has still works. Reconnecting can wait.`
+                      : `${name} has ${tools.seenVersion ? `the tool list from v${tools.seenVersion}` : "an older tool list"}. Zeqqat is on v${tools.currentVersion}. Reconnect Zeqqat in ${name} to get the new tools.`
                     : `${name} has the tool list from v${tools.currentVersion}, the newest.`
                 }
               />
