@@ -554,7 +554,12 @@ account that owns the MCP URL, not necessarily the caller; inside it
 and `url`), integrations as
 `@author/slug` with `toolCount`, their instances and a `policySummary`, a
 "not connected" hint, the sunset notice) goes in `instructions`, in the first `content` block of every
-result, and in `structuredContent.context`. Every tool description points
+result, and in `structuredContent.context`, but results other than
+zeqqat_whoami carry only the slim version (`resultContext` / `contextLine`
+in `lib/mcp-server.ts`): account, workspace, MCP URL, integrations with
+their instance names, and a `more` line naming zeqqat_whoami and
+zeqqat_policy. Policies and the "not connected" hint stay in
+`instructions` and whoami. Every tool description points
 to `zeqqat_whoami`, whose result is the full context: every instance, plus
 each integration's `categories` (distinct first spec tag of its live
 endpoints). It also leads with `zeqqat` (`version`, `latest`,

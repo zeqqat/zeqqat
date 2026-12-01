@@ -1,5 +1,13 @@
 [
   {
+    "version": "0.9.18",
+    "date": "2026-12-01",
+    "at": "2026-12-01T14:30:06Z",
+    "changes": [
+      "Version number now matches in the agent plugin and MCP registry files, and the developer notes describe the new one-line context."
+    ]
+  },
+  {
     "version": "0.9.17",
     "date": "2026-12-01",
     "at": "2026-12-01T14:09:05Z",
