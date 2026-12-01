@@ -219,12 +219,17 @@ describe("policyEditors", () => {
 });
 
 describe("TOOLS", () => {
-  it("every tool declares an outputSchema requiring the context", () => {
+  it("every tool declares an outputSchema requiring the context, full only on whoami", () => {
     for (const t of TOOLS) {
       expect(t.outputSchema.required).toEqual(["context"]);
-      expect(t.outputSchema.properties.context.required).toContain("integrations");
-      expect(t.outputSchema.properties.context.required).toContain("currentAccount");
+      const ctx = t.outputSchema.properties.context as { required?: readonly string[] };
+      if (t.name === "zeqqat_whoami") expect(ctx.required).toEqual(["currentAccount", "integrations"]);
+      else expect(ctx.required).toBeUndefined();
     }
+  });
+
+  it("keeps the tool list small", () => {
+    expect(JSON.stringify(TOOLS).length).toBeLessThan(25_000);
   });
 
   it("every description except whoami's points to zeqqat_whoami", () => {

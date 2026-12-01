@@ -1,5 +1,15 @@
 [
   {
+    "version": "0.9.21",
+    "date": "2026-12-01",
+    "at": "2026-12-01T16:00:44Z",
+    "changes": [
+      "The tool list agents download is less than half its old size: only zeqqat_whoami describes the full context, the other tools a short one.",
+      "Rewording a tool's parameter no longer asks people to reconnect their agent; only a real change to what a call sends does.",
+      "application.search and compose.search describe their status field in the new plain words."
+    ]
+  },
+  {
     "version": "0.9.20",
     "date": "2026-12-01",
     "at": "2026-12-01T15:45:53Z",

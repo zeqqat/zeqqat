@@ -39,14 +39,34 @@ export function toolsFingerprint(tools: unknown[]): string {
   return createHash("sha256").update(JSON.stringify(tools.map(bare))).digest("base64url").slice(0, 22);
 }
 
+// An input schema without its descriptions: what a call must send. A new
+// wording of a parameter's description changes no call, so it counts with
+// the tool's description, not its inputs.
+function withoutDescriptions(v: unknown): unknown {
+  if (Array.isArray(v)) return v.map(withoutDescriptions);
+  if (!v || typeof v !== "object") return v;
+  return Object.fromEntries(Object.entries(v).filter(([k]) => k !== "description").map(([k, x]) => [k, withoutDescriptions(x)]));
+}
+
+function descriptionsOf(v: unknown, out: string[] = []): string[] {
+  if (Array.isArray(v)) v.forEach((x) => descriptionsOf(x, out));
+  else if (v && typeof v === "object") {
+    for (const [k, x] of Object.entries(v)) {
+      if (k === "description" && typeof x === "string") out.push(x);
+      else descriptionsOf(x, out);
+    }
+  }
+  return out;
+}
+
 // One hash per part a person or agent would care about.
 export function toolParts(tools: unknown[]): ToolParts {
   const out: ToolParts = {};
   for (const t of tools.map(bare) as Tool[]) {
     if (!t || typeof t.name !== "string") continue;
     out[t.name] = {
-      description: h(t.description),
-      inputs: h(t.inputSchema),
+      description: h([t.description, descriptionsOf(t.inputSchema)]),
+      inputs: h(withoutDescriptions(t.inputSchema)),
       outputs: h(t.outputSchema),
       title: h([t.title, t.annotations]),
     };

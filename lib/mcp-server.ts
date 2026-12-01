@@ -173,8 +173,22 @@ const CONTEXT_SCHEMA = {
 
 // structuredContent is always { context, result }. Only true must-haves
 // are required: a result that fails validation counts as a failed call.
-function outputSchema(result: Record<string, unknown>) {
-  return { type: "object", properties: { context: CONTEXT_SCHEMA, result }, required: ["context"] };
+//
+// Only zeqqat_whoami declares the full context schema. Every other tool
+// carries the slim one its results really have: repeating the full schema
+// in all 14 tools made it 70% of the tool list (42 of 60 KB), sent to
+// every agent on every connect.
+const SLIM_CONTEXT_SCHEMA = {
+  type: "object",
+  description: "Short context: the account, workspace, MCP URL and the integrations and instances it reaches. zeqqat_whoami returns the full one.",
+} as const;
+
+function outputSchema(result: Record<string, unknown>, opts: { full?: boolean } = {}) {
+  return {
+    type: "object",
+    properties: { context: opts.full ? CONTEXT_SCHEMA : SLIM_CONTEXT_SCHEMA, result },
+    required: ["context"],
+  };
 }
 
 // One run tool per kind (lib/mcp-tools.ts RUN_KINDS), so agents can set
@@ -278,7 +292,7 @@ export const TOOLS = [
       "Call first: returns the Zeqqat context. Which integrations and instances this MCP URL reaches, and what you may do on each. " +
       "currentUser is the person you are acting for. currentAccount is the account (a person or an organization) that owns this workspace and MCP URL; it is not necessarily the current user, who may be working in someone else's account.",
     inputSchema: { type: "object", properties: { reason: REASON_OPTIONAL } },
-    outputSchema: outputSchema({}),
+    outputSchema: outputSchema({}, { full: true }),
   },
   {
     name: TOOL_NAMES.policy,
