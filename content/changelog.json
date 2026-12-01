@@ -1,5 +1,13 @@
 [
   {
+    "version": "0.9.13",
+    "date": "2026-12-01",
+    "at": "2026-12-01T05:24:20Z",
+    "changes": [
+      "Contributor guide describes the new install ping stages"
+    ]
+  },
+  {
     "version": "0.9.12",
     "date": "2026-12-01",
     "at": "2026-12-01T05:23:13Z",

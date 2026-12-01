@@ -428,9 +428,17 @@ Rows from before reasons existed show as single-call cards.
 throwaway Postgres and a stand-in Dokploy.
 
 **Install telemetry** (`lib/telemetry.ts`): a self-hosted install sends
-`{ installId, version }` to `https://zeqqat.com/api/telemetry` on start and
-daily (`install_identity` holds the random id). Only the cloud edition
-accepts pings (`app/api/telemetry`, into `telemetry_install`, no IP stored).
+`{ installId, version, stage, failedStep? }` to
+`https://zeqqat.com/api/telemetry`: `starting` before migrations (not
+awaited, so it never holds startup back), then `ready` or `failed` with the
+step (`database`, `migrations`, `startup`, from `runMigrations` and
+`instrumentation.ts`), then the same daily. A new install's id is a one-way
+hash of `BETTER_AUTH_SECRET` (`derivedInstallId`, else `DATABASE_URL`), so
+the first ping has it before the database exists; `install_identity` keeps
+it, and older installs keep their random id. Only the cloud edition
+accepts pings (`app/api/telemetry`, into `telemetry_install`, no IP stored):
+`status` and `failed_step` record the last stage, a `starting` ping never
+overwrites a status, and `ping_count` counts `ready` pings only.
 Off with `ZEQQAT_TELEMETRY=0` or `DO_NOT_TRACK=1`, and never in dev or the
 cloud edition. Never add a field to the ping without updating the README's
 "Anonymous install ping" section: what is sent is a promise to self-hosters.
