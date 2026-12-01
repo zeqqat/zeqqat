@@ -86,11 +86,13 @@ Every option is documented in [`.env.example`](.env.example).
 
 ### Anonymous install ping
 
-So we can tell how many self-hosted installs exist and which versions they run, a self-hosted install sends one small ping to `https://zeqqat.com/api/telemetry` when it starts and once a day after that. The ping is exactly this, and nothing else:
+So we can tell how many self-hosted installs exist, which versions they run, and whether they fail to start, a self-hosted install sends a small ping to `https://zeqqat.com/api/telemetry` when it begins starting, once it is up (or if startup fails), and once a day after that. The ping is exactly this, and nothing else:
 
 ```json
-{ "installId": "a random UUID made on first start", "version": "0.2.1" }
+{ "installId": "a UUID", "version": "0.9.12", "stage": "starting | ready | failed", "failedStep": "database | migrations | startup (only when failed)" }
 ```
+
+The install ID is a one-way hash of your install's own `BETTER_AUTH_SECRET`, so it stays the same from the very first start; the secret can't be recovered from it. Installs from before 0.9.12 keep the random ID they already had.
 
 No IP address, hostname, users, emails, instances, API keys, MCP URLs or tool calls are ever sent, and zeqqat.com doesn't store your IP. The code is in [`lib/telemetry.ts`](lib/telemetry.ts).
 

@@ -822,7 +822,14 @@ export const telemetryInstall = pgTable("telemetry_install", {
   version: text("version").notNull(),
   firstSeenAt: timestamp("first_seen_at", { withTimezone: true }).notNull().defaultNow(),
   lastSeenAt: timestamp("last_seen_at", { withTimezone: true }).notNull().defaultNow(),
+  // Counts "ready" pings only (install up, then daily), so ping_count > 1
+  // still means "ran for more than a day".
   pingCount: integer("ping_count").notNull().default(1),
+  // Last reported stage: starting (never came up yet), ready, or failed.
+  status: text("status").notNull().default("ready"),
+  // With status failed: database, migrations or startup.
+  failedStep: text("failed_step"),
+  lastFailedAt: timestamp("last_failed_at", { withTimezone: true }),
 }, (t) => [
   index("telemetry_install_last_seen_idx").on(t.lastSeenAt),
 ]);

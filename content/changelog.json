@@ -1,5 +1,13 @@
 [
   {
+    "version": "0.9.12",
+    "date": "2026-12-01",
+    "at": "2026-12-01T05:23:13Z",
+    "changes": [
+      "Self-hosted installs now say when they start and when startup fails (database or migrations), so installs that never come up are counted too. The ping stays anonymous: an id, the version and the startup stage"
+    ]
+  },
+  {
     "version": "0.9.11",
     "date": "2026-12-01",
     "at": "2026-12-01T04:49:46Z",

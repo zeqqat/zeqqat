@@ -47,7 +47,7 @@ async function main() {
     await migrate(db, { migrationsFolder: join(__dirname, "../../db/migrations") });
     const { installIdentity, telemetryInstall } = await import("../../db/schema");
     const { POST } = await import("../../app/api/telemetry/route");
-    const { startTelemetry } = await import("../../lib/telemetry");
+    const { derivedInstallId, startTelemetry } = await import("../../lib/telemetry");
     const { APP_VERSION } = await import("../../lib/version");
 
     // The receiver: plain node http in front of the real route handler.
@@ -79,6 +79,7 @@ async function main() {
 
     const ids = await db.select().from(installIdentity);
     assert(ids.length === 1, "the install got one anonymous id");
+    assert(ids[0].id === derivedInstallId(), "a new install's id is the derived one, same as its starting ping");
     const rows = await db.select().from(telemetryInstall);
     assert(rows.length === 1 && rows[0].installId === ids[0].id, "the receiver stored that install");
     assert(rows[0].version === APP_VERSION && rows[0].pingCount === 1, `version ${APP_VERSION}, one ping`);
@@ -89,6 +90,28 @@ async function main() {
     delete process.env.ZEQQAT_EDITION;
     const after = await db.select().from(telemetryInstall);
     assert(after.length === 1 && after[0].pingCount === 2 && after[0].version === "9.9.9", "a repeat ping updates the same install");
+
+    // Stages: starting creates a row without counting it, failed records the
+    // step, ready clears it, and a late starting never overwrites a status.
+    const ping = async (body: object) => {
+      process.env.ZEQQAT_EDITION = "cloud";
+      const r = await POST(new Request("http://x/api/telemetry", { method: "POST", body: JSON.stringify(body) }));
+      delete process.env.ZEQQAT_EDITION;
+      return r.status;
+    };
+    const other = "01a1a70f-9c22-7929-8dc9-fc87cd691514";
+    const row = async () => (await db.select().from(telemetryInstall)).find((r) => r.installId === other)!;
+    await ping({ installId: other, version: "0.9.12", stage: "starting" });
+    assert((await row()).status === "starting" && (await row()).pingCount === 0, "a starting ping counts the install as seen, not up");
+    await ping({ installId: other, version: "0.9.12", stage: "failed", failedStep: "migrations" });
+    let r1 = await row();
+    assert(r1.status === "failed" && r1.failedStep === "migrations" && r1.lastFailedAt !== null && r1.pingCount === 0, "a failed ping records which step failed");
+    await ping({ installId: other, version: "0.9.12", stage: "ready" });
+    await ping({ installId: other, version: "0.9.12", stage: "starting" });
+    r1 = await row();
+    assert(r1.status === "ready" && r1.failedStep === null && r1.pingCount === 1, "ready clears the failure; a late starting doesn't undo it");
+    assert((await ping({ installId: other, version: "1", stage: "failed" })) === 400, "a failed ping must say which step");
+    await db.delete(telemetryInstall).where((await import("drizzle-orm")).eq(telemetryInstall.installId, other));
 
     // The operator stats API's queries run and count this install.
     const { summary, daily, installs } = await import("../../lib/operator");

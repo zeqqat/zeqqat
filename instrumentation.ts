@@ -2,13 +2,25 @@
 // instrumentation-node.ts so the Edge build never sees Node modules.
 export async function register() {
   if (process.env.NEXT_RUNTIME === "nodejs") {
-    const { runMigrations } = await import("./instrumentation-node");
-    await runMigrations();
-    const { syncOfficialCatalogOnStartup } = await import("./lib/official-catalog");
-    await syncOfficialCatalogOnStartup();
-    const { backfillKeyHints } = await import("./lib/key-hint-backfill");
-    await backfillKeyHints().catch((err) => console.error("[zeqqat] key hint backfill failed:", err));
-    const { startTelemetry } = await import("./lib/telemetry");
-    await startTelemetry();
+    const telemetry = await import("./lib/telemetry");
+    // First ping before anything can fail, so installs that never come up
+    // are still counted (lib/telemetry.ts).
+    void telemetry.pingStarting();
+    try {
+      const { runMigrations } = await import("./instrumentation-node");
+      const failed = await runMigrations();
+      if (failed) {
+        await telemetry.startTelemetry(failed);
+        return;
+      }
+      const { syncOfficialCatalogOnStartup } = await import("./lib/official-catalog");
+      await syncOfficialCatalogOnStartup();
+      const { backfillKeyHints } = await import("./lib/key-hint-backfill");
+      await backfillKeyHints().catch((err) => console.error("[zeqqat] key hint backfill failed:", err));
+    } catch (err) {
+      await telemetry.startTelemetry("startup");
+      throw err;
+    }
+    await telemetry.startTelemetry();
   }
 }

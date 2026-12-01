@@ -49,14 +49,24 @@ async function baselineIfNeeded() {
 // migrations are run by hand).
 //
 // A failed migration is logged, not thrown: one clear error line in the
-// Dokploy logs is easier to act on than a crash loop.
-export async function runMigrations() {
-  if (process.env.ZEQQAT_AUTO_MIGRATE === "0" || !process.env.DATABASE_URL) return;
+// Dokploy logs is easier to act on than a crash loop. Returns which step
+// failed ("database" when it can't even connect), or null when all is well,
+// so the install ping can report it.
+export async function runMigrations(): Promise<"database" | "migrations" | null> {
+  if (process.env.ZEQQAT_AUTO_MIGRATE === "0" || !process.env.DATABASE_URL) return null;
+  try {
+    await db.execute(sql`select 1`);
+  } catch (err) {
+    console.error("[zeqqat] can't reach the database:", err);
+    return "database";
+  }
   try {
     await baselineIfNeeded();
     await migrate(db, { migrationsFolder: MIGRATIONS });
     console.log("[zeqqat] database migrations are up to date");
+    return null;
   } catch (err) {
     console.error("[zeqqat] database migration failed:", err);
+    return "migrations";
   }
 }

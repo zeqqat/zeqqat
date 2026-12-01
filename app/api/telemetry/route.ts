@@ -26,23 +26,34 @@ export async function POST(request: Request) {
   }
   const parsed = pingSchema.safeParse(body);
   if (!parsed.success) return new Response(null, { status: 400 });
-  const { installId, version } = parsed.data;
+  const { installId, version, failedStep } = parsed.data;
+  const stage = parsed.data.stage ?? "ready"; // older versions send no stage
 
   if (!(await rateLimit(`telemetry:${installId}`, 10, 60 * 60 * 1000))) {
     return new Response(null, { status: 429 });
   }
 
+  // "starting" only creates the row or marks it seen; it never changes a
+  // status, so it can arrive after "ready" without harm. ping_count counts
+  // "ready" pings only.
+  const set =
+    stage === "ready"
+      ? { version, lastSeenAt: sql`now()`, pingCount: sql`${telemetryInstall.pingCount} + 1`, status: "ready", failedStep: null }
+      : stage === "failed"
+        ? { version, lastSeenAt: sql`now()`, status: "failed", failedStep: failedStep ?? null, lastFailedAt: sql`now()` }
+        : { version, lastSeenAt: sql`now()` };
+
   await db
     .insert(telemetryInstall)
-    .values({ installId, version })
-    .onConflictDoUpdate({
-      target: telemetryInstall.installId,
-      set: {
-        version,
-        lastSeenAt: sql`now()`,
-        pingCount: sql`${telemetryInstall.pingCount} + 1`,
-      },
-    });
+    .values({
+      installId,
+      version,
+      status: stage,
+      pingCount: stage === "ready" ? 1 : 0,
+      failedStep: stage === "failed" ? failedStep : null,
+      lastFailedAt: stage === "failed" ? sql`now()` : null,
+    })
+    .onConflictDoUpdate({ target: telemetryInstall.installId, set });
 
   return new Response(null, { status: 204 });
 }

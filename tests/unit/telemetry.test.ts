@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { DEFAULT_TELEMETRY_URL, pingSchema, telemetryEnabled, telemetryUrl } from "../../lib/telemetry";
+import { DEFAULT_TELEMETRY_URL, derivedInstallId, pingSchema, telemetryEnabled, telemetryUrl } from "../../lib/telemetry";
 
 const prodSelfHosted = { NODE_ENV: "production", DATABASE_URL: "postgres://x" };
 
@@ -16,7 +16,11 @@ describe("telemetryEnabled", () => {
     expect(telemetryEnabled({ ...prodSelfHosted, DO_NOT_TRACK: "1" })).toBe(false);
   });
 
-  it("never sends from the hosted edition, dev servers or without a database", () => {
+  it("can send with only a secret, so an install whose database is broken is still counted", () => {
+    expect(telemetryEnabled({ NODE_ENV: "production", BETTER_AUTH_SECRET: "s" })).toBe(true);
+  });
+
+  it("never sends from the hosted edition, dev servers or without a secret or database", () => {
     expect(telemetryEnabled({ ...prodSelfHosted, ZEQQAT_EDITION: "cloud" })).toBe(false);
     expect(telemetryEnabled({ ...prodSelfHosted, NODE_ENV: "development" })).toBe(false);
     expect(telemetryEnabled({ NODE_ENV: "production" })).toBe(false);
@@ -45,5 +49,36 @@ describe("pingSchema", () => {
     expect(pingSchema.safeParse({ ...ok, installId: "not-a-uuid" }).success).toBe(false);
     expect(pingSchema.safeParse({ ...ok, version: "<script>" }).success).toBe(false);
     expect(pingSchema.safeParse({ ...ok, version: "x".repeat(33) }).success).toBe(false);
+  });
+});
+
+describe("derivedInstallId", () => {
+  it("is a stable UUID from the secret that the schema accepts", () => {
+    const a = derivedInstallId({ BETTER_AUTH_SECRET: "secret-one" });
+    expect(a).toBe(derivedInstallId({ BETTER_AUTH_SECRET: "secret-one" }));
+    expect(a).not.toBe(derivedInstallId({ BETTER_AUTH_SECRET: "secret-two" }));
+    expect(pingSchema.safeParse({ installId: a, version: "0.9.12" }).success).toBe(true);
+  });
+
+  it("never contains the secret and is null with nothing to derive from", () => {
+    expect(derivedInstallId({ BETTER_AUTH_SECRET: "abcdef0123" })).not.toContain("abcdef0123");
+    expect(derivedInstallId({})).toBeNull();
+  });
+});
+
+describe("ping stages", () => {
+  const ok = { installId: "01a1a70f-9c22-7929-8dc9-fc87cd691514", version: "0.9.12" };
+
+  it("accepts starting, ready, and failed with the step that failed", () => {
+    expect(pingSchema.safeParse({ ...ok, stage: "starting" }).success).toBe(true);
+    expect(pingSchema.safeParse({ ...ok, stage: "ready" }).success).toBe(true);
+    expect(pingSchema.safeParse({ ...ok, stage: "failed", failedStep: "migrations" }).success).toBe(true);
+  });
+
+  it("rejects a failed ping without a step, a step without failed, and unknown values", () => {
+    expect(pingSchema.safeParse({ ...ok, stage: "failed" }).success).toBe(false);
+    expect(pingSchema.safeParse({ ...ok, stage: "ready", failedStep: "database" }).success).toBe(false);
+    expect(pingSchema.safeParse({ ...ok, stage: "crashed" }).success).toBe(false);
+    expect(pingSchema.safeParse({ ...ok, stage: "failed", failedStep: "stack trace here" }).success).toBe(false);
   });
 });

@@ -211,6 +211,13 @@
       "when": 1796048144231,
       "tag": "0029_thick_lady_vermin",
       "breakpoints": true
+    },
+    {
+      "idx": 30,
+      "version": "7",
+      "when": 1796102498695,
+      "tag": "0030_dusty_nightcrawler",
+      "breakpoints": true
     }
   ]
 }
