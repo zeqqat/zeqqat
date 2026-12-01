@@ -1,5 +1,13 @@
 [
   {
+    "version": "0.9.15",
+    "date": "2026-12-01",
+    "at": "2026-12-01T07:26:13Z",
+    "changes": [
+      "Blog: How to Deploy a Docker Compose File on a VPS (with a Domain and HTTPS)"
+    ]
+  },
+  {
     "version": "0.9.14",
     "date": "2026-12-01",
     "at": "2026-12-01T06:31:16Z",
