@@ -35,7 +35,11 @@ jobs:
       - name: Install mcp-publisher
         if: steps.changed.outputs.publish == 'true'
         run: |
-          curl -fsSL "https://github.com/modelcontextprotocol/registry/releases/latest/download/mcp-publisher_linux_amd64.tar.gz" | tar xz mcp-publisher
+          # Download to a file with retries first: a bad response from GitHub's
+          # release CDN (run #165 got an HTTP 618) otherwise fails the job.
+          curl -fsSL --retry 5 --retry-delay 5 --retry-all-errors -o mcp-publisher.tar.gz \
+            "https://github.com/modelcontextprotocol/registry/releases/latest/download/mcp-publisher_linux_amd64.tar.gz"
+          tar xzf mcp-publisher.tar.gz mcp-publisher
 
       - name: Match server.json version to package.json
         if: steps.changed.outputs.publish == 'true'
@@ -46,7 +50,8 @@ jobs:
 
       - name: Log in with GitHub OIDC
         if: steps.changed.outputs.publish == 'true'
-        run: ./mcp-publisher login github-oidc
+        run: |
+          for i in 1 2 3; do ./mcp-publisher login github-oidc && exit 0; sleep 10; done; exit 1
 
       - name: Publish
         if: steps.changed.outputs.publish == 'true'
