@@ -1,5 +1,13 @@
 [
   {
+    "version": "0.9.11",
+    "date": "2026-12-01",
+    "at": "2026-12-01T04:49:46Z",
+    "changes": [
+      "Logos: every logo file is listed as JSON at /i/logo.json for agents, linked from the logos page and from a new /llms.txt"
+    ]
+  },
+  {
     "version": "0.9.10",
     "date": "2026-11-30",
     "at": "2026-11-30T17:30:19Z",

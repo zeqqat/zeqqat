@@ -1,27 +1,25 @@
 import type { Metadata } from "next";
 import { SiteFooter, SiteHeader } from "../../../components/SiteChrome";
+import { LOGO_SIZES as SIZES, LOGO_VARIANTS as VARIANTS, logoPng, logoSvg } from "../../../lib/logos";
 import { pageMeta } from "../../../lib/seo";
 
-export const metadata: Metadata = pageMeta({
+const meta = pageMeta({
   title: "Logos",
   description: "Zeqqat's logo as SVG and PNG in every common size, ready to download.",
   path: "/i/logo",
 });
+// The JSON list sits beside the RSS feed in the page's head, so an agent
+// reading the page finds it without parsing the cards.
+export const metadata: Metadata = {
+  ...meta,
+  alternates: { ...meta.alternates, types: { ...meta.alternates?.types, "application/json": [{ url: "/i/logo.json", title: "Zeqqat logos" }] } },
+};
 
 // Zeqqat's logo, for anyone who needs it: agents' "add a server" forms
 // (ChatGPT only shows an icon uploaded there), directories, posts. Every file
-// is static in public/i/logo, so each size has a stable address to link to
-// (https://zeqqat.com/i/logo/zeqqat-square-256.png). The PNGs are rendered
-// from the SVGs with rsvg-convert; regenerate them when the logo changes.
-const VARIANTS = [
-  { id: "square", name: "Square", use: "Full-bleed square, for apps that round the corners themselves (ChatGPT, Claude)", bg: "plain" },
-  { id: "rounded", name: "Rounded", use: "Corners already rounded, for pages and posts", bg: "plain" },
-  { id: "mark", name: "Mark", use: "The Z alone on a clear background, for light backgrounds", bg: "light" },
-  { id: "mark-white", name: "White mark", use: "The Z alone in white, for dark backgrounds", bg: "dark" },
-] as const;
-
-const SIZES = [16, 32, 48, 64, 128, 180, 192, 256, 512, 1024];
-
+// is static in public/i/logo with a stable address; the list lives in
+// lib/logos.ts, and agents get it as JSON at /i/logo.json (linked in the
+// page's head and from /llms.txt).
 export default function Logos() {
   return (
     <div className="zq">
@@ -30,26 +28,28 @@ export default function Logos() {
         <h1 className="zq-h">
           Logos<span className="dot">.</span>
         </h1>
-        <p className="zq-sub">Click a size to download it.</p>
+        <p className="zq-sub">
+          Click a size to download it. Agents: every file is listed in <a href="/i/logo.json">/i/logo.json</a>.
+        </p>
         <div className="zq-logo-grid">
           {VARIANTS.map((v) => (
             <section key={v.id} className="zq-logo-card">
               <div className={`zq-logo-preview zq-logo-${v.bg}`}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={`/i/logo/zeqqat-${v.id}.svg`} alt={`Zeqqat logo, ${v.name.toLowerCase()}`} width={96} height={96} />
+                <img src={logoSvg(v.id)} alt={`Zeqqat logo, ${v.name.toLowerCase()}`} width={96} height={96} />
               </div>
               <div className="zq-logo-meta">
                 <b>{v.name}</b>
                 <small>{v.use}</small>
               </div>
               <div className="zq-logo-sizes">
-                <a href={`/i/logo/zeqqat-${v.id}.svg`} download={`zeqqat-${v.id}.svg`} title={`https://zeqqat.com/i/logo/zeqqat-${v.id}.svg`}>
+                <a href={logoSvg(v.id)} download={`zeqqat-${v.id}.svg`} title={`https://zeqqat.com/i/logo/zeqqat-${v.id}.svg`}>
                   SVG
                 </a>
                 {SIZES.map((s) => (
                   <a
                     key={s}
-                    href={`/i/logo/zeqqat-${v.id}-${s}.png`}
+                    href={logoPng(v.id, s)}
                     download={`zeqqat-${v.id}-${s}.png`}
                     title={`https://zeqqat.com/i/logo/zeqqat-${v.id}-${s}.png`}
                   >
