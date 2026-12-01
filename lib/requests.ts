@@ -42,6 +42,7 @@ export async function resolveRequest(params: {
   oauthClientId: string | null;
   connectionId: string;
   reason: string;
+  chatId?: string | null;
 }): Promise<string> {
   const since = new Date(Date.now() - REQUEST_WINDOW_MS);
   const who = params.userId
@@ -50,14 +51,17 @@ export async function resolveRequest(params: {
   const client = params.oauthClientId ? eq(agentRequest.oauthClientId, params.oauthClientId) : isNull(agentRequest.oauthClientId);
 
   const [open] = await db
-    .select({ id: agentRequest.id })
+    .select({ id: agentRequest.id, chatId: agentRequest.chatId })
     .from(agentRequest)
     .where(and(who, client, eq(agentRequest.reason, params.reason), gt(agentRequest.lastCallAt, since)))
     .orderBy(desc(agentRequest.lastCallAt))
     .limit(1);
 
   if (open) {
-    await db.update(agentRequest).set({ lastCallAt: new Date() }).where(eq(agentRequest.id, open.id));
+    await db
+      .update(agentRequest)
+      .set({ lastCallAt: new Date(), ...(params.chatId && !open.chatId ? { chatId: params.chatId } : {}) })
+      .where(eq(agentRequest.id, open.id));
     return open.id;
   }
 
@@ -68,6 +72,7 @@ export async function resolveRequest(params: {
     oauthClientId: params.oauthClientId,
     connectionId: params.userId ? null : params.connectionId,
     reason: params.reason,
+    chatId: params.chatId ?? null,
   });
   return id;
 }

@@ -42,6 +42,8 @@ export type McpContext = {
   // request it groups into (lib/requests.ts). Every log row carries both.
   reason?: string | null;
   requestId?: string | null;
+  // The chat the call came from (lib/chat-session.ts), when the agent sends one.
+  chatId?: string | null;
 };
 
 // `expect` is the connection the URL named. A token is only valid on the

@@ -605,6 +605,10 @@ function activityCard(c: RequestCard, base: string) {
     instances: c.instances.map((i) => i.alias),
     note: c.note?.text ?? null,
     link: `${base}${c.href}`,
+    // Requests from the same chat with the agent share a chat label
+    // (lib/chat-session.ts): one job can be several requests when the
+    // agent changed its reason along the way.
+    chat: c.chat && c.chat.requests > 1 ? { label: c.chat.label, requests: c.chat.requests, link: `${base}/activity?chat=${encodeURIComponent(c.chat.id)}` } : null,
   };
 }
 
@@ -648,7 +652,7 @@ export async function toolActivity(ctx: Ctx, args: { limit?: number; request?: s
   const requests = cards.map((c) => activityCard(c, base));
   const text = requests.length
     ? requests
-        .map((r) => `${r.lastAt} "${r.reason}" by ${r.by} via ${r.agent}: ${r.calls} call(s)${r.blocked ? `, ${r.blocked} blocked` : ""}${r.failed ? `, ${r.failed} failed` : ""}. id ${r.id}, open it: ${r.link}`)
+        .map((r) => `${r.lastAt} "${r.reason}" by ${r.by} via ${r.agent}: ${r.calls} call(s)${r.blocked ? `, ${r.blocked} blocked` : ""}${r.failed ? `, ${r.failed} failed` : ""}${r.chat ? `, same chat as ${r.chat.requests - 1} other request(s) (chat ${r.chat.label})` : ""}. id ${r.id}, open it: ${r.link}`)
         .join("\n") + `\nAll activity: ${base}/activity`
     : `No activity in this workspace yet. All activity: ${base}/activity`;
   return logged(ctx, TOOL_NAMES.activity, requestArgs, toolOk({ requests, link: `${base}/activity` }, text));

@@ -1,5 +1,14 @@
 [
   {
+    "version": "0.9.22",
+    "date": "2026-12-01",
+    "at": "2026-12-01T16:12:14Z",
+    "changes": [
+      "Activity marks requests from the same chat with an agent: a Same chat pill on each card opens just that chat's requests, so one job stays together even when the agent changed its wording along the way.",
+      "zeqqat_activity says which requests came from the same chat."
+    ]
+  },
+  {
     "version": "0.9.21",
     "date": "2026-12-01",
     "at": "2026-12-01T16:00:44Z",

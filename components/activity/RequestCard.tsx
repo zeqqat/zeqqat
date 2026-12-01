@@ -95,6 +95,11 @@ export function RequestCard({ card, linked, heading, base }: { card: Card; linke
             calls: c.calls,
             href: `${base}/mcp-urls/${c.id}`,
           }))}
+          chat={
+            card.chat && card.chat.requests > 1
+              ? { href: `${base}/activity?chat=${encodeURIComponent(card.chat.id)}`, requests: card.chat.requests }
+              : null
+          }
         />
       </div>
     </div>

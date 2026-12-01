@@ -8,7 +8,7 @@ import { CHART_COOKIE, parseActivityFilter } from "../../../../lib/activity-form
 import { here, requireWorkspace } from "../../../../lib/guard";
 import { getHourlyCallsToday, startOfToday } from "../../../../lib/overview";
 
-type Params = { person?: string; when?: string; show?: string; type?: string; status?: string; agent?: string; url?: string };
+type Params = { person?: string; when?: string; show?: string; type?: string; status?: string; agent?: string; url?: string; chat?: string };
 const list = (v?: string) => (v ?? "").split(",").filter(Boolean);
 const STATUS = new Set(["blocked", "error", "hidden"]);
 
@@ -39,11 +39,12 @@ export default async function ActivityPage({ searchParams }: { searchParams: Pro
       statuses: list(params.status).filter((s) => STATUS.has(s)) as ("blocked" | "error" | "hidden")[],
       agentClientIds: agents.length ? agentClientIds : undefined,
       connectionIds: list(params.url).filter((u) => /^[0-9a-f-]{36}$/.test(u)),
+      chat: params.chat && /^zqc_[A-Za-z0-9_-]{16,40}$/.test(params.chat) ? params.chat : null,
     }),
     getHourlyCallsToday(ws.workspaceId),
   ]);
   const chartHidden = (await cookies()).get(CHART_COOKIE)?.value === "hidden";
-  const filtered = Boolean(filter.today || filter.show || type || params.status || params.agent || params.url || params.person);
+  const filtered = Boolean(filter.today || filter.show || type || params.status || params.agent || params.url || params.person || params.chat);
 
   return (
     <div>

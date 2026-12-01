@@ -746,10 +746,16 @@ export const agentRequest = pgTable("agent_request", {
   // Only set for public connections, where there is no user to group by.
   connectionId: uuid("connection_id").references(() => connection.id, { onDelete: "set null" }),
   reason: text("reason").notNull(),
+  // The MCP session the request came in on (the Mcp-Session-Id Zeqqat hands
+  // out at initialize, lib/chat-session.ts). Requests that share it came
+  // from one chat with the agent, even when the agent changed its reason.
+  // Null for agents that never send it back.
+  chatId: text("chat_id"),
   startedAt: timestamp("started_at", { withTimezone: true }).notNull().defaultNow(),
   lastCallAt: timestamp("last_call_at", { withTimezone: true }).notNull().defaultNow(),
 }, (t) => [
   index("agent_request_lookup_idx").on(t.userId, t.oauthClientId, t.reason, t.lastCallAt),
+  index("agent_request_chat_idx").on(t.chatId),
 ]);
 
 // Append-only: rows are inserted, and a running call's row is updated once

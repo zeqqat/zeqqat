@@ -124,12 +124,33 @@ function Pill({ kind, items }: { kind: "instance" | "url"; items: PillItem[] }) 
   );
 }
 
-export function Pills({ instances, urls }: { instances: PillItem[]; urls: PillItem[] }) {
-  if (instances.length === 0 && urls.length === 0) return null;
+function ChatIcon() {
+  return (
+    <svg className="zq-pill-ic" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M5 5h14a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H10l-4 3v-3H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z" />
+    </svg>
+  );
+}
+
+// Requests from one chat with the agent (lib/chat-session.ts): opens the
+// Activity list filtered to that chat. Agents often change their reason
+// mid-task, so one job can be several requests.
+export type ChatPill = { href: string; requests: number };
+
+export function Pills({ instances, urls, chat }: { instances: PillItem[]; urls: PillItem[]; chat?: ChatPill | null }) {
+  if (instances.length === 0 && urls.length === 0 && !chat) return null;
   return (
     <div className="zq-pills">
       <Pill kind="instance" items={instances} />
       <Pill kind="url" items={urls} />
+      {chat && (
+        <span className="zq-pill-w">
+          <a className="zq-pill" href={chat.href} title={`${chat.requests} requests from the same chat with the agent`}>
+            <ChatIcon />
+            <span className="zq-pill-t">Same chat · {chat.requests}</span>
+          </a>
+        </span>
+      )}
     </div>
   );
 }

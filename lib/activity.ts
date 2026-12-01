@@ -13,6 +13,7 @@ import {
   user,
   workspace,
 } from "../db/schema";
+import { chatLabel } from "./chat-session";
 import { callState, lookupText, policyShortName, type CallState } from "./activity-format";
 import { connectionUrl } from "./connections";
 import { agentHost } from "./permissions";
@@ -214,6 +215,10 @@ export type RequestCard = {
   connections: { id: string; name: string; shortId: string | null; calls: number }[];
   integrations: { ref: string }[];
   instances: { id: string; alias: string; calls: number }[];
+  // The chat it came from (lib/chat-session.ts), when the agent sends one,
+  // and how many requests came from that chat. Shown only when it's more
+  // than this one.
+  chat: { id: string; label: string; requests: number } | null;
 };
 
 function countBy(calls: ActivityCall[], key: (c: ActivityCall) => string | null): Map<string, number> {
@@ -296,7 +301,23 @@ export function buildCard(id: string, reason: string, calls: ActivityCall[], leg
         .map((c) => ({ id: c.instanceId!, alias: c.instanceAlias!, calls: perInstance.get(c.instanceId!) ?? 0 })),
       (c) => c.id,
     ),
+    chat: null,
   };
+}
+
+// How many requests each chat holds, among the chats given.
+async function chatSizes(chatIds: string[]): Promise<Map<string, number>> {
+  if (chatIds.length === 0) return new Map();
+  const rows = await db
+    .select({ chatId: agentRequest.chatId, n: sql<number>`count(*)::int` })
+    .from(agentRequest)
+    .where(inArray(agentRequest.chatId, chatIds))
+    .groupBy(agentRequest.chatId);
+  return new Map(rows.map((r) => [r.chatId!, Number(r.n)]));
+}
+
+function withChat(card: RequestCard, chatId: string | null | undefined, sizes: Map<string, number>): RequestCard {
+  return chatId ? { ...card, chat: { id: chatId, label: chatLabel(chatId), requests: sizes.get(chatId) ?? 1 } } : card;
 }
 
 export type RequestFilter = {
@@ -317,6 +338,8 @@ export type RequestFilter = {
   // calls: requests with at least one call to an app; lookups: requests
   // made only of Zeqqat's own tools (search, describe...).
   type?: "calls" | "lookups" | null;
+  // Only the requests from one chat (lib/chat-session.ts).
+  chat?: string | null;
 };
 
 export async function listRequests(v: Viewer, opts: RequestFilter = {}): Promise<RequestCard[]> {
@@ -336,6 +359,9 @@ export async function listRequests(v: Viewer, opts: RequestFilter = {}): Promise
     statusConds.length ? or(...statusConds) : undefined,
     opts.agentClientIds?.length ? inArray(callLog.oauthClientId, opts.agentClientIds) : undefined,
     opts.connectionIds?.length ? inArray(callLog.connectionId, opts.connectionIds) : undefined,
+    opts.chat
+      ? inArray(callLog.requestId, db.select({ id: agentRequest.id }).from(agentRequest).where(eq(agentRequest.chatId, opts.chat)))
+      : undefined,
   );
 
   let personFilter: SQL | undefined = opts.userId ? eq(callLog.userId, opts.userId) : undefined;
@@ -384,7 +410,10 @@ export async function listRequests(v: Viewer, opts: RequestFilter = {}): Promise
   const requestIds = grouped.map((g) => g.requestId!).filter(Boolean);
   const [reqRows, groupedCalls, legacyCalls] = await Promise.all([
     requestIds.length
-      ? db.select({ id: agentRequest.id, reason: agentRequest.reason }).from(agentRequest).where(inArray(agentRequest.id, requestIds))
+      ? db
+          .select({ id: agentRequest.id, reason: agentRequest.reason, chatId: agentRequest.chatId })
+          .from(agentRequest)
+          .where(inArray(agentRequest.id, requestIds))
       : Promise.resolve([]),
     requestIds.length
       ? callsQuery().where(and(inView, inArray(callLog.requestId, requestIds))).orderBy(asc(callLog.createdAt))
@@ -393,6 +422,8 @@ export async function listRequests(v: Viewer, opts: RequestFilter = {}): Promise
   ]);
 
   const reasons = new Map(reqRows.map((r) => [r.id, r.reason]));
+  const chats = new Map(reqRows.map((r) => [r.id, r.chatId]));
+  const sizes = await chatSizes([...new Set(reqRows.map((r) => r.chatId).filter((c): c is string => !!c))]);
   const byRequest = new Map<string, ActivityCall[]>();
   for (const r of groupedCalls) {
     const c = toCall(r);
@@ -404,7 +435,7 @@ export async function listRequests(v: Viewer, opts: RequestFilter = {}): Promise
   const cards: RequestCard[] = [];
   for (const g of grouped) {
     const calls = byRequest.get(g.requestId!);
-    if (calls?.length) cards.push(buildCard(g.requestId!, reasons.get(g.requestId!) ?? "", calls));
+    if (calls?.length) cards.push(withChat(buildCard(g.requestId!, reasons.get(g.requestId!) ?? "", calls), chats.get(g.requestId!), sizes));
   }
   for (const r of legacyCalls) {
     const c = toCall(r);
@@ -426,7 +457,8 @@ export async function getRequest(v: Viewer, requestId: string): Promise<{ card: 
     .orderBy(asc(callLog.createdAt));
   if (rows.length === 0) return null;
   const calls = rows.map(toCall);
-  return { card: buildCard(requestId, req.reason, calls), calls };
+  const sizes = await chatSizes(req.chatId ? [req.chatId] : []);
+  return { card: withChat(buildCard(requestId, req.reason, calls), req.chatId, sizes), calls };
 }
 
 // ---------- One call ----------

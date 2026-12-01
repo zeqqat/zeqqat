@@ -4,6 +4,7 @@ import { workspace } from "../db/schema";
 import type { McpContext } from "./mcp-auth";
 import { allowedKinds, buildContext, reachableInstances, type ZeqqatContext } from "./mcp-context";
 import { rateLimit } from "./rate-limit";
+import { CHAT_HEADER, chatIdFrom, newChatId } from "./chat-session";
 import { normalizeReason, REASON_DESCRIPTION, REASON_MISSING, REASON_REQUIRED, resolveRequest } from "./requests";
 import { builtinAction } from "./tool-names";
 import {
@@ -602,6 +603,7 @@ async function handleToolsCall(base: McpContext, id: unknown, params: any) {
           oauthClientId: base.oauthClientId,
           connectionId: base.connectionId,
           reason,
+          chatId: base.chatId,
         })
       : null;
   const ctx: McpContext = { ...base, reason, requestId };
@@ -740,6 +742,7 @@ function seenKey(ctx: McpContext, rateKey: string): string {
 }
 
 export async function serveMcp(request: Request, ctx: McpContext, rateKey: string) {
+  ctx = { ...ctx, chatId: chatIdFrom(request) };
   let body: any;
   try {
     body = await request.json();
@@ -758,16 +761,22 @@ export async function serveMcp(request: Request, ctx: McpContext, rateKey: strin
       // dual-era compatibility.
       const requested = body?.params?.protocolVersion;
       const version = SUPPORTED_LEGACY_VERSIONS.includes(requested) ? requested : SUPPORTED_LEGACY_VERSIONS[0];
-      return Response.json({
-        jsonrpc: "2.0",
-        id,
-        result: {
-          protocolVersion: version,
-          capabilities: { tools: { listChanged: true } },
-          serverInfo: serverInfo(),
-          instructions: await buildInstructions(ctx),
+      // A new id per connection, so Activity can show which requests came
+      // from one chat (lib/chat-session.ts). The agent sends it back on
+      // every later request; nothing depends on it.
+      return Response.json(
+        {
+          jsonrpc: "2.0",
+          id,
+          result: {
+            protocolVersion: version,
+            capabilities: { tools: { listChanged: true } },
+            serverInfo: serverInfo(),
+            instructions: await buildInstructions(ctx),
+          },
         },
-      });
+        { headers: { [CHAT_HEADER]: ctx.chatId ?? newChatId() } },
+      );
     }
 
     case "notifications/initialized":

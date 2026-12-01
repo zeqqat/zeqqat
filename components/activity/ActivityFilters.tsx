@@ -73,8 +73,9 @@ export function ActivityFilters({ choices }: { choices: FilterChoices }) {
   const list = (g: Group) => (params.get(g) ?? "").split(",").filter(Boolean);
   const today = params.get("when") === "today";
   const tile = params.get("show");
+  const chat = params.get("chat");
   const picked: Record<Group, string[]> = { type: list("type").slice(0, 1), status: list("status"), agent: list("agent"), url: list("url"), person: list("person") };
-  const any = today || !!tile || Object.values(picked).some((v) => v.length);
+  const any = today || !!tile || !!chat || Object.values(picked).some((v) => v.length);
 
   function go(next: URLSearchParams) {
     const q = next.toString();
@@ -88,7 +89,7 @@ export function ActivityFilters({ choices }: { choices: FilterChoices }) {
     else next.delete(g);
     go(next);
   }
-  function drop(key: "when" | "show") {
+  function drop(key: "when" | "show" | "chat") {
     const next = new URLSearchParams(params.toString());
     next.delete(key);
     go(next);
@@ -146,6 +147,7 @@ export function ActivityFilters({ choices }: { choices: FilterChoices }) {
       <div className="zq-ip-fchosen">
         {today && pill("when", "Today", () => drop("when"))}
         {tile && pill("show", tile === "blocked" ? "Blocked today" : "Secrets hidden today", () => drop("show"))}
+        {chat && pill("chat", `Same chat (…${chat.slice(-4)})`, () => drop("chat"))}
         {(Object.keys(picked) as Group[]).flatMap((g) => picked[g].map((v) => pill(`${g}:${v}`, label(g, v), () => toggle(g, v))))}
       </div>
       <div className="zq-ip-filter" ref={boxRef}>
