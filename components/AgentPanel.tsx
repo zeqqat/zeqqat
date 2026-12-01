@@ -194,7 +194,10 @@ export function AgentPanel({ agent, mcpUrl, urlId }: { agent: AgentKey; mcpUrl: 
             </li>
             <li>Sign in when the browser opens</li>
           </ol>
-          <p className="zq-note">In the Gemini app, add a custom connector with this URL and sign in when asked.</p>
+          <p className="zq-note">
+            In the Gemini app, add a custom connector with this URL and sign in when asked. Gemini only uses it when you
+            start a message with <code>@Zeqqat</code>, and asks you to allow each call.
+          </p>
           <UrlBox label="MCP server URL" text={mcpUrl} />
         </div>
       );
