@@ -409,7 +409,7 @@ export const TOOLS = [
     title: "Show activity",
     annotations: { title: "Show activity", readOnlyHint: true, openWorldHint: false },
     description:
-      "The audit log: what agents did through Zeqqat in this workspace. Without request, lists recent requests (who asked, which agent, how many calls, what was blocked or failed). With request (an id from that list), lists that request's calls. Use it when the user asks what you or another agent did, or wants to see the audit log." +
+      "The audit log: what agents did through Zeqqat in this workspace. Without request, lists recent requests (who asked, which agent, how many calls, what was blocked or failed). With request (an id from that list), lists that request's calls. Use it when the user asks what you or another agent did, or wants to see the audit log. When you show requests to the user, give each one its own link from the result (open it: ...), not only the link to all activity." +
       CONTEXT_HINT,
     inputSchema: {
       type: "object",

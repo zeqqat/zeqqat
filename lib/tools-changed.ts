@@ -68,9 +68,12 @@ export function diffTools(seen: ToolParts | null | undefined, current: ToolParts
 }
 
 // Nothing the agent relies on is gone or works differently: only words
-// (descriptions, titles) changed. Reconnecting can wait.
+// (descriptions, titles) or result shapes changed. Calls send the same
+// inputs either way, and results always come in the current shape, so
+// reconnecting can wait. (Output schemas must only change additively: a
+// client holding the old one validates new results against it.)
 export function onlyWording(d: ToolsDiff | null): boolean {
-  return !!d && d.added.length === 0 && d.removed.length === 0 && d.changed.length > 0 && d.changed.every((c) => c.parts.every((p) => p === "description" || p === "title"));
+  return !!d && d.added.length === 0 && d.removed.length === 0 && d.changed.length > 0 && d.changed.every((c) => c.parts.every((p) => p === "description" || p === "title" || p === "outputs"));
 }
 
 // Remember the list this agent just fetched. Returns whether it differs
@@ -236,7 +239,7 @@ export async function behindNotice(key: string, current: { fingerprint: string; 
   }
   const what = parts.length ? ` What changed: ${parts.join(". ")}.` : "";
   const advice = onlyWording(d)
-    ? ` Only descriptions or titles changed, so every tool you have still works: reconnecting can wait, mention it to the user only if it comes up.`
+    ? ` Only descriptions, titles or result shapes changed, so every tool you have still works: reconnecting can wait, mention it to the user only if it comes up.`
     : ` Tell the user to reconnect Zeqqat in ${agent} to get the new tools; until then some tools may be missing or work differently.`;
   const link = changesUrl ? ` The user can see the changes at ${changesUrl}.` : "";
   return `Your Zeqqat tool list is out of date: ${versions}.${what}${advice}${link}`;

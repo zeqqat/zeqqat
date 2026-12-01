@@ -1,5 +1,17 @@
 [
   {
+    "version": "0.9.19",
+    "date": "2026-12-01",
+    "at": "2026-12-01T15:44:16Z",
+    "changes": [
+      "Dokploy status words are now plain everywhere (deployed, deploying, not deployed, deploy failed), not only in the project list.",
+      "Search and describe tell agents to try a blocked delete, so it shows as blocked in Activity instead of the agent refusing on its own.",
+      "Agents are asked to keep one reason per request, so a job no longer splits into several Activity entries.",
+      "A change to result shapes no longer asks people to reconnect their agent.",
+      "The audit tool asks agents to link each request, not only the Activity page."
+    ]
+  },
+  {
     "version": "0.9.18",
     "date": "2026-12-01",
     "at": "2026-12-01T14:30:06Z",

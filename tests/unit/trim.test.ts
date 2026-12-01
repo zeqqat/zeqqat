@@ -50,11 +50,20 @@ describe("Dokploy rules", () => {
     expect(r.notes[0]).toContain("project.one");
     expect(r.notes.join(" ")).toContain("Databases have no status here");
   });
-  it("explains Dokploy's status words on other results", () => {
+  it("rewords Dokploy's status words in every result and explains them", () => {
     const r = applyRules(D, "application.one", { applicationId: "a1", applicationStatus: "running" });
+    expect(r.data).toEqual({ applicationId: "a1", applicationStatus: "deploying" });
     expect(r.notes).toHaveLength(1);
-    expect(r.notes[0]).toContain("running = a deploy is in progress");
+    expect(r.notes[0]).toContain("deploying (in progress)");
     expect(applyRules(D, "server.all", [{ serverId: "s" }]).notes).toEqual([]);
+  });
+  it("rewords nested statuses and leaves other fields and unknown words alone", () => {
+    const data = { project: { compose: [{ composeStatus: "done", status: "running" }, { composeStatus: "weird" }] } };
+    expect(applyRules(D, "project.one", data).data).toEqual({
+      project: { compose: [{ composeStatus: "deployed", status: "running" }, { composeStatus: "weird" }] },
+    });
+    const plain = { applicationId: "a1", name: "x" };
+    expect(applyRules(D, "application.one", plain).data).toBe(plain);
   });
   it("slims compose templates", () => {
     const r = applyRules(D, "compose.templates", [{ id: "t", name: "T", tags: ["x"], logo: "big", links: {} }]);

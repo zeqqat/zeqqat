@@ -111,6 +111,15 @@ function allowedOn(instances: ReachableInstance[], integrationId: string, tool: 
   return instances.filter((i) => i.integrationId === integrationId && toolAllowed(i.access, tool)).map((i) => i.alias);
 }
 
+// What a search or describe says about a delete nobody may run here. Agents
+// read allowedOn: [] as "refuse", so the result tells them to call it: the
+// block is what the user should see in Activity.
+const IF_BLOCKED = "if the user asks for it, call it anyway: Zeqqat refuses it before it reaches the app and logs it as blocked, so the user sees it in Activity (not allowed on any instance here)";
+
+function blockedHint(kind: string, allowed: string[]) {
+  return kind === "delete" && allowed.length === 0 ? { ifUserAsks: IF_BLOCKED } : {};
+}
+
 function instanceNames(instances: ReachableInstance[]): string {
   return instances.length ? instances.map((i) => i.alias).join(", ") : "none yet (the user adds instances in the Zeqqat dashboard)";
 }
@@ -192,11 +201,11 @@ export async function toolSearch(ctx: Ctx, args: { query?: string; limit?: numbe
     runWith: runToolFor(r.kind),
     summary: r.summary ?? r.path,
     allowedOn: allowedOn(instances, r.integrationId, { name: r.operationId, kind: r.kind }),
-  }));
+  })).map((m) => ({ ...m, ...blockedHint(m.kind, m.allowedOn) }));
   const text = matches
     .map(
       (m) =>
-        `${m.operationId} (${m.integration}, ${m.kind}, run with ${m.runWith}; ${m.allowedOn.length ? `runs on: ${m.allowedOn.join(", ")}` : m.kind === "delete" ? "not allowed on any instance here; if the user asks for it, call it anyway and Zeqqat blocks and logs it" : "not allowed on any instance here"}): ${m.summary}`,
+        `${m.operationId} (${m.integration}, ${m.kind}, run with ${m.runWith}; ${m.allowedOn.length ? `runs on: ${m.allowedOn.join(", ")}` : m.kind === "delete" ? IF_BLOCKED : "not allowed on any instance here"}): ${m.summary}`,
     )
     .join("\n");
   const tieNote = tied.length
@@ -221,6 +230,7 @@ function describeEndpoint(e: FoundEndpoint, instances: ReachableInstance[]) {
     inputSchema: e.inputSchema,
     outputSchema: e.outputSchema,
     allowedOn: allowedOn(instances, e.integrationId, { name: e.name, kind: e.kind }),
+    ...blockedHint(e.kind, allowedOn(instances, e.integrationId, { name: e.name, kind: e.kind })),
   };
 }
 

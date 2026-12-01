@@ -5,7 +5,8 @@
 //
 // - trim: big reads cut down to what an agent needs, saying what was left
 //   out and which tool has the rest.
-// - explain: notes above a result (what Dokploy's status words mean).
+// - reword: Dokploy's status words swapped for plain ones in every result.
+// - explain: notes above a result (what the plain status words mean).
 // - pagedTool: the paged twin of a list, named when a long result is cut.
 // - explainError: Dokploy errors in plain words, with what to do next.
 
@@ -36,16 +37,39 @@ export function pagedTool(tool: string): string | undefined {
 
 // Dokploy's applicationStatus and composeStatus describe the last deploy,
 // not whether the app is up: "running" means a deploy is in progress.
-// project.all shows these plain words instead; elsewhere a note says what
-// Dokploy's own words mean.
+// Every result gets these plain words instead (reword), so no agent tells
+// a user "running" for a deploy that is still building.
 export const STATUS_WORDS: Record<string, string> = {
   idle: "not deployed",
   running: "deploying",
   done: "deployed",
   error: "deploy failed",
 };
+const STATUS_KEYS = ["applicationStatus", "composeStatus"];
 const STATUS_NOTE =
-  `Dokploy's status words are about the last deploy, not whether the app is up: done = deployed, running = a deploy is in progress, idle = never deployed (or stopped), error = the last deploy failed.`;
+  `applicationStatus and composeStatus are about the last deploy, not whether the app is up: deployed, deploying (in progress), not deployed (never deployed, or stopped), deploy failed. Zeqqat rewords Dokploy's own words (done, running, idle, error); when you pass a status back to Dokploy, use Dokploy's word.`;
+
+// Swaps Dokploy's status words for the plain ones, anywhere in a result.
+// Returns the same object when nothing changed.
+export function rewordStatus(v: unknown, depth = 0): unknown {
+  if (depth > 8) return v;
+  if (Array.isArray(v)) {
+    let changed = false;
+    const out = v.map((x) => {
+      const y = rewordStatus(x, depth + 1);
+      if (y !== x) changed = true;
+      return y;
+    });
+    return changed ? out : v;
+  }
+  if (!isObj(v)) return v;
+  let out: Json | null = null;
+  for (const [k, x] of Object.entries(v)) {
+    const y = STATUS_KEYS.includes(k) && typeof x === "string" && STATUS_WORDS[x] ? STATUS_WORDS[x] : rewordStatus(x, depth + 1);
+    if (y !== x) (out ??= { ...v })[k] = y;
+  }
+  return out ?? v;
+}
 
 function hasStatusField(v: unknown, depth = 0): boolean {
   if (depth > 4) return false;
@@ -167,4 +191,8 @@ function explainError(tool: string, _status: number, body: unknown): string | un
   return undefined;
 }
 
-export const dokployRules: IntegrationRules = { trim, explain, pagedTool, explainError };
+function reword(_tool: string, data: unknown): unknown {
+  return rewordStatus(data);
+}
+
+export const dokployRules: IntegrationRules = { reword, trim, explain, pagedTool, explainError };

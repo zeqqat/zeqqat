@@ -15,6 +15,9 @@ import { dokployRules } from "../catalog/dokploy/rules";
 export type Trimmed = { data: unknown; notes: string[] };
 
 export type IntegrationRules = {
+  // Swaps the app's own words for plain ones (e.g. Dokploy's status
+  // words), before any trim. Returns the data unchanged when nothing applies.
+  reword?: (tool: string, data: unknown) => unknown;
   // Makes a big result smaller. Returns null to leave it as it is. Every
   // trim adds a note saying what it left out and which tool has the rest.
   trim?: (tool: string, data: unknown) => Trimmed | null;
@@ -39,10 +42,11 @@ export function rulesFor(integration: string): IntegrationRules | undefined {
   return RULES[integration];
 }
 
-// Runs an integration's trim and explain rules on a successful result.
+// Runs an integration's reword, trim and explain rules on a successful result.
 export function applyRules(integration: string, tool: string, data: unknown): Trimmed {
   const r = rulesFor(integration);
   if (!r) return { data, notes: [] };
+  data = r.reword ? r.reword(tool, data) : data;
   const trimmed = r.trim?.(tool, data) ?? { data, notes: [] };
   return { data: trimmed.data, notes: [...trimmed.notes, ...(r.explain?.(tool, trimmed.data) ?? [])] };
 }
