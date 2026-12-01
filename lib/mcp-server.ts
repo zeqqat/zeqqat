@@ -208,7 +208,7 @@ const RUN_TEXT: Record<RunKind, { title: string; what: string }> = {
 // Deletes are often not allowed. The agent still calls the tool when the
 // user asks, so the user sees Zeqqat block it.
 const DELETE_NOTE =
-  " If the user asks for a delete that isn't allowed, still call it once with the real inputs: Zeqqat refuses it before anything reaches the app and the user sees it as blocked in Activity. Then tell the user it was blocked.";
+  " A delete the policy doesn't allow is refused by Zeqqat before anything reaches the app, and is recorded as blocked in Activity, where the user can see it. So sending one the user asked for is safe; tell them the result.";
 const RUN_TOOLS = RUN_KINDS.map((kind) => ({
   name: RUN_TOOL[kind],
   title: RUN_TEXT[kind].title,

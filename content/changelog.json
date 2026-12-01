@@ -1,5 +1,13 @@
 [
   {
+    "version": "0.9.23",
+    "date": "2026-12-01",
+    "at": "2026-12-01T16:59:10Z",
+    "changes": [
+      "The hint on deletes a policy blocks now states what happens (Zeqqat refuses it and records it as blocked) instead of telling the agent to call it anyway, which ChatGPT's safety check flagged as a suspicious instruction."
+    ]
+  },
+  {
     "version": "0.9.22",
     "date": "2026-12-01",
     "at": "2026-12-01T16:12:14Z",
