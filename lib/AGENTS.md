@@ -15,7 +15,7 @@ All naming logic lives in `tool-names.ts`. Never build a tool name by hand anywh
 
 ## Tool results
 
-`lib/mcp-context.ts` builds the context object; `shapeResult` in `mcp-server.ts` puts it in front of every result. Built-in tools return `toolOk(data, text)` or `toolError(text)` (`executor.ts`) and never build MCP results themselves.
+`lib/mcp-context.ts` builds the context object; `shapeResult` in `mcp-server.ts` puts it (slim, except for zeqqat_whoami) in front of every result. Built-in tools return `toolOk(data, text)` or `toolError(text)` (`executor.ts`) and never build MCP results themselves.
 
 ## Connection URLs
 

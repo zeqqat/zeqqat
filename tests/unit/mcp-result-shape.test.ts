@@ -5,7 +5,7 @@ vi.mock("../../lib/env", () => ({ publicUrl: () => "http://localhost" }));
 import { contextFrom, sortedCategories, type CatalogStats, type ReachableInstance, FULL_CONTEXT_MAX_INSTANCES } from "../../lib/mcp-context";
 import { accessSummary, toolAllowed, type InstanceAccess } from "../../lib/policies";
 import { ROLE_CAP } from "../../lib/connections";
-import { instructionsFrom, shapeResult, TOOLS } from "../../lib/mcp-server";
+import { contextLine, instructionsFrom, resultContext, shapeResult, TOOLS } from "../../lib/mcp-server";
 import { policyEditors, toolError, toolOk } from "../../lib/executor";
 
 const allow = { read: true, create: true, edit: true, delete: false };
@@ -147,21 +147,36 @@ describe("policy access", () => {
 });
 
 describe("shapeResult", () => {
-  const context = contextFrom(who, [inst("prod")]);
+  const context = contextFrom(who, [inst("prod")], { stats });
+  const slim = resultContext(context);
 
-  it("puts the context first in content and in structuredContent on success", () => {
+  it("puts a one-line slim context first, and the slim object in structuredContent", () => {
     const r = shapeResult(context, toolOk({ matches: [] }, "no matches"));
-    expect(JSON.parse(r.content[0].text)).toEqual({ context });
+    expect(r.content[0].text).toBe(
+      "Zeqqat: @acme_corp, workspace Engineering, MCP URL deployment (a39f). Reaches Dokploy (@zeqqat/dokploy, 412 tools) on prod. " +
+        "Call zeqqat_whoami for the current user, version, dashboard links, tool categories and how to add an integration; zeqqat_policy for what you may do on each instance.",
+    );
     expect(r.content[1].text).toBe("no matches");
-    expect(r).toMatchObject({ structuredContent: { context, result: { matches: [] } } });
+    expect(r).toMatchObject({ structuredContent: { context: slim, result: { matches: [] } } });
     expect("isError" in r).toBe(false);
   });
 
-  it("sends errors as text only, still with the context", () => {
+  it("leaves policies and the missing note out of the slim context", () => {
+    expect(slim.integrations[0].instances).toEqual([{ name: "prod" }]);
+    expect("missing" in slim).toBe(false);
+    expect(slim.more).toMatch(/zeqqat_policy/);
+  });
+
+  it("keeps the full context as JSON for zeqqat_whoami", () => {
+    const r = shapeResult(context, toolOk(null, "ok"), { full: true });
+    expect(JSON.parse(r.content[0].text)).toEqual({ context });
+  });
+
+  it("sends errors as text only, still with the slim context", () => {
     const r = shapeResult(context, toolError("Not sent: delete isn't allowed"));
     expect(r).toMatchObject({ isError: true });
     expect("structuredContent" in r).toBe(false);
-    expect(JSON.parse(r.content[0].text)).toEqual({ context });
+    expect(r.content[0].text).toBe(contextLine(slim));
   });
 
   it("adds the sunset notice as its own block", () => {

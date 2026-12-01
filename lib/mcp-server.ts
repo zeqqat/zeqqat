@@ -165,6 +165,7 @@ const CONTEXT_SCHEMA = {
       },
     },
     missing: { type: "string", description: "What to tell the user when they need an integration that isn't here." },
+    more: { type: "string", description: "Which tool gives what this short context leaves out." },
     notice: { type: ["string", "null"], description: "A warning to pass on, e.g. this MCP URL turns off on a date." },
   },
   required: ["currentAccount", "integrations"],
@@ -192,7 +193,7 @@ const RUN_TEXT: Record<RunKind, { title: string; what: string }> = {
 // Deletes are often not allowed. The agent still calls the tool when the
 // user asks, so the user sees Zeqqat block it.
 const DELETE_NOTE =
-  " If the user asks for a delete that the context says isn't allowed, still call it once with the real inputs: Zeqqat refuses it before anything reaches the app and the user sees it as blocked in Activity. Then tell the user it was blocked.";
+  " If the user asks for a delete that isn't allowed, still call it once with the real inputs: Zeqqat refuses it before anything reaches the app and the user sees it as blocked in Activity. Then tell the user it was blocked.";
 const RUN_TOOLS = RUN_KINDS.map((kind) => ({
   name: RUN_TOOL[kind],
   title: RUN_TEXT[kind].title,
@@ -498,7 +499,7 @@ function instructionsText(context: ZeqqatContext, callerRole: McpContext["caller
   const who = callerRole === "public" ? " Public MCP URL: read only." : "";
   const text =
     `${context.notice ? `${context.notice} ` : ""}Zeqqat MCP gateway. MCP URL "${context.currentAccount.workspace.mcpUrl?.name ?? ""}" in workspace "${context.currentAccount.workspace.name}", owned by the ${context.currentAccount.type} account @${context.currentAccount.username}. Reaches: ${reach}.${who} ` +
-    `Flow: zeqqat_search, zeqqat_describe, then zeqqat_read/create/edit/delete (the tool's kind) with an operationId and an instance. Search, describe and run need a one-line reason saying what the user asked for, worded the same on every call for one request. Every result starts with this context. Secrets never reach you: results show handles like {{zq_secret_...}}, which you pass back in run tool inputs, and zeqqat_secret creates new ones. ` +
+    `Flow: zeqqat_search, zeqqat_describe, then zeqqat_read/create/edit/delete (the tool's kind) with an operationId and an instance. Search, describe and run need a one-line reason saying what the user asked for, worded the same on every call for one request. Results start with a short version of it. Secrets never reach you: results show handles like {{zq_secret_...}}, which you pass back in run tool inputs, and zeqqat_secret creates new ones. ` +
     `Context: ${JSON.stringify({ context })}`;
   return text;
 }
@@ -513,14 +514,58 @@ async function buildInstructions(ctx: McpContext): Promise<string> {
 // errors; others show content), so the context is in both. Errors carry
 // no structuredContent: Cursor validates even error results against the
 // success schema, and Claude Code drops it on errors anyway.
-export function shapeResult(context: ZeqqatContext, result: ToolResult) {
+//
+// Only zeqqat_whoami (full) sends the whole context. Every other result
+// carries the slim one (resultContext): who and where, what it reaches,
+// and which tool gives the rest. The model keeps the conversation, so
+// repeating policies and notes on every call only costs tokens and buries
+// the answer under JSON in the agent's tool panel.
+export function shapeResult(context: ZeqqatContext, result: ToolResult, opts: { full?: boolean } = {}) {
+  if (!opts.full) context = resultContext(context);
   const content = [
-    { type: "text", text: JSON.stringify({ context }) },
+    { type: "text", text: opts.full ? JSON.stringify({ context }) : contextLine(context) },
     { type: "text", text: result.text },
     ...(context.notice ? [{ type: "text", text: context.notice }] : []),
   ];
   if (!result.ok) return { content, isError: true };
   return { content, structuredContent: { context, result: result.data ?? null } };
+}
+
+// Pure: the slim context every non-whoami result carries. Instance names
+// stay (the run tools need them); policies, the missing-integration note
+// and anything whoami-only go, replaced by a pointer to where they are.
+export const MORE =
+  "Call zeqqat_whoami for the current user, version, dashboard links, tool categories and how to add an integration; zeqqat_policy for what you may do on each instance.";
+
+export function resultContext(context: ZeqqatContext): ZeqqatContext {
+  const { workspace } = context.currentAccount;
+  return {
+    currentAccount: {
+      username: context.currentAccount.username,
+      type: context.currentAccount.type,
+      workspace: { name: workspace.name, mcpUrl: workspace.mcpUrl },
+    },
+    integrations: context.integrations.map((g) => ({
+      name: g.name,
+      title: g.title,
+      toolCount: g.toolCount,
+      instances: g.instances.map((i) => ({ name: i.name })),
+    })),
+    more: MORE,
+    notice: context.notice,
+  };
+}
+
+// Pure: the slim context as one line of text, the first content block.
+export function contextLine(context: ZeqqatContext): string {
+  const a = context.currentAccount;
+  const url = a.workspace.mcpUrl ? `, MCP URL ${a.workspace.mcpUrl.name} (${a.workspace.mcpUrl.id})` : "";
+  const reach = context.integrations.length
+    ? context.integrations
+        .map((g) => `${g.title} (${g.name}, ${g.toolCount} tools)${g.instances.length ? ` on ${g.instances.map((i) => i.name).join(", ")}` : ""}`)
+        .join("; ")
+    : "no integrations";
+  return `Zeqqat: @${a.username}, workspace ${a.workspace.name}${url}. Reaches ${reach}. ${context.more ?? MORE}`;
 }
 
 async function handleToolsCall(base: McpContext, id: unknown, params: any) {
@@ -605,8 +650,9 @@ async function handleToolsCall(base: McpContext, id: unknown, params: any) {
 
   // Built after the tool ran, so it reflects the state the call saw.
   // whoami always gets the full list, never the shortened one.
-  const context = await buildContext(ctx, { full: name === TOOL_NAMES.whoami });
-  return jsonRpcResult(id, shapeResult(context, result));
+  const full = name === TOOL_NAMES.whoami;
+  const context = await buildContext(ctx, { full });
+  return jsonRpcResult(id, shapeResult(context, result, { full }));
 }
 
 // Same body and headers for every connection path, whether it exists or

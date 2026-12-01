@@ -106,7 +106,7 @@ export const AGENT_DOCS: DocSection[] = [
       "Each instance on an MCP URL either has a policy attached or allows tools by kind (read, create, edit, delete). " +
       "With a policy, only the tools on its allow list can run; everything else is denied, including tools a later spec adds. Without one, the MCP URL allows whole kinds. " +
       "On top of either, the caller's role limits by kind: admin can do everything, member cannot delete, viewer can only read. Public MCP URLs are always read only. " +
-      "Each instance's policySummary in the context says what is allowed; zeqqat_policy returns the full allow list; zeqqat_search marks each tool with allowedOn, the instances it can run on. " +
+      "Each instance's policySummary in zeqqat_whoami says what is allowed; zeqqat_policy returns the full allow list; zeqqat_search marks each tool with allowedOn, the instances it can run on. " +
       "A denied call was not sent. Tell the user; a workspace admin can change it in MCP URLs. Policies are edited in Policies by the account's owner: the one owner of a personal account, or an owner of an organization.",
   },
   {

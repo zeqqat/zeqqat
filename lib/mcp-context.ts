@@ -21,8 +21,10 @@ export type ContextInstance = {
   name: string;
   // The policy attached to this instance on this connection (its canonical
   // name), or null when the connection allows tools by kind instead.
-  policy: string | null;
-  policySummary: string;
+  policy?: string | null;
+  // Only in the full context and the instructions (zeqqat_whoami,
+  // zeqqat_policy); results carry the instance name alone.
+  policySummary?: string;
 };
 
 export type ContextIntegration = {
@@ -77,7 +79,9 @@ export type ZeqqatContext = {
   currentUser?: ContextCaller | null;
   currentAccount: ContextAccount;
   integrations: ContextIntegration[];
-  missing: string;
+  missing?: string;
+  // In the slim per-result context: which tool gives what it leaves out.
+  more?: string;
   notice: string | null;
 };
 

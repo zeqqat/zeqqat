@@ -1,5 +1,13 @@
 [
   {
+    "version": "0.9.17",
+    "date": "2026-12-01",
+    "at": "2026-12-01T14:09:05Z",
+    "changes": [
+      "MCP: tool results now start with a one-line context (account, workspace, MCP URL, integrations and instances) instead of the full JSON. zeqqat_whoami still returns everything; zeqqat_policy gives what is allowed."
+    ]
+  },
+  {
     "version": "0.9.15",
     "date": "2026-12-01",
     "at": "2026-12-01T07:26:13Z",
