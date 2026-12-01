@@ -92,8 +92,8 @@ describe("tools/list annotations", async () => {
     expect(typeof a.readOnlyHint === "boolean" || typeof a.destructiveHint === "boolean").toBe(true);
   });
 
-  it("lists no run tool when the MCP URL allows nothing", () => {
-    expect(tools.filter((t) => ["zeqqat_read", "zeqqat_create", "zeqqat_edit", "zeqqat_delete"].includes(t.name))).toEqual([]);
+  it("lists only zeqqat_delete when the MCP URL allows nothing (a refused delete shows as blocked)", () => {
+    expect(tools.filter((t) => ["zeqqat_read", "zeqqat_create", "zeqqat_edit", "zeqqat_delete"].includes(t.name)).map((t) => t.name)).toEqual(["zeqqat_delete"]);
   });
 
   it("gives each run tool annotations true to its kind", async () => {

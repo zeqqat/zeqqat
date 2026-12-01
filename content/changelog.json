@@ -1,5 +1,16 @@
 [
   {
+    "version": "0.9.14",
+    "date": "2026-12-01",
+    "at": "2026-12-01T06:31:16Z",
+    "changes": [
+      "Agents can always try a delete: Zeqqat blocks one the policy doesn't allow and shows it as blocked in Activity",
+      "Dokploy fixes now live in one place (catalog/dokploy/rules.ts): plain status words in project.all, a note on what Dokploy's status words mean, and logs of an app with no container explained",
+      "Search says which tools matched just as well when the list is cut off",
+      "zeqqat_activity links each request to its own page"
+    ]
+  },
+  {
     "version": "0.9.13",
     "date": "2026-12-01",
     "at": "2026-12-01T05:24:20Z",

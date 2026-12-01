@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { newWordsFor, queryWords, rank, stem, words, type Candidate } from "../../lib/search-rank";
+import { newWordsFor, queryWords, rank, stem, tiedPastLimit, words, type Candidate } from "../../lib/search-rank";
 
 // The bundled Dokploy catalog, as search sees it: operationId, summary,
 // path, tags. Its manifest names tools by path (nameFrom: "path"), so
@@ -68,5 +68,15 @@ describe("learned keywords", () => {
   });
   it("never learns ids, app names with digits, or short words", () => {
     expect(newWordsFor("zeqqat-gateway v2 M5SntWCbl ok my_app", queue)).toEqual([]);
+  });
+});
+
+describe("tiedPastLimit", () => {
+  const remove = (db: string): Candidate => ({ name: `${db}.remove`, summary: `Delete a ${db} database`, path: `/api/${db}.remove`, tags: [db], keywords: [] });
+  it("names the tools cut off that matched just as well", () => {
+    const ranked = rank(queryWords("delete database"), ["backup", "libsql", "mariadb", "mongo", "mysql", "postgres", "redis"].map(remove));
+    const tied = tiedPastLimit(ranked, 5).map((r) => r.item.name);
+    expect(tied).toEqual(["postgres.remove", "redis.remove"]);
+    expect(tiedPastLimit(ranked, 10)).toEqual([]);
   });
 });

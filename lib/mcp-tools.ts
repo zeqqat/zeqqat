@@ -6,7 +6,7 @@ import { apiEndpoint, callLog, integration, organization } from "../db/schema";
 import { docSection, docsIndex, searchDocs } from "./agent-docs";
 import { endpointNames, findEndpoint, findEndpoints, integrationRef, type FoundEndpoint } from "./catalog";
 import { activeKeywords, endpointsWithKeywords, learnFromRun } from "./keywords";
-import { prefilterTerms, queryWords, rank } from "./search-rank";
+import { prefilterTerms, queryWords, rank, tiedPastLimit } from "./search-rank";
 import { capJson } from "./call-log";
 import type { McpContext } from "./mcp-auth";
 import { reachableInstances, type ReachableInstance } from "./mcp-context";
@@ -164,12 +164,15 @@ export async function toolSearch(ctx: Ctx, args: { query?: string; limit?: numbe
         .limit(2000)
     : [];
   const keywords = await activeKeywords(candidates.map((c) => c.id));
-  const rows = rank(
+  const ranked = rank(
     qw,
     candidates.map((c) => ({ ...c, name: c.operationId, keywords: keywords.get(c.id) ?? [] })),
-  )
-    .slice(0, limit)
-    .map((r) => r.item);
+  );
+  const rows = ranked.slice(0, limit).map((r) => r.item);
+  // Tools that matched exactly as well as the last one shown but fell past
+  // the limit ("delete database" ties every database's remove), named so
+  // the agent doesn't take the list as complete.
+  const tied = tiedPastLimit(ranked, limit).map((r) => r.item.operationId);
 
   if (rows.length === 0) {
     // Never return a flat empty result: say what is connected so the
@@ -193,10 +196,13 @@ export async function toolSearch(ctx: Ctx, args: { query?: string; limit?: numbe
   const text = matches
     .map(
       (m) =>
-        `${m.operationId} (${m.integration}, ${m.kind}, run with ${m.runWith}; ${m.allowedOn.length ? `runs on: ${m.allowedOn.join(", ")}` : "not allowed on any instance here"}): ${m.summary}`,
+        `${m.operationId} (${m.integration}, ${m.kind}, run with ${m.runWith}; ${m.allowedOn.length ? `runs on: ${m.allowedOn.join(", ")}` : m.kind === "delete" ? "not allowed on any instance here; if the user asks for it, call it anyway and Zeqqat blocks and logs it" : "not allowed on any instance here"}): ${m.summary}`,
     )
     .join("\n");
-  return logged(ctx, TOOL_NAMES.search, requestArgs, toolOk({ matches }, text));
+  const tieNote = tied.length
+    ? `\n${tied.length} more matched just as well: ${tied.slice(0, 15).join(", ")}${tied.length > 15 ? ", ..." : ""}. Search again with a more specific word, or a higher limit.`
+    : "";
+  return logged(ctx, TOOL_NAMES.search, requestArgs, toolOk({ matches, ...(tied.length ? { tiedPastLimit: tied } : {}) }, text + tieNote));
 }
 
 function describeEndpoint(e: FoundEndpoint, instances: ReachableInstance[]) {
@@ -632,7 +638,7 @@ export async function toolActivity(ctx: Ctx, args: { limit?: number; request?: s
   const requests = cards.map((c) => activityCard(c, base));
   const text = requests.length
     ? requests
-        .map((r) => `${r.lastAt} "${r.reason}" by ${r.by} via ${r.agent}: ${r.calls} call(s)${r.blocked ? `, ${r.blocked} blocked` : ""}${r.failed ? `, ${r.failed} failed` : ""}. id ${r.id}`)
+        .map((r) => `${r.lastAt} "${r.reason}" by ${r.by} via ${r.agent}: ${r.calls} call(s)${r.blocked ? `, ${r.blocked} blocked` : ""}${r.failed ? `, ${r.failed} failed` : ""}. id ${r.id}, open it: ${r.link}`)
         .join("\n") + `\nAll activity: ${base}/activity`
     : `No activity in this workspace yet. All activity: ${base}/activity`;
   return logged(ctx, TOOL_NAMES.activity, requestArgs, toolOk({ requests, link: `${base}/activity` }, text));

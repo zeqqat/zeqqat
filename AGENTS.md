@@ -406,6 +406,13 @@ exactly one connection. `instance_grant` (the old per-agent permissions)
 is no longer consulted by the MCP path; the `<ws>/permissions` matrix is a
 leftover to remove.
 
+**Per-integration rules.** Zeqqat's own logic for one app (trims of big
+reads, paged twins named when a result is cut, plain words for its status
+fields, errors explained with what to do next) lives in
+`catalog/<slug>/rules.ts` (Dokploy: `catalog/dokploy/rules.ts`), run by
+`lib/integration-rules.ts` from the executor. Add a new app's fixes there,
+never in the executor. `lib/trim.ts` is only the generic 8,000-character cut.
+
 **Activity: requests and calls.**
 `zeqqat_search`, `zeqqat_describe` and the run tools require a one-line
 `reason` (what the user asked for, worded the same on every call for one
@@ -496,8 +503,10 @@ building and parsing names. Two kinds of names exist:
 (`RUN_KINDS` in `lib/mcp-tools.ts`), so an agent's own per-tool settings
 ("always allow" reads, "ask" for edits) line up with Zeqqat's kinds and each
 tool's annotations are true (read is read only, delete destructive).
-`tools/list` lists only the kinds the caller may use somewhere on the MCP URL
-(`allowedKinds` in `lib/mcp-context.ts`). Search and describe give each tool's
+`tools/list` lists read, create and edit only where the caller may use them
+somewhere on the MCP URL (`allowedKinds` in `lib/mcp-context.ts`), and
+`zeqqat_delete` always: a delete the policy doesn't allow is tried, refused
+by the executor and logged as blocked, so the person sees it in Activity. Search and describe give each tool's
 `runWith`; the executor refuses a tool sent through another kind's run tool
 and names the right one. The old `zeqqat_run` answers with that explanation.
 Claude's

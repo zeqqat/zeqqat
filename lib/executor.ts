@@ -3,7 +3,8 @@ import { and, eq } from "drizzle-orm";
 import { db } from "../db";
 import { callLog, instance, integrationApiSpecSnapshot } from "../db/schema";
 import { endpointNames, findEndpoint, integrationRef } from "./catalog";
-import { cutText, trimResult } from "./trim";
+import { cutText } from "./trim";
+import { applyRules, explainError, pagedToolFor } from "./integration-rules";
 import { capJson } from "./call-log";
 import type { McpContext } from "./mcp-auth";
 import { reachableInstances } from "./mcp-context";
@@ -443,21 +444,27 @@ export async function runEndpoint(
       responseBody: scrubbedParsed ?? scrubbedText,
     });
 
+    const ref = integrationRef(endpoint.orgSlug, endpoint.integrationSlug);
     if (!res.ok) {
       // Prefer the parsed body: field-name redaction only works on objects, so
       // raw JSON text can still carry {"password":"..."} through.
       const errBody = scrubbedParsed !== undefined ? JSON.stringify(scrubbedParsed) : scrubbedText;
-      return toolError(`${handleNote}${inst.alias} returned HTTP ${res.status}: ${errBody.slice(0, 500)}`);
+      // The integration's rules may say what the error means in plain words
+      // (lib/integration-rules.ts); the app's own answer still follows.
+      const plain = explainError(ref, endpoint.name, res.status, scrubbedParsed ?? scrubbedText);
+      return toolError(`${handleNote}${plain ? `${plain}\n` : ""}${inst.alias} returned HTTP ${res.status}: ${errBody.slice(0, 500)}`);
     }
 
-    // The log above keeps the full response; the agent gets the trimmed one,
-    // and any text past the limit is cut with a note naming how to get the rest.
+    // The log above keeps the full response; the agent gets the one the
+    // integration's rules trimmed and explained, and any text past the limit
+    // is cut with a note naming how to get the rest.
+    const paged = pagedToolFor(ref, endpoint.name);
     if (scrubbedParsed !== undefined) {
-      const trimmed = trimResult(integrationRef(endpoint.orgSlug, endpoint.integrationSlug), endpoint.name, scrubbedParsed);
-      const head = handleNote + trimmed.notes.map((n) => `${n}\n`).join("");
-      return toolOk(trimmed.data, cutText(head, JSON.stringify(trimmed.data), endpoint.name));
+      const ruled = applyRules(ref, endpoint.name, scrubbedParsed);
+      const head = handleNote + ruled.notes.map((n) => `${n}\n`).join("");
+      return toolOk(ruled.data, cutText(head, JSON.stringify(ruled.data), paged));
     }
-    return toolOk(scrubbedText.slice(0, 8000), cutText(handleNote, scrubbedText, endpoint.name));
+    return toolOk(scrubbedText.slice(0, 8000), cutText(handleNote, scrubbedText, paged));
   } catch (err) {
     const durationMs = Date.now() - start;
     const message = scrubSecrets(err instanceof Error ? err.message : String(err));

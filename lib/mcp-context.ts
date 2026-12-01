@@ -256,8 +256,8 @@ async function dashboardUrl(ctx: McpContext): Promise<string> {
 
 // The kinds this caller may run on anything this MCP URL reaches. tools/list
 // shows only the run tools for these kinds (zeqqat_read, zeqqat_create,
-// zeqqat_edit, zeqqat_delete), so an MCP URL with no deletes never offers a delete
-// tool. The executor still checks every call; this only decides the list.
+// zeqqat_edit), plus zeqqat_delete always, so a refused delete shows as
+// blocked in Activity. The executor checks every call; this only decides the list.
 export async function allowedKinds(instances: ReachableInstance[]): Promise<Set<"read" | "create" | "edit" | "delete">> {
   const kinds = new Set<"read" | "create" | "edit" | "delete">();
   for (const i of instances) {

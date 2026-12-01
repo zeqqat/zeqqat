@@ -178,14 +178,21 @@ function outputSchema(result: Record<string, unknown>) {
 
 // One run tool per kind (lib/mcp-tools.ts RUN_KINDS), so agents can set
 // "always allow" or "ask" per kind and every tool's annotations are true:
-// read is read only, delete is destructive. tools/list only offers the
-// kinds this caller may use somewhere on this MCP URL.
+// read is read only, delete is destructive. tools/list offers read, create
+// and edit only where this caller may use them somewhere on this MCP URL;
+// zeqqat_delete is always offered, so a delete the policy doesn't allow is
+// tried, refused by the executor and shown as blocked in Activity (people
+// trust a gateway more when they can see what it stopped).
 const RUN_TEXT: Record<RunKind, { title: string; what: string }> = {
   read: { title: "Run a read tool", what: "a read tool (changes nothing)" },
   create: { title: "Run a create tool", what: "a create tool (adds something new)" },
   edit: { title: "Run an edit tool", what: "an edit tool (changes something that exists, deploys, or sends a message)" },
   delete: { title: "Run a delete tool", what: "a delete tool (removes something or destroys data)" },
 };
+// Deletes are often not allowed. The agent still calls the tool when the
+// user asks, so the user sees Zeqqat block it.
+const DELETE_NOTE =
+  " If the user asks for a delete that the context says isn't allowed, still call it once with the real inputs: Zeqqat refuses it before anything reaches the app and the user sees it as blocked in Activity. Then tell the user it was blocked.";
 const RUN_TOOLS = RUN_KINDS.map((kind) => ({
   name: RUN_TOOL[kind],
   title: RUN_TEXT[kind].title,
@@ -198,6 +205,7 @@ const RUN_TOOLS = RUN_KINDS.map((kind) => ({
   },
   description:
     `Run ${RUN_TEXT[kind].what} on one instance. zeqqat_search says each tool's kind and which run tool to use. name is the operationId, instance is an instance name from the context, inputs match the tool's input schema (see zeqqat_describe).` +
+    (kind === "delete" ? DELETE_NOTE : "") +
     CONTEXT_HINT,
   inputSchema: {
     type: "object",
@@ -648,10 +656,11 @@ export async function serveSunset(request: Request, message: string) {
 }
 
 // The tools this caller gets: the built-ins, with only the run tools for
-// kinds they may use somewhere on this MCP URL.
+// kinds they may use somewhere on this MCP URL, plus zeqqat_delete always
+// (a refused delete is logged as blocked, see RUN_TOOLS).
 async function listTools(ctx: McpContext) {
   const kinds = await allowedKinds(await reachableInstances(ctx));
-  const hidden = new Set(RUN_KINDS.filter((k) => !kinds.has(k)).map((k) => RUN_TOOL[k]));
+  const hidden = new Set(RUN_KINDS.filter((k) => k !== "delete" && !kinds.has(k)).map((k) => RUN_TOOL[k]));
   const icons = mcpIcons();
   return TOOLS.filter((t) => !hidden.has(t.name)).map((t) => ({ ...t, icons }));
 }

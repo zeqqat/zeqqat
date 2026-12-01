@@ -145,6 +145,19 @@ export function rank<T extends Candidate>(qw: QueryWord[], candidates: T[]): Ran
   );
 }
 
+// The ranked results past `limit` that tie with the last one shown (same
+// words matched, same score), so a cut-off list can say what it left out.
+export function tiedPastLimit<T>(ranked: Ranked<T>[], limit: number): Ranked<T>[] {
+  if (ranked.length <= limit || limit < 1) return [];
+  const last = ranked[limit - 1];
+  const out: Ranked<T>[] = [];
+  for (const r of ranked.slice(limit)) {
+    if (r.matched !== last.matched || Math.abs(r.score - last.score) > 1e-9) break;
+    out.push(r);
+  }
+  return out;
+}
+
 // Query words that do not already describe this tool: the ones worth
 // learning as keywords when an agent searched with them, missed, and then
 // ran the tool. Only plain words are kept: letters only, 3 to 20 long,
