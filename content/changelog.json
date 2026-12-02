@@ -1,5 +1,13 @@
 [
   {
+    "version": "0.9.25",
+    "date": "2026-12-02",
+    "at": "2026-12-02T14:48:59Z",
+    "changes": [
+      "Gemini's connect steps now say to ask it to use Zeqqat by name, which it needs before it calls Zeqqat's tools."
+    ]
+  },
+  {
     "version": "0.9.24",
     "date": "2026-12-02",
     "at": "2026-12-02T07:20:28Z",

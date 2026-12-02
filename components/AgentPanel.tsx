@@ -196,7 +196,8 @@ export function AgentPanel({ agent, mcpUrl, urlId }: { agent: AgentKey; mcpUrl: 
           </ol>
           <p className="zq-note">
             In the Gemini app, add a custom connector with this URL and sign in when asked. Gemini only uses it when you
-            start a message with <code>@Zeqqat</code>, and asks you to allow each call.
+            start a message with <code>@Zeqqat</code> and ask it to use Zeqqat (for example &ldquo;use Zeqqat to show what&rsquo;s running
+            on my Dokploy&rdquo;). It asks you to allow each call.
           </p>
           <UrlBox label="MCP server URL" text={mcpUrl} />
         </div>
