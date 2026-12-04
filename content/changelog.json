@@ -1,5 +1,13 @@
 [
   {
+    "version": "0.9.27",
+    "date": "2026-12-04",
+    "at": "2026-12-04T07:19:58Z",
+    "changes": [
+      "Blog: How to Self-Host Vaultwarden on a VPS (with Dokploy)"
+    ]
+  },
+  {
     "version": "0.9.26",
     "date": "2026-12-03",
     "at": "2026-12-03T07:21:33Z",
