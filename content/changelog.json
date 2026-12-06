@@ -1,5 +1,13 @@
 [
   {
+    "version": "0.9.29",
+    "date": "2026-12-06",
+    "at": "2026-12-06T07:25:37Z",
+    "changes": [
+      "Blog: How to Self-Host Odoo on a VPS (with Dokploy)"
+    ]
+  },
+  {
     "version": "0.9.28",
     "date": "2026-12-05",
     "at": "2026-12-05T07:20:27Z",
