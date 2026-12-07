@@ -3,6 +3,7 @@ title: "What Is an MCP Gateway, and Why Self-Hosters Need One"
 seoTitle: "What Is an MCP Gateway? A Plain-English Guide (2026)"
 description: "An MCP gateway sits between your AI agents and your MCP servers. What it does, how it differs from an MCP server, and when a self-hoster actually needs one."
 date: "2026-10-31"
+updated: "2026-12-07"
 keywords: "what is an mcp gateway, mcp gateway, self hosted mcp gateway, mcp server"
 ---
 
@@ -30,7 +31,7 @@ Say you self-host apps on Dokploy, keep DNS on Cloudflare, and send email throug
 - **Keys are all or nothing.** The key the agent holds can usually do anything its owner can do: deploy, delete, read secrets. The agent only needed to restart one app.
 - **Nobody knows what happened.** When something changes on your server, there's no single place showing which agent called which tool, with what inputs.
 - **Teammates multiply the problem.** Giving a colleague's agent access means sharing a key, and taking it back means rotating it everywhere.
-- **Tool counts explode.** The official Dokploy MCP package exposes over 500 tools. Add a few more servers and you're well past what a model should be choosing from in one list.
+- **Tool counts explode.** The official [Dokploy MCP](/blog/dokploy-mcp) package exposes over 500 tools. Add a few more servers and you're well past what a model should be choosing from in one list.
 
 ## What an MCP gateway does
 

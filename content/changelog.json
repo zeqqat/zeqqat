@@ -1,5 +1,14 @@
 [
   {
+    "version": "0.9.30",
+    "date": "2026-12-07",
+    "at": "2026-12-07T05:25:37Z",
+    "changes": [
+      "Blog: Dokploy MCP, how to set it up and what its tools can delete",
+      "Dokploy MCP is linked from the footer"
+    ]
+  },
+  {
     "version": "0.9.29",
     "date": "2026-12-06",
     "at": "2026-12-06T07:25:37Z",

@@ -3,7 +3,7 @@ title: "I Gave Claude My Dokploy and It Couldn't See My Secrets"
 seoTitle: "I Gave Claude My Dokploy and It Couldn't See My Secrets"
 description: "I connected Claude to my Dokploy through Zeqqat and pulled my app's full config. Every password and key came back as a handle the agent could use but never read."
 date: "2026-11-07"
-updated: "2026-11-16"
+updated: "2026-12-07"
 keywords: "dokploy mcp, dokploy ai agent, dokploy environment variables, dokploy secrets, claude dokploy, mcp gateway"
 ---
 
@@ -11,7 +11,7 @@ Short answer: **through Zeqqat, Claude can manage my Dokploy without seeing a si
 
 I wanted my AI agent to manage my Dokploy. Deploy, check logs, wire up a database. The things I do every day.
 
-One thing stopped me. When an agent lists your applications through the Dokploy API, it gets your environment variables. In plain text. Database passwords, OAuth secrets, encryption keys. Someone in the Dokploy Discord found this out the hard way and had to rotate their keys.
+One thing stopped me. When an agent lists your applications through the Dokploy API, it gets your environment variables. In plain text. Database passwords, OAuth secrets, encryption keys. Someone in the Dokploy Discord found this out the hard way and had to rotate their keys. (The official [Dokploy MCP](/blog/dokploy-mcp) server has hidden them by default since August 2026.)
 
 And once a secret is in the model's context, it's out of your hands. It can end up in a log, a summary, a commit message. You don't get it back.
 

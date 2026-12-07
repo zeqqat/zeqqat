@@ -3,6 +3,7 @@ title: "Is It Safe to Give an AI Agent Your Dokploy API Key?"
 seoTitle: "Is It Safe to Give an AI Agent Your Dokploy API Key?"
 description: "What a Dokploy API key can actually do, what can go wrong when an AI agent holds one, and seven practical steps to limit the damage before you connect Claude or Cursor."
 date: "2026-10-31"
+updated: "2026-12-07"
 keywords: "dokploy api key, dokploy mcp, dokploy ai agent, dokploy permissions, dokploy mcp server"
 ---
 
@@ -27,7 +28,7 @@ So the real question is never "what can this key do?" It's "what can the user wh
 - Add or remove domains and certificates
 - Manage servers, registries, SSH keys and backups
 
-The official Dokploy MCP package turns this whole API into tools, more than 500 of them, authenticated with that single key.
+The official [Dokploy MCP](/blog/dokploy-mcp) package turns this whole API into tools, more than 500 of them, authenticated with that single key.
 
 ## What can actually go wrong
 
