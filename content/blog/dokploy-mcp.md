@@ -82,7 +82,7 @@ MCP tools can carry a label that says "this one is destructive", and some agents
 
 Presets don't remove deletes either. `minimal`, the smallest one, still includes `project-remove` and `application-delete`.
 
-**What to do about it:** in your agent's settings, don't auto-approve any tool with remove, delete, clean or rebuild in its name. And have a database backup you've restored at least once.
+**What to do about it:** in your agent's settings, don't auto-approve any tool with remove, delete, clean, clear or rebuild in its name. And have a database backup you've restored at least once.
 
 ## Option 2: connect through an MCP gateway
 

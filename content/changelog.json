@@ -1,5 +1,13 @@
 [
   {
+    "version": "0.9.32",
+    "date": "2026-12-08",
+    "at": "2026-12-08T06:34:27Z",
+    "changes": [
+      "Blog: corrections to Using Dokploy MCP directly vs through an MCP gateway"
+    ]
+  },
+  {
     "version": "0.9.31",
     "date": "2026-12-08",
     "at": "2026-12-08T06:25:13Z",
