@@ -3,6 +3,7 @@ title: "Dokploy MCP: Set It Up, and What It Lets Your AI Do"
 seoTitle: "Dokploy MCP: Setup for Claude, Cursor and ChatGPT (and How to Make It Safe)"
 description: "How to connect Dokploy to Claude, Claude Code, Cursor or ChatGPT with MCP. The official server, what its tools can delete (I counted), and how to limit it."
 date: "2026-12-07"
+updated: "2026-12-08"
 keywords: "dokploy mcp, dokploy mcp server, dokploy claude, dokploy claude code, dokploy cursor, dokploy chatgpt, dokploy ai"
 ---
 
@@ -137,7 +138,7 @@ Yes. Claude Desktop and Claude Code can run the official server on your machine.
 
 ### Can the AI see my environment variables?
 
-The official server hides them by default since August 2026. Older versions and other people's Dokploy MCP servers may not, so check before you connect one. Zeqqat hides them and gives the agent a handle it can use but not read.
+The official server hides them by default since August 2026. It hides by field name, so a secret printed in your logs can still reach the AI ([I tested it](/blog/dokploy-mcp-directly-vs-gateway)). Older versions and other people's Dokploy MCP servers may not, so check before you connect one. Zeqqat hides them and gives the agent a handle it can use but not read.
 
 ### Can I make Dokploy MCP read-only?
 
