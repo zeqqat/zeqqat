@@ -1,5 +1,13 @@
 [
   {
+    "version": "0.9.35",
+    "date": "2026-12-08",
+    "at": "2026-12-08T07:33:46Z",
+    "changes": [
+      "Blog: fix the version pinning tip in the MCP security post"
+    ]
+  },
+  {
     "version": "0.9.34",
     "date": "2026-12-08",
     "at": "2026-12-08T07:23:29Z",

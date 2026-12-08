@@ -20,7 +20,7 @@ A local MCP server is a program you run on your computer. It can do what your us
 
 In September 2025, an npm package called `postmark-mcp` was caught [copying every email it sent to its author](https://thehackernews.com/2025/09/first-malicious-mcp-server-found.html). It looked like the real Postmark server. Version 1.0.16 added one line that put a hidden BCC on every email. Postmark said they had nothing to do with it.
 
-**What to do:** install the server from the link on the company's own site or GitHub, not from a search result. Pin the version, so `npx` doesn't fetch a new one tomorrow. Write `some-mcp-server@1.2.3`, not `some-mcp-server`.
+**What to do:** install the server from the link on the company's own site or GitHub, not from a search result. Pin the version, so `npx` doesn't fetch a new one tomorrow. That means adding `@` and the exact version number right after the package name in your config.
 
 ### 2. Text your AI reads can give it orders
 
