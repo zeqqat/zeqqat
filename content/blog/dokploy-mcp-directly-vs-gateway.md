@@ -8,7 +8,13 @@ keywords: "dokploy mcp, dokploy mcp server, dokploy mcp gateway, mcp server vs m
 
 Short answer: **when you use Dokploy's MCP server directly, control lives in the AI app you're using. When you go through a gateway, control lives in front of your Dokploy, and every AI you connect through it follows the same rules.**
 
-People ask me how Zeqqat, the gateway I'm building, is different from the official Dokploy MCP server. "Server vs gateway" is a confusing way to say it, because a gateway is an MCP server too. Claude connects to both the same way. The real question is what stands between your AI and your Dokploy.
+When I shared Zeqqat, the gateway I'm building, on r/dokploy, this was the first comment:
+
+![Reddit comment by randombummer on r/dokploy: "Dokploy has an official MCP."](/blog/reddit-dokploy-has-an-official-mcp.png)
+
+It does. So what's different? (That first post is deleted, because I had forgotten the explanation. [This is the one that's up](https://www.reddit.com/r/dokploy/comments/1yeecou/i_built_an_open_source_mcp_gateway_for_dokploy_so/).)
+
+"Server vs gateway" is a confusing way to say it, because a gateway is an MCP server too. Claude connects to both the same way. The real question is what stands between your AI and your Dokploy.
 
 I'll show you with my own Dokploy.
 
@@ -81,6 +87,20 @@ But the official server needs your Dokploy API key on your machine, in a config 
 With a gateway, the key isn't on your machine. The AI signs in to the gateway and never holds your Dokploy key. If you move to one, delete the old key from Dokploy, or you've left the way around open.
 
 This also means you're trusting the gateway with that key. So ask who runs it, and if you can read the code. I made Zeqqat open source so you can run it on your own Dokploy.
+
+## If you already use a gateway with Dokploy
+
+Some people are already past this question. Under [my Reddit post](https://www.reddit.com/r/dokploy/comments/1yeecou/i_built_an_open_source_mcp_gateway_for_dokploy_so/), u/drfritz2 asked his own AI system what it thought of Zeqqat and posted the answer. They run Dokploy Cloud with a gateway called MCPHub. This part stood out:
+
+> MCPHub keeps the API key out of the model
+
+That's right, and it's a big part of the job. If you need one gateway for many different MCP servers, a general one like [MCPHub](https://github.com/samanhappy/mcphub) is the better fit.
+
+The difference is what the gateway knows about Dokploy. MCPHub passes on what the MCP server behind it returns. Put Dokploy's official server behind it, and a password in your logs still reaches the AI, because that server hides by field name. You can choose which tools are allowed, but you have to find the dangerous ones yourself, and the names don't always help. `postgres-rebuild` sounds like a repair. It wipes the database.
+
+Zeqqat only does Dokploy. Every Dokploy tool is already marked as read, create, edit or delete by what it really does, so rebuild counts as a delete and it's blocked with the rest.
+
+The same comment asked if a policy can limit an agent to one project or environment. In Zeqqat today it can't. Policies choose which tools an agent can use, not which projects. For that, the limit has to come from the Dokploy user the API key belongs to.
 
 ## One question to ask about your setup
 
