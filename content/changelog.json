@@ -1,5 +1,13 @@
 [
   {
+    "version": "0.9.36",
+    "date": "2026-12-11",
+    "at": "2026-12-11T07:04:21Z",
+    "changes": [
+      "Blog: MCP Authentication vs Authorization, Explained With a Real Gateway"
+    ]
+  },
+  {
     "version": "0.9.35",
     "date": "2026-12-08",
     "at": "2026-12-08T07:33:46Z",
