@@ -17,7 +17,7 @@ describe("gaMeasurementId", () => {
 
 describe("isPublicPage", () => {
   it("counts the public pages", () => {
-    for (const p of ["/", "/blog", "/blog/some-post", "/docs/x", "/about", "/privacy", "/signup", "/releases"]) {
+    for (const p of ["/", "/blog", "/blog/some-post", "/docs/x", "/about", "/privacy", "/signup", "/releases", "/i/mcp-gateway", "/i/blog/dokploy/x"]) {
       expect(isPublicPage(p)).toBe(true);
     }
   });

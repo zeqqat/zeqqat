@@ -3,7 +3,7 @@
   "name": "io.github.zeqqat/zeqqat",
   "title": "Zeqqat",
   "description": "The MCP gateway for Dokploy: agents deploy and fix apps without holding keys or seeing secrets.",
-  "version": "0.11.1",
+  "version": "0.11.2",
   "websiteUrl": "https://zeqqat.com",
   "icons": [
     {

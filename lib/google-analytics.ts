@@ -26,9 +26,10 @@ export const GA_CONNECT_ORIGINS = [
 ];
 
 // Public pages: the first path segment of every page a visitor can read
-// without signing in. Anything else (an account, a workspace, OAuth,
+// without signing in. "i" holds the guide pages and the blog (/i/...), the
+// pages the SEO work is about. Anything else (an account, a workspace, OAuth,
 // invites, password resets) gets no Google tag.
-const PUBLIC_ROOTS = new Set(["", "about", "blog", "docs", "releases", "privacy", "terms", "demo", "signin", "signup"]);
+const PUBLIC_ROOTS = new Set(["", "i", "about", "blog", "docs", "releases", "privacy", "terms", "demo", "signin", "signup"]);
 
 export function isPublicPage(pathname: string | null | undefined): boolean {
   if (!pathname) return false;
