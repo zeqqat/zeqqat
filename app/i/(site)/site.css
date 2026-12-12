@@ -287,14 +287,24 @@ a.ip-node:hover { border-color: var(--cobalt); text-decoration: none !important;
 }
 .ip-demo-tab[aria-selected="true"] { border-color: var(--cobalt); color: var(--fg); font-weight: 600; }
 .ip-demo-bar { position: absolute; left: 0; bottom: 0; height: 3px; background: var(--cobalt); transition: width .5s linear; }
-.ip-demo-pane { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 16px; align-items: start; margin-top: 16px; }
-.ip-demo-pane[hidden] { display: none; }
+/* Every tab's pane in one cell: the tallest sets the height, so switching
+   tabs never moves the page below. */
+.ip-demo-panes { display: grid; margin-top: 16px; }
+.ip-demo-pane { grid-area: 1 / 1; display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 16px; align-items: start; align-content: start; }
+.ip-demo-pane[data-off] { visibility: hidden; pointer-events: none; }
 .ip-demo-pane[data-narrow] { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+/* On phones both sides share one spot under the switch; the other one is
+   hidden but still holds its room. */
+.ip-demo-pane[data-narrow] > .ip-demo-side, .ip-demo-pane[data-narrow] > .ip-demo-col { grid-area: 2 / 1; }
+/* Zeqqat's side adds no height (height 0), fills the row the Claude side
+   sets, and scrolls inside it if it ever runs longer. */
+.ip-demo-col { height: 0; min-height: 100%; display: flex; flex-direction: column; }
+.ip-demo-col > .ip-demo-side { flex: 0 1 auto; overflow-y: auto; }
 .ip-demo-switch { display: flex; gap: 4px; padding: 4px; background: var(--code-bg); border-radius: 10px; }
 .ip-demo-switch button { flex: 1; min-height: 40px; border: 0; border-radius: 7px; background: transparent; color: var(--dim); font: inherit; font-size: 13px; cursor: pointer; }
 .ip-demo-switch button[aria-selected="true"] { background: var(--panel); color: var(--fg); font-weight: 600; }
 .ip-demo-side { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
-.ip-demo-side[hidden] { display: none; }
+.ip-demo-side[data-off] { visibility: hidden; }
 .ip-demo-head { display: flex; align-items: center; gap: 8px; padding: 10px 14px; border-bottom: 1px solid var(--line); font-family: var(--font-mono), monospace; font-size: 12px; color: var(--faint); }
 .ip-demo-head img { width: 18px; height: 18px; border-radius: 4px; }
 .ip-demo-chat { padding: 16px; display: grid; gap: 10px; font-size: 14.5px; line-height: 1.6; }
@@ -328,9 +338,11 @@ a.ip-node:hover { border-color: var(--cobalt); text-decoration: none !important;
 }
 .bl-top-link { white-space: nowrap; }
 
-/* Steps not reached yet take no room, so the panes don't sit half empty.
-   They're still in the HTML for anyone reading it. */
-.ip-demo-item:not([data-shown]) { display: none; }
+/* Zeqqat rows not reached yet take no room. Chat steps not reached yet keep
+   theirs (just unseen), so the Claude side stays one height while it plays.
+   All of them are in the HTML for anyone reading it. */
+.ip-demo-row.ip-demo-item:not([data-shown]) { display: none; }
+.ip-demo-chat > .ip-demo-item:not([data-shown]) { visibility: hidden; }
 .ip-demo-item[data-shown] { animation: ip-in .5s ease both; }
 @keyframes ip-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 .ip-demo-side { min-height: 220px; }

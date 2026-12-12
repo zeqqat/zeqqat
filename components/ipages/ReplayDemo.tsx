@@ -7,8 +7,14 @@ import { runToolName } from "../../lib/tool-names";
 // "What Zeqqat does": the landing page's real replays (lib/demo-replays.ts)
 // as tabs that play by themselves, the agent's chat beside Zeqqat's log.
 // Every step of every replay is in the HTML from the start, so search
-// engines read all of it; the playing just reveals it. Below 700px the two
+// engines read all of it; the playing just reveals it. Below 760px the two
 // sides share one panel that switches to Zeqqat's log while a call runs.
+//
+// The demo never changes height, so the page below it never moves: every
+// tab's pane sits in the same grid cell (the tallest sets the height), and
+// the Claude side keeps room for steps not reached yet. Zeqqat's side grows
+// as calls run but adds nothing to the height (ip-demo-col), and scrolls
+// inside the Claude side's height if it ever gets longer.
 
 type Item =
   | { t: "ask"; text: string }
@@ -82,12 +88,13 @@ export function ReplayDemo() {
           </button>
         ))}
       </div>
+      <div className="ip-demo-panes">
       {REPLAYS.map((r, i) => {
         const on = i === cur;
         const vis = (idx: number) => !on || idx <= shown;
         const items = ALL[i];
         return (
-          <div key={r.slug} role="tabpanel" className="ip-demo-pane" data-narrow={narrow || undefined} hidden={!on}>
+          <div key={r.slug} role="tabpanel" className="ip-demo-pane" data-narrow={narrow || undefined} data-off={!on || undefined} aria-hidden={!on || undefined}>
             {narrow && (
               <div className="ip-demo-switch" role="tablist" aria-label="View">
                 <button type="button" role="tab" aria-selected={v === "agent"} onClick={() => setView({ v: "agent", at: t })}>
@@ -98,7 +105,7 @@ export function ReplayDemo() {
                 </button>
               </div>
             )}
-            <section className="ip-demo-side" hidden={narrow && on && v !== "agent"} aria-label="In your AI">
+            <section className="ip-demo-side" data-off={(narrow && on && v !== "agent") || undefined} aria-label="In your AI">
               <header className="ip-demo-head">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src="/logos/claude.svg" alt="" />
@@ -121,7 +128,8 @@ export function ReplayDemo() {
                 ))}
               </div>
             </section>
-            <section className="ip-demo-side" hidden={narrow && on && v !== "zeqqat"} aria-label="In Zeqqat">
+            <div className="ip-demo-col">
+            <section className="ip-demo-side" data-off={(narrow && on && v !== "zeqqat") || undefined} aria-label="In Zeqqat">
               <header className="ip-demo-head">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src="/zeqqat-square.svg" alt="" />
@@ -146,9 +154,11 @@ export function ReplayDemo() {
                 ) : null,
               )}
             </section>
+            </div>
           </div>
         );
       })}
+      </div>
     </div>
   );
 }
