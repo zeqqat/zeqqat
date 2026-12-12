@@ -48,6 +48,10 @@ export default function Privacy() {
               Website analytics use a self-hosted Umami instance that does not track you across sites. When you sign up, it also records the site you first came from and the first page you saw, so we
               know which pages and links bring people in.
             </li>
+            <li>
+              The public pages (the home page, blog and docs) also use Google Analytics, which sets cookies, to measure
+              which pages people find through search. Pages you see after signing in don&rsquo;t load it.
+            </li>
           </ul>
         </section>
 
@@ -62,7 +66,7 @@ export default function Privacy() {
           </ul>
         </section>
 
-        <p className="zq-note">Last updated November 2026. This page may change as Zeqqat grows.</p>
+        <p className="zq-note">Last updated December 2026. This page may change as Zeqqat grows.</p>
       </main>
     </div>
   );

@@ -1,5 +1,13 @@
 [
   {
+    "version": "0.9.38",
+    "date": "2026-12-12",
+    "at": "2026-12-12T05:44:18Z",
+    "changes": [
+      "Google Analytics 4 on the public pages (home, blog, docs), off unless GA_MEASUREMENT_ID is set, never on the dashboard"
+    ]
+  },
+  {
     "version": "0.9.37",
     "date": "2026-12-12",
     "at": "2026-12-12T05:39:53Z",

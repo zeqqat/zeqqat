@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { connectionRoute, internalMcpPath, MCP_INTERNAL_PREFIX, parseConnectionPath } from "./lib/connection-paths";
+import { GA_CONNECT_ORIGINS, gaMeasurementId } from "./lib/google-analytics";
 import { placeOf } from "./lib/paths";
 
 // Kept in step with lib/workspace.ts (not imported: that file pulls in the
@@ -32,16 +33,22 @@ function buildCsp(nonce: string): string {
   ].join("; ");
 }
 
-// The Umami tracker posts its events back to its own origin. Unset (every
-// self-hosted install by default) means nothing extra is allowed.
+// The Umami tracker posts its events back to its own origin, and Google
+// Analytics to Google's (lib/google-analytics.ts). Unset (every self-hosted
+// install by default) means nothing extra is allowed. gtag.js itself loads
+// under 'strict-dynamic' from its nonced tag, so script-src needs nothing.
 function analyticsOrigin(): string {
+  let origins = "";
   const src = process.env.UMAMI_SCRIPT_URL?.trim();
-  if (!src) return "";
-  try {
-    return ` ${new URL(src).origin}`;
-  } catch {
-    return "";
+  if (src) {
+    try {
+      origins += ` ${new URL(src).origin}`;
+    } catch {
+      // A bad URL adds nothing.
+    }
   }
+  if (gaMeasurementId()) origins += ` ${GA_CONNECT_ORIGINS.join(" ")}`;
+  return origins;
 }
 
 // The blog, sitemap and robots.txt belong to zeqqat.com. A self-hosted
