@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
+import type { DiagramGroup } from "../components/ipages/GatewayDiagram";
 import { AGENTS, type AgentKey } from "./agents";
 
 // The public /i pages (app/i/(site)): the MCP gateway pages, one per AI,
@@ -89,3 +90,31 @@ export function appCatalog(slug: string): AppCatalog | null {
 
 // The apps with their own MCP server page.
 export const APP_PAGES = [{ slug: "dokploy", name: "Dokploy", logo: "/logos/dokploy.svg", darkLogo: "/logos/dokploy-dark.svg" }];
+
+// One card per maker; a maker's apps take turns on it.
+export const DIAGRAM_GROUPS: DiagramGroup[] = [
+  {
+    maker: "Anthropic",
+    items: [
+      { name: "Claude", logo: "/logos/claude.svg", href: "/i/mcp-gateway/claude" },
+      { name: "Claude Code", logo: "/logos/claude-code.svg", href: "/i/mcp-gateway/claude-code" },
+    ],
+  },
+  {
+    maker: "OpenAI",
+    items: [
+      { name: "ChatGPT", logo: "/logos/chatgpt.svg", href: "/i/mcp-gateway/chatgpt" },
+      { name: "Codex", logo: "/logos/codex.svg" },
+    ],
+  },
+  {
+    maker: "Google",
+    items: [
+      { name: "Gemini", logo: "/logos/gemini.svg", href: "/i/mcp-gateway/gemini" },
+      { name: "Antigravity", logo: "/logos/antigravity.svg" },
+    ],
+  },
+  { maker: "Cursor", items: [{ name: "Cursor", logo: "/logos/cursor.svg", href: "/i/mcp-gateway/cursor" }] },
+  { maker: "VS Code", items: [{ name: "VS Code", logo: "/logos/vscode.svg" }] },
+  { maker: "Perplexity", items: [{ name: "Perplexity", logo: "/logos/perplexity.svg", href: "/i/mcp-gateway/perplexity" }] },
+];

@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ConnectBar } from "@/components/ipages/Connect";
-import { GatewayDiagram, type DiagramGroup } from "@/components/ipages/GatewayDiagram";
+import { GatewayDiagram } from "@/components/ipages/GatewayDiagram";
 import { AiChips, JsonLd, crumbs } from "@/components/ipages/Parts";
 import { ReplayDemo } from "@/components/ipages/ReplayDemo";
 import { getAllPosts, SITE_URL } from "@/lib/blog";
 import { hubOf, postPath } from "@/lib/blog-hubs";
-import { appCatalog, connectPrompt } from "@/lib/ipages";
+import { appCatalog, connectPrompt, DIAGRAM_GROUPS } from "@/lib/ipages";
 import { pageMeta } from "@/lib/seo";
 
 export const metadata: Metadata = pageMeta({
@@ -19,34 +19,6 @@ export const metadata: Metadata = pageMeta({
 
 const MCP_URL = `${SITE_URL}/mcp`;
 
-// One card per maker; a maker's apps take turns on it.
-const GROUPS: DiagramGroup[] = [
-  {
-    maker: "Anthropic",
-    items: [
-      { name: "Claude", logo: "/logos/claude.svg", href: "/i/mcp-gateway/claude" },
-      { name: "Claude Code", logo: "/logos/claude-code.svg", href: "/i/mcp-gateway/claude-code" },
-    ],
-  },
-  {
-    maker: "OpenAI",
-    items: [
-      { name: "ChatGPT", logo: "/logos/chatgpt.svg", href: "/i/mcp-gateway/chatgpt" },
-      { name: "Codex", logo: "/logos/codex.svg" },
-    ],
-  },
-  {
-    maker: "Google",
-    items: [
-      { name: "Gemini", logo: "/logos/gemini.svg", href: "/i/mcp-gateway/gemini" },
-      { name: "Antigravity", logo: "/logos/antigravity.svg" },
-    ],
-  },
-  { maker: "Cursor", items: [{ name: "Cursor", logo: "/logos/cursor.svg", href: "/i/mcp-gateway/cursor" }] },
-  { maker: "VS Code", items: [{ name: "VS Code", logo: "/logos/vscode.svg" }] },
-  { maker: "Perplexity", items: [{ name: "Perplexity", logo: "/logos/perplexity.svg", href: "/i/mcp-gateway/perplexity" }] },
-];
-
 export default function McpGatewayPillar() {
   const dokploy = appCatalog("dokploy");
   const posts = getAllPosts().filter((p) => hubOf(p.slug) === "mcp-gateways");
@@ -58,7 +30,7 @@ export default function McpGatewayPillar() {
         <ConnectBar mcpUrl={MCP_URL} prompt={connectPrompt(MCP_URL)} more={{ href: "#ais", label: "Steps for your AI" }} />
       </div>
       <GatewayDiagram
-        groups={GROUPS}
+        groups={DIAGRAM_GROUPS}
         app={{ name: "Dokploy", logo: "/logos/dokploy-dark.svg", href: "/i/mcp-servers/dokploy", detail: dokploy ? `${dokploy.total} actions` : "" }}
       />
       <p className="ip-lede ip-center">

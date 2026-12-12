@@ -22,7 +22,8 @@ const Z_H = 80;
 const APP_W = 200;
 const APP_H = 160;
 
-export function GatewayDiagram({ groups, app }: { groups: DiagramGroup[]; app: DiagramApp }) {
+// `note={false}` drops the line under the picture (the landing page has none).
+export function GatewayDiagram({ groups, app, note = true }: { groups: DiagramGroup[]; app: DiagramApp; note?: boolean }) {
   const vpRef = useRef<HTMLDivElement>(null);
   const hostRef = useRef<HTMLDivElement>(null);
   const [hw, setHw] = useState(840);
@@ -270,25 +271,27 @@ export function GatewayDiagram({ groups, app }: { groups: DiagramGroup[]; app: D
           </button>
         </div>
       </div>
-      <p className="ip-diagram-note" aria-live="polite">
-        {n === 0 ? (
-          <>Drag the cards or empty space to move things around. Drag a line&apos;s end from Zeqqat onto {app.name} to compare a direct connection.</>
-        ) : (
-          <>
-            <b>
+      {note && (
+        <p className="ip-diagram-note" aria-live="polite">
+          {n === 0 ? (
+            <>Drag the cards or empty space to move things around. Drag a line&apos;s end from Zeqqat onto {app.name} to compare a direct connection.</>
+          ) : (
+            <>
+              <b>
+                {n === 1
+                  ? `${list} connects straight to ${app.name}'s MCP server. That works.`
+                  : `${list} each connect straight to ${app.name}'s MCP server, so you now set up and manage ${n} separate connections.`}
+              </b>{" "}
               {n === 1
-                ? `${list} connects straight to ${app.name}'s MCP server. That works.`
-                : `${list} each connect straight to ${app.name}'s MCP server, so you now set up and manage ${n} separate connections.`}
-            </b>{" "}
-            {n === 1
-              ? "Through Zeqqat you also pick which tools each agent can use, your agent sees secrets only as handles, and every call is logged."
-              : "Through Zeqqat they share one connection: one place to pick which tools each agent can use, and one log of every call."}{" "}
-            <button type="button" className="ip-textbtn" onClick={() => setDirect({})}>
-              Put it back
-            </button>
-          </>
-        )}
-      </p>
+                ? "Through Zeqqat you also pick which tools each agent can use, your agent sees secrets only as handles, and every call is logged."
+                : "Through Zeqqat they share one connection: one place to pick which tools each agent can use, and one log of every call."}{" "}
+              <button type="button" className="ip-textbtn" onClick={() => setDirect({})}>
+                Put it back
+              </button>
+            </>
+          )}
+        </p>
+      )}
     </div>
   );
 }
