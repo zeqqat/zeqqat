@@ -45,8 +45,9 @@ export default function Privacy() {
             <li>We use it only to run the service for you: sign you in, make the calls your agents ask for, and show you the log.</li>
             <li>We do not sell your data and we do not use it to train AI models.</li>
             <li>
-              Website analytics use a self-hosted Umami instance that does not track you across sites. When you sign up, it also records the site you first came from and the first page you saw, so we
-              know which pages and links bring people in.
+              Website analytics use a self-hosted Umami instance that does not track you across sites. Your browser keeps the site you first came from and the first page you saw for up to 30
+              days, and when you sign up, Umami records them with the AI app you connected, so we know which pages and links bring people in. It also records when your first tool call through
+              Zeqqat works, under a code derived from your account, never your name or email. On the public pages, Umami records clicks and scrolling for heatmaps and session replays.
             </li>
             <li>
               The public pages (the home page, blog and docs) also use Google Analytics, which sets cookies, to measure

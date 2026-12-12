@@ -1,5 +1,13 @@
 [
   {
+    "version": "0.11.1",
+    "date": "2026-12-12",
+    "at": "2026-12-12T13:59:46Z",
+    "changes": [
+      "Umami tracking: prompt copies by place, sign-up source through the AI sign-in, first tool call, heatmaps on public pages"
+    ]
+  },
+  {
     "version": "0.11.0",
     "date": "2026-12-12",
     "at": "2026-12-12T13:04:26Z",

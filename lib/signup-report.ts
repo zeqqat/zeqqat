@@ -12,18 +12,20 @@ export function shouldReportSignup(u: { createdAt: Date; signupReportedAt: Date 
   return u.signupReportedAt === null && now - u.createdAt.getTime() < SIGNUP_REPORT_WINDOW_MS;
 }
 
-// Whether the signed-in person's sign-up still has to reach Umami.
-// Analytics must never break a page, so any failure means "no".
-export async function signupToReport(): Promise<boolean> {
+// Who is looking at the page, as Umami needs it: whether their sign-up
+// still has to reach Umami, and their account id (lib/umami.ts hashes it
+// into the id Umami knows them by). Analytics must never break a page, so
+// any failure means "nobody".
+export async function umamiViewer(): Promise<{ report: boolean; userId: string | null }> {
   try {
     const session = await getServerSession();
-    if (!session?.user) return false;
+    if (!session?.user) return { report: false, userId: null };
     const u = await db.query.user.findFirst({
       columns: { createdAt: true, signupReportedAt: true },
       where: eq(userTable.id, session.user.id),
     });
-    return !!u && shouldReportSignup(u);
+    return { report: !!u && shouldReportSignup(u), userId: session.user.id };
   } catch {
-    return false;
+    return { report: false, userId: null };
   }
 }

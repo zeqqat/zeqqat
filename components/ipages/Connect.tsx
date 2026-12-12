@@ -21,7 +21,7 @@ export function ConnectTabs({ mcpUrl, prompt }: { mcpUrl: string; prompt: string
         <div className="ip-codebox">
           <div className="ip-codebox-top">
             <span>Paste into any AI</span>
-            <CopyButton text={prompt} className="ip-copy" />
+            <CopyButton text={prompt} className="ip-copy" track={{ event: "prompt_copied", data: { place: "connect_tabs" } }} />
           </div>
           <p className="ip-codebox-text">{prompt}</p>
         </div>
@@ -29,7 +29,7 @@ export function ConnectTabs({ mcpUrl, prompt }: { mcpUrl: string; prompt: string
         <div className="ip-codebox">
           <div className="ip-codebox-top">
             <span>MCP server URL</span>
-            <CopyButton text={mcpUrl} className="ip-copy" />
+            <CopyButton text={mcpUrl} className="ip-copy" track={{ event: "mcp_url_copied", data: { place: "connect_tabs" } }} />
           </div>
           <p className="ip-codebox-text">{mcpUrl}</p>
         </div>
@@ -53,7 +53,7 @@ export function ConnectBar({ mcpUrl, prompt, more }: { mcpUrl: string; prompt: s
     <>
       <div className="ip-bar">
         <span className="ip-bar-url">{mcpUrl}</span>
-        <CopyButton text={mcpUrl} className="ip-copy" />
+        <CopyButton text={mcpUrl} className="ip-copy" track={{ event: "mcp_url_copied", data: { place: "connect_bar" } }} />
         <button type="button" className="ip-btn" onClick={() => setOpen(true)}>
           Connect your AI
         </button>

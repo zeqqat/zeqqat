@@ -108,7 +108,7 @@ export default async function ConnectionUrlPage({ params }: Props) {
 
         <div className="zq-urlbox">
           <code>{conn.url}</code>
-          <CopyButton text={conn.url} />
+          <CopyButton text={conn.url} track={{ event: "mcp_url_copied", data: { place: "app" } }} />
         </div>
         <p className="zq-note">Add this URL to your agent. It signs you in the first time it connects.</p>
 

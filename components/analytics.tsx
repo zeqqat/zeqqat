@@ -1,7 +1,9 @@
 import { headers } from "next/headers";
 import { connection } from "next/server";
 import { gaConfigScript, gaMeasurementId, isPublicPage } from "../lib/google-analytics";
-import { signupToReport } from "../lib/signup-report";
+import { umamiViewer } from "../lib/signup-report";
+import { umamiDistinctId } from "../lib/umami";
+import { isRecordedPage } from "../lib/umami-pages";
 import { PATH_HEADER } from "../lib/workspace";
 import { GoogleAnalyticsGuard } from "./GoogleAnalyticsGuard";
 import { SignupBeacon } from "./SignupBeacon";
@@ -11,6 +13,9 @@ import { SignupBeacon } from "./SignupBeacon";
  */
 export async function Analytics({ nonce }: { nonce?: string }) {
   await connection();
+  // A page loaded inside a frame is Umami's heatmap view showing it (see
+  // lib/umami-pages.ts), not a visit, so it reports nothing.
+  if ((await headers()).get("sec-fetch-dest") === "iframe") return null;
   return (
     <>
       <UmamiTag nonce={nonce} />
@@ -56,6 +61,11 @@ async function GoogleAnalyticsTag({ nonce }: { nonce?: string }) {
  * where the person first came from and the page they landed on, the first
  * time a new account loads any page. That is how Umami counts sign-ups by
  * source.
+ *
+ * A signed-in person's pages carry data-distinct-id, a hash of their account
+ * id (lib/umami.ts), so Umami can tie their visits to the first_tool_call
+ * event the server sends for them. Public pages also load Umami's recorder,
+ * which feeds its heatmaps and session replays (lib/umami-pages.ts).
  */
 async function UmamiTag({ nonce }: { nonce?: string }) {
   const src = process.env.UMAMI_SCRIPT_URL?.trim();
@@ -64,10 +74,18 @@ async function UmamiTag({ nonce }: { nonce?: string }) {
 
   // A plain deferred tag, matching Umami's own install snippet. The nonce lets
   // it past the Content-Security-Policy set in proxy.ts.
-  const report = await signupToReport();
+  const { report, userId } = await umamiViewer();
+  const path = (await headers()).get(PATH_HEADER);
+  let recorder: string | null = null;
+  if (isRecordedPage(path)) {
+    try {
+      recorder = `${new URL(src).origin}/recorder.js`;
+    } catch {}
+  }
   return (
     <>
-      <script defer src={src} data-website-id={websiteId} nonce={nonce} />
+      <script defer src={src} data-website-id={websiteId} data-distinct-id={userId ? umamiDistinctId(userId) : undefined} nonce={nonce} />
+      {recorder && <script defer src={recorder} data-website-id={websiteId} nonce={nonce} />}
       <SignupBeacon report={report} />
     </>
   );

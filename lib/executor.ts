@@ -15,6 +15,8 @@ import { REDACTED, scrubSecrets } from "./scrub";
 import { HandleMinter, resolveHandles } from "./secret-handles";
 
 import { inWorkspace } from "./instance-scope";
+import { reportFirstToolCall } from "./umami";
+
 // Who edits policies, by the owning account's type: a personal account
 // has exactly one owner; an organization has owners.
 export function policyEditors(ctx: Pick<McpContext, "organizationSlug" | "organizationKind">): string {
@@ -454,6 +456,10 @@ export async function runEndpoint(
       const plain = explainError(ref, endpoint.name, res.status, scrubbedParsed ?? scrubbedText);
       return toolError(`${handleNote}${plain ? `${plain}\n` : ""}${inst.alias} returned HTTP ${res.status}: ${errBody.slice(0, 500)}`);
     }
+
+    // The person's first call that worked goes to zeqqat.com's Umami, once
+    // per account. Not awaited: analytics never slows a call.
+    void reportFirstToolCall({ userId: ctx.userId, oauthClientId: ctx.oauthClientId, integration: ref, kind: endpoint.kind });
 
     // The log above keeps the full response; the agent gets the one the
     // integration's rules trimmed and explained, and any text past the limit

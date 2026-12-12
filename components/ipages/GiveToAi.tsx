@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { CopyButton } from "../CopyButton";
+import { track } from "../../lib/track";
 
 // "Give this to your AI": the one way in. Anyone who isn't using an AI isn't
 // who Zeqqat is for, so every start on the site is this prompt, and the AI
@@ -9,7 +10,9 @@ import { CopyButton } from "../CopyButton";
 
 export type GiveAi = { name: string; logo: string; href: string };
 
-export function GiveBox({ prompt, ais }: { prompt: string; ais: GiveAi[] }) {
+// `place` names where on the site the box sits, so Umami can say which copy
+// of the prompt people actually take (hero, bottom, get_started...).
+export function GiveBox({ prompt, ais, place }: { prompt: string; ais: GiveAi[]; place: string }) {
   return (
     <div className="gv">
       <div className="gv-top">
@@ -28,7 +31,7 @@ export function GiveBox({ prompt, ais }: { prompt: string; ais: GiveAi[] }) {
           &gt;
         </span>
         <p>{prompt}</p>
-        <CopyButton text={prompt} className="gv-copy" />
+        <CopyButton text={prompt} className="gv-copy" track={{ event: "prompt_copied", data: { place } }} />
       </div>
     </div>
   );
@@ -46,7 +49,11 @@ export function GetStarted({ prompt, ais, mcpUrl }: { prompt: string; ais: GiveA
   }, [open]);
   return (
     <>
-      <button type="button" className="ip-btn bl-top-btn" onClick={() => setOpen(true)}>
+      <button type="button" className="ip-btn bl-top-btn" onClick={() => {
+          setOpen(true);
+          track("get_started_opened");
+        }}
+      >
         Get started
       </button>
       <dialog
@@ -66,7 +73,7 @@ export function GetStarted({ prompt, ais, mcpUrl }: { prompt: string; ais: GiveA
             </button>
           </div>
           <p className="ip-small gv-modal-sub">Paste this into your AI. It signs you in and sets everything up with you.</p>
-          <GiveBox prompt={prompt} ais={ais} />
+          <GiveBox prompt={prompt} ais={ais} place="get_started" />
           <p className="ip-small">
             Or add <code>{mcpUrl}</code> as a remote MCP server.
           </p>

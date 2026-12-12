@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { ConsentButtons, SignInButtons, SwitchAccount } from "../../../components/ConsentControls";
 import { AgentMark, agentName } from "../../../components/Marks";
 import { PublicHeader } from "../../../components/PublicHeader";
+import { RememberAiClient } from "../../../components/SignupBeacon";
 import { db } from "../../../db";
 import { workspace } from "../../../db/schema";
 import { authorizeAction, denyAction } from "../../../lib/actions/authorize";
@@ -60,6 +61,7 @@ function Shell({ host, children }: { host: string; children: React.ReactNode }) 
   return (
     <div className="zq">
       <PublicHeader />
+      <RememberAiClient host={host} />
       <div className="zq-auth-wrap">
         <div className="zq-card zq-consent">
           <div className="zq-requester">

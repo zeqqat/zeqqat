@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { connectionRoute, internalMcpPath, MCP_INTERNAL_PREFIX, parseConnectionPath } from "./lib/connection-paths";
 import { GA_CONNECT_ORIGINS, gaMeasurementId } from "./lib/google-analytics";
 import { placeOf } from "./lib/paths";
+import { isRecordedPage } from "./lib/umami-pages";
 
 // Kept in step with lib/workspace.ts (not imported: that file pulls in the
 // database).
@@ -13,7 +14,7 @@ const PATH_HEADER = "x-zq-path";
 // renders a client name that the client itself chose at registration, so
 // script injection there is the one XSS route an attacker actually
 // controls. React escapes it, and this is the second lock on that door.
-function buildCsp(nonce: string): string {
+function buildCsp(nonce: string, path: string): string {
   return [
     "default-src 'self'",
     // 'strict-dynamic' lets Next's own bootstrap script load the chunks it
@@ -27,7 +28,7 @@ function buildCsp(nonce: string): string {
     "font-src 'self'",
     `connect-src 'self'${analyticsOrigin()}`,
     "form-action 'self'",
-    "frame-ancestors 'none'",
+    frameAncestors(path),
     "base-uri 'self'",
     "object-src 'none'",
   ].join("; ");
@@ -51,6 +52,21 @@ function analyticsOrigin(): string {
   return origins;
 }
 
+// No page may be framed, except that Umami's heatmaps show a public page in
+// a frame on Umami's own origin (lib/umami-pages.ts). Browsers that read
+// frame-ancestors ignore the X-Frame-Options: DENY from next.config.ts.
+function frameAncestors(path: string): string {
+  const src = process.env.UMAMI_SCRIPT_URL?.trim();
+  if (src && isRecordedPage(path)) {
+    try {
+      return `frame-ancestors 'self' ${new URL(src).origin}`;
+    } catch {
+      // A bad URL allows nothing.
+    }
+  }
+  return "frame-ancestors 'none'";
+}
+
 // The blog, the /i guide pages, sitemap and robots.txt belong to zeqqat.com. A self-hosted
 // install serves no blog and asks crawlers to stay out, decided here at
 // runtime because the same image runs both editions.
@@ -68,7 +84,7 @@ function selfHostedOnly(path: string): NextResponse | null {
 
 function withCsp(request: NextRequest) {
   const nonce = crypto.randomUUID().replace(/-/g, "");
-  const csp = buildCsp(nonce);
+  const csp = buildCsp(nonce, request.nextUrl.pathname);
 
   // Next reads the nonce back off the request headers to stamp it onto the
   // scripts it generates itself, so the CSP has to go on both sides.

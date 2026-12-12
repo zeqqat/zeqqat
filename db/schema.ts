@@ -31,6 +31,9 @@ export const user = pgTable("user", {
   // components/SignupBeacon.tsx). Null until then; set once, so a sign-up
   // is counted exactly once whatever device or tab they come back on.
   signupReportedAt: timestamp("signup_reported_at", { withTimezone: true }),
+  // When zeqqat.com's Umami got this person's "first_tool_call" event: their
+  // first call to an app through Zeqqat that worked (lib/umami.ts). Set once.
+  firstToolCallReportedAt: timestamp("first_tool_call_reported_at", { withTimezone: true }),
 });
 
 export const session = pgTable("session", {

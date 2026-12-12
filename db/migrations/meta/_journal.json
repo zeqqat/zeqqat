@@ -225,6 +225,13 @@
       "when": 1796141001737,
       "tag": "0031_long_skaar",
       "breakpoints": true
+    },
+    {
+      "idx": 32,
+      "version": "7",
+      "when": 1797083781934,
+      "tag": "0032_dizzy_tombstone",
+      "breakpoints": true
     }
   ]
 }

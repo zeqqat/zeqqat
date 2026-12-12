@@ -1,15 +1,19 @@
 "use client";
 
 import { useState } from "react";
+import { track as send } from "../lib/track";
 
 export function CopyButton({
   text,
   label = "Copy",
   className = "zq-copy",
+  track,
 }: {
   text: string;
   label?: string;
   className?: string;
+  /** An Umami event to send after a successful copy. */
+  track?: { event: string; data?: Record<string, string> };
 }) {
   const [copied, setCopied] = useState(false);
 
@@ -21,6 +25,7 @@ export function CopyButton({
         try {
           await navigator.clipboard.writeText(text);
           setCopied(true);
+          if (track) send(track.event, track.data);
           setTimeout(() => setCopied(false), 1500);
         } catch {
           // Clipboard access denied — nothing useful to do but leave the

@@ -120,7 +120,7 @@ export default function LandingPage() {
             <br />
             to your apps<span className="lp-dot">.</span>
           </h1>
-          <GiveBox prompt={prompt} ais={GIVE_AIS} />
+          <GiveBox prompt={prompt} ais={GIVE_AIS} place="hero" />
         </section>
 
         {diagram}
@@ -183,7 +183,7 @@ export default function LandingPage() {
             <div className="lp-card">
               <h3>Prompt</h3>
               <p>Paste one line into Claude Code, Cursor or Codex. It sets itself up and asks you to sign in.</p>
-              <CopyButton text={prompt} className="ip-copy" />
+              <CopyButton text={prompt} className="ip-copy" track={{ event: "prompt_copied", data: { place: "ways_prompt" } }} />
             </div>
             <div className="lp-card">
               <h3>MCP URL</h3>
@@ -230,7 +230,7 @@ export default function LandingPage() {
         <section className="ip-section lp-end">
           <h2 className="ip-h1 lp-end-h">Connect your AI to your apps.</h2>
           <p className="ip-lede ip-center">Free and open source. Your AI signs you in and sets things up with you.</p>
-          <GiveBox prompt={prompt} ais={GIVE_AIS} />
+          <GiveBox prompt={prompt} ais={GIVE_AIS} place="bottom" />
           <p className="lp-or">
             <a href="https://github.com/zeqqat/zeqqat">Star it on GitHub →</a>
           </p>

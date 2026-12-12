@@ -20,7 +20,7 @@ export function Examples({ items }: { items: Example[] }) {
             <p className="ip-example-does">{e.does}</p>
           </div>
           <div className="ip-example-act">
-            <CopyButton text={e.ask} className="ip-copy" />
+            <CopyButton text={e.ask} className="ip-copy" track={{ event: "example_copied" }} />
             {e.demo && (
               <a href={e.demo} className="ip-link">
                 Watch it →
