@@ -13,8 +13,8 @@ import { runToolName } from "../../lib/tool-names";
 // The demo never changes height, so the page below it never moves: every
 // tab's pane sits in the same grid cell (the tallest sets the height), and
 // the Claude side keeps room for steps not reached yet. Zeqqat's side grows
-// as calls run but adds nothing to the height (ip-demo-col), and scrolls
-// inside the Claude side's height if it ever gets longer.
+// as calls run but adds nothing to the height (ip-demo-col), and is cut
+// off at the Claude side's height if it ever gets longer.
 
 type Item =
   | { t: "ask"; text: string }
