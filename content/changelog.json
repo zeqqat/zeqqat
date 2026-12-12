@@ -1,5 +1,13 @@
 [
   {
+    "version": "0.9.37",
+    "date": "2026-12-12",
+    "at": "2026-12-12T05:39:53Z",
+    "changes": [
+      "Home: a Questions section at the bottom explains how Zeqqat differs from Dokploy's official MCP"
+    ]
+  },
+  {
     "version": "0.9.36",
     "date": "2026-12-11",
     "at": "2026-12-11T07:04:21Z",

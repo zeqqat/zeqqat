@@ -48,6 +48,36 @@ const PROOF = [
   "Every call is logged",
 ];
 
+// Questions people ask about Zeqqat, answered at the bottom of the page.
+// Also sent to search engines as FAQPage data, so keep the text plain.
+const FAQ = [
+  {
+    q: "How is Zeqqat different from Dokploy's official MCP?",
+    intro:
+      "Dokploy's official MCP is an MCP server. Zeqqat is an MCP gateway. It isn't trying to replace the MCP server. It adds the layer of control that a server on its own doesn't have. These are the things the official MCP server lacks:",
+    points: [
+      "You can't see what the AI did. Zeqqat logs every call: which AI made it, why, and what came back.",
+      "You can't block deletes. The AI can do whatever your API key can do. In Zeqqat deletes are blocked by default, and you choose what each connection can read, create, edit or delete.",
+      "Your API key sits in the MCP server's config, usually on your machine. In Zeqqat it's stored encrypted, and the AI client signs in with OAuth.",
+      "It hides secrets, but then the AI can't use them. Zeqqat gives the AI a placeholder, so it can set a database password in your app without ever seeing it.",
+      "It loads several hundred tools by default, which fills up the AI's context. Zeqqat prevents that context bloat by loading tools only as they're needed.",
+    ],
+  },
+];
+
+const FAQ_LD = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  mainEntity: FAQ.map((f) => ({
+    "@type": "Question",
+    name: f.q,
+    acceptedAnswer: {
+      "@type": "Answer",
+      text: [f.intro, ...f.points.map((p, i) => `${i + 1}. ${p}`)].join(" "),
+    },
+  })),
+};
+
 export default function LandingPage() {
   // The landing page sells zeqqat.com. A self-hosted install opens straight
   // on sign-in, which takes signed-in people to their account page.
@@ -57,7 +87,7 @@ export default function LandingPage() {
     <div className="zq">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(JSON_LD).replace(/</g, "\\u003c") }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify([...JSON_LD, FAQ_LD]).replace(/</g, "\\u003c") }}
       />
       <SiteHeader />
 
@@ -115,6 +145,25 @@ export default function LandingPage() {
               </li>
             ))}
           </ul>
+
+          <section className="zq-faq" aria-labelledby="zq-faq-title">
+            <h2 id="zq-faq-title" className="zq-faq-title">
+              Questions
+            </h2>
+            {FAQ.map((f) => (
+              <details key={f.q} className="zq-faq-item" open>
+                <summary>{f.q}</summary>
+                <div className="zq-faq-answer">
+                  <p>{f.intro}</p>
+                  <ol>
+                    {f.points.map((p) => (
+                      <li key={p}>{p}</li>
+                    ))}
+                  </ol>
+                </div>
+              </details>
+            ))}
+          </section>
         </main>
       </div>
 
