@@ -11,6 +11,8 @@ import { signInProviders } from "../../../lib/auth";
 import { publicUrl } from "../../../lib/env";
 import { getConnectionPolicy, intersect, NONE, ROLE_CAP, sunsetState, type Perm } from "../../../lib/connections";
 import { connectionFromResource, getClientByClientId, validateRedirectUri } from "../../../lib/oauth";
+import { isFixedResource, usableConnections } from "../../../lib/fixed-mcp";
+import { makeFirstMcpUrlAction } from "../../../lib/actions/fixed-mcp";
 import { clientIp, rateLimit } from "../../../lib/rate-limit";
 import { getServerSession } from "../../../lib/session";
 import { signInErrorText } from "../../../lib/sign-in-errors";
@@ -204,6 +206,60 @@ export default async function AuthorizePage({
       Signed in as {session.user.email || session.user.name} · <SwitchAccount />
     </p>
   ) : null;
+
+  // Signing in through the fixed address, zeqqat.com/mcp (lib/fixed-mcp.ts):
+  // the person picks which of their MCP URLs the agent gets.
+  if (isFixedResource(get("resource"))) {
+    if (!session?.user) {
+      return (
+        <Shell host={host}>
+          <p className="zq-consent-sub">Sign in or create your Zeqqat account. {agentName(host)} gets your MCP URL, never your keys.</p>
+          <SignInButtons providers={signInProviders} callbackURL={currentUrl} error={errorText} />
+        </Shell>
+      );
+    }
+    const choices = await usableConnections(session.user.id);
+    if (choices.length === 0) {
+      return (
+        <Shell host={host}>
+          <p className="zq-consent-sub">
+            You don&apos;t have an MCP URL yet. Zeqqat makes your first one now, in a workspace called default. Add your apps to it after
+            you&apos;re in.
+          </p>
+          <form action={makeFirstMcpUrlAction}>
+            <input type="hidden" name="back" value={currentUrl} />
+            <button type="submit" className="zq-action zq-action-primary" style={{ width: "100%" }}>
+              Make my MCP URL
+            </button>
+          </form>
+          {who}
+        </Shell>
+      );
+    }
+    return (
+      <Shell host={host}>
+        <p className="zq-consent-sub">
+          {choices.length === 1 ? `${agentName(host)} can only reach this MCP URL:` : `Which MCP URL should ${agentName(host)} use?`}
+        </p>
+        <form action={authorizeAction}>
+          {hidden}
+          <div className="zq-consent-choices">
+            {choices.map((c, i) => (
+              <label key={c.id} className="zq-consent-choice">
+                <input type="radio" name="connection_id" value={c.id} defaultChecked={i === 0} />
+                <span>
+                  <b>{c.name}</b> <span className="zq-consent-ws">in {c.workspaceName}</span>
+                  <span className="zq-consent-url">{c.url}</span>
+                </span>
+              </label>
+            ))}
+          </div>
+          <ConsentButtons denyAction={denyAction} />
+        </form>
+        {who}
+      </Shell>
+    );
+  }
 
   // Signing in for a connection URL (RFC 8707 `resource`). The URL fixes
   // the org, workspace and connection, so there is nothing to choose here.

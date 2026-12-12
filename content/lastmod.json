@@ -31,6 +31,90 @@
     "hash": "e741dc040879da1d",
     "date": "2026-12-01"
   },
+  "/i/mcp-gateway": {
+    "hash": "e99d0844d85af10e",
+    "date": "2026-12-12"
+  },
+  "/i/mcp-servers": {
+    "hash": "0e1d2b1d23bb3bcd",
+    "date": "2026-12-12"
+  },
+  "/i/mcp-servers/dokploy": {
+    "hash": "918b87e2c615b628",
+    "date": "2026-12-12"
+  },
+  "/i/mcp-gateway/claude": {
+    "hash": "a1ac9c8ce7ef319a",
+    "date": "2026-12-12"
+  },
+  "/i/mcp-servers/dokploy/claude": {
+    "hash": "50b5555eaac4911c",
+    "date": "2026-12-12"
+  },
+  "/i/mcp-gateway/claude-code": {
+    "hash": "bc06cf98e3946661",
+    "date": "2026-12-12"
+  },
+  "/i/mcp-servers/dokploy/claude-code": {
+    "hash": "9bc56572f341a9a9",
+    "date": "2026-12-12"
+  },
+  "/i/mcp-gateway/chatgpt": {
+    "hash": "75869b45070c9e85",
+    "date": "2026-12-12"
+  },
+  "/i/mcp-servers/dokploy/chatgpt": {
+    "hash": "ac547458b6c630a2",
+    "date": "2026-12-12"
+  },
+  "/i/mcp-gateway/cursor": {
+    "hash": "13e468a35ef94ab4",
+    "date": "2026-12-12"
+  },
+  "/i/mcp-servers/dokploy/cursor": {
+    "hash": "46dda65473c56999",
+    "date": "2026-12-12"
+  },
+  "/i/mcp-gateway/grok": {
+    "hash": "8421e109086c4708",
+    "date": "2026-12-12"
+  },
+  "/i/mcp-servers/dokploy/grok": {
+    "hash": "8f5b324b476da0b8",
+    "date": "2026-12-12"
+  },
+  "/i/mcp-gateway/muse": {
+    "hash": "ea21c6885d20425d",
+    "date": "2026-12-12"
+  },
+  "/i/mcp-servers/dokploy/muse": {
+    "hash": "553bb38918fdac6e",
+    "date": "2026-12-12"
+  },
+  "/i/mcp-gateway/gemini": {
+    "hash": "58265ed3c2584c61",
+    "date": "2026-12-12"
+  },
+  "/i/mcp-servers/dokploy/gemini": {
+    "hash": "0ac58864e6e2a1a8",
+    "date": "2026-12-12"
+  },
+  "/i/mcp-gateway/perplexity": {
+    "hash": "f1e6cf9c559c065f",
+    "date": "2026-12-12"
+  },
+  "/i/mcp-servers/dokploy/perplexity": {
+    "hash": "8eecf34a44b901fe",
+    "date": "2026-12-12"
+  },
+  "/i/mcp-gateway/windsurf": {
+    "hash": "95edafe649cd40b6",
+    "date": "2026-12-12"
+  },
+  "/i/mcp-servers/dokploy/windsurf": {
+    "hash": "b20401260ab9fb60",
+    "date": "2026-12-12"
+  },
   "/demo/database": {
     "hash": "f47ce3cc20592612",
     "date": "2026-11-23"

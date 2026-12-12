@@ -14,6 +14,7 @@ import { recordAgentEvent, touchGrant } from "./agent-live";
 import { newId } from "./id";
 import { agentHost } from "./permissions";
 import { pkceS256, randomToken, sha256Hex, timingSafeEqual } from "./oauth-crypto";
+import { isFixedResource } from "./fixed-mcp";
 
 const ACCESS_TOKEN_TTL_MS = 60 * 60 * 1000; // 1 hour
 const REFRESH_TOKEN_TTL_MS = 30 * 24 * 60 * 60 * 1000; // 30 days
@@ -297,7 +298,9 @@ export async function exchangeAuthorizationCode(params: {
   }
   // RFC 8707: when the client repeats `resource` here it must still name
   // the connection the code was issued for.
-  if (params.resource) {
+  // The fixed address (zeqqat.com/mcp) is a front door to whichever MCP URL
+  // the person picked when signing in, so it matches any code.
+  if (params.resource && !isFixedResource(params.resource)) {
     const conn = await connectionFromResource(params.resource);
     if (!conn || conn.id !== row.connectionId) {
       throw new OAuthError("invalid_target", "resource doesn't match the authorization request");

@@ -12,8 +12,9 @@ export const SITE_LINKS = {
   github: SOCIAL_LINKS.github,
   docs: "/docs/agents",
   selfHost: "/docs/self-host",
-  blog: "/blog",
-  dokployMcp: "/blog/dokploy-mcp",
+  blog: "/i/blog",
+  gateway: "/i/mcp-gateway",
+  dokployMcp: "/i/mcp-servers/dokploy",
   about: "/about",
   releases: "/releases",
   terms: "/terms",
@@ -88,6 +89,7 @@ export function SiteFooter() {
           <ul>
             <li><a href={SITE_LINKS.docs}>Docs</a></li>
             <li><a href={SITE_LINKS.selfHost}>Self-hosting</a></li>
+            <li><a href={SITE_LINKS.gateway}>MCP gateway</a></li>
             <li><a href={SITE_LINKS.dokployMcp}>Dokploy MCP</a></li>
             <li><a href={SITE_LINKS.blog}>Blog</a></li>
             <li><a href={SITE_LINKS.releases}>Releases</a></li>

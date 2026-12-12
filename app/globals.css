@@ -1095,6 +1095,40 @@ body {
   margin-top: 0;
   text-wrap: balance;
 }
+/* zeqqat.com/mcp sign-in: pick which MCP URL the agent gets. */
+.zq-consent-choices {
+  display: grid;
+  gap: 8px;
+  margin: 16px 0;
+}
+.zq-consent-choice {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  cursor: pointer;
+}
+.zq-consent-choice:has(input:checked) {
+  border-color: var(--cobalt);
+}
+.zq-consent-choice input {
+  margin-top: 4px;
+}
+.zq-consent-choice .zq-consent-ws {
+  color: var(--dim);
+  font-size: 13px;
+}
+.zq-consent-choice .zq-consent-url {
+  display: block;
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 12px;
+  color: var(--dim);
+  overflow-wrap: anywhere;
+  margin-top: 2px;
+}
+
 .zq-consent-sub {
   margin: 8px 0 0;
   font-size: 13px;

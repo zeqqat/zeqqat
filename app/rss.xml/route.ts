@@ -1,8 +1,9 @@
 import { getAllPosts, SITE_URL } from "@/lib/blog";
+import { BLOG_PATH, postPath } from "@/lib/blog-hubs";
 
 // The blog as an RSS feed: for readers, and for Google, which takes a feed
 // as a second sitemap and checks it more often, so new posts are found
-// sooner. Built from the same posts as /blog, newest first.
+// sooner. Built from the same posts as /i/blog, newest first.
 export const dynamic = "force-static";
 
 function esc(text: string): string {
@@ -22,7 +23,7 @@ export function GET() {
   const posts = getAllPosts().filter((p) => p.date);
   const items = posts
     .map((p) => {
-      const url = `${SITE_URL}/blog/${p.slug}`;
+      const url = `${SITE_URL}${postPath(p.slug)}`;
       return [
         "    <item>",
         `      <title>${esc(p.title)}</title>`,
@@ -39,7 +40,7 @@ export function GET() {
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
   <channel>
     <title>Zeqqat blog</title>
-    <link>${SITE_URL}/blog</link>
+    <link>${SITE_URL}${BLOG_PATH}</link>
     <atom:link href="${SITE_URL}/rss.xml" rel="self" type="application/rss+xml" />
     <description>Guides for self-hosters running Dokploy and Coolify, and for anyone connecting AI agents to their own servers with MCP.</description>
     <language>en</language>

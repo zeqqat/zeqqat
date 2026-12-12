@@ -400,9 +400,15 @@ connection has its own protected resource document at
 it was issued for. A workspace's first connection is created automatically
 with its first instance (`primaryConnection`).
 
-The bare `/mcp` endpoint is **gone**, and so is the old `/c/<org>/...`
-connection URL (`/c/` is reserved for collections). Every token belongs to
-exactly one connection. `instance_grant` (the old per-agent permissions)
+**`/mcp` is the front door** (`app/mcp/route.ts`, `lib/fixed-mcp.ts`):
+one address every public page gives out, so people connect their AI
+before they've made anything. Its resource document's `resource` is
+`/mcp`; signing in there asks which MCP URL to use (or makes the first
+one: personal account, workspace `default`), and the grant is bound to
+that one MCP URL as always. Calls to `/mcp` run as the grant's MCP URL.
+`pnpm exec tsx tests/e2e/fixed-mcp-flow.ts`. The old `/c/<org>/...`
+connection URL is gone (`/c/` is reserved for collections). Every token
+belongs to exactly one connection. `instance_grant` (the old per-agent permissions)
 is no longer consulted by the MCP path; the `<ws>/permissions` matrix is a
 leftover to remove.
 
@@ -463,6 +469,15 @@ integrations page: Zeqqat is the MCP for Dokploy, and the list of apps lives
 only in the dashboard (`<ws>/dokploy-instances`). A link can still fill the
 import form in (`<ws>/dokploy-instances?add=app&spec=...`), through
 `/signup?next=...` when signed out (`lib/next-path.ts` keeps `next` on-site).
+
+**Guide pages under `/i`** (cloud only, `app/i/(site)/`, styles in
+`site.css`, data in `lib/ipages.ts`): `/i/mcp-gateway` (pillar: connect
+bar, `GatewayDiagram`, `ReplayDemo`) and `/i/mcp-gateway/<ai>`;
+`/i/mcp-servers`, `/i/mcp-servers/dokploy` and `/i/mcp-servers/dokploy/<ai>`.
+Every one starts with connecting the AI to `zeqqat.com/mcp` (a prompt to
+paste), never with adding Dokploy. The blog is `/i/blog/<hub>/<slug>`
+(`lib/blog-hubs.ts`; every post needs a hub, a unit test checks); old
+`/blog` addresses redirect permanently.
 
 **SEO:** every public page gets its title, description, canonical URL and
 share card from `pageMeta()` in `lib/seo.ts`, and is listed in

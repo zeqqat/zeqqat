@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { legacyBlogRedirects } from "./lib/blog-hubs";
 
 // Everything here is constant per response. The Content-Security-Policy is
 // not — it carries a per-request nonce — so it's set in middleware instead.
@@ -30,6 +31,8 @@ const nextConfig: NextConfig = {
   async redirects() {
     return [
       { source: "/docs/agents/connections", destination: "/docs/agents/mcp-urls", permanent: true },
+      // The blog moved under /i/blog/<hub> (lib/blog-hubs.ts).
+      ...legacyBlogRedirects(),
     ];
   },
   async headers() {

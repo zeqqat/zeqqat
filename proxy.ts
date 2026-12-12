@@ -51,7 +51,7 @@ function analyticsOrigin(): string {
   return origins;
 }
 
-// The blog, sitemap and robots.txt belong to zeqqat.com. A self-hosted
+// The blog, the /i guide pages, sitemap and robots.txt belong to zeqqat.com. A self-hosted
 // install serves no blog and asks crawlers to stay out, decided here at
 // runtime because the same image runs both editions.
 function selfHostedOnly(path: string): NextResponse | null {
@@ -59,7 +59,8 @@ function selfHostedOnly(path: string): NextResponse | null {
   if (path === "/robots.txt") {
     return new NextResponse("User-agent: *\nDisallow: /\n", { headers: { "content-type": "text/plain" } });
   }
-  if (path === "/sitemap.xml" || path === "/blog" || path.startsWith("/blog/")) {
+  const site = ["/blog", "/i/blog", "/i/mcp-gateway", "/i/mcp-servers"];
+  if (path === "/sitemap.xml" || path === "/rss.xml" || site.some((p) => path === p || path.startsWith(`${p}/`))) {
     return new NextResponse(null, { status: 404 });
   }
   return null;

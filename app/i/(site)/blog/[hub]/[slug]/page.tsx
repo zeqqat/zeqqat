@@ -2,21 +2,22 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getAllPosts, getPost, getPostSlugs, formatDate, SITE_URL } from "@/lib/blog";
+import { getHub, hubOf, hubPath, postPath, BLOG_PATH } from "@/lib/blog-hubs";
 import { pageMeta } from "@/lib/seo";
 
-type Props = { params: Promise<{ slug: string }> };
+type Props = { params: Promise<{ hub: string; slug: string }> };
 
 export const dynamicParams = false;
 
 export function generateStaticParams() {
-  return getPostSlugs().map((slug) => ({ slug }));
+  return getPostSlugs().map((slug) => ({ hub: hubOf(slug) ?? "", slug }));
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { slug } = await params;
+  const { hub, slug } = await params;
   const post = getPost(slug);
-  if (!post) return {};
-  const path = `/blog/${post.slug}`;
+  if (!post || hubOf(slug) !== hub) return {};
+  const path = postPath(post.slug);
   const image = { url: `${path}/opengraph-image`, width: 1200, height: 630, alt: post.title };
   const meta = pageMeta({
     title: post.seoTitle,
@@ -38,12 +39,15 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function PostPage({ params }: Props) {
-  const { slug } = await params;
+  const { hub: hubSlug, slug } = await params;
   const post = getPost(slug);
-  if (!post) notFound();
+  const hub = getHub(hubSlug);
+  if (!post || !hub || hubOf(slug) !== hubSlug) notFound();
 
-  const url = `${SITE_URL}/blog/${post.slug}`;
-  const others = getAllPosts().filter((p) => p.slug !== post.slug);
+  const url = `${SITE_URL}${postPath(post.slug)}`;
+  // The rest of this hub first, then the newest from the others.
+  const all = getAllPosts().filter((p) => p.slug !== post.slug);
+  const others = [...all.filter((p) => hubOf(p.slug) === hubSlug), ...all.filter((p) => hubOf(p.slug) !== hubSlug).slice(0, 5)];
 
   const jsonLd: object[] = [
     {
@@ -64,8 +68,9 @@ export default async function PostPage({ params }: Props) {
       "@context": "https://schema.org",
       "@type": "BreadcrumbList",
       itemListElement: [
-        { "@type": "ListItem", position: 1, name: "Blog", item: `${SITE_URL}/blog` },
-        { "@type": "ListItem", position: 2, name: post.title, item: url },
+        { "@type": "ListItem", position: 1, name: "Blog", item: `${SITE_URL}${BLOG_PATH}` },
+        { "@type": "ListItem", position: 2, name: hub.title, item: `${SITE_URL}${hubPath(hub.slug)}` },
+        { "@type": "ListItem", position: 3, name: post.title, item: url },
       ],
     },
   ];
@@ -82,26 +87,31 @@ export default async function PostPage({ params }: Props) {
   }
 
   return (
-    <article>
+    <article className="bl-col">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
       />
       <p className="bl-kicker">
-        <Link href="/blog">Blog</Link>
+        <Link href={BLOG_PATH}>Blog</Link> › <Link href={hubPath(hub.slug)}>{hub.title}</Link>
       </p>
       <h1 className="bl-h1">{post.title}</h1>
       <p className="bl-meta">
         By <Link href="/about" rel="author">Gaita</Link> · <time dateTime={post.date}>{formatDate(post.date)}</time> · {post.readingMinutes} min read
       </p>
       <div className="bl-prose" dangerouslySetInnerHTML={{ __html: post.html }} />
+      {hub.pillar && (
+        <Link href={hub.pillar.href} className="bl-cta">
+          {hub.pillar.label} →
+        </Link>
+      )}
       {others.length > 0 && (
         <nav className="bl-more" aria-label="More posts">
           <h2>Keep reading</h2>
           <ul>
             {others.map((p) => (
               <li key={p.slug}>
-                <Link href={`/blog/${p.slug}`}>{p.title}</Link>
+                <Link href={postPath(p.slug)}>{p.title}</Link>
               </li>
             ))}
           </ul>

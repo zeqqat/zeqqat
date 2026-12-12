@@ -9,6 +9,12 @@ export function GET() {
 
 > The open source MCP gateway for Dokploy.
 
+## Start here
+
+- [MCP gateway](${SITE_URL}/i/mcp-gateway): connect any AI to ${SITE_URL}/mcp, then add your apps
+- [Dokploy MCP server](${SITE_URL}/i/mcp-servers/dokploy): Dokploy through Zeqqat, every tool labeled read, create, edit or delete
+- [Blog](${SITE_URL}/i/blog)
+
 ## Docs
 
 - [Docs](${SITE_URL}/docs): what Zeqqat is and how to set it up

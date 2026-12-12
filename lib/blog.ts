@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { Marked } from "marked";
+import { postPath } from "./blog-hubs";
 
 export const SITE_URL = "https://zeqqat.com";
 
@@ -78,6 +79,13 @@ function renderMarkdown(body: string): string {
         const text = this.parser.parseInline(tokens);
         if (depth === 1) return `<h2>${text}</h2>\n`;
         return `<h${depth} id="${slugify(text)}">${text}</h${depth}>\n`;
+      },
+      link(token) {
+        // Posts link each other by their old /blog/<slug> address; send
+        // readers straight to where the post lives now.
+        const m = token.href.match(/^\/blog\/([a-z0-9-]+)(#.*)?$/);
+        if (m) token.href = `${postPath(m[1])}${m[2] ?? ""}`;
+        return marked.Renderer.prototype.link.call(this, token);
       },
       table(token) {
         // Wrap tables so they scroll sideways on phones instead of breaking the layout.

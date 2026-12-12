@@ -3,6 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { AGENT_DOCS, DOC_PAGES, sectionsOf } from "./agent-docs";
 import { REPLAYS } from "./demo-replays";
+import { AI_PAGES, DOKPLOY_EXAMPLES } from "./ipages";
 
 // Search engines trust a sitemap's lastmod only while it moves when the
 // page really changed. So each page without a date of its own (a blog post
@@ -42,6 +43,15 @@ export function pageFingerprints(): Record<string, string> {
     "/privacy": sha(read("app/privacy/page.tsx")),
     "/i/logo": sha(read("app/i/logo/page.tsx"), read("lib/logos.ts")),
   };
+  const ip = (f: string) => read(`app/i/(site)/${f}`);
+  const shared = [read("lib/ipages.ts"), read("components/ipages/Parts.tsx"), JSON.stringify(DOKPLOY_EXAMPLES)];
+  out["/i/mcp-gateway"] = sha(ip("mcp-gateway/page.tsx"), read("components/ipages/GatewayDiagram.tsx"), read("components/ipages/ReplayDemo.tsx"), ...shared);
+  out["/i/mcp-servers"] = sha(ip("mcp-servers/page.tsx"), ...shared);
+  out["/i/mcp-servers/dokploy"] = sha(ip("mcp-servers/dokploy/page.tsx"), read("components/ipages/DokploySteps.tsx"), ...shared);
+  for (const a of AI_PAGES) {
+    out[`/i/mcp-gateway/${a.slug}`] = sha(ip("mcp-gateway/[ai]/page.tsx"), JSON.stringify(a), ...shared);
+    out[`/i/mcp-servers/dokploy/${a.slug}`] = sha(ip("mcp-servers/dokploy/[ai]/page.tsx"), read("components/ipages/DokploySteps.tsx"), JSON.stringify(a), ...shared);
+  }
   for (const r of REPLAYS) {
     out[`/demo/${r.slug}`] = sha(read("app/demo/[slug]/page.tsx"), read("components/DemoReplay.tsx"), JSON.stringify(r));
   }

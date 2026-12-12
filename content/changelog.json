@@ -1,5 +1,15 @@
 [
   {
+    "version": "0.10.0",
+    "date": "2026-12-12",
+    "at": "2026-12-12T10:45:52Z",
+    "changes": [
+      "New guide pages: /i/mcp-gateway with a page per AI, and /i/mcp-servers with Dokploy and a Dokploy page per AI",
+      "One address for every AI: zeqqat.com/mcp. Sign in and pick which of your MCP URLs it uses, or make your first one there",
+      "The blog moved to /i/blog, grouped into hubs. Old /blog addresses redirect"
+    ]
+  },
+  {
     "version": "0.9.38",
     "date": "2026-12-12",
     "at": "2026-12-12T05:44:18Z",
