@@ -1,5 +1,13 @@
 [
   {
+    "version": "0.11.6",
+    "date": "2026-12-13",
+    "at": "2026-12-13T10:33:12Z",
+    "changes": [
+      "Shorter search description on the sign in and sign up pages"
+    ]
+  },
+  {
     "version": "0.11.5",
     "date": "2026-12-13",
     "at": "2026-12-13T08:21:45Z",

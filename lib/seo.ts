@@ -45,3 +45,8 @@ export function pageMeta(p: PageMeta): Metadata {
 // Sign-in, password and invite pages: reachable, but nothing a search
 // result should land on.
 export const NOINDEX: Metadata["robots"] = { index: false, follow: true };
+
+// Every page without its own description shows this one (sign in, sign up),
+// so it has to fit a search snippet.
+export const SITE_DESCRIPTION =
+  "Tell Claude or ChatGPT what you want and it deploys, reads logs and fixes your Dokploy apps. Secrets stay hidden and every call is logged.";

@@ -1,3 +1,4 @@
+import { SITE_DESCRIPTION } from "../../lib/seo";
 import { describe, expect, it } from "vitest";
 import { AGENT_DOCS } from "../../lib/agent-docs";
 import { allDocs, docMarkdown, getDoc, headingIds, renderDoc } from "../../lib/docs";
@@ -27,5 +28,12 @@ describe("post search text", () => {
       expect(p.seoTitle.length, p.slug).toBeLessThanOrEqual(60);
       expect(p.description.length, p.slug).toBeLessThanOrEqual(160);
     }
+  });
+});
+
+describe("the site description", () => {
+  it("fits a search snippet", () => {
+    expect(SITE_DESCRIPTION.length).toBeGreaterThanOrEqual(70);
+    expect(SITE_DESCRIPTION.length).toBeLessThanOrEqual(160);
   });
 });
