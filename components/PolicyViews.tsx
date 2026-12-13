@@ -106,7 +106,7 @@ export function PolicyMapRows({ rows, account }: { rows: MapRow[]; account: stri
               </span>
               <span className="ln ar" />
             </span>
-            <a className="zq-mv-n" href={`/${account}/${r.instanceWsSlug}/dokploy-instances/${r.instanceId}`}>
+            <a className="zq-mv-n" href={`/${account}/${r.instanceWsSlug}/apps/${r.instanceId}`}>
               <DokployMark size={14} />
               <span>{r.instanceAlias}</span>
             </a>

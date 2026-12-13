@@ -1,6 +1,6 @@
 import { and, asc, eq } from "drizzle-orm";
 import { redirect } from "next/navigation";
-import { CrumbLast } from "../../../../../components/AppShell";
+import { CrumbTrail } from "../../../../../components/AppShell";
 import { AccountInstanceView } from "../../../../../components/AccountInstanceView";
 import { db } from "../../../../../db";
 import { connection, instance, integration, workspace, workspaceInstance } from "../../../../../db/schema";
@@ -42,7 +42,7 @@ export default async function AccountInstancePage({
     .innerJoin(integration, eq(integration.id, instance.integrationId))
     .where(and(eq(instance.id, id), eq(instance.organizationId, ws.organizationId)))
     .limit(1);
-  if (!row) redirect(`${acct}/dokploy-instances`);
+  if (!row) redirect(`${acct}/apps`);
 
   const [wss, given, urls] = await Promise.all([
     db.select({ id: workspace.id, name: workspace.name, slug: workspace.slug }).from(workspace).where(eq(workspace.organizationId, ws.organizationId)).orderBy(asc(workspace.createdAt)),
@@ -56,7 +56,7 @@ export default async function AccountInstancePage({
 
   return (
     <>
-      <CrumbLast text={row.alias} />
+      <CrumbTrail items={[{ text: row.appName, href: `${acct}/apps?app=${row.appSlug}` }, { text: row.alias }]} />
       <AccountInstanceView
         card={card}
         tab={tab}

@@ -1,6 +1,6 @@
 import { and, eq } from "drizzle-orm";
 import { redirect } from "next/navigation";
-import { CrumbLast } from "../../../../../components/AppShell";
+import { CrumbTrail } from "../../../../../components/AppShell";
 import type { InstanceCard } from "../../../../../components/InstanceCards";
 import { KeyRow } from "../../../../../components/InstanceManage";
 import { Avatar, InstancePage, type Tab } from "../../../../../components/InstancePage";
@@ -92,7 +92,7 @@ export default async function InstanceDetailPage({
     .innerJoin(integration, eq(integration.id, instance.integrationId))
     .where(and(eq(instance.id, id), inWorkspace(ws.workspaceId)))
     .limit(1);
-  if (!inst) redirect(`${base}/dokploy-instances`);
+  if (!inst) redirect(`${base}/apps`);
 
   const isDokploy = inst.appSlug === "dokploy";
   const [usage, counts, fresh, urls, calls, owner] = await Promise.all([
@@ -311,7 +311,7 @@ export default async function InstanceDetailPage({
 
   return (
     <>
-      <CrumbLast text={inst.alias} />
+      <CrumbTrail items={[{ text: inst.appName, href: `${base}/apps?app=${inst.appSlug}` }, { text: inst.alias }]} />
       <InstancePage
         card={card}
         urls={urls}

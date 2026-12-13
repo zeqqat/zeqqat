@@ -80,7 +80,7 @@ export async function IntegrationList({
   empty: string;
   account?: { slug: string };
 }) {
-  // The current workspace's pages, for links to its Dokploy Instances.
+  // The current workspace's pages, for links to its instances.
   const wsHome = await here();
   const [cards, mine] = await Promise.all([integrationCards(ids), reviewableOrgIds(userId)]);
   const instances = new Map(await Promise.all(cards.map(async (c) => [c.id, await integrationInstances(c.id, workspaceIds)] as const)));
@@ -152,7 +152,7 @@ export async function IntegrationDetail({
   base: string;
   params: Record<string, string | string[] | undefined>;
 }) {
-  // The current workspace's pages, for links to its Dokploy Instances.
+  // The current workspace's pages, for links to its instances.
   const wsHome = await here();
   const one = (k: string) => (typeof params[k] === "string" ? (params[k] as string) : "");
   const q = one("q").trim().slice(0, 80);
@@ -236,7 +236,7 @@ export async function IntegrationDetail({
                 {compareLine(i, card.release, card.orgSlug)}
                 {(i.missing?.length ?? 0) > 0 && (compareVersions(i.version, card.release) ?? 0) < 0 && (
                   <span className="zq-in-act">
-                    <a className="zq-action zq-action-sm" href={`${wsHome}/dokploy-instances/${i.id}?tab=manage`}>
+                    <a className="zq-action zq-action-sm" href={`${wsHome}/apps/${i.id}?tab=manage`}>
                       Update Dokploy
                     </a>
                   </span>

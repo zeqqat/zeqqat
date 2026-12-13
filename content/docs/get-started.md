@@ -18,7 +18,7 @@ Create an account at [zeqqat.com/signup](https://zeqqat.com/signup). If you run 
 
 ## 2. Add your Dokploy {#add-dokploy}
 
-Open **Dokploy Instances** and add an instance. Give it the address of your Dokploy, your API key and a short name such as `prod`. Your agent will use that name, so pick one you would say out loud.
+Open **Apps** and add your Dokploy. Give it the address of your Dokploy, your API key and a short name such as `prod`. Your agent will use that name, so pick one you would say out loud.
 
 Zeqqat encrypts the key before storing it and never shows it to an agent. Adding your first instance also creates your workspace's first MCP URL.
 

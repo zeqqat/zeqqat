@@ -210,7 +210,7 @@ export default async function AccountSettingsPage({ searchParams }: { searchPara
                       alias={i.instanceAlias ?? "your instance"}
                       hint={i.keyHint}
                       siteHost={siteHost()}
-                      instanceHref={`/${ws.organizationSlug}/dokploy-instances/${i.instanceId}?tab=manage`}
+                      instanceHref={`/${ws.organizationSlug}/apps/${i.instanceId}?tab=manage`}
                     />
                   )}
                 </div>

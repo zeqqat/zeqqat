@@ -51,7 +51,7 @@ export async function usableConnections(userId: string): Promise<(ConnectionRow 
 // A new user who connects their AI before anything else has no workspace
 // yet. They asked for an MCP URL, so this makes their first workspace
 // ("default", in their personal account) and its MCP URL. Their Dokploy
-// joins it later from the workspace's Dokploy Instances page, and so
+// joins it later from the workspace's Apps page, and so
 // reaches the agent already connected.
 export async function makeFirstMcpUrl(userId: string): Promise<ConnectionRow | null> {
   const own = await personalAccountOf(userId);

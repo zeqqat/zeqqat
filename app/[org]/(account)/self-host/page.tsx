@@ -27,7 +27,7 @@ export default async function SelfHostPage() {
     .innerJoin(integration, eq(integration.id, instance.integrationId))
     .leftJoin(user, eq(user.id, instance.createdByUserId))
     .where(and(eq(instance.organizationId, acct.organizationId), eq(integration.slug, "dokploy")));
-  if (rows.length === 0) redirect(accountHref(acct, "/dokploy-instances"));
+  if (rows.length === 0) redirect(accountHref(acct, "/apps"));
 
   const used = await db
     .select({ inst: workspaceInstance.instanceId, ws: workspace.id })

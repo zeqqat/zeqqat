@@ -6320,7 +6320,7 @@ button.zq-look:focus-visible {
   border-radius: 4px;
 }
 
-/* Dokploy Instances cards (components/InstanceCards.tsx). Three rows per
+/* Instance and app cards (components/InstanceCards.tsx, AppsView.tsx). Three rows per
    side that line up: name / graph, domain / calls, counts / version. The
    ring around the app's logo is the instance's health. */
 .zq-di-list {
@@ -6520,6 +6520,20 @@ button.zq-look:focus-visible {
 
 /* ---------- One Dokploy instance's page (components/InstancePage.tsx) ---------- */
 .zq-di-list.zq-ip-one { margin-top: 0; }
+
+/* Apps page (components/AppsView.tsx): the split ring, the eye toggle and
+   the app headings. */
+.zq-di-ring.is-split { border-color: transparent; }
+.zq-di-arcs { position: absolute; inset: -2px; width: calc(100% + 4px); height: calc(100% + 4px); fill: none; stroke: var(--line2); stroke-width: 2; transform: rotate(-90deg); }
+.zq-di-arcs .is-ok { stroke: var(--mint); }
+.zq-di-arcs .is-bad { stroke: var(--amber); }
+.zq-apps-eye-row { display: flex; justify-content: center; margin: 10px 0; }
+.zq-apps-eye { display: inline-flex; align-items: center; gap: 7px; padding: 6px 11px; border: 1px solid var(--line2); border-radius: 8px; background: none; color: var(--dim); font: inherit; font-size: 12.5px; cursor: pointer; }
+.zq-apps-eye.is-on { background: color-mix(in srgb, var(--fg) 9%, transparent); color: var(--fg); font-weight: 600; }
+.zq-apps-eye svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.zq-apps-group h2 { display: flex; align-items: center; gap: 8px; margin: 18px 0 6px; font-size: 12.5px; font-weight: 600; color: var(--dim); }
+.zq-apps-group:first-of-type h2 { margin-top: 4px; }
+.zq-apps-add { display: flex; justify-content: flex-end; margin: 12px 0; }
 .zq-di-card.is-static { cursor: default; }
 .zq-di-card.is-static:hover { background: none; }
 

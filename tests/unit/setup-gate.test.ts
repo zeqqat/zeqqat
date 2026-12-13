@@ -8,8 +8,8 @@ describe("openWithoutDokploy", () => {
   it("holds every other dashboard page back", () => {
     for (const p of [
       "/mcp-urls",
-      "/dokploy-instances",
-      "/dokploy-instances/abc",
+      "/apps",
+      "/apps/abc",
       "/tools",
       "/dokploy-integrations",
       "/policies/new",

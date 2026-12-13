@@ -20,10 +20,10 @@ export type ConnectState = { error?: string; values?: { alias: string; baseUrl: 
 // Where an instance form came from: Setup and the account's Dokploy
 // Instances page add it to the account only; a workspace page also gives
 // it to that workspace.
-type Next = "setup" | "account" | "dokploy-instances" | "overview";
+type Next = "setup" | "account" | "apps" | "overview";
 function nextOf(formData: FormData): Next {
   const n = formData.get("next")?.toString();
-  return n === "setup" || n === "account" || n === "dokploy-instances" ? n : "overview";
+  return n === "setup" || n === "account" || n === "apps" ? n : "overview";
 }
 
 // Dashes or underscores, both fine: people name servers both ways
@@ -43,14 +43,14 @@ export async function connectDokployAction(_prev: ConnectState, formData: FormDa
   const { user, acct, ws } = await requireOrgOwner();
   const nx = nextOf(formData);
   // From a workspace's pages it also joins that workspace.
-  const toWorkspace = (nx === "dokploy-instances" || nx === "overview") && ws ? ws : null;
+  const toWorkspace = (nx === "apps" || nx === "overview") && ws ? ws : null;
   const base = ws ? hrefIn(ws) : accountHref(acct);
 
   const alias = (formData.get("alias")?.toString() ?? "").trim().toLowerCase();
   const baseUrlRaw = (formData.get("base_url")?.toString() ?? "").trim();
   const apiKey = (formData.get("api_key")?.toString() ?? "").trim();
   const next =
-    nx === "setup" ? accountHref(acct, "/setup") : nx === "account" || !toWorkspace ? accountHref(acct, "/dokploy-instances") : nx === "dokploy-instances" ? `${base}/dokploy-instances` : base;
+    nx === "setup" ? accountHref(acct, "/setup") : nx === "account" || !toWorkspace ? accountHref(acct, "/apps") : nx === "apps" ? `${base}/apps` : base;
   const values = { alias, baseUrl: baseUrlRaw };
 
   if (!alias || !baseUrlRaw || !apiKey) return { error: "Fill in the name, the URL and the API key.", values };
@@ -150,7 +150,7 @@ export async function connectAppAction(_prev: ConnectState, formData: FormData):
   }
 
   revalidatePath(`${base}`, "layout");
-  redirect(`${base}/dokploy-instances?connected=${encodeURIComponent(alias)}`);
+  redirect(`${base}/apps?connected=${encodeURIComponent(alias)}`);
 }
 
 async function isDokploy(integrationId: string) {
@@ -166,7 +166,7 @@ async function ownedInstance(organizationId: string, instanceId: string) {
   });
 }
 
-// The page the form sits on: the account's Dokploy Instances (base=account)
+// The page the form sits on: the account's Apps page (base=account)
 // or the current workspace's.
 async function pageBase(formData: FormData) {
   const { acct, ws } = await requireAccount();
@@ -179,7 +179,7 @@ export async function replaceKeyAction(_prev: ConnectState, formData: FormData):
   const instanceId = formData.get("instance_id")?.toString() ?? "";
   const apiKey = (formData.get("api_key")?.toString() ?? "").trim();
   const inst = await ownedInstance(ws.organizationId, instanceId);
-  if (!inst) redirect(`${base}/dokploy-instances`);
+  if (!inst) redirect(`${base}/apps`);
   if (!apiKey) return { error: "Paste the new API key." };
 
   const result = (await isDokploy(inst.integrationId))
@@ -202,8 +202,8 @@ export async function replaceKeyAction(_prev: ConnectState, formData: FormData):
     })
     .where(eq(instance.id, inst.id));
 
-  revalidatePath(`${base}/dokploy-instances/${inst.id}`);
-  redirect(`${base}/dokploy-instances/${inst.id}?tab=manage&key=replaced`);
+  revalidatePath(`${base}/apps/${inst.id}`);
+  redirect(`${base}/apps/${inst.id}?tab=manage&key=replaced`);
 }
 
 // Re-runs the connection test with the stored key, so the status badge
@@ -212,7 +212,7 @@ export async function retestInstanceAction(formData: FormData) {
   const { ws } = await requireOwner();
   const base = await pageBase(formData);
   const inst = await ownedInstance(ws.organizationId, formData.get("instance_id")?.toString() ?? "");
-  if (!inst) redirect(`${base}/dokploy-instances`);
+  if (!inst) redirect(`${base}/apps`);
 
   let status: string;
   let version = inst.lastVersion;
@@ -234,9 +234,9 @@ export async function retestInstanceAction(formData: FormData) {
     .set({ lastValidatedAt: new Date(), lastStatus: status, lastVersion: version })
     .where(eq(instance.id, inst.id));
 
-  revalidatePath(`${base}/dokploy-instances/${inst.id}`);
-  revalidatePath(`${base}/dokploy-instances`);
-  redirect(`${base}/dokploy-instances/${inst.id}?tab=manage&checked=1`);
+  revalidatePath(`${base}/apps/${inst.id}`);
+  revalidatePath(`${base}/apps`);
+  redirect(`${base}/apps/${inst.id}?tab=manage&checked=1`);
 }
 
 // Asks Dokploy to update itself to its latest release (its own
@@ -247,8 +247,8 @@ export async function updateDokployAction(formData: FormData) {
   const { acct: ws } = await requireOrgOwner();
   const here_ = await pageBase(formData);
   const inst = await ownedInstance(ws.organizationId, formData.get("instance_id")?.toString() ?? "");
-  if (!inst) redirect(`${here_}/dokploy-instances`);
-  const page = `${here_}/dokploy-instances/${inst.id}?tab=manage`;
+  if (!inst) redirect(`${here_}/apps`);
+  const page = `${here_}/apps/${inst.id}?tab=manage`;
   const base = (await isDokploy(inst.integrationId)) ? normalizeBaseUrl(inst.baseUrl) : null;
   if (!base) redirect(`${page}&error=update`);
   let ok = false;
@@ -265,7 +265,7 @@ export async function updateDokployAction(formData: FormData) {
     // Dokploy can drop the connection as it restarts: that still means it started.
     ok = true;
   }
-  revalidatePath(`${here_}/dokploy-instances/${inst.id}`);
+  revalidatePath(`${here_}/apps/${inst.id}`);
   redirect(ok ? `${page}&updating=1` : `${page}&error=update`);
 }
 
@@ -276,16 +276,16 @@ export async function removeInstanceAction(formData: FormData) {
   const { acct: ws } = await requireOrgOwner();
   const base = await pageBase(formData);
   const inst = await ownedInstance(ws.organizationId, formData.get("instance_id")?.toString() ?? "");
-  if (!inst) redirect(`${base}/dokploy-instances`);
+  if (!inst) redirect(`${base}/apps`);
   // The Manage tab asks for the instance's name before removing it.
   if ((formData.get("confirm")?.toString() ?? "").trim() !== inst.alias) {
-    redirect(`${base}/dokploy-instances/${inst.id}?tab=manage&error=confirm`);
+    redirect(`${base}/apps/${inst.id}?tab=manage&error=confirm`);
   }
 
   await deleteInstances(ws.organizationId, [inst.id]);
 
   revalidatePath("/", "layout");
-  redirect(`${base}/dokploy-instances?removed=1`);
+  redirect(`${base}/apps?removed=1`);
 }
 
 // The account owner decides which workspaces use an instance (the toggles
@@ -295,8 +295,8 @@ export async function setInstanceWorkspaceAction(formData: FormData) {
   const inst = await ownedInstance(ws.organizationId, formData.get("instance_id")?.toString() ?? "");
   const target = formData.get("workspace_id")?.toString() ?? "";
   const on = formData.get("on")?.toString() === "on";
-  const back = formData.get("back")?.toString() === "workspace" && cur ? hrefIn(cur, "/dokploy-instances") : accountHref(ws, `/dokploy-instances/${inst?.id ?? ""}?tab=workspaces`);
-  if (!inst) redirect(accountHref(ws, "/dokploy-instances"));
+  const back = formData.get("back")?.toString() === "workspace" && cur ? hrefIn(cur, "/apps") : accountHref(ws, `/apps/${inst?.id ?? ""}?tab=workspaces`);
+  if (!inst) redirect(accountHref(ws, "/apps"));
   const [w] = await db.select({ id: workspace.id }).from(workspace).where(and(eq(workspace.id, target), eq(workspace.organizationId, ws.organizationId)));
   if (!w) redirect(back);
   await db.transaction(async (tx) => {
@@ -307,7 +307,7 @@ export async function setInstanceWorkspaceAction(formData: FormData) {
   redirect(back);
 }
 
-// "Add an instance" on a workspace's Dokploy Instances page: some of the
+// "Add an instance" on a workspace's Apps page: some of the
 // account's instances, ticked.
 export async function giveInstancesAction(formData: FormData) {
   const { ws } = await requireWorkspaceOrgOwner();
@@ -319,5 +319,5 @@ export async function giveInstancesAction(formData: FormData) {
     });
   }
   revalidatePath("/", "layout");
-  redirect(hrefIn(ws, "/dokploy-instances"));
+  redirect(hrefIn(ws, "/apps"));
 }

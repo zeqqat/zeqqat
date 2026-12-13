@@ -1,10 +1,13 @@
 import { desc, eq, inArray } from "drizzle-orm";
+import { CrumbLast } from "../../../../components/AppShell";
 import { ConnectDokployForm } from "../../../../components/ConnectDokployForm";
-import { InstanceCards } from "../../../../components/InstanceCards";
+import { cookies } from "next/headers";
+import { AppsView } from "../../../../components/AppsView";
 import { db } from "../../../../db";
 import { instance, integration, workspace, workspaceInstance } from "../../../../db/schema";
 import { hereAccount, requireAccount } from "../../../../lib/guard";
-import { cardsFor } from "../../../../lib/instance-cards";
+import { APPS_ALL_COOKIE } from "../../../../lib/app-groups";
+import { cardsFor, countsByApp } from "../../../../lib/instance-cards";
 
 // The account owns its Dokploy instances (connected once, used by any of
 // its workspaces). Each card counts the workspaces that may use it; the
@@ -46,6 +49,8 @@ export default async function AccountInstancesPage({ searchParams }: { searchPar
   for (const g of given) workspacesOf.set(g.instanceId, [...(workspacesOf.get(g.instanceId) ?? []), g.name]);
   const cards = await cardsFor(rows, null, workspacesOf);
   const adding = params.add === "1" && isOwner;
+  const app = typeof params.app === "string" && !adding ? params.app : null;
+  const [totals, jar] = await Promise.all([countsByApp(cards), cookies()]);
   const dokployCount = rows.filter((r) => r.appSlug === "dokploy").length;
 
   return (
@@ -76,10 +81,27 @@ export default async function AccountInstancesPage({ searchParams }: { searchPar
           <ConnectDokployForm next="account" defaultAlias={dokployCount ? `my-dokploy-${dokployCount + 1}` : "my-dokploy"} />
         </section>
       )}
-      <InstanceCards
+      {app && <CrumbLast text={cards.find((c) => c.appSlug === app)?.appName ?? app} />}
+      <AppsView
         cards={cards}
-        addHref={isOwner && !adding ? `${acct}/dokploy-instances?add=1` : null}
-        emptyText="No Dokploy connected yet."
+        totals={totals}
+        app={app}
+        initialAll={jar.get(APPS_ALL_COOKIE)?.value === "1"}
+        addSlot={
+          isOwner && !adding ? (
+            <a className="zq-action zq-action-primary" href={`${acct}/apps?add=1`}>
+              Add an app
+            </a>
+          ) : null
+        }
+        appAddSlot={
+          isOwner && app === "dokploy" ? (
+            <a className="zq-action zq-action-primary" href={`${acct}/apps?add=1`}>
+              Add an instance
+            </a>
+          ) : null
+        }
+        emptyText="No app connected yet."
         what={params.what === "1"}
         linkBase={acct}
       />

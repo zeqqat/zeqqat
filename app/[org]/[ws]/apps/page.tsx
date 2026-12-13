@@ -3,18 +3,22 @@ import { ConnectAppForm } from "../../../../components/ConnectAppForm";
 import { ConnectDokployForm } from "../../../../components/ConnectDokployForm";
 import { ImportAppForm } from "../../../../components/ImportAppForm";
 import { GiveInstance } from "../../../../components/GiveInstance";
-import { InstanceCards, type InstanceCard } from "../../../../components/InstanceCards";
+import { cookies } from "next/headers";
+import { AppsView } from "../../../../components/AppsView";
+import { CrumbLast } from "../../../../components/AppShell";
+import type { InstanceCard } from "../../../../components/InstanceCards";
 import { IntegrationMark } from "../../../../components/Marks";
 import { db } from "../../../../db";
 import { instance, integration } from "../../../../db/schema";
 import { here, requireWorkspace } from "../../../../lib/guard";
 import { firstAdminOf } from "../../../../lib/overview";
-import { freshDokploy, instanceCounts, usageByInstance } from "../../../../lib/instance-cards";
+import { APPS_ALL_COOKIE } from "../../../../lib/app-groups";
+import { countsByApp, freshDokploy, instanceCounts, usageByInstance } from "../../../../lib/instance-cards";
 
 import { inWorkspace } from "../../../../lib/instance-scope";
 // Every server someone added with a key is an instance of an app (Dokploy).
-// This page lists this workspace's instances as cards (components/
-// InstanceCards.tsx) under a head with the count and "Add an instance". No
+// This page lists this workspace's apps (components/AppsView.tsx) under a
+// head with the count and "Add an app". No
 // heading, kicker or explanation: the menu says where you are (UI
 // principles 6 and 9). Designed 2026-11-17, variant 32 of the card designs.
 export default async function DokployInstancesPage({
@@ -116,6 +120,10 @@ export default async function DokployInstancesPage({
   const admin = canGive ? null : await firstAdminOf(ws.organizationId, ws.workspaceId);
   const who = admin ? [admin.name, admin.username ? `@${admin.username}` : ""].filter(Boolean).join(" ") : "an owner";
   const formOpen = (adding || importing || !!connecting) && isOwner;
+  const app = typeof params.app === "string" && !formOpen ? params.app : null;
+  const [totals, jar] = await Promise.all([countsByApp(cards), cookies()]);
+  const give = (choices: typeof others, noun: "app" | "instance") =>
+    canGive && !formOpen ? <GiveInstance choices={choices} noun={noun} workspace={ws.workspaceSlug} connectHref={`${base}/apps?add=1`} /> : null;
 
   return (
     <div>
@@ -155,7 +163,7 @@ export default async function DokployInstancesPage({
           <h2 className="zq-block-t" style={{ marginBottom: 14 }}>
             {dokployCount ? "Add another Dokploy" : "Add a Dokploy"}
           </h2>
-          <ConnectDokployForm next="dokploy-instances" defaultAlias={dokployCount ? `my-dokploy-${dokployCount + 1}` : "my-dokploy"} />
+          <ConnectDokployForm next="apps" defaultAlias={dokployCount ? `my-dokploy-${dokployCount + 1}` : "my-dokploy"} />
         </section>
       )}
 
@@ -185,14 +193,18 @@ export default async function DokployInstancesPage({
         </section>
       )}
 
-      <InstanceCards
+      {app && <CrumbLast text={cards.find((c) => c.appSlug === app)?.appName ?? app} />}
+      <AppsView
         cards={cards}
-        addHref={null}
-        addSlot={canGive && !formOpen ? <GiveInstance choices={others} workspace={ws.workspaceSlug} connectHref={`${base}/dokploy-instances?add=1`} /> : null}
+        totals={totals}
+        app={app}
+        initialAll={jar.get(APPS_ALL_COOKIE)?.value === "1"}
+        addSlot={give(others, "app")}
+        appAddSlot={give(others.filter((o) => o.appSlug === app), "instance")}
         emptyText={
           canGive
-            ? `${ws.workspaceSlug} can’t reach any Dokploy yet. Add one of @${ws.organizationSlug}’s instances to it.`
-            : `${ws.workspaceSlug} can’t reach any Dokploy yet. Ask ${who} to add one.`
+            ? `${ws.workspaceSlug} can’t reach any app yet. Add one of @${ws.organizationSlug}’s apps to it.`
+            : `${ws.workspaceSlug} can’t reach any app yet. Ask ${who} to add one.`
         }
         what={params.what === "1"}
       />

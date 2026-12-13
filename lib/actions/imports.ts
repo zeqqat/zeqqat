@@ -41,5 +41,5 @@ export async function importAppAction(_prev: ImportState, formData: FormData): P
   }
 
   revalidatePath(`${base}`, "layout");
-  redirect(`${base}/dokploy-instances?imported=${encodeURIComponent(slug)}&tools=${tools}${updated ? "&updated=1" : ""}`);
+  redirect(`${base}/apps?imported=${encodeURIComponent(slug)}&tools=${tools}${updated ? "&updated=1" : ""}`);
 }

@@ -17,13 +17,13 @@ import { isReserved, ORG_SLUG } from "./username";
 // (homePathFor in lib/workspace.ts). There is no /app.
 
 // The account level's own pages. A workspace can't take these names.
-export const ACCOUNT_PAGES = new Set(["members", "settings", "dokploy-integrations", "dokploy-instances", "setup", "policies", "workspaces", "agents"]);
+export const ACCOUNT_PAGES = new Set(["members", "settings", "dokploy-integrations", "apps", "setup", "policies", "workspaces", "agents"]);
 
 // Workspace slugs that would collide with an account page or another route
 // under /<username>/.
 export const RESERVED_WORKSPACE_SLUGS = new Set([
   ...ACCOUNT_PAGES,
-  "mcp", "c", "w", "t", "new", "api", "account", "releases", "feedback", "integrations", "apps", "policies", "tools",
+  "mcp", "c", "w", "t", "new", "api", "account", "releases", "feedback", "integrations", "policies", "tools",
 ]);
 
 export function isReservedWorkspaceSlug(slug: string): boolean {

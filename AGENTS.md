@@ -137,17 +137,20 @@ and the plugin. "Connection" was misleading: a URL is not connected to
 anything until someone pastes it into an agent. People whose agent signed
 in through one are "connected".
 
-**Dokploy Instances, not integrations, in the UI.** The menu item is the
-Dokploy logo plus "Dokploy Instances" (`<ws>/dokploy-instances`, instances
-grouped under their app; one instance's page is
-`<ws>/dokploy-instances/<id>`). "Integration" is the code's
-word for a published tool set (`@zeqqat/dokploy`), not a menu label: people
-think "my Dokploy", not "my integration". Once Zeqqat leaves the Dokploy
-ecosystem the page becomes "Apps", each app listing its instances or
-accounts. The page is one list (`components/InstanceCards.tsx`,
-`lib/instance-cards.ts`), headed like the MCP URLs page: the instance
-count on the left ("1 instance", "2 instances"), "Add an instance" on the
-right, then a card per instance. **One instance's page**
+**Apps, not integrations, in the UI.** The menu item is "Apps"
+(`<username>/apps` and `<ws>/apps`; the old `dokploy-instances` addresses
+redirect). "Integration" is the code's word for a published tool set
+(`@zeqqat/dokploy`), not a menu label. The page is
+`components/AppsView.tsx`: the app count on the left, "Add an app" on the
+right, an eye toggle "Instances & accounts" (off by default, kept in the
+`zq_apps_all` cookie), then one card per app summed over its instances.
+MCP URLs and people on an app card are distinct counts, not sums. The ring
+around the logo is whole for one instance and split into one arc each for
+more. Toggle on, every instance is listed under its app. An app card opens
+`?app=<slug>`: the app's card, then its instances. An instance's page is
+`apps/<id>` (breadcrumb Apps / app / instance). Each app keeps its own code
+in `catalog/<slug>/` (see `lib/integration-rules.ts`).
+**One instance's page**
 (`components/InstancePage.tsx`, data in `lib/instance-page.ts`) opens with
 the same card (its period switch drives the whole page), then four tabs:
 MCP URLs (the URL cards that reach it, each with a shield-tick line naming
@@ -466,8 +469,8 @@ in the app.
 **Public site** (cloud edition only; a self-hosted install's `/` goes to `/signin`, which takes a signed-in person to `/<username>`):
 `/` and `/releases` share `components/SiteChrome.tsx`. There is no public
 integrations page: Zeqqat is the MCP for Dokploy, and the list of apps lives
-only in the dashboard (`<ws>/dokploy-instances`). A link can still fill the
-import form in (`<ws>/dokploy-instances?add=app&spec=...`), through
+only in the dashboard (`<ws>/apps`). A link can still fill the
+import form in (`<ws>/apps?add=app&spec=...`), through
 `/signup?next=...` when signed out (`lib/next-path.ts` keeps `next` on-site).
 
 **Guide pages under `/i`** (cloud only, `app/i/(site)/`, styles in

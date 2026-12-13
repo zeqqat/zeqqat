@@ -22,7 +22,7 @@ test("every other menu page opens the finish-setup modal", async ({ page }) => {
   await page.goto("/signin");
   await expect(page).toHaveURL(/\/setup$/);
   const menu = page.getByRole("complementary", { name: "Menu" });
-  for (const label of ["Workspaces", "Dokploy Instances", "Policies", "Members", "Settings"]) {
+  for (const label of ["Workspaces", "Apps", "Policies", "Members", "Settings"]) {
     await menu.getByRole("link", { name: label, exact: true }).click();
     const dialog = page.getByRole("dialog", { name: "Finish setup first" });
     await expect(dialog).toBeVisible();

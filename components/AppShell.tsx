@@ -15,17 +15,17 @@ import { PathSwitch } from "./PathSwitch";
 import { ThemeToggle } from "./ThemeToggle";
 import { VersionPill } from "./VersionPill";
 
-type Pane = "overview" | "mcp-urls" | "agents" | "dokploy-instances" | "dokploy-integrations" | "policies" | "activity" | "members" | "settings";
+type Pane = "overview" | "mcp-urls" | "agents" | "apps" | "dokploy-integrations" | "policies" | "activity" | "members" | "settings";
 
 // Paths are relative to the workspace (/<username>/<workspace>, see
 // lib/paths.ts). `also` lists other paths that belong to the same pane.
-// `icon` sits before the label. An instance page (.../dokploy-instances/<id>)
-// highlights Dokploy Instances.
+// `icon` sits before the label. An instance page (.../apps/<id>)
+// highlights Apps.
 const ITEMS: { pane: Pane; label: string; href: string; also?: string[]; icon?: React.ReactNode }[] = [
   { pane: "overview", label: "Overview", href: "" },
   { pane: "mcp-urls", label: "MCP URLs", href: "/mcp-urls" },
   { pane: "agents", label: "Agents", href: "/agents" },
-  { pane: "dokploy-instances", label: "Dokploy Instances", href: "/dokploy-instances", icon: <DokployMark size={15} /> },
+  { pane: "apps", label: "Apps", href: "/apps" },
   { pane: "policies", label: "Policies", href: "/policies" },
   { pane: "activity", label: "Activity", href: "/activity" },
   { pane: "members", label: "Members", href: "/members" },
@@ -37,7 +37,7 @@ const ITEMS: { pane: Pane; label: string; href: string; also?: string[]; icon?: 
 // to the account.
 const ACCOUNT_ITEMS: { label: string; href: string; icon?: React.ReactNode }[] = [
   { label: "Workspaces", href: "" },
-  { label: "Dokploy Instances", href: "/dokploy-instances", icon: <DokployMark size={15} /> },
+  { label: "Apps", href: "/apps" },
   { label: "Agents", href: "/agents" },
   { label: "Policies", href: "/policies" },
   { label: "Members", href: "/members" },

@@ -8,7 +8,7 @@ import { fetchDokploySpec } from "./instance-spec";
 import type { Usage } from "./mcp-urls";
 import { appCallsOnly } from "./overview";
 
-// Data for the Dokploy Instances cards (app/[org]/[ws]/dokploy-instances): calls
+// Data for the Apps page cards (app/[org]/[ws]/apps): calls
 // per instance over time, how many MCP URLs reach each one and how many
 // people are connected through them, and a fresh look at each Dokploy's
 // health and version.
@@ -84,6 +84,32 @@ export async function instanceCounts(instanceIds: string[]) {
   for (const r of u) urls.set(r.id, r.n);
   for (const r of p) people.set(r.id, r.n);
   return { urls, people };
+}
+
+// The same two counts for each app as a whole. Not a sum over its instances:
+// one MCP URL or person reaching two of them counts once.
+export async function countsByApp(cards: { id: string; appSlug: string }[]) {
+  const out: Record<string, { urls: number; people: number }> = {};
+  await Promise.all(
+    [...new Set(cards.map((c) => c.appSlug))].map(async (slug) => {
+      const ids = cards.filter((c) => c.appSlug === slug).map((c) => c.id);
+      const [[u], [p]] = await Promise.all([
+        db
+          .select({ n: sql<number>`count(distinct ${connectionGrant.connectionId})::int` })
+          .from(connectionGrant)
+          .innerJoin(connection, eq(connection.id, connectionGrant.connectionId))
+          .where(and(inArray(connectionGrant.instanceId, ids), isNull(connection.deletedAt))),
+        db
+          .select({ n: sql<number>`count(distinct ${oauthGrant.userId})::int` })
+          .from(connectionGrant)
+          .innerJoin(connection, eq(connection.id, connectionGrant.connectionId))
+          .innerJoin(oauthGrant, eq(oauthGrant.connectionId, connectionGrant.connectionId))
+          .where(and(inArray(connectionGrant.instanceId, ids), isNull(connection.deletedAt), liveGrant)),
+      ]);
+      out[slug] = { urls: u?.n ?? 0, people: p?.n ?? 0 };
+    }),
+  );
+  return out;
 }
 
 // Dokploy's own update check: the newest release it would install. Kept in

@@ -6,21 +6,23 @@ import { IntegrationMark } from "./Marks";
 
 type Choice = { id: string; alias: string; host: string; appSlug: string; appName: string; appLogo: string | null };
 
-// "Add an instance" on a workspace's Dokploy Instances page: tick some of
+// "Add an app" on a workspace's Apps page: tick some of
 // the account's instances this workspace can't use yet, or connect another
 // Dokploy instance (which then belongs to the account and joins here).
-export function GiveInstance({ choices, workspace, connectHref }: { choices: Choice[]; workspace: string; connectHref: string }) {
+export function GiveInstance({ choices, workspace, connectHref, noun = "instance" }: { choices: Choice[]; workspace: string; connectHref: string; noun?: "app" | "instance" }) {
   const [open, setOpen] = useState(false);
   return (
     <>
       <button type="button" className="zq-action zq-action-primary" onClick={() => setOpen(true)}>
-        Add an instance
+        Add an {noun}
       </button>
       {open && (
         <div className="zq-modal-back" onClick={() => setOpen(false)}>
           <div className="zq-modal" role="dialog" aria-modal="true" aria-labelledby="zq-give-t" onClick={(e) => e.stopPropagation()}>
             <div className="zq-modal-head">
-              <h2 id="zq-give-t">Add an instance to {workspace}</h2>
+              <h2 id="zq-give-t">
+                Add an {noun} to {workspace}
+              </h2>
               <button type="button" className="zq-modal-x" aria-label="Close" onClick={() => setOpen(false)}>
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
                   <path d="M6 6l12 12M18 6L6 18" />

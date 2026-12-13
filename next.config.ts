@@ -48,6 +48,9 @@ const nextConfig: NextConfig = {
       // One page per AI: /i/mcp-servers/dokploy/<ai>.
       { source: "/i/mcp-gateway/:ai", destination: "/i/mcp-servers/dokploy/:ai", permanent: true },
       // Temporary: the list of apps comes back when there is more than one.
+      // The pages called "Dokploy Instances" are now "Apps".
+      { source: "/:org/dokploy-instances/:path*", destination: "/:org/apps/:path*", permanent: true },
+      { source: "/:org/:ws/dokploy-instances/:path*", destination: "/:org/:ws/apps/:path*", permanent: true },
       { source: "/i/mcp-servers", destination: "/i/mcp-servers/dokploy", permanent: false },
       // The blog moved under /i/blog/<hub> (lib/blog-hubs.ts).
       ...legacyBlogRedirects(),

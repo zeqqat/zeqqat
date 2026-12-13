@@ -12,7 +12,7 @@ An integration is a tool set imported from an API spec, owned by an account. An 
 
 Each instance uses exactly one tool set, chosen by a person when it is added. An agent never picks whose tools run against your server.
 
-Add an instance from **Dokploy Instances**. The page shows each one with its calls, its version and whether it is reachable. When Dokploy has a newer release, you can update from the instance's page.
+Add it from **Apps**. The page shows one card per app, and **Instances & accounts** shows each instance with its calls, its version and whether it is reachable. When Dokploy has a newer release, you can update from the instance's page.
 
 ## What Zeqqat does extra for Dokploy {#dokploy}
 

@@ -24,43 +24,43 @@
     "date": "2026-12-13"
   },
   "/i/mcp-servers/dokploy": {
-    "hash": "8441918b5c9be3e9",
+    "hash": "5f19aee9962be2ee",
     "date": "2026-12-13"
   },
   "/i/mcp-servers/dokploy/claude": {
-    "hash": "04e18d3bbd67bd37",
+    "hash": "56c6813889e9548c",
     "date": "2026-12-13"
   },
   "/i/mcp-servers/dokploy/claude-code": {
-    "hash": "193f92171d24ed1f",
+    "hash": "4e062f80c4a3c2ec",
     "date": "2026-12-13"
   },
   "/i/mcp-servers/dokploy/chatgpt": {
-    "hash": "90ef09b018379ec6",
+    "hash": "ea97ad4451f912d6",
     "date": "2026-12-13"
   },
   "/i/mcp-servers/dokploy/cursor": {
-    "hash": "515f16e43514646c",
+    "hash": "e6719d7826bd8854",
     "date": "2026-12-13"
   },
   "/i/mcp-servers/dokploy/grok": {
-    "hash": "bf088dbfe0fa9508",
+    "hash": "7ac7bf92ba53e018",
     "date": "2026-12-13"
   },
   "/i/mcp-servers/dokploy/muse": {
-    "hash": "6be60ce124f6d622",
+    "hash": "6a36f0fc1b65768f",
     "date": "2026-12-13"
   },
   "/i/mcp-servers/dokploy/gemini": {
-    "hash": "393f69f341a3cfda",
+    "hash": "bc0f8ba4b9522383",
     "date": "2026-12-13"
   },
   "/i/mcp-servers/dokploy/perplexity": {
-    "hash": "4b4d8bf0ca9a343c",
+    "hash": "0e66ac2d0d568b4b",
     "date": "2026-12-13"
   },
   "/i/mcp-servers/dokploy/windsurf": {
-    "hash": "3d8f59148f41d3fe",
+    "hash": "7a62c156f04582f4",
     "date": "2026-12-13"
   },
   "/i/docs": {
@@ -68,7 +68,7 @@
     "date": "2026-12-13"
   },
   "/i/docs/get-started": {
-    "hash": "13c5bf6dc65e124f",
+    "hash": "532e810a68658586",
     "date": "2026-12-13"
   },
   "/i/docs/self-host": {
@@ -76,7 +76,7 @@
     "date": "2026-12-13"
   },
   "/i/docs/apps": {
-    "hash": "f0bd674356755bea",
+    "hash": "49ebc8ec466f5bda",
     "date": "2026-12-13"
   },
   "/i/docs/tools": {

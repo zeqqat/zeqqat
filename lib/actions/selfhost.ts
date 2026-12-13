@@ -201,7 +201,7 @@ export async function deleteCloudKey(installId: string, picked?: string): Promis
   return run(async () => {
     const { row, acct } = await savedInstall(installId);
     const r = await applyCloudKeyChoice(row, "deleted", picked);
-    if (r.ok && row.instanceId) revalidatePath(`/${acct.organizationSlug}/dokploy-instances/${row.instanceId}`);
+    if (r.ok && row.instanceId) revalidatePath(`/${acct.organizationSlug}/apps/${row.instanceId}`);
     revalidatePath(`/${acct.organizationSlug}/settings`);
     return r;
   });

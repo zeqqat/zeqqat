@@ -12,7 +12,7 @@ type Ws = { id: string; name: string; on: boolean; urls: number };
 // when and for which self-hosted Zeqqat: kept as a log.
 export type KeyRow = { start: string; end: string; deletedOn: string | null; deletedFor: string | null };
 
-// An instance at the account level (app/[org]/(account)/dokploy-instances/
+// An instance at the account level (app/[org]/(account)/apps/
 // [id]): the list's card, then Workspaces (which of the account's
 // workspaces may use it, one toggle each) and Manage.
 export function AccountInstanceView({

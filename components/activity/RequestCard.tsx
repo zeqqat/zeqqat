@@ -28,12 +28,12 @@ export function RequestCard({ card, linked, heading, base }: { card: Card; linke
     card.integrations.length > 0 && {
       label: plural(card.integrations.length, "View integration", "View integrations"),
       count: card.integrations.length,
-      href: `${base}/dokploy-instances`,
+      href: `${base}/apps`,
     },
     card.instances.length > 0 && {
       label: plural(card.instances.length, "View instance", "View instances"),
       count: card.instances.length,
-      href: card.instances.length === 1 ? `${base}/dokploy-instances/${card.instances[0].id}` : `${base}/dokploy-instances`,
+      href: card.instances.length === 1 ? `${base}/apps/${card.instances[0].id}` : `${base}/apps`,
     },
   ].filter(Boolean) as { label: string; count: number; href: string }[];
 
@@ -87,7 +87,7 @@ export function RequestCard({ card, linked, heading, base }: { card: Card; linke
             key: i.id,
             label: i.alias,
             calls: i.calls,
-            href: `${base}/dokploy-instances/${i.id}`,
+            href: `${base}/apps/${i.id}`,
           }))}
           urls={card.connections.map((c) => ({
             key: c.id,

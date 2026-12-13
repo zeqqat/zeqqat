@@ -196,7 +196,7 @@ export default async function McpUrlPage({
         {tab === "instances" && (
           <>
             {ws.role === "owner" && (
-              <a className="zq-mu-addrow" href={`${base}/dokploy-instances?add=1`}>
+              <a className="zq-mu-addrow" href={`${base}/apps?add=1`}>
                 <span aria-hidden="true">+</span>Add a Dokploy instance
               </a>
             )}

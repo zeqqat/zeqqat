@@ -4,11 +4,10 @@ import { useBase } from "./DashboardBase";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { IntegrationMark } from "./Marks";
-import { WhatIsThis } from "./WhatIsThis";
 import { changedPart } from "../lib/version-diff";
 import { Icon, PeriodPick, Spark, type Period, type UrlUsage } from "./McpUrls";
 
-// The Dokploy Instances list (app/[org]/[ws]/dokploy-instances). Each card, three
+// One instance's card, on the Apps page (components/AppsView.tsx). Three
 // rows per side that line up (UI principles 39):
 //   name                       | graph
 //   domain                     | calls, with the period switch
@@ -36,12 +35,12 @@ export type InstanceCard = {
   workspaces?: string[];
 };
 
-const series = (u: UrlUsage, p: Period) =>
+export const series = (u: UrlUsage, p: Period) =>
   p === "today" ? u.hours.slice(0, new Date().getUTCHours() + 1) : p === "week" ? u.days.slice(23) : u.days;
-const sum = (a: number[]) => a.reduce((x, y) => x + y, 0);
-const fmt = (n: number) => n.toLocaleString("en-US");
+export const sum = (a: number[]) => a.reduce((x, y) => x + y, 0);
+export const fmt = (n: number) => n.toLocaleString("en-US");
 
-const STATUS_WORDS: Record<string, string> = {
+export const STATUS_WORDS: Record<string, string> = {
   ok: "Reachable",
   bad_key: "Key rejected",
   unreachable: "Unreachable",
@@ -106,7 +105,7 @@ function VersionPill({ version, latest, appName }: { version: string; latest: st
   );
 }
 
-function Card({ c, linkBase }: { c: InstanceCard; linkBase?: string }) {
+export function Card({ c, linkBase }: { c: InstanceCard; linkBase?: string }) {
   const [period, setPeriod] = useState<Period>("week");
   return <InstanceCardView c={c} period={period} onPeriod={setPeriod} linkBase={linkBase} />;
 }
@@ -132,7 +131,7 @@ export function InstanceCardView({
   const router = useRouter();
   const setPeriod = onPeriod;
   const values = series(c.usage, period);
-  const href = `${base}/dokploy-instances/${c.id}`;
+  const href = `${base}/apps/${c.id}`;
   const bad = c.status !== null && c.status !== "ok";
   const tone = c.status === "ok" ? " is-ok" : bad ? " is-bad" : "";
   const word = c.status ? (STATUS_WORDS[c.status] ?? c.status) : "Not checked yet";
@@ -197,58 +196,6 @@ export function InstanceCardView({
         </span>
         <span className="zq-di-ver">{c.version && <VersionPill version={c.version} latest={c.latest} appName={c.appName} />}</span>
       </div>
-    </div>
-  );
-}
-
-export function InstanceCards({
-  cards,
-  addHref,
-  addSlot,
-  emptyText,
-  what = false,
-  linkBase,
-}: {
-  cards: InstanceCard[];
-  addHref: string | null;
-  // In place of the add link: a button that opens something on the page.
-  addSlot?: React.ReactNode;
-  emptyText: string;
-  what?: boolean;
-  linkBase?: string;
-}) {
-  // Same head as the MCP URLs page: the count on the left, the add button on the right.
-  return (
-    <div>
-      <div className="zq-mu-head">
-        {cards.length > 0 && (
-          <div className="zq-mu-total">
-            <span className="zq-mu-total-n">{cards.length}</span>
-            <span className="zq-mu-total-l">{cards.length === 1 ? "instance" : "instances"}</span>
-          </div>
-        )}
-        <span className="zq-mu-head-r">
-          {addSlot ??
-            (addHref && (
-              <a className="zq-action zq-action-primary" href={addHref}>
-                Add an instance
-              </a>
-            ))}
-        </span>
-      </div>
-      {cards.length === 0 && <p className="zq-empty">{emptyText}</p>}
-      {cards.length > 0 && (
-        <WhatIsThis open={what}>
-          Each Dokploy you connect is an instance. Your account owns it, and you choose which workspaces can use it.
-        </WhatIsThis>
-      )}
-      {cards.length > 0 && (
-        <div className="zq-di-list">
-          {cards.map((c) => (
-            <Card key={c.id} c={c} linkBase={linkBase} />
-          ))}
-        </div>
-      )}
     </div>
   );
 }

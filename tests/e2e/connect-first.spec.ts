@@ -5,7 +5,7 @@ import { openFirstWorkspace } from "./workspace";
 // pages don't open: a click says to connect first (lib/setup-gate.ts). The
 // overview (the connect screen) and Releases stay open.
 
-const HELD = ["MCP URLs", "Dokploy Instances", "Policies", "Activity", "Members", "Settings"];
+const HELD = ["MCP URLs", "Apps", "Policies", "Activity", "Members", "Settings"];
 
 test.beforeEach(async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
