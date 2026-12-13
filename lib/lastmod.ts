@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
-import { AGENT_DOCS, DOC_PAGES, sectionsOf } from "./agent-docs";
+import { allDocs, docPath } from "./docs";
 import { REPLAYS } from "./demo-replays";
 import { AI_PAGES, DOKPLOY_EXAMPLES } from "./ipages";
 
@@ -31,13 +31,6 @@ function sha(...parts: string[]): string {
 export function pageFingerprints(): Record<string, string> {
   const out: Record<string, string> = {
     "/": sha(read("app/page.tsx"), read("components/AgentRotator.tsx"), JSON.stringify(REPLAYS.map((r) => r.ask))),
-    "/docs": sha(read("app/docs/page.tsx"), JSON.stringify(DOC_PAGES)),
-    "/docs/self-host": sha(read("app/docs/self-host/page.tsx")),
-    "/docs/agents": sha(
-      read("app/docs/agents/page.tsx"),
-      JSON.stringify(DOC_PAGES),
-      JSON.stringify(AGENT_DOCS.map((s) => [s.page, s.title])),
-    ),
     "/terms": sha(read("app/terms/page.tsx")),
     "/about": sha(read("app/about/page.tsx")),
     "/privacy": sha(read("app/privacy/page.tsx")),
@@ -46,21 +39,12 @@ export function pageFingerprints(): Record<string, string> {
   const ip = (f: string) => read(`app/i/(site)/${f}`);
   const shared = [read("lib/ipages.ts"), read("components/ipages/Parts.tsx"), JSON.stringify(DOKPLOY_EXAMPLES)];
   out["/i/mcp-gateway"] = sha(ip("mcp-gateway/page.tsx"), read("components/ipages/GatewayDiagram.tsx"), read("components/ipages/ReplayDemo.tsx"), ...shared);
-  out["/i/mcp-servers"] = sha(ip("mcp-servers/page.tsx"), ...shared);
   out["/i/mcp-servers/dokploy"] = sha(ip("mcp-servers/dokploy/page.tsx"), read("components/ipages/DokploySteps.tsx"), ...shared);
   for (const a of AI_PAGES) {
-    out[`/i/mcp-gateway/${a.slug}`] = sha(ip("mcp-gateway/[ai]/page.tsx"), JSON.stringify(a), ...shared);
     out[`/i/mcp-servers/dokploy/${a.slug}`] = sha(ip("mcp-servers/dokploy/[ai]/page.tsx"), read("components/ipages/DokploySteps.tsx"), JSON.stringify(a), ...shared);
   }
-  for (const r of REPLAYS) {
-    out[`/demo/${r.slug}`] = sha(read("app/demo/[slug]/page.tsx"), read("components/DemoReplay.tsx"), JSON.stringify(r));
-  }
-  for (const p of DOC_PAGES) {
-    out[`/docs/agents/${p.id}`] = sha(
-      read("app/docs/agents/[page]/page.tsx"),
-      JSON.stringify(p),
-      JSON.stringify(sectionsOf(p.id)),
-    );
+  for (const d of allDocs()) {
+    out[docPath(d.slug)] = sha(d.title, d.description, d.body);
   }
   return out;
 }

@@ -17,8 +17,8 @@
 
   <p>
     <a href="https://zeqqat.com">Website</a> ·
-    <a href="https://zeqqat.com/docs/self-host">Self-host guide</a> ·
-    <a href="https://zeqqat.com/docs/agents">Agent docs</a> ·
+    <a href="https://zeqqat.com/i/docs/self-host">Self-host guide</a> ·
+    <a href="https://zeqqat.com/i/docs">Docs</a> ·
     <a href="https://zeqqat.com/blog">Blog</a> ·
     <a href="https://discord.gg/rY6H8Rjcxp">Discord</a>
   </p>
@@ -52,7 +52,7 @@ Zeqqat is the open source MCP gateway for Dokploy, self-hosted or Cloud. Your ag
 3. In Domains, click **Generate** for a free address that already points at your server (or use your own domain), and add it to the `zeqqat` service on port **3000** with HTTPS on. Deploy.
 4. Open that address, create the first account (it owns this Zeqqat), and connect your Dokploy.
 
-The full walkthrough is at [zeqqat.com/docs/self-host](https://zeqqat.com/docs/self-host).
+The full walkthrough is at [zeqqat.com/i/docs/self-host](https://zeqqat.com/i/docs/self-host).
 
 ### Anywhere with Docker
 

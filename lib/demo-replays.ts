@@ -8,7 +8,7 @@
 // really block it).
 //
 // The Zeqqat side is drawn with the app's own Activity components
-// (components/DemoReplay.tsx), so it looks exactly like a workspace's Activity page.
+// (components/ipages/ReplayDemo.tsx), so it looks exactly like a workspace's Activity page.
 
 // One step the agent takes: a catalog lookup (zeqqat_search), or a call to
 // Dokploy through the run tools (zeqqat_read, zeqqat_create, zeqqat_edit, zeqqat_delete).

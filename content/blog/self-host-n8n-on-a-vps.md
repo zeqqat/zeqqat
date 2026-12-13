@@ -1,6 +1,6 @@
 ---
 title: "How to Self-Host n8n on a VPS with Docker Compose (the Cheap Way)"
-seoTitle: "Self Host n8n on a VPS with Docker Compose: Dokploy Template, HTTPS and Backups"
+seoTitle: "Self Host n8n on a VPS: Docker Compose, HTTPS, Backups"
 description: "How to self host n8n on a VPS with Docker Compose: install Dokploy, deploy the n8n template, add HTTPS and webhooks, and back up the one key you can't lose."
 date: "2026-11-16"
 keywords: "self host n8n, self host n8n docker compose, self host n8n on a vps, n8n vps, n8n docker compose, cheapest way to host n8n, n8n dokploy, n8n webhook url, n8n encryption key"

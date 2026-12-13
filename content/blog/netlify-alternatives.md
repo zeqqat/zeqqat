@@ -1,7 +1,7 @@
 ---
 title: "Netlify Alternatives You Can Self-Host, and How to Move Your Site"
-seoTitle: "Netlify Alternatives (2026): Self-Host Your Static Site on a VPS with Dokploy"
-description: "The Netlify alternatives you can self-host in 2026, open source and free to run, and how to move a static site or single page app off Netlify to your own VPS with Dokploy, step by step."
+seoTitle: "Netlify Alternatives You Can Self-Host (2026)"
+description: "Open source Netlify alternatives in 2026, and how to move a static site or single page app off Netlify to your own VPS with Dokploy."
 date: "2026-11-25"
 keywords: "netlify alternatives, netlify alternative, netlify alternative self hosted, netlify alternative open source, self host static site, move off netlify, netlify to dokploy, host static site on vps, dokploy static site, dokploy"
 ---

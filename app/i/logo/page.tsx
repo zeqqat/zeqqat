@@ -5,7 +5,7 @@ import { pageMeta } from "../../../lib/seo";
 
 const meta = pageMeta({
   title: "Logos",
-  description: "Zeqqat's logo as SVG and PNG in every common size, ready to download.",
+  description: "Zeqqat's logo as SVG and PNG in every common size, free to download and use when you write about Zeqqat.",
   path: "/i/logo",
 });
 // The JSON list sits beside the RSS feed in the page's head, so an agent
@@ -30,6 +30,15 @@ export default function Logos() {
         </h1>
         <p className="zq-sub">
           Click a size to download it. Agents: every file is listed in <a href="/i/logo.json">/i/logo.json</a>.
+        </p>
+        <p className="zq-sub">
+          Use them when you write about Zeqqat, link to it, or add it to an app that asks for an icon. ChatGPT only shows the icon you
+          upload when you add a custom MCP server, so take a square PNG at 256 px for that. Use the SVG wherever it is accepted, since
+          it stays sharp at any size. Pick the version that stands out on your background, and keep its colors and shape as they are.
+        </p>
+        <p className="zq-sub">
+          Writing about Zeqqat? It is the open source MCP gateway for Dokploy. The <a href="/i/docs">docs</a> say what it does, and the
+          code is on <a href="https://github.com/zeqqat/zeqqat" rel="noreferrer noopener">GitHub</a>.
         </p>
         <div className="zq-logo-grid">
           {VARIANTS.map((v) => (

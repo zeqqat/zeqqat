@@ -1,7 +1,7 @@
 ---
 title: "Pinning Your PHP Version on Dokploy (Nixpacks Is Stuck on PHP 8.4.2)"
 seoTitle: "Dokploy PHP Version: Get Off PHP 8.4.2 and Patch PHP2Shell"
-description: "Nixpacks on Dokploy installs PHP 8.4.2 no matter what composer.json says, which leaves apps open to the October 2026 PHP2Shell flaws. How to check your version and move to a patched one with Railpack or a Dockerfile."
+description: "Nixpacks on Dokploy installs PHP 8.4.2 whatever composer.json says. How to check your version and move to a patched one against PHP2Shell."
 date: "2026-11-03"
 keywords: "dokploy php version, nixpacks php version, dokploy php 8.4, php2shell, railpack php, dokploy dockerfile php"
 ---

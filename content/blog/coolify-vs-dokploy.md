@@ -1,6 +1,6 @@
 ---
 title: "Coolify vs Dokploy in 2026: Which Self-Hosted PaaS Should You Use?"
-seoTitle: "Coolify vs Dokploy (2026): Honest Comparison for Self-Hosters"
+seoTitle: "Coolify vs Dokploy (2026): An Honest Comparison"
 description: "Coolify vs Dokploy compared on multi-server, backups, templates, API access, licensing and AI/MCP support. Which self-hosted PaaS fits your VPS in 2026."
 date: "2026-10-31"
 keywords: "coolify vs dokploy, dokploy vs coolify, coolify, dokploy, self-hosted paas"

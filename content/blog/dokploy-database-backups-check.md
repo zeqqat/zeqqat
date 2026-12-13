@@ -1,7 +1,7 @@
 ---
 title: "I Asked Claude Which of My Dokploy Databases Are Backed Up. Three Weren't, and One Was Failing Every Night"
-seoTitle: "Are My Dokploy Database Backups Working? How I Had Claude Check Every One"
-description: "I asked Claude to check backups on every database in my Dokploy through Zeqqat. Three had none, and one had failed every night for six days with no alert."
+seoTitle: "Are Your Dokploy Database Backups Working? I Checked Mine"
+description: "I asked Claude to check backups on every database in my Dokploy. Three had none, and one had failed for six nights with no alert."
 date: "2026-11-09"
 updated: "2026-11-16"
 keywords: "dokploy backups, dokploy database backup, dokploy backup failed, dokploy container not found, dokploy s3 backup, dokploy r2 backup, dokploy compose backup, dokploy ai agent, dokploy mcp"

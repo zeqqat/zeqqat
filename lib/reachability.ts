@@ -109,7 +109,7 @@ export async function checkAddress(raw: string): Promise<AddressCheck | null> {
         port: url.protocol === "https:" ? 443 : 80,
         path: "/",
         method: "GET",
-        headers: { "user-agent": "Zeqqat address check (+https://zeqqat.com/docs/self-host)" },
+        headers: { "user-agent": "Zeqqat address check (+https://zeqqat.com/i/docs/self-host)" },
         timeout: TIMEOUT_MS,
         // Pinned to the IP checked above.
         lookup: ((_h: string, opts: { all?: boolean }, cb: (...a: unknown[]) => void) =>

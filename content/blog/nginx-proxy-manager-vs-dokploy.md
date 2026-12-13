@@ -1,7 +1,7 @@
 ---
 title: "Nginx Proxy Manager vs Dokploy: Domains and SSL for Your Containers"
-seoTitle: "Nginx Proxy Manager vs Dokploy (2026): Domains and SSL for Docker Containers"
-description: "Nginx Proxy Manager puts your containers on domains with SSL, but you still run and wire every app by hand. Here's how it compares to Dokploy, which does domains, Let's Encrypt and deploys in one place, and how to move over."
+seoTitle: "Nginx Proxy Manager vs Dokploy (2026): Domains and SSL"
+description: "Nginx Proxy Manager handles domains and SSL, but you still wire every app by hand. How it compares to Dokploy and how to move over."
 date: "2026-11-22"
 keywords: "nginx proxy manager, nginx proxy manager alternative, nginx proxy manager vs dokploy, nginx proxy manager docker compose, nginx proxy manager ssl, nginx proxy manager lets encrypt, nginx proxy manager vs traefik, reverse proxy docker ssl, dokploy domains, dokploy traefik"
 ---

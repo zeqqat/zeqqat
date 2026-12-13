@@ -7,61 +7,15 @@ import { publicUrl } from "./env";
 // for the less common questions (why was a call denied, what is a
 // connection, how does the user add an integration). Each section is
 // ranked with Postgres full-text search, so no extension and no index
-// table are needed at this size. The same sections are the public pages at
-// /docs/agents/<page>, so every passage carries a link a person can open.
+// table are needed at this size. Each section links to the heading with the same
+// id on its public page (content/docs, /i/docs/<page>).
 
 export type DocSection = { id: string; page: string; title: string; text: string };
-
-// Public docs pages, in order. Each groups the sections with that `page`.
-// `description` is the page's line in search results.
-export const DOC_PAGES: { id: string; title: string; description: string }[] = [
-  {
-    id: "overview",
-    title: "How Zeqqat works",
-    description:
-      "How an AI agent reaches your Dokploy through Zeqqat: one MCP URL, eleven built-in tools, and the context every result carries.",
-  },
-  {
-    id: "tools",
-    title: "Using the tools",
-    description:
-      "How an agent finds, describes and runs a Dokploy tool through Zeqqat, and why every call needs a one-line reason.",
-  },
-  {
-    id: "permissions",
-    title: "Permissions and policies",
-    description:
-      "How Zeqqat decides what an agent may do on your Dokploy: read, create, edit and delete, set per tool by a policy, and why a call was denied.",
-  },
-  {
-    id: "integrations",
-    title: "Integrations and instances",
-    description:
-      "What integrations and instances are in Zeqqat: Dokploy is the integration, and each Dokploy server you add is an instance.",
-  },
-  {
-    id: "mcp-urls",
-    title: "MCP URLs",
-    description:
-      "How a Zeqqat MCP URL gives one agent its own address, its own Dokploy servers and its own permissions, and when it ends.",
-  },
-  {
-    id: "secrets",
-    title: "Working with secrets",
-    description:
-      "How Zeqqat keeps API keys, env vars and passwords away from the LLM: agents see handles, pass them back, and create new secrets unseen.",
-  },
-  {
-    id: "errors",
-    title: "Errors",
-    description: "The errors an agent can get from Zeqqat, what each one means, and what to tell the person it is working for.",
-  },
-];
 
 export const AGENT_DOCS: DocSection[] = [
   {
     id: "overview",
-    page: "overview",
+    page: "tools",
     title: "How Zeqqat works",
     text:
       "Zeqqat is an MCP gateway. One MCP URL gives an agent access to the integrations (tool sets such as Dokploy) a person connected, on the instances (servers) they added. " +
@@ -71,7 +25,7 @@ export const AGENT_DOCS: DocSection[] = [
   },
   {
     id: "feedback",
-    page: "overview",
+    page: "tools",
     title: "Improving tool summaries",
     text:
       "zeqqat_search matches each word of a query on its own, against a tool's operationId, summary, path and tags, plus keywords learned from earlier searches: when a search missed a tool and the agent then ran it in the same request, the search's plain words are recorded, and once two requests used a word it finds that tool. " +
@@ -79,7 +33,7 @@ export const AGENT_DOCS: DocSection[] = [
   },
   {
     id: "context",
-    page: "overview",
+    page: "tools",
     title: "The context object",
     text:
       "Every tool result starts with a context object: currentAccount (the account, a person or an organization, that owns this MCP URL, with its workspace and the MCP URL's name, id and address), the integrations this MCP URL reaches with their instances, and a notice. zeqqat_whoami adds currentUser (the person you act for, who may be working in someone else's account), the workspace's dashboard link and the Zeqqat version. " +
@@ -121,16 +75,16 @@ export const AGENT_DOCS: DocSection[] = [
   },
   {
     id: "instances",
-    page: "integrations",
+    page: "apps",
     title: "Integrations and instances",
     text:
       "An integration is a tool set imported from an API spec, owned by an account, for example @zeqqat/dokploy. An instance is one server of that integration with its own credentials, named by the user. " +
       "Each instance uses exactly one tool set, chosen by a person when the instance is added, so an agent never picks whose tools run against a server. " +
-      "If an instance name is not found, check the instance names in the context; the user adds instances in the dashboard under Integrations.",
+      "If an instance name is not found, check the instance names in the context; the user adds instances in the dashboard under Dokploy Instances.",
   },
   {
     id: "mcp-urls",
-    page: "mcp-urls",
+    page: "permissions",
     title: "MCP URLs and turn-off dates",
     text:
       "An MCP URL is zeqqat.com/<username>/mcp/<name>/<id>, belonging to one workspace. It decides which instances an agent can reach and what it may do on each. " +
@@ -177,15 +131,11 @@ export const AGENT_DOCS: DocSection[] = [
 export type DocPassage = { title: string; page: string; section: string; text: string; url: string };
 
 export function docUrl(page: string, section?: string): string {
-  return `${publicUrl()}/docs/agents/${page}${section ? `#${section}` : ""}`;
+  return `${publicUrl()}/i/docs/${page}${section ? `#${section}` : ""}`;
 }
 
 function toPassage(s: DocSection): DocPassage {
   return { title: s.title, page: s.page, section: s.id, text: s.text, url: docUrl(s.page, s.id) };
-}
-
-export function sectionsOf(page: string): DocSection[] {
-  return AGENT_DOCS.filter((s) => s.page === page);
 }
 
 export function docsIndex(): { title: string; section: string }[] {

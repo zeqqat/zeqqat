@@ -1,7 +1,7 @@
 ---
 title: "Self-Hosted Supabase on Your Own VPS (with Backups That Actually Work)"
-seoTitle: "Self Hosted Supabase on a VPS: Dokploy Template, HTTPS, Email and Backups"
-description: "How to run self hosted Supabase on a VPS: install Dokploy, deploy the Supabase template, add your domain and email, and set up the database backup a volume backup misses."
+seoTitle: "Self Hosted Supabase on a VPS: HTTPS, Email, Backups"
+description: "Deploy Supabase with the Dokploy template, add your domain and email, and set up the database backup a volume backup misses."
 date: "2026-11-17"
 keywords: "self hosted supabase, self host supabase, supabase vps, self hosted supabase backup, supabase docker compose, supabase dokploy, supabase self hosted smtp, supabase studio password"
 ---

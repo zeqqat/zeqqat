@@ -1,7 +1,7 @@
 ---
 title: "Why Container Logs Disappear in Dokploy (and How to Keep Them)"
-seoTitle: Dokploy "No logs found": Why Container Logs Disappear and How to Fix It
-description: What Dokploy's "No logs found" message really means, the known causes, how to get your logs back right now, and how to keep logs from filling your disk or vanishing for good.
+seoTitle: "Dokploy "No logs found": Why Logs Disappear and the Fix"
+description: "What Dokploy's "No logs found" message means, the known causes, how to get your logs back and how to stop them vanishing."
 date: "2026-11-03"
 keywords: "dokploy no logs found, dokploy logs disappear, dokploy container logs, docker log rotation, dokploy logs not showing"
 ---

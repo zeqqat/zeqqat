@@ -1,7 +1,7 @@
 ---
 title: "How to Host an MCP Server on Your Own VPS (with HTTPS and a Key)"
 seoTitle: "How to Host an MCP Server on a VPS with Docker and Dokploy"
-description: "How to host an MCP server on your own VPS: turn any stdio MCP server into a remote one with Docker, put it on HTTPS with Dokploy, lock it with a key, and connect Claude."
+description: "Turn a stdio MCP server into a remote one with Docker, put it on HTTPS with Dokploy on your own VPS, lock it with a key and connect Claude."
 date: "2026-11-29"
 keywords: "host mcp server, how to host an mcp server, host mcp server on vps, remote mcp server, self host mcp server, mcp server docker, deploy mcp server, mcp server dokploy, supergateway, streamable http mcp"
 ---

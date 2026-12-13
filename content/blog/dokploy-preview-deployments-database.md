@@ -1,7 +1,7 @@
 ---
 title: "Preview Deployments with a Cloned Database in Dokploy"
 seoTitle: "Dokploy Preview Deployments with a Database per Pull Request"
-description: "Dokploy creates a preview app for every pull request, but not a database. Here is how to give each preview its own copy of a seed database, point it at the preview URL, and clean up afterwards."
+description: "Dokploy creates a preview app for each pull request, but no database. How to give each preview its own copy of a seed database and clean up."
 date: "2026-11-03"
 keywords: "dokploy preview deployments, dokploy preview database, dokploy DOKPLOY_DEPLOY_URL, preview environments database, dokploy pull request preview"
 ---

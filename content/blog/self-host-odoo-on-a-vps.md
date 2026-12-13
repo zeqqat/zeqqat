@@ -1,7 +1,7 @@
 ---
 title: "How to Self-Host Odoo on a VPS (with Dokploy)"
-seoTitle: "Self Host Odoo on a VPS: Dokploy Template, HTTPS, Master Password and Backups"
-description: "How to self host Odoo on a VPS: install Dokploy, deploy its Odoo 19 template, change the default database password, set a master password, add your domain with HTTPS and back it up."
+seoTitle: "Self Host Odoo on a VPS: HTTPS, Passwords and Backups"
+description: "Deploy Odoo 19 with the Dokploy template, change the default passwords, set a master password, add your domain with HTTPS and back it up."
 date: "2026-12-06"
 keywords: "self host odoo, self hosted odoo, odoo vps, odoo docker compose, how to self host odoo, odoo dokploy, odoo community self hosted, odoo master password, odoo database manager, odoo backup"
 ---

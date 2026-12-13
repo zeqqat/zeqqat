@@ -82,7 +82,7 @@ export function ConnectBar({ mcpUrl, prompt, more }: { mcpUrl: string; prompt: s
                 {more.label} →
               </a>
             )}
-            <a href="/docs/self-host" className="ip-link">
+            <a href="/i/docs/self-host" className="ip-link">
               Self-host Zeqqat →
             </a>
           </div>

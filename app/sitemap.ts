@@ -1,8 +1,7 @@
 import type { MetadataRoute } from "next";
-import { DOC_PAGES } from "@/lib/agent-docs";
 import { getAllPosts, SITE_URL } from "@/lib/blog";
 import { BUNDLED } from "@/lib/changelog";
-import { REPLAYS } from "@/lib/demo-replays";
+import { DOC_SLUGS, docPath } from "@/lib/docs";
 import { BLOG_PATH, HUBS, hubOf, hubPath, postPath } from "@/lib/blog-hubs";
 import { AI_PAGES } from "@/lib/ipages";
 import { lastmodOf, readLastmod } from "@/lib/lastmod";
@@ -29,29 +28,13 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const at = (path: string) => lastmodOf(path, lastmod);
   return [
     { url: `${SITE_URL}/`, lastModified: at("/"), changeFrequency: "weekly", priority: 1 },
-    ...REPLAYS.map((r) => ({
-      url: `${SITE_URL}/demo/${r.slug}`,
-      lastModified: at(`/demo/${r.slug}`),
-      changeFrequency: "monthly" as const,
-      priority: 0.8,
-    })),
-    { url: `${SITE_URL}/docs`, lastModified: at("/docs"), changeFrequency: "monthly", priority: 0.7 },
-    { url: `${SITE_URL}/docs/self-host`, lastModified: at("/docs/self-host"), changeFrequency: "weekly", priority: 0.9 },
-    { url: `${SITE_URL}/docs/agents`, lastModified: at("/docs/agents"), changeFrequency: "weekly", priority: 0.8 },
-    ...DOC_PAGES.map((p) => ({
-      url: `${SITE_URL}/docs/agents/${p.id}`,
-      lastModified: at(`/docs/agents/${p.id}`),
+    ...DOC_SLUGS.map((d) => ({
+      url: `${SITE_URL}${docPath(d)}`,
+      lastModified: at(docPath(d)),
       changeFrequency: "weekly" as const,
-      priority: 0.7,
+      priority: d === "self-host" ? 0.9 : 0.8,
     })),
     { url: `${SITE_URL}/i/mcp-gateway`, lastModified: at("/i/mcp-gateway"), changeFrequency: "weekly", priority: 0.95 },
-    ...AI_PAGES.map((a) => ({
-      url: `${SITE_URL}/i/mcp-gateway/${a.slug}`,
-      lastModified: at(`/i/mcp-gateway/${a.slug}`),
-      changeFrequency: "monthly" as const,
-      priority: 0.8,
-    })),
-    { url: `${SITE_URL}/i/mcp-servers`, lastModified: at("/i/mcp-servers"), changeFrequency: "weekly", priority: 0.85 },
     { url: `${SITE_URL}/i/mcp-servers/dokploy`, lastModified: at("/i/mcp-servers/dokploy"), changeFrequency: "weekly", priority: 0.9 },
     ...AI_PAGES.map((a) => ({
       url: `${SITE_URL}/i/mcp-servers/dokploy/${a.slug}`,

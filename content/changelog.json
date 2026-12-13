@@ -1,5 +1,16 @@
 [
   {
+    "version": "0.11.5",
+    "date": "2026-12-13",
+    "at": "2026-12-13T08:21:45Z",
+    "changes": [
+      "Docs moved to /i/docs: fewer, fuller pages for people, with a Markdown copy of each for agents",
+      "Demo pages removed, the replays are on the landing page",
+      "One page per AI for connecting it to Dokploy; the AI gateway pages and the app list redirect to it",
+      "Shorter search titles and descriptions on blog posts, and a fuller About page"
+    ]
+  },
+  {
     "version": "0.11.4",
     "date": "2026-12-12",
     "at": "2026-12-12T14:30:01Z",

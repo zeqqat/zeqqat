@@ -1,7 +1,7 @@
 ---
 title: "MCP Authentication vs Authorization, Explained With a Real Gateway"
-seoTitle: "MCP Authentication vs Authorization: What Each One Does (With a Real Example)"
-description: "MCP authentication proves who your AI is acting for. MCP authorization decides what it may do. How the MCP spec handles both with OAuth, and where it stops."
+seoTitle: "MCP Authentication vs Authorization, With an Example"
+description: "MCP authentication proves who your AI acts for. Authorization decides what it may do. How the MCP spec handles both with OAuth."
 date: "2026-12-11"
 keywords: "mcp authentication, mcp authorization, mcp auth, mcp authentication and authorization, mcp oauth, mcp authorization server, mcp server authentication, mcp permissions"
 ---

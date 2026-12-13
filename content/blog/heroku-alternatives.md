@@ -1,7 +1,7 @@
 ---
 title: "Heroku Alternatives (and Render Alternatives) You Can Self-Host"
-seoTitle: "Heroku Alternatives and Render Alternatives (2026): Self-Host on a VPS with Dokploy"
-description: "The Heroku alternatives and Render alternatives you can self-host in 2026, and how to move a Heroku or Render app with its Procfile and Postgres to your own VPS with Dokploy, step by step."
+seoTitle: "Heroku and Render Alternatives You Can Self-Host (2026)"
+description: "Self-hosted Heroku and Render alternatives in 2026, and how to move an app with its Procfile and Postgres to your own VPS with Dokploy."
 date: "2026-12-02"
 keywords: "heroku alternatives, heroku alternative, heroku alternative self hosted, render alternatives, render alternative, render alternative self hosted, move off heroku, heroku to dokploy, heroku buildpacks, procfile, self hosted paas, dokploy"
 ---

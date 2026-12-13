@@ -17,7 +17,7 @@ import "./i/(site)/site.css";
 // line describes what Zeqqat does today.
 
 const DESCRIPTION =
-  "Zeqqat is an open source MCP gateway. Connect Claude, ChatGPT, Cursor or Gemini once. Zeqqat holds your app keys, decides what each AI may read, create, edit or delete, and logs every call.";
+  "Open source MCP gateway. Connect Claude, ChatGPT or Cursor once. Zeqqat holds your app keys, limits what each AI may do and logs every call.";
 
 export const metadata = pageMeta({
   title: "Zeqqat: one connection from your AI to your apps",
@@ -136,7 +136,7 @@ export default function LandingPage() {
         <section className="ip-section">
           <div className="lp-head">
             <h2 className="ip-h2">Apps you can connect</h2>
-            <Link href="/i/mcp-servers" className="ip-link">
+            <Link href="/i/mcp-servers/dokploy" className="ip-link">
               See all →
             </Link>
           </div>
@@ -170,7 +170,7 @@ export default function LandingPage() {
         </section>
 
         {/* Real runs. */}
-        <section className="ip-section">
+        <section className="ip-section" id="replay">
           <h2 className="ip-h2">What it looks like</h2>
           <p className="ip-sub">Real runs through Zeqqat on a real Dokploy, replayed. Only the names are changed.</p>
           <ReplayDemo />
@@ -197,7 +197,7 @@ export default function LandingPage() {
             <div className="lp-card">
               <h3>Self-host</h3>
               <p>Run your own Zeqqat on your server. Same app, your data.</p>
-              <Link href="/docs/self-host" className="ip-link">
+              <Link href="/i/docs/self-host" className="ip-link">
                 Self-host Zeqqat →
               </Link>
             </div>

@@ -1,7 +1,7 @@
 ---
 title: "I Asked Claude What's Filling My Dokploy Server's Disk. Cleanup Could Free Almost None of It"
-seoTitle: "Dokploy Disk Space Full? How I Had Claude Find What's Using It"
-description: "I asked Claude to check what's using disk on my Dokploy server through Zeqqat. 8.4 GB in Docker, and a cleanup could free about 420 MB. The rest belongs to things that are still running."
+seoTitle: "Dokploy Disk Space Full? How to Find What's Using It"
+description: "I asked Claude what's using disk on my Dokploy server: 8.4 GB in Docker, about 420 MB safe to clean up. The rest is in use."
 date: "2026-11-11"
 updated: "2026-11-16"
 keywords: "dokploy disk space, dokploy disk full, dokploy docker cleanup, dokploy no space left on device, docker system df, dokploy unused volumes, dokploy ai agent, dokploy mcp"

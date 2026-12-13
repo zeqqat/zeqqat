@@ -4,36 +4,46 @@
 // redirects to the new one (next.config.ts), and a unit test fails while a
 // post has no hub.
 
-export type Hub = { slug: string; title: string; description: string; pillar?: { href: string; label: string } };
+export type Hub = { slug: string; title: string; description: string; intro: string; pillar?: { href: string; label: string } };
 
 export const HUBS: Hub[] = [
   {
     slug: "mcp-gateways",
     title: "MCP gateways",
     description: "What an MCP gateway is, how it compares to running MCP servers directly, and which one fits your setup.",
+    intro:
+      "Start here if you are deciding how to connect an AI agent to your tools. An MCP server gives an agent one app. An MCP gateway sits in front, so you sign in once, keep your keys in one place and see what every agent did. These posts explain the difference, set up Dokploy MCP both ways and show how to run an MCP server on your own VPS.",
     pillar: { href: "/i/mcp-gateway", label: "Connect your AI through Zeqqat MCP gateway" },
   },
   {
     slug: "mcp-security",
     title: "MCP security",
     description: "Keys, secrets, sign-in and what an AI agent should and shouldn't be allowed to do on your servers.",
+    intro:
+      "An agent with an API key can do whatever the key can do, and it reads whatever the app sends back. These posts cover what that means in practice: what a Dokploy key opens, how authentication differs from authorization, the real MCP risks and what happened when I let Claude read an app's full config with secrets hidden.",
     pillar: { href: "/i/mcp-gateway", label: "See how Zeqqat keeps keys away from your AI" },
   },
   {
     slug: "dokploy",
     title: "Dokploy",
     description: "Checks, fixes and how-tos for running apps on Dokploy, most of them things you can ask your AI to do.",
+    intro:
+      "Most of these started as a question I asked about my own Dokploy server: are the backups working, which apps can I roll back, what is filling the disk. Each post shows how to check it yourself, what I found and how to fix it, by hand or by asking your AI.",
     pillar: { href: "/i/mcp-servers/dokploy", label: "Connect your AI to Dokploy" },
   },
   {
     slug: "self-hosting",
     title: "Self-hosting",
     description: "Running real apps on your own server: n8n, Supabase, Ghost, Nextcloud, OpenClaw and more.",
+    intro:
+      "Step by step guides for running well known apps on your own VPS with Dokploy: the template to use, the domain and HTTPS, the defaults worth changing and how to back the data up.",
   },
   {
     slug: "alternatives",
     title: "Alternatives and comparisons",
     description: "Leaving Vercel, Heroku, Railway or Netlify, and how the self-hosted platforms compare.",
+    intro:
+      "If you are leaving a hosted platform or choosing a self-hosted one, these compare the options and show how to move an app, its database and its domains across.",
   },
 ];
 

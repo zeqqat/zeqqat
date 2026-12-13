@@ -1,7 +1,7 @@
 ---
 title: "Coolify Alternatives in 2026: 5 Self-Hosted Options, and How to Switch"
-seoTitle: "Coolify Alternatives (2026): Dokploy, CapRover, Dokku, Kamal, Easypanel"
-description: "The best Coolify alternatives you can self-host in 2026: Dokploy, CapRover, Dokku, Kamal and Easypanel compared, plus how to move your apps off Coolify to Dokploy step by step."
+seoTitle: "Coolify Alternatives (2026): 5 Self-Hosted Options"
+description: "Dokploy, CapRover, Dokku, Kamal and Easypanel compared as Coolify alternatives, and how to move your apps off Coolify to Dokploy."
 date: "2026-11-18"
 keywords: "coolify alternatives, coolify alternative, coolify alternative self hosted, dokploy, caprover, dokku, kamal, easypanel, self hosted paas, move from coolify to dokploy"
 ---

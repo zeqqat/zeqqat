@@ -40,6 +40,9 @@ export default async function HubPage({ params }: Props) {
       </p>
       <h1 className="bl-h1">{hub.title}</h1>
       <p className="bl-lede">{hub.description}</p>
+      <div className="bl-prose">
+        <p>{hub.intro}</p>
+      </div>
       {hub.pillar && (
         <Link href={hub.pillar.href} className="bl-cta">
           {hub.pillar.label} →

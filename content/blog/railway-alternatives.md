@@ -1,6 +1,6 @@
 ---
 title: "Railway Alternatives You Can Self-Host, and How to Move Your App"
-seoTitle: "Railway Alternatives (2026): Self-Host Your App and Postgres on a VPS with Dokploy"
+seoTitle: "Railway Alternatives You Can Self-Host (2026)"
 description: "The Railway alternatives you can self-host in 2026, and how to move a Railway app and its Postgres database to your own VPS with Dokploy, step by step."
 date: "2026-11-20"
 keywords: "railway alternatives, railway alternative, railway alternative self hosted, railway app alternative, move off railway, railway to dokploy, railway postgres migration, railpack, self hosted paas, dokploy"

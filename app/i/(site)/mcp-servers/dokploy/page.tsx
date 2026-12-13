@@ -12,7 +12,7 @@ export const metadata: Metadata = pageMeta({
   title: "Dokploy MCP server: connect Dokploy to your AI safely | Zeqqat",
   absolute: true,
   description:
-    "Connect Dokploy MCP to Claude, ChatGPT, Gemini or Cursor through Zeqqat MCP gateway. Your AI never sees your Dokploy API key, every tool is labeled, and deletes are off by default.",
+    "Connect Dokploy MCP to Claude, ChatGPT or Cursor through Zeqqat. Your AI never sees your Dokploy key, every tool is labeled and deletes are off.",
   path: "/i/mcp-servers/dokploy",
 });
 
@@ -25,12 +25,11 @@ export default function DokployMcpPage() {
     <div className="ip-wide">
       <JsonLd
         data={crumbs(SITE_URL, [
-          { name: "MCP servers", path: "/i/mcp-servers" },
           { name: "Dokploy MCP server", path: "/i/mcp-servers/dokploy" },
         ])}
       />
       <p className="ip-kicker">
-        <Link href="/i/mcp-servers">MCP servers</Link> › Dokploy
+        MCP servers › Dokploy
       </p>
       <p className="ip-mono ip-dim">Dokploy MCP server</p>
       <h1 className="ip-h1">Connect Dokploy MCP to your AI through Zeqqat MCP gateway</h1>

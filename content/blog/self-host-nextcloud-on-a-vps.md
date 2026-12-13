@@ -1,7 +1,7 @@
 ---
 title: "How to Self-Host Nextcloud on a VPS (with Dokploy)"
-seoTitle: "Self Host Nextcloud on a VPS: Dokploy Template, HTTPS, Trusted Domains and Backups"
-description: "How to self host Nextcloud on a VPS: install Dokploy, deploy its Nextcloud template with MariaDB and Redis, add your domain with HTTPS, and avoid the untrusted domain error."
+seoTitle: "Self Host Nextcloud on a VPS: HTTPS and Backups"
+description: "Deploy Nextcloud with MariaDB and Redis from the Dokploy template, add your domain with HTTPS and avoid the untrusted domain error."
 date: "2026-12-03"
 keywords: "self host nextcloud, self hosted nextcloud, nextcloud vps, nextcloud docker compose, how to self host nextcloud, nextcloud dokploy, nextcloud untrusted domain, nextcloud reverse proxy https"
 ---

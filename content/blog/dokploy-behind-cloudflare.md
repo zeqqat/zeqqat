@@ -1,7 +1,7 @@
 ---
 title: "Dokploy Behind Cloudflare: Proxy, SSL Modes, Tunnels and Let's Encrypt"
-seoTitle: "Dokploy and Cloudflare: SSL Modes, Tunnels, 404s and Let's Encrypt Fixes"
-description: "Three Cloudflare setups that work with Dokploy, why mixing them breaks things, and how to fix the usual symptoms: Cloudflare 404s, redirect loops, 526 errors and failed Let's Encrypt renewals."
+seoTitle: "Dokploy and Cloudflare: SSL Modes, Tunnels and 404s"
+description: "Three Cloudflare setups that work with Dokploy, why mixing them breaks, and how to fix 404s, redirect loops, 526 errors and failed renewals."
 date: "2026-11-03"
 keywords: "dokploy cloudflare, dokploy cloudflare tunnel, dokploy ssl, dokploy lets encrypt, dokploy 404 cloudflare, traefik cloudflare full strict"
 ---

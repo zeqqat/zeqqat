@@ -30,10 +30,31 @@ const nextConfig: NextConfig = {
   // The MCP URLs page used to be called Connections.
   async redirects() {
     return [
-      { source: "/docs/agents/connections", destination: "/docs/agents/mcp-urls", permanent: true },
+      // The docs moved under /i/docs and became fewer, fuller pages.
+      { source: "/docs", destination: "/i/docs", permanent: true },
+      { source: "/docs/self-host", destination: "/i/docs/self-host", permanent: true },
+      { source: "/docs/agents", destination: "/i/docs", permanent: true },
+      { source: "/docs/agents/overview", destination: "/i/docs/tools", permanent: true },
+      { source: "/docs/agents/tools", destination: "/i/docs/tools", permanent: true },
+      { source: "/docs/agents/permissions", destination: "/i/docs/permissions", permanent: true },
+      { source: "/docs/agents/mcp-urls", destination: "/i/docs/permissions#mcp-urls", permanent: true },
+      { source: "/docs/agents/connections", destination: "/i/docs/permissions#mcp-urls", permanent: true },
+      { source: "/docs/agents/integrations", destination: "/i/docs/apps", permanent: true },
+      { source: "/docs/agents/secrets", destination: "/i/docs/secrets", permanent: true },
+      { source: "/docs/agents/errors", destination: "/i/docs/errors", permanent: true },
+      // The demos live on the landing page.
+      { source: "/demo", destination: "/#replay", permanent: true },
+      { source: "/demo/:slug", destination: "/#replay", permanent: true },
+      // One page per AI: /i/mcp-servers/dokploy/<ai>.
+      { source: "/i/mcp-gateway/:ai", destination: "/i/mcp-servers/dokploy/:ai", permanent: true },
+      // Temporary: the list of apps comes back when there is more than one.
+      { source: "/i/mcp-servers", destination: "/i/mcp-servers/dokploy", permanent: false },
       // The blog moved under /i/blog/<hub> (lib/blog-hubs.ts).
       ...legacyBlogRedirects(),
     ];
+  },
+  async rewrites() {
+    return [{ source: "/i/docs/:page.md", destination: "/i/docs/md/:page" }];
   },
   async headers() {
     return [{ source: "/:path*", headers: SECURITY_HEADERS }];

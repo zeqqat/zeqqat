@@ -1,7 +1,7 @@
 ---
 title: "How to Host OpenClaw on a VPS (Securely) with Dokploy"
-seoTitle: "How to Host OpenClaw on a VPS Securely: Dokploy Template, HTTPS and a Locked Gateway"
-description: "How to host OpenClaw on a VPS securely: install Dokploy, deploy the OpenClaw template, put it on HTTPS, and close the one setting the template leaves open."
+seoTitle: "How to Host OpenClaw on a VPS Securely with Dokploy"
+description: "Install Dokploy, deploy the OpenClaw template, put it on HTTPS and close the one setting the template leaves open."
 date: "2026-11-15"
 keywords: "how to host openclaw on vps, how to host openclaw securely, openclaw vps, self host openclaw, openclaw docker, openclaw dokploy, openclaw https, openclaw gateway token"
 ---

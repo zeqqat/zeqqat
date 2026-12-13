@@ -11,7 +11,7 @@ type PageMeta = {
   title: string;
   absolute?: boolean;
   description: string;
-  // The page's own path, e.g. "/docs/self-host". Becomes the canonical URL.
+  // The page's own path, e.g. "/i/docs/self-host". Becomes the canonical URL.
   path: string;
   image?: { url: string; width: number; height: number; alt: string };
   type?: "website" | "article";

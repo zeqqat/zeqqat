@@ -1,4 +1,5 @@
 import { SITE_URL } from "../../lib/blog";
+import { allDocs } from "../../lib/docs";
 
 export const dynamic = "force-static";
 
@@ -17,9 +18,9 @@ export function GET() {
 
 ## Docs
 
-- [Docs](${SITE_URL}/docs): what Zeqqat is and how to set it up
-- [Self-hosting](${SITE_URL}/docs/self-host): run Zeqqat on your own Dokploy
-- [Agent docs](${SITE_URL}/docs/agents): how agents use Zeqqat's tools
+${allDocs()
+  .map((d) => `- [${d.title}](${SITE_URL}/i/docs/${d.slug}.md): ${d.description}`)
+  .join("\n")}
 - [Releases](${SITE_URL}/releases): what changed in each version
 
 ## Logos

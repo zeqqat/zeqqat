@@ -1,7 +1,7 @@
 ---
 title: "Is It Safe to Give an AI Agent Your Dokploy API Key?"
 seoTitle: "Is It Safe to Give an AI Agent Your Dokploy API Key?"
-description: "What a Dokploy API key can actually do, what can go wrong when an AI agent holds one, and seven practical steps to limit the damage before you connect Claude or Cursor."
+description: "What a Dokploy API key can do, what can go wrong when an AI agent holds one, and seven steps to limit the damage before you connect Claude or Cursor."
 date: "2026-10-31"
 updated: "2026-12-07"
 keywords: "dokploy api key, dokploy mcp, dokploy ai agent, dokploy permissions, dokploy mcp server"

@@ -1,7 +1,7 @@
 ---
 title: "I Asked Claude Which of My Dokploy Containers Have a Memory Limit. Not One of Them Did"
-seoTitle: "Dokploy Memory and CPU Limits: How I Had Claude Check Every Container"
-description: "I asked Claude, through Zeqqat, which of my Dokploy apps and databases have memory or CPU limits. 21 running containers, zero limits. Here's how it checked, and what a limit actually does."
+seoTitle: "Dokploy Memory and CPU Limits: I Checked Every Container"
+description: "I asked Claude which of my Dokploy apps and databases have memory or CPU limits: none of 21 containers. What a limit does and how to set one."
 date: "2026-11-13"
 updated: "2026-11-16"
 keywords: "dokploy memory limit, dokploy cpu limit, dokploy resource limits, dokploy container out of memory, dokploy server crashed memory, docker swarm memory limit, dokploy ai agent, dokploy mcp"

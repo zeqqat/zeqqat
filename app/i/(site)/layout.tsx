@@ -13,7 +13,8 @@ function Trail({ path }: { path: string }) {
   return (
     <>
       {parts.map((p, i) => {
-        const href = `/i/${parts.slice(0, i + 1).join("/")}`;
+        const prefix = `/i/${parts.slice(0, i + 1).join("/")}`;
+        const href = prefix === "/i/mcp-servers" ? "/i/mcp-servers/dokploy" : prefix;
         return i === parts.length - 1 ? (
           <span key={href} className="bl-section">
             / {p}

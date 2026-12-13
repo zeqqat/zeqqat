@@ -1,7 +1,7 @@
 ---
 title: "Dokploy MCP: Set It Up, and What It Lets Your AI Do"
-seoTitle: "Dokploy MCP: Setup for Claude, Cursor and ChatGPT (and How to Make It Safe)"
-description: "How to connect Dokploy to Claude, Claude Code, Cursor or ChatGPT with MCP. The official server, what its tools can delete (I counted), and how to limit it."
+seoTitle: "Dokploy MCP: Setup for Claude, Cursor and ChatGPT"
+description: "Connect Dokploy to Claude, Cursor or ChatGPT with MCP: the official server, what its tools can delete (I counted) and how to limit it."
 date: "2026-12-07"
 updated: "2026-12-08"
 keywords: "dokploy mcp, dokploy mcp server, dokploy claude, dokploy claude code, dokploy cursor, dokploy chatgpt, dokploy ai"
@@ -88,7 +88,7 @@ Presets don't remove deletes either. `minimal`, the smallest one, still includes
 
 With a gateway, the agent never holds your Dokploy key. It signs in to the gateway, the gateway checks your rules, and only then does the call go to Dokploy. This is what [Zeqqat](https://zeqqat.com) does:
 
-1. Sign up at [zeqqat.com](https://zeqqat.com/signup), or [run it on your own Dokploy](/docs/self-host).
+1. Sign up at [zeqqat.com](https://zeqqat.com/signup), or [run it on your own Dokploy](/i/docs/self-host).
 2. Paste your Dokploy URL and API key. The key is stored encrypted and is never sent to the agent.
 3. Pick your agent. Claude opens with Zeqqat filled in. For Claude Code it's one command, and there are steps for ChatGPT, Cursor and Gemini.
 

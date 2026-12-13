@@ -1,7 +1,7 @@
 ---
 title: "How to Self-Host Ghost on a VPS (with Dokploy)"
-seoTitle: "Self Host Ghost on a VPS: Dokploy Template, HTTPS, Email and Backups"
-description: "How to self host Ghost on a VPS: install Dokploy, deploy its Ghost template, fix the default database password, add your domain with HTTPS, set up email and back it up."
+seoTitle: "Self Host Ghost on a VPS: HTTPS, Email and Backups"
+description: "Deploy Ghost with the Dokploy template, fix the default database password, add your domain with HTTPS, set up email and back it up."
 date: "2026-12-05"
 keywords: "self host ghost, self hosted ghost, ghost vps, ghost docker compose, how to self host ghost, ghost dokploy, ghost cms self hosted, ghost staff device verification, ghost smtp docker"
 ---

@@ -1,7 +1,7 @@
 ---
 title: "I Asked Claude Which of My Dokploy Containers Have a Health Check. Only the Ones From Compose Files Did"
-seoTitle: "Dokploy Health Checks: How I Had Claude Check Every Container"
-description: "I asked Claude, through Zeqqat, which of my Dokploy apps and databases have a health check. 18 running containers, 7 with one, and every one of those came from a compose file. Here's how it checked and what a health check changes."
+seoTitle: "Dokploy Health Checks: I Checked Every Container"
+description: "I asked Claude which of my Dokploy apps and databases have a health check: 7 of 18 running containers, all from compose files."
 date: "2026-11-14"
 updated: "2026-11-16"
 keywords: "dokploy health check, dokploy healthcheck, dokploy swarm health check, dokploy zero downtime deploy, dokploy container unhealthy, docker swarm healthcheck, dokploy ai agent, dokploy mcp"

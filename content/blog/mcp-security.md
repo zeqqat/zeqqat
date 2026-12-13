@@ -1,7 +1,7 @@
 ---
 title: "MCP Security: The Risks, and What I Do About Them"
 seoTitle: "MCP Security: 6 Real Risks and How to Protect Yourself"
-description: "MCP security in plain words: the six risks that matter, the real cases behind them, a checklist you can use today, and what I found when I checked my own server."
+description: "The six MCP security risks that matter, the real cases behind them, a checklist you can use today and what I found on my own server."
 date: "2026-12-08"
 keywords: "mcp security, mcp security risks, mcp security best practices, mcp security issues, is mcp safe, mcp server security, secure mcp server, mcp prompt injection, mcp tool poisoning"
 ---
@@ -81,7 +81,7 @@ An [MCP gateway](/blog/what-is-an-mcp-gateway) sits between your AI and the app.
 
 My apps run on [Dokploy](https://dokploy.com), an open source tool that deploys apps and databases on your own server. If you've never used it, you rent a VPS, run one install command, and get a dashboard for everything on it. I connect it to Claude through Zeqqat:
 
-1. Sign up at [zeqqat.com](https://zeqqat.com/signup), or [run Zeqqat on your own Dokploy](/docs/self-host).
+1. Sign up at [zeqqat.com](https://zeqqat.com/signup), or [run Zeqqat on your own Dokploy](/i/docs/self-host).
 2. Paste your Dokploy URL and an API key. Zeqqat stores the key encrypted and doesn't send it to the AI.
 3. Pick your AI and sign in.
 

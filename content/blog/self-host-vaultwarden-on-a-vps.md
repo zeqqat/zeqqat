@@ -1,6 +1,6 @@
 ---
 title: "How to Self-Host Vaultwarden on a VPS (with Dokploy)"
-seoTitle: "Self Host Vaultwarden on a VPS: Dokploy Template, HTTPS, Signups and Backups"
+seoTitle: "Self Host Vaultwarden on a VPS: HTTPS and Backups"
 description: "How to self host Vaultwarden on a VPS: install Dokploy, deploy its Vaultwarden template, put it on your domain with HTTPS, close signups and back up the vault."
 date: "2026-12-04"
 keywords: "self host vaultwarden, self hosted vaultwarden, vaultwarden vps, vaultwarden docker compose, how to self host vaultwarden, vaultwarden dokploy, self hosted password manager, vaultwarden https"

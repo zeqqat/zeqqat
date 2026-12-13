@@ -1,7 +1,7 @@
 ---
 title: "I Asked Claude Why My Dokploy Deploys Failed. It Found Three Different Reasons"
-seoTitle: "Dokploy Deploy Failed? How I Had Claude Read the Build Logs and Find the Cause"
-description: "I asked Claude to find my failed Dokploy deployments through Zeqqat. Dokploy only said 'error'. The build logs said Node 18, a full disk and a missing repo."
+seoTitle: "Dokploy Deploy Failed? How Claude Found the Cause"
+description: "I asked Claude to find my failed Dokploy deployments. Dokploy only said 'error'. The build logs said Node 18, a full disk and a missing repo."
 date: "2026-11-08"
 updated: "2026-11-16"
 keywords: "dokploy deploy failed, dokploy build failed, dokploy deployment logs, nixpacks build failed, dokploy no space left on device, dokploy ai agent, dokploy mcp"

@@ -8,8 +8,7 @@ import { ConnectTabs } from "./Connect";
 // Pieces the /i pages share. Every one gives the reader something to do:
 // copy, paste, click, watch.
 
-// Things to ask, each with a Copy button and, where there is one, the
-// replay of a real run.
+// Things to ask, each with a Copy button.
 export function Examples({ items }: { items: Example[] }) {
   return (
     <ul className="ip-examples">
@@ -21,11 +20,6 @@ export function Examples({ items }: { items: Example[] }) {
           </div>
           <div className="ip-example-act">
             <CopyButton text={e.ask} className="ip-copy" track={{ event: "example_copied" }} />
-            {e.demo && (
-              <a href={e.demo} className="ip-link">
-                Watch it →
-              </a>
-            )}
           </div>
         </li>
       ))}

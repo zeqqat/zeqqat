@@ -467,3 +467,22 @@ a.lp-app:hover { border-color: var(--cobalt); text-decoration: none !important; 
 @media (max-width: 720px) {
   .bn-row { grid-template-columns: minmax(0, 1fr); gap: 18px; padding: 20px; }
 }
+
+/* Docs: the page list beside the text, above it on small screens. */
+.dc-wrap { width: 100%; max-width: 940px; display: grid; grid-template-columns: 190px minmax(0, 1fr); gap: 48px; align-items: start; }
+.dc-nav { position: sticky; top: 24px; display: grid; gap: 2px; font-size: 14.5px; }
+.bl .dc-nav a { color: var(--dim); padding: 7px 10px; border-radius: 6px; }
+.bl .dc-nav a:hover { color: var(--fg); text-decoration: none; }
+.bl .dc-nav a[aria-current="page"] { color: var(--fg); background: var(--code-bg); font-weight: 600; }
+.dc-col .bl-prose td:first-child { white-space: normal; }
+.bl-prose h2 a, .bl-prose h3 a { color: inherit; }
+.dc-foot { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-top: 48px; padding-top: 20px; border-top: 1px solid var(--line); }
+.bl .dc-md { color: var(--faint); font-size: 13px; }
+@media (max-width: 760px) {
+  .dc-wrap { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  .dc-nav { position: static; display: flex; flex-wrap: wrap; gap: 6px; }
+  .bl .dc-nav a { border: 1px solid var(--line); padding: 5px 10px; font-size: 13px; }
+}
+.dc-col .bl-prose p code, .dc-col .bl-prose li code { overflow-wrap: anywhere; }
+.bl-nav { white-space: nowrap; }
+@media (max-width: 460px) { .bl-nav { gap: 10px; } .bl-top { gap: 8px; } .bl-name { display: none; } }

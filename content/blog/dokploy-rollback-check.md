@@ -1,7 +1,7 @@
 ---
 title: "I Asked Claude Which of My Dokploy Apps I Could Roll Back. None of Them Could Be"
-seoTitle: "Dokploy Rollback Not Working? How I Had Claude Check Every App's Rollback Setup"
-description: "I asked Claude to check, through Zeqqat, which of my Dokploy apps I could roll back after a bad deploy. Six apps, 42 deployments, zero rollback images. Here's why, and what it takes to fix."
+seoTitle: "Dokploy Rollback Not Working? I Checked Every App"
+description: "I asked Claude which of my Dokploy apps I could roll back: 6 apps, 42 deployments, no rollback images. Why, and how to fix it."
 date: "2026-11-12"
 updated: "2026-11-16"
 keywords: "dokploy rollback, dokploy rollback not working, dokploy rollback registry, dokploy rollback button missing, dokploy revert deployment, dokploy swarm rollback, dokploy ai agent, dokploy mcp"

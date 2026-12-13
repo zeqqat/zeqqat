@@ -1,7 +1,7 @@
 ---
 title: "I Gave Claude My Dokploy and It Couldn't See My Secrets"
 seoTitle: "I Gave Claude My Dokploy and It Couldn't See My Secrets"
-description: "I connected Claude to my Dokploy through Zeqqat and pulled my app's full config. Every password and key came back as a handle the agent could use but never read."
+description: "I connected Claude to my Dokploy through Zeqqat and pulled an app's config. Every password came back as a handle it could use but never read."
 date: "2026-11-07"
 updated: "2026-12-07"
 keywords: "dokploy mcp, dokploy ai agent, dokploy environment variables, dokploy secrets, claude dokploy, mcp gateway"

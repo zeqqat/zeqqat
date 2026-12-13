@@ -1,7 +1,7 @@
 ---
 title: "Vercel Alternatives You Can Self-Host, and How to Move Your Next.js App"
-seoTitle: "Vercel Alternatives (2026): Self-Host Next.js on a VPS with Dokploy, Open Source"
-description: "The Vercel alternatives you can self-host in 2026, open source and free to run, and how to move a Next.js app off Vercel to your own VPS with Dokploy, including preview deployments."
+seoTitle: "Vercel Alternatives You Can Self-Host (2026)"
+description: "Open source Vercel alternatives in 2026, and how to move a Next.js app to your own VPS with Dokploy, including preview deployments."
 date: "2026-11-21"
 keywords: "vercel alternatives, vercel alternative, vercel alternative open source, vercel alternatives for nextjs, self host nextjs, vercel alternative self hosted, move off vercel, vercel to dokploy, nextjs vps, dokploy"
 ---

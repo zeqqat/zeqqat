@@ -1,7 +1,7 @@
 ---
 title: "How to Deploy a Docker Compose File on a VPS (with a Domain and HTTPS)"
-seoTitle: "Deploy a Docker Compose File on a VPS: Domain, HTTPS and Env with Dokploy"
-description: "How to deploy a Docker Compose file on a VPS from Hetzner or anywhere else: install Dokploy, paste your docker-compose.yml, add a domain with HTTPS, set the env and deploy."
+seoTitle: "Deploy a Docker Compose File on a VPS with HTTPS"
+description: "How to deploy a Docker Compose file on any VPS: install Dokploy, paste your file, add a domain with HTTPS, set the env and deploy."
 date: "2026-12-01"
 keywords: "deploy docker compose file, deploy docker compose, deploy docker compose on vps, deploy docker compose file on a vps, hetzner deploy docker, docker compose vps, docker compose https, docker compose domain, docker compose traefik, dokploy docker compose"
 ---

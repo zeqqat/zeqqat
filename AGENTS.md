@@ -472,9 +472,12 @@ import form in (`<ws>/dokploy-instances?add=app&spec=...`), through
 
 **Guide pages under `/i`** (cloud only, `app/i/(site)/`, styles in
 `site.css`, data in `lib/ipages.ts`): `/i/mcp-gateway` (pillar: connect
-bar, `GatewayDiagram`, `ReplayDemo`) and `/i/mcp-gateway/<ai>`;
-`/i/mcp-servers`, `/i/mcp-servers/dokploy` and `/i/mcp-servers/dokploy/<ai>`.
-Every one starts with connecting the AI to `zeqqat.com/mcp` (a prompt to
+bar, `GatewayDiagram`, `ReplayDemo`), `/i/mcp-servers/dokploy` and
+`/i/mcp-servers/dokploy/<ai>` (one page per AI). Docs are `/i/docs`, one
+Markdown file each in `content/docs`, served on self-hosted installs too and
+as Markdown at `/i/docs/<page>.md`; every `AGENT_DOCS` section needs a
+heading with its id there (a unit test checks).
+Every guide page starts with connecting the AI to `zeqqat.com/mcp` (a prompt to
 paste), never with adding Dokploy. The blog is `/i/blog/<hub>/<slug>`
 (`lib/blog-hubs.ts`; every post needs a hub, a unit test checks); old
 `/blog` addresses redirect permanently.

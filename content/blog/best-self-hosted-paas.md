@@ -1,7 +1,7 @@
 ---
 title: "Best Self-Hosted PaaS in 2026, and How to Deploy Your First App on One"
-seoTitle: "Best Self-Hosted PaaS (2026): Dokploy, Coolify, CapRover, Dokku, Kamal Compared"
-description: "The best self-hosted PaaS options in 2026 compared for beginners: Dokploy, Coolify, CapRover, Dokku, Kamal and Easypanel. Which one to pick, and how to deploy your first app on a VPS with Dokploy, step by step."
+seoTitle: "Best Self-Hosted PaaS in 2026: Dokploy, Coolify and More"
+description: "The best self-hosted PaaS options in 2026 for beginners: Dokploy, Coolify, CapRover, Dokku, Kamal and Easypanel, and which one to pick."
 date: "2026-11-30"
 keywords: "self hosted paas, best self hosted paas, self-hosted paas, open source paas, self hosted heroku, self hosted vercel, dokploy, coolify, caprover, dokku, kamal, easypanel"
 ---

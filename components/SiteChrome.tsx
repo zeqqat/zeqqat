@@ -10,8 +10,8 @@ export const SITE_LINKS = {
   // Signed in, /signin goes on to your account page (/<username>).
   app: "/signin",
   github: SOCIAL_LINKS.github,
-  docs: "/docs/agents",
-  selfHost: "/docs/self-host",
+  docs: "/i/docs",
+  selfHost: "/i/docs/self-host",
   blog: "/i/blog",
   gateway: "/i/mcp-gateway",
   dokployMcp: "/i/mcp-servers/dokploy",
@@ -94,6 +94,7 @@ export function SiteFooter() {
             <li><a href={SITE_LINKS.blog}>Blog</a></li>
             <li><a href={SITE_LINKS.releases}>Releases</a></li>
             <li><a href={SITE_LINKS.about}>About</a></li>
+            <li><a href="/i/logo">Logos</a></li>
           </ul>
         </nav>
         <nav aria-label="Community">

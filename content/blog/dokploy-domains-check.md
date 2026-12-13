@@ -1,7 +1,7 @@
 ---
 title: "I Asked Claude Which of My Dokploy Domains Actually Load. Five Never Could"
-seoTitle: "Dokploy Domain Not Working? How I Had Claude Check Every Domain on My Server"
-description: "I asked Claude to check every domain on my Dokploy server through Zeqqat. Six loaded. Five were sslip.io domains that could never load, and three services had nothing else."
+seoTitle: "Dokploy Domain Not Working? I Checked Every One"
+description: "I asked Claude to check every domain on my Dokploy server. Six loaded, five sslip.io domains never could, and three services had nothing else."
 date: "2026-11-10"
 updated: "2026-11-16"
 keywords: "dokploy domain not working, dokploy sslip.io, dokploy domain not loading, dokploy cloudflare tunnel, dokploy generate domain, dokploy app not accessible, dokploy ai agent, dokploy mcp"

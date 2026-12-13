@@ -13,7 +13,7 @@ export const metadata: Metadata = pageMeta({
   title: "MCP gateway: one connection from your AI to every app | Zeqqat",
   absolute: true,
   description:
-    "An MCP gateway sits between your AI and your apps. Connect Claude, ChatGPT, Gemini or Cursor once; Zeqqat holds the keys, decides what each agent may do and logs every call.",
+    "An MCP gateway sits between your AI and your apps. Connect once; Zeqqat holds the keys, decides what each agent may do and logs every call.",
   path: "/i/mcp-gateway",
 });
 
@@ -46,10 +46,9 @@ export default function McpGatewayPillar() {
 
       <section className="ip-section" id="ais">
         <h2 className="ip-h2">Steps for your AI</h2>
-        <AiChips href={(a) => `/i/mcp-gateway/${a.slug}`} />
+        <AiChips href={(a) => `/i/mcp-servers/dokploy/${a.slug}`} />
         <p className="ip-small">
-          Using something else? Add <code>{MCP_URL}</code> as a remote MCP server and sign in when it asks. Your apps:{" "}
-          <Link href="/i/mcp-servers">MCP servers you can connect</Link>.
+          Using something else? Add <code>{MCP_URL}</code> as a remote MCP server and sign in when it asks. Your apps:{" "} <Link href="/i/mcp-servers/dokploy">The Dokploy MCP server</Link>.
         </p>
       </section>
 

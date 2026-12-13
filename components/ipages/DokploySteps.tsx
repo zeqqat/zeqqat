@@ -18,7 +18,7 @@ export function AddDokploy() {
         <Link href="/signup" className="ip-btn">
           Open Zeqqat
         </Link>
-        <Link href="/docs/self-host" className="ip-link">
+        <Link href="/i/docs/self-host" className="ip-link">
           Or self-host Zeqqat on your Dokploy →
         </Link>
       </div>

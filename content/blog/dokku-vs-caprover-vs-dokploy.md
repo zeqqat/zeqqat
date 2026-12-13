@@ -1,7 +1,7 @@
 ---
 title: "Dokku vs CapRover vs Dokploy: Which Self-Hosted PaaS Should You Use?"
-seoTitle: "Dokku vs Dokploy vs CapRover (2026): Git Push, Swarm, Backups and How to Switch"
-description: "Dokku vs Dokploy and CapRover vs Dokploy compared: Dokku is git push with no free dashboard, CapRover is a simple web UI with limited Docker Compose, and Dokploy is a free dashboard with Compose, templates and S3 backups. How to move your apps to Dokploy."
+seoTitle: "Dokku vs Dokploy vs CapRover (2026): How They Compare"
+description: "Dokku, CapRover and Dokploy compared on the dashboard, Docker Compose, templates and backups, and how to move your apps to Dokploy."
 date: "2026-11-24"
 keywords: "dokku vs dokploy, caprover vs dokploy, dokku vs caprover, dokku, caprover, dokku alternative, caprover alternative, move from dokku to dokploy, move from caprover to dokploy, self hosted paas, dokploy"
 ---

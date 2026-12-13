@@ -1,7 +1,7 @@
 ---
 title: "Easypanel vs Dokploy: Which Self-Hosted Panel Should You Use?"
-seoTitle: "Easypanel vs Dokploy (2026): Free Plan Limits, Backups and How to Switch"
-description: "Easypanel vs Dokploy compared: Easypanel's free plan stops at 3 projects and puts backups on paid plans, while Dokploy is open source and free with no project limit. What each does, and how to move your apps from Easypanel to Dokploy."
+seoTitle: "Easypanel vs Dokploy (2026): Free Plan Limits, Backups"
+description: "Easypanel vs Dokploy: project limits and backups on the free plans, what each does, and how to move your apps from Easypanel to Dokploy."
 date: "2026-11-23"
 keywords: "easypanel, easypanel vs dokploy, dokploy vs easypanel, easypanel alternative, easypanel free plan, easypanel pricing, easypanel open source, move from easypanel to dokploy, self hosted paas, dokploy"
 ---

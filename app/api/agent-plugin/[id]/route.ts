@@ -30,7 +30,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
           version: APP_VERSION,
           description: `Zeqqat, the MCP gateway for Dokploy, through the MCP URL ${url.name}/${url.shortId}. Your agent never holds your Dokploy keys; Zeqqat enforces permissions and logs every call.`,
           author: { name: "Zeqqat", url: "https://zeqqat.com" },
-          homepage: "https://zeqqat.com/docs/agents",
+          homepage: "https://zeqqat.com/i/docs",
           repository: "https://github.com/zeqqat/zeqqat",
           license: "Apache-2.0",
         },

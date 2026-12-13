@@ -1,7 +1,7 @@
 ---
 title: "A Portainer Alternative That Deploys From Git With SSL"
-seoTitle: "Portainer Alternative (2026): Deploy From Git With Automatic SSL Using Dokploy"
-description: "Looking for a Portainer alternative that deploys your Docker Compose stacks from Git and gets SSL certificates for you? Here's how to move to Dokploy, step by step."
+seoTitle: "Portainer Alternative: Deploy From Git With Auto SSL"
+description: "A Portainer alternative that deploys your Docker Compose stacks from Git and gets SSL certificates for you: how to move to Dokploy."
 date: "2026-11-19"
 keywords: "portainer alternative, portainer alternatives, portainer alternative open source, portainer ce alternative, portainer 3.0, portainer git deploy ssl, dokploy, docker compose from git, lets encrypt docker compose"
 ---

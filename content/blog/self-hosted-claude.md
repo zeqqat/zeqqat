@@ -1,7 +1,7 @@
 ---
 title: "Self-Hosted Claude: Run Your Own Claude Chat and Agents on a VPS"
-seoTitle: "Self-Hosted Claude on a VPS: LibreChat and Claude Agents with Dokploy"
-description: "Self-hosted Claude, explained: run a private Claude chat with LibreChat and your own Claude agents on a VPS with Dokploy, plus the one template setting to fix first."
+seoTitle: "Self-Hosted Claude on a VPS: LibreChat and Agents"
+description: "Run a private Claude chat with LibreChat and your own Claude agents on a VPS with Dokploy, plus the one template setting to fix first."
 date: "2026-11-28"
 keywords: "self hosted claude, self host claude, self hosted claude agents, claude agent sdk docker, claude agent sdk vps, librechat claude, librechat dokploy, self hosted claude chat, claude api self hosted ui"
 ---
