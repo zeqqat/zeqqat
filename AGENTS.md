@@ -150,6 +150,11 @@ more. Toggle on, every instance is listed under its app. An app card opens
 `?app=<slug>`: the app's card, then its instances. An instance's page is
 `apps/<id>` (breadcrumb Apps / app / instance). Each app keeps its own code
 in `catalog/<slug>/` (see `lib/integration-rules.ts`).
+"Add an app" opens its own page, `apps/add` at both levels
+(`components/AddApp.tsx`): pick an app (`?app=<slug>`) for its connect form,
+or `?from=link` for an OpenAPI spec link. In a workspace it also offers the
+account's instances the workspace can't use yet. The forms say which level
+they're on with `next` (`apps` or `account`).
 **One instance's page**
 (`components/InstancePage.tsx`, data in `lib/instance-page.ts`) opens with
 the same card (its period switch drives the whole page), then four tabs:
@@ -467,11 +472,13 @@ in the app.
 `pnpm exec tsx tests/e2e/telemetry-flow.ts` runs the ping loop end to end.
 
 **Public site** (cloud edition only; a self-hosted install's `/` goes to `/signin`, which takes a signed-in person to `/<username>`):
-`/` and `/releases` share `components/SiteChrome.tsx`. There is no public
-integrations page: Zeqqat is the MCP for Dokploy, and the list of apps lives
-only in the dashboard (`<ws>/apps`). A link can still fill the
-import form in (`<ws>/apps?add=app&spec=...`), through
-`/signup?next=...` when signed out (`lib/next-path.ts` keeps `next` on-site).
+The landing page (`/`, `app/page.tsx`, in `SiteFrame` with `home`) names no
+single app, and a signed-in visitor gets "Go to dashboard" in place of "Sign
+in" and "Get started". The `/i` pages keep their Dokploy links. There is no
+public integrations page: the list of apps lives only in the dashboard
+(`<ws>/apps`). A link can fill the import form in
+(`<ws>/apps/add?from=link&spec=...`), through `/signup?next=...` when signed
+out (`lib/next-path.ts` keeps `next` on-site).
 
 **Guide pages under `/i`** (cloud only, `app/i/(site)/`, styles in
 `site.css`, data in `lib/ipages.ts`): `/i/mcp-gateway` (pillar: connect

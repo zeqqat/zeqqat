@@ -2,17 +2,26 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { here, requireOwner } from "../guard";
+import { accountHref, hrefIn, requireOrgOwner, requireOwner } from "../guard";
 import { ImportError, importFromUrl } from "../spec-import";
 
 export type ImportState = { error?: string; values?: { specUrl: string; docsUrl: string; name: string } };
 
 // The dashboard's "Add an app" form. Same import as the zeqqat_import MCP
-// tool and POST /api/integrations/import, under the current workspace's
-// account.
+// tool and POST /api/integrations/import, under the account. The form says
+// which page it's on: the account's (its owners) or a workspace's (its
+// admins).
 export async function importAppAction(_prev: ImportState, formData: FormData): Promise<ImportState> {
-  const base = await here();
-  const { ws } = await requireOwner();
+  let base: string;
+  let account: { organizationId: string; organizationSlug: string };
+  let canConnect: boolean;
+  if (formData.get("next") === "account") {
+    const { acct } = await requireOrgOwner();
+    [base, account, canConnect] = [accountHref(acct), acct, true];
+  } else {
+    const { ws } = await requireOwner();
+    [base, account, canConnect] = [hrefIn(ws), ws, ws.orgRole === "owner"];
+  }
   const values = {
     specUrl: (formData.get("spec_url")?.toString() ?? "").trim(),
     docsUrl: (formData.get("docs_url")?.toString() ?? "").trim(),
@@ -25,8 +34,8 @@ export async function importAppAction(_prev: ImportState, formData: FormData): P
   let updated: boolean;
   try {
     const r = await importFromUrl({
-      organizationId: ws.organizationId,
-      orgSlug: ws.organizationSlug,
+      organizationId: account.organizationId,
+      orgSlug: account.organizationSlug,
       specUrl: values.specUrl,
       docsUrl: values.docsUrl || null,
       name: values.name || null,
@@ -40,6 +49,8 @@ export async function importAppAction(_prev: ImportState, formData: FormData): P
     return { error: "The import failed. Check the link and try again.", values };
   }
 
-  revalidatePath(`${base}`, "layout");
-  redirect(`${base}/apps?imported=${encodeURIComponent(slug)}&tools=${tools}${updated ? "&updated=1" : ""}`);
+  revalidatePath("/", "layout");
+  const q = `tools=${tools}${updated ? "&updated=1" : ""}`;
+  // Straight on to connecting it, for those who may.
+  redirect(canConnect ? `${base}/apps/add?app=${encodeURIComponent(slug)}&imported=1&${q}` : `${base}/apps?imported=${encodeURIComponent(slug)}&${q}`);
 }

@@ -6,10 +6,12 @@ import { KeyInput, noAutofill } from "./KeyInput";
 
 // An instance of an imported app: where it lives and the key Zeqqat sends.
 export function ConnectAppForm({
+  next,
   integrationId,
   appName,
   defaultBaseUrl,
 }: {
+  next: "apps" | "account";
   integrationId: string;
   appName: string;
   defaultBaseUrl: string | null;
@@ -17,6 +19,7 @@ export function ConnectAppForm({
   const [state, action, pending] = useActionState<ConnectState, FormData>(connectAppAction, {});
   return (
     <form className="zq-panel-box" action={action} style={{ maxWidth: 640 }}>
+      <input type="hidden" name="next" value={next} />
       <input type="hidden" name="integration_id" value={integrationId} />
       <div className="zq-field">
         <label className="zq-label" htmlFor="alias">

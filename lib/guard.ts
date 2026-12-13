@@ -61,8 +61,8 @@ export async function requireAccount(): Promise<{ user: Awaited<ReturnType<typeo
     }
     redirect("/signin");
   }
-  const place = await placeFromRequest();
-  const w = place.org && !place.ws ? await getUserWorkspace(user.id) : place.ws ? null : await getUserWorkspace(user.id);
+  // On a workspace's pages that's the one in the address.
+  const w = await getUserWorkspace(user.id);
   return { user, acct, ws: w && w.organizationId === acct.organizationId ? w : null };
 }
 

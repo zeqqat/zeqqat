@@ -21,7 +21,17 @@ const body = localFont({
   display: "swap",
 });
 
-export function SiteFrame({ trail, children }: { trail?: React.ReactNode; children: React.ReactNode }) {
+// `home` is the landing page: it names no single app, and someone signed in
+// gets one way on, to their dashboard.
+export function SiteFrame({
+  trail,
+  home,
+  children,
+}: {
+  trail?: React.ReactNode;
+  home?: { dashboard: string | null; ais: GiveAi[] };
+  children: React.ReactNode;
+}) {
   // A self-hosted install serves only the docs from here (proxy.ts), so it
   // shows no links to zeqqat.com's own pages.
   const cloud = edition() === "cloud";
@@ -38,7 +48,7 @@ export function SiteFrame({ trail, children }: { trail?: React.ReactNode; childr
           {trail}
         </div>
         <nav className="bl-nav">
-          {cloud && (
+          {cloud && !home && (
             <Link href="/i/mcp-servers/dokploy" className="bl-top-link bl-wide-only">
               Dokploy
             </Link>
@@ -54,11 +64,19 @@ export function SiteFrame({ trail, children }: { trail?: React.ReactNode; childr
           <a href="https://github.com/zeqqat/zeqqat" className="bl-top-link bl-wide-only">
             GitHub
           </a>
-          <Link href="/signin" className="bl-top-link">
-            Sign in
-          </Link>
+          {!home?.dashboard && (
+            <Link href="/signin" className="bl-top-link">
+              Sign in
+            </Link>
+          )}
           <ThemeToggle />
-          {cloud && <GetStarted prompt={connectPrompt(MCP_URL)} ais={GIVE_AIS} mcpUrl={MCP_URL} />}
+          {home?.dashboard ? (
+            <Link href={home.dashboard} className="ip-btn bl-top-btn">
+              Go to dashboard
+            </Link>
+          ) : (
+            cloud && <GetStarted prompt={connectPrompt(MCP_URL)} ais={home?.ais ?? GIVE_AIS} mcpUrl={MCP_URL} />
+          )}
         </nav>
       </header>
       <main className="bl-main">{children}</main>
@@ -69,7 +87,7 @@ export function SiteFrame({ trail, children }: { trail?: React.ReactNode; childr
           {cloud && (
             <>
               <Link href="/i/mcp-gateway">MCP gateway</Link>
-              <Link href="/i/mcp-servers/dokploy">Dokploy MCP</Link>
+              {!home && <Link href="/i/mcp-servers/dokploy">Dokploy MCP</Link>}
               <Link href="/i/blog">Blog</Link>
               <Link href="/releases">Releases</Link>
               <Link href="/about">About</Link>

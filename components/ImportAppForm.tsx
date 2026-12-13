@@ -6,16 +6,19 @@ import { importAppAction, type ImportState } from "../lib/actions/imports";
 // Add any app from its OpenAPI spec. The spec link is all Zeqqat needs;
 // the docs link is kept for people (and agents) who want more context.
 export function ImportAppForm({
+  next,
   account,
   prefill,
 }: {
+  next: "apps" | "account";
   account: string;
-  // A link can fill the form in (?add=app&spec=...).
+  // A link can fill the form in (?from=link&spec=...).
   prefill?: { specUrl?: string; docsUrl?: string; name?: string };
 }) {
   const [state, action, pending] = useActionState<ImportState, FormData>(importAppAction, {});
   return (
     <form className="zq-panel-box" action={action} style={{ maxWidth: 640 }}>
+      <input type="hidden" name="next" value={next} />
       <div className="zq-field">
         <label className="zq-label" htmlFor="spec_url">
           OpenAPI spec link

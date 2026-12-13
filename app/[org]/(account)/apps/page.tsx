@@ -1,6 +1,7 @@
 import { desc, eq, inArray } from "drizzle-orm";
 import { CrumbLast } from "../../../../components/AppShell";
-import { ConnectDokployForm } from "../../../../components/ConnectDokployForm";
+import { oldAddHref } from "../../../../components/AddApp";
+import { redirect } from "next/navigation";
 import { cookies } from "next/headers";
 import { AppsView } from "../../../../components/AppsView";
 import { db } from "../../../../db";
@@ -17,6 +18,8 @@ export default async function AccountInstancesPage({ searchParams }: { searchPar
   const { acct: ws } = await requireAccount();
   const params = await searchParams;
   const isOwner = ws.orgRole === "owner";
+  const old = oldAddHref(acct, params);
+  if (old) redirect(old);
   const rows = await db
     .select({
       id: instance.id,
@@ -48,10 +51,8 @@ export default async function AccountInstancesPage({ searchParams }: { searchPar
   const workspacesOf = new Map<string, string[]>();
   for (const g of given) workspacesOf.set(g.instanceId, [...(workspacesOf.get(g.instanceId) ?? []), g.name]);
   const cards = await cardsFor(rows, null, workspacesOf);
-  const adding = params.add === "1" && isOwner;
-  const app = typeof params.app === "string" && !adding ? params.app : null;
+  const app = typeof params.app === "string" ? params.app : null;
   const [totals, jar] = await Promise.all([countsByApp(cards), cookies()]);
-  const dokployCount = rows.filter((r) => r.appSlug === "dokploy").length;
 
   return (
     <div>
@@ -73,14 +74,6 @@ export default async function AccountInstancesPage({ searchParams }: { searchPar
           <span>Instance removed. Its key is deleted from Zeqqat.</span>
         </div>
       )}
-      {adding && (
-        <section className="zq-panel-box" style={{ marginBottom: 16 }}>
-          <h2 className="zq-block-t" style={{ marginBottom: 14 }}>
-            {dokployCount ? "Add another Dokploy" : "Add a Dokploy"}
-          </h2>
-          <ConnectDokployForm next="account" defaultAlias={dokployCount ? `my-dokploy-${dokployCount + 1}` : "my-dokploy"} />
-        </section>
-      )}
       {app && <CrumbLast text={cards.find((c) => c.appSlug === app)?.appName ?? app} />}
       <AppsView
         cards={cards}
@@ -88,15 +81,15 @@ export default async function AccountInstancesPage({ searchParams }: { searchPar
         app={app}
         initialAll={jar.get(APPS_ALL_COOKIE)?.value === "1"}
         addSlot={
-          isOwner && !adding ? (
-            <a className="zq-action zq-action-primary" href={`${acct}/apps?add=1`}>
+          isOwner ? (
+            <a className="zq-action zq-action-primary" href={`${acct}/apps/add`}>
               Add an app
             </a>
           ) : null
         }
         appAddSlot={
           isOwner && app === "dokploy" ? (
-            <a className="zq-action zq-action-primary" href={`${acct}/apps?add=1`}>
+            <a className="zq-action zq-action-primary" href={`${acct}/apps/add?app=dokploy`}>
               Add an instance
             </a>
           ) : null

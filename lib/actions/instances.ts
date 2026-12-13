@@ -9,7 +9,7 @@ import { decryptCredential, encryptCredential } from "../crypto";
 import { keyHint } from "../key-hint";
 import { CONNECTION_MESSAGES, normalizeBaseUrl, testDokployConnection } from "../dokploy-check";
 import { primaryConnection } from "../connections";
-import { accountHref, here, hrefIn, requireAccount, requireOrgOwner, requireOwner, requireWorkspaceOrgOwner } from "../guard";
+import { accountHref, hrefIn, requireAccount, requireOrgOwner, requireOwner, requireWorkspaceOrgOwner } from "../guard";
 import { newId } from "../id";
 import { deleteInstances, giveInstance, takeInstance } from "../instance-ops";
 import { syncOfficialCatalog } from "../official-catalog";
@@ -105,8 +105,9 @@ export async function connectDokployAction(_prev: ConnectState, formData: FormDa
 // visible to this workspace's org. Saved once its address answers; the key
 // is checked by the first real call.
 export async function connectAppAction(_prev: ConnectState, formData: FormData): Promise<ConnectState> {
-  const base = await here();
-  const { user, ws } = await requireWorkspaceOrgOwner();
+  const { user, acct, ws } = await requireOrgOwner();
+  // From a workspace's pages the instance also joins that workspace.
+  const toWorkspace = nextOf(formData) === "apps" && ws ? ws : null;
 
   const integrationId = formData.get("integration_id")?.toString() ?? "";
   const alias = (formData.get("alias")?.toString() ?? "").trim().toLowerCase();
@@ -115,7 +116,7 @@ export async function connectAppAction(_prev: ConnectState, formData: FormData):
   const values = { alias, baseUrl: baseUrlRaw };
 
   const integ = await db.query.integration.findFirst({ where: eq(integration.id, integrationId) });
-  if (!integ || (!integ.official && integ.organizationId !== ws.organizationId)) {
+  if (!integ || (!integ.official && integ.organizationId !== acct.organizationId)) {
     return { error: "That app isn't in this account's catalog.", values };
   }
   if (!alias || !baseUrlRaw) return { error: "Fill in the name and the URL.", values };
@@ -131,7 +132,7 @@ export async function connectAppAction(_prev: ConnectState, formData: FormData):
     await db.transaction(async (tx) => {
       await tx.insert(instance).values({
         id: instanceId,
-        organizationId: ws.organizationId,
+        organizationId: acct.organizationId,
         integrationId: integ.id,
         alias,
         baseUrl: result.baseUrl!,
@@ -141,15 +142,16 @@ export async function connectAppAction(_prev: ConnectState, formData: FormData):
         lastStatus: "ok",
         createdByUserId: user.id,
       });
-      await giveInstance(tx, ws.workspaceId, instanceId);
+      if (toWorkspace) await giveInstance(tx, toWorkspace.workspaceId, instanceId);
     });
-    await primaryConnection(ws, user.id);
+    if (toWorkspace) await primaryConnection(toWorkspace, user.id);
   } catch (err) {
     if (pgCode(err) === "23505") return { error: `You already have an instance called "${alias}". Pick another name.`, values };
     throw err;
   }
 
-  revalidatePath(`${base}`, "layout");
+  revalidatePath("/", "layout");
+  const base = toWorkspace ? hrefIn(toWorkspace) : accountHref(acct);
   redirect(`${base}/apps?connected=${encodeURIComponent(alias)}`);
 }
 

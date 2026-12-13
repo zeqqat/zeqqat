@@ -5,16 +5,17 @@ import { GIVE_AIS, MCP_URL, SiteFrame } from "../components/ipages/Frame";
 import { Benefits } from "../components/ipages/Benefits";
 import { GiveBox } from "../components/ipages/GiveToAi";
 import { GatewayDiagram } from "../components/ipages/GatewayDiagram";
-import { ReplayDemo } from "../components/ipages/ReplayDemo";
 import { edition } from "../lib/edition";
-import { appCatalog, connectPrompt, DIAGRAM_GROUPS } from "../lib/ipages";
+import { connectPrompt, DIAGRAM_GROUPS } from "../lib/ipages";
 import { pageMeta, SITE_URL } from "../lib/seo";
+import { getServerSession } from "../lib/session";
+import { homePathFor } from "../lib/workspace";
 import "./i/(site)/site.css";
 
 // The landing page, built like Monid's and treg's: one line to give your
-// AI, the picture of what sits where, how it works in three cards, the apps,
-// the ways to connect, a real replay, questions, and one last way in. Every
-// line describes what Zeqqat does today.
+// AI, the picture of what sits where, how it works, adding your apps, the
+// ways to connect, questions, and one last way in. It names no single app.
+// Every line describes what Zeqqat does today.
 
 const DESCRIPTION =
   "Open source MCP gateway. Connect Claude, ChatGPT or Cursor once. Zeqqat holds your app keys, limits what each AI may do and logs every call.";
@@ -25,7 +26,6 @@ export const metadata = pageMeta({
   description: DESCRIPTION,
   path: "/",
 });
-
 
 const JSON_LD = [
   {
@@ -58,16 +58,10 @@ const FAQ = [
     points: [] as string[],
   },
   {
-    q: "How is Zeqqat different from Dokploy's official MCP?",
+    q: "Which apps can I connect?",
     intro:
-      "Dokploy's official MCP is an MCP server. Zeqqat is an MCP gateway. It isn't trying to replace the MCP server. It adds the layer of control that a server on its own doesn't have. These are the things the official MCP server lacks:",
-    points: [
-      "You can't see what the AI did. Zeqqat logs every call: which AI made it, why, and what came back.",
-      "You can't block deletes. The AI can do whatever your API key can do. In Zeqqat deletes are blocked by default, and you choose what each connection can read, create, edit or delete.",
-      "Your API key sits in the MCP server's config, usually on your machine. In Zeqqat it's stored encrypted, and the AI client signs in with OAuth.",
-      "It hides secrets, but then the AI can't use them. Zeqqat gives the AI a placeholder, so it can set a database password in your app without ever seeing it.",
-      "It loads several hundred tools by default, which fills up the AI's context. Zeqqat prevents that context bloat by loading tools only as they're needed.",
-    ],
+      "Any app that publishes an OpenAPI 3 spec of its API. Give Zeqqat the link to the spec, or ask your AI to add it, then connect your copy of the app with its address and a key.",
+    points: [] as string[],
   },
   {
     q: "Can I host it myself?",
@@ -86,24 +80,29 @@ const FAQ_LD = {
   })),
 };
 
-export default function LandingPage() {
+export default async function LandingPage() {
   // The landing page sells zeqqat.com. A self-hosted install opens straight
   // on sign-in, which takes signed-in people to their account page.
   if (edition() === "self-hosted") redirect("/signin");
 
+  const session = await getServerSession();
+  const dashboard = session?.user ? await homePathFor(session.user.id) : null;
+
   const prompt = connectPrompt(MCP_URL);
-  const dokploy = appCatalog("dokploy");
+  // Each AI's steps, on the page that names no single app.
+  const steps = "/i/mcp-gateway#ais";
+  const ais = GIVE_AIS.map((a) => ({ ...a, href: steps }));
   // The picture: your AIs, Zeqqat in the middle, your apps.
   const diagram = (
     <GatewayDiagram
-      groups={DIAGRAM_GROUPS}
-      app={{ name: "Dokploy", logo: "/logos/dokploy-dark.svg", href: "/i/mcp-servers/dokploy", detail: dokploy ? `${dokploy.total} actions` : "" }}
+      groups={DIAGRAM_GROUPS.map((g) => ({ ...g, items: g.items.map((i) => (i.href ? { ...i, href: steps } : i)) }))}
+      app={{ name: "Your apps", logo: "/logos/apps.svg", href: "#apps", kind: "with an API", detail: "via OpenAPI" }}
       note={false}
     />
   );
 
   return (
-    <SiteFrame>
+    <SiteFrame home={{ dashboard, ais }}>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify([...JSON_LD, FAQ_LD]).replace(/</g, "\\u003c") }}
@@ -113,14 +112,14 @@ export default function LandingPage() {
         <section className="lp-hero">
           <p className="lp-badge">
             <span className="lp-live" aria-hidden="true" />
-            Open source · MCP gateway{dokploy ? ` · ${dokploy.total} Dokploy actions` : ""}
+            Open source · MCP gateway
           </p>
           <h1 className="ip-h1 lp-h1">
             One connection from your AI
             <br />
             to your apps<span className="lp-dot">.</span>
           </h1>
-          <GiveBox prompt={prompt} ais={GIVE_AIS} place="hero" />
+          <GiveBox prompt={prompt} ais={ais} place="hero" />
         </section>
 
         {diagram}
@@ -132,48 +131,26 @@ export default function LandingPage() {
           <Benefits />
         </section>
 
-        {/* The apps you can connect. */}
-        <section className="ip-section">
-          <div className="lp-head">
-            <h2 className="ip-h2">Apps you can connect</h2>
-            <Link href="/i/mcp-servers/dokploy" className="ip-link">
-              See all →
-            </Link>
-          </div>
+        {/* Adding apps. */}
+        <section className="ip-section" id="apps">
+          <h2 className="ip-h2">Connect your apps</h2>
           <div className="lp-apps">
-            <Link href="/i/mcp-servers/dokploy" className="lp-app">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/logos/dokploy-dark.svg" alt="" className="ip-tile-img" />
-              <span className="lp-app-main">
-                <b>Dokploy</b>
-                <small>Deploy, read logs, manage databases and domains</small>
-              </span>
-              {dokploy && (
-                <span className="lp-kinds">
-                  <span className="ip-kind ip-kind-read">{dokploy.read} read</span>
-                  <span className="ip-kind ip-kind-create">{dokploy.create} create</span>
-                  <span className="ip-kind ip-kind-edit">{dokploy.edit} edit</span>
-                  <span className="ip-kind ip-kind-delete">{dokploy.delete} delete</span>
-                </span>
-              )}
-            </Link>
             <div className="lp-app lp-app-add">
               <span className="lp-plus" aria-hidden="true">
                 +
               </span>
               <span className="lp-app-main">
-                <b>Missing an app?</b>
-                <small>Your AI can add it from the app&apos;s official OpenAPI spec.</small>
+                <b>Any app with an OpenAPI spec</b>
+                <small>Paste the link to its spec, or ask your AI to add it. Every tool is marked by what it does, and deletes start off.</small>
+              </span>
+              <span className="lp-kinds">
+                <span className="ip-kind ip-kind-read">read</span>
+                <span className="ip-kind ip-kind-create">create</span>
+                <span className="ip-kind ip-kind-edit">edit</span>
+                <span className="ip-kind ip-kind-delete">delete</span>
               </span>
             </div>
           </div>
-        </section>
-
-        {/* Real runs. */}
-        <section className="ip-section" id="replay">
-          <h2 className="ip-h2">What it looks like</h2>
-          <p className="ip-sub">Real runs through Zeqqat on a real Dokploy, replayed. Only the names are changed.</p>
-          <ReplayDemo />
         </section>
 
         {/* Ways to connect. */}
@@ -230,7 +207,7 @@ export default function LandingPage() {
         <section className="ip-section lp-end">
           <h2 className="ip-h1 lp-end-h">Connect your AI to your apps.</h2>
           <p className="ip-lede ip-center">Free and open source. Your AI signs you in and sets things up with you.</p>
-          <GiveBox prompt={prompt} ais={GIVE_AIS} place="bottom" />
+          <GiveBox prompt={prompt} ais={ais} place="bottom" />
           <p className="lp-or">
             <a href="https://github.com/zeqqat/zeqqat">Star it on GitHub →</a>
           </p>

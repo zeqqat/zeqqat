@@ -31,7 +31,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   applicationName: "Zeqqat",
   title: {
-    default: "Zeqqat: the MCP gateway for Dokploy",
+    default: "Zeqqat: one connection from your AI to your apps",
     template: "%s | Zeqqat",
   },
   description: SITE_DESCRIPTION,

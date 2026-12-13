@@ -26,7 +26,7 @@ function ConnectPic() {
       </span>
       <span className="bn-wire" />
       <span className="bn-tile bn-tile-lg">
-        <img src="/logos/dokploy-dark.svg" alt="" />
+        <img src="/logos/apps.svg" alt="" />
       </span>
     </div>
   );

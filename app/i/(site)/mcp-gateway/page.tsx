@@ -38,7 +38,7 @@ export default function McpGatewayPillar() {
         do, and logs every call.
       </p>
 
-      <section className="ip-section">
+      <section className="ip-section" id="replay">
         <h2 className="ip-h2">What Zeqqat does</h2>
         <p className="ip-sub">Real runs through Zeqqat on a real Dokploy, replayed. Only the names are changed.</p>
         <ReplayDemo />

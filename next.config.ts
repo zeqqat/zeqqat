@@ -42,9 +42,9 @@ const nextConfig: NextConfig = {
       { source: "/docs/agents/integrations", destination: "/i/docs/apps", permanent: true },
       { source: "/docs/agents/secrets", destination: "/i/docs/secrets", permanent: true },
       { source: "/docs/agents/errors", destination: "/i/docs/errors", permanent: true },
-      // The demos live on the landing page.
-      { source: "/demo", destination: "/#replay", permanent: true },
-      { source: "/demo/:slug", destination: "/#replay", permanent: true },
+      // The demos live on the MCP gateway page.
+      { source: "/demo", destination: "/i/mcp-gateway#replay", permanent: true },
+      { source: "/demo/:slug", destination: "/i/mcp-gateway#replay", permanent: true },
       // One page per AI: /i/mcp-servers/dokploy/<ai>.
       { source: "/i/mcp-gateway/:ai", destination: "/i/mcp-servers/dokploy/:ai", permanent: true },
       // Temporary: the list of apps comes back when there is more than one.

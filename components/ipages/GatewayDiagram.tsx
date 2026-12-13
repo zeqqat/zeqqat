@@ -10,7 +10,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 
 export type DiagramAi = { name: string; logo: string; href?: string };
 export type DiagramGroup = { maker: string; items: DiagramAi[] };
-export type DiagramApp = { name: string; logo: string; href: string; detail: string };
+export type DiagramApp = { name: string; logo: string; href: string; detail: string; kind?: string };
 
 type P = { x: number; y: number };
 
@@ -221,7 +221,7 @@ export function GatewayDiagram({ groups, app, note = true }: { groups: DiagramGr
               <img src={app.logo} alt="" draggable={false} />
             </span>
             <b>{app.name}</b>
-            <small>MCP server</small>
+            <small>{app.kind ?? "MCP server"}</small>
             <small className="ip-mono">{app.detail}</small>
           </a>
           <svg className="ip-wires ip-handles" width={hw} height={H} viewBox={`0 0 ${hw} ${H}`}>
