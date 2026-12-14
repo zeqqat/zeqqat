@@ -48,7 +48,8 @@ export default function McpGatewayPillar() {
         <h2 className="ip-h2">Steps for your AI</h2>
         <AiChips href={(a) => `/i/mcp-servers/dokploy/${a.slug}`} />
         <p className="ip-small">
-          Using something else? Add <code>{MCP_URL}</code> as a remote MCP server and sign in when it asks. Your apps:{" "} <Link href="/i/mcp-servers/dokploy">The Dokploy MCP server</Link>.
+          Using something else? Add <code>{MCP_URL}</code> as a remote MCP server and sign in when it asks. Your apps:{" "} <Link href="/i/mcp-servers/dokploy">The Dokploy MCP server</Link> ·{" "}
+          <Link href="/i/mcp-servers/umami">Umami MCP</Link> · <Link href="/i/mcp-servers/openseo">OpenSEO MCP</Link>.
         </p>
       </section>
 

@@ -36,6 +36,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     })),
     { url: `${SITE_URL}/i/mcp-gateway`, lastModified: at("/i/mcp-gateway"), changeFrequency: "weekly", priority: 0.95 },
     { url: `${SITE_URL}/i/mcp-servers/dokploy`, lastModified: at("/i/mcp-servers/dokploy"), changeFrequency: "weekly", priority: 0.9 },
+    { url: `${SITE_URL}/i/mcp-servers/umami`, lastModified: at("/i/mcp-servers/umami"), changeFrequency: "weekly", priority: 0.9 },
+    { url: `${SITE_URL}/i/mcp-servers/openseo`, lastModified: at("/i/mcp-servers/openseo"), changeFrequency: "weekly", priority: 0.9 },
     ...AI_PAGES.map((a) => ({
       url: `${SITE_URL}/i/mcp-servers/dokploy/${a.slug}`,
       lastModified: at(`/i/mcp-servers/dokploy/${a.slug}`),

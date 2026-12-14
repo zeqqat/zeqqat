@@ -40,6 +40,9 @@ export function pageFingerprints(): Record<string, string> {
   const shared = [read("lib/ipages.ts"), read("components/ipages/Parts.tsx"), JSON.stringify(DOKPLOY_EXAMPLES)];
   out["/i/mcp-gateway"] = sha(ip("mcp-gateway/page.tsx"), read("components/ipages/GatewayDiagram.tsx"), read("components/ipages/ReplayDemo.tsx"), ...shared);
   out["/i/mcp-servers/dokploy"] = sha(ip("mcp-servers/dokploy/page.tsx"), read("components/ipages/DokploySteps.tsx"), ...shared);
+  const apps = [read("components/ipages/AppSteps.tsx"), read("lib/app-ipages.ts"), read("catalog/umami/kinds.json"), ...shared];
+  out["/i/mcp-servers/umami"] = sha(ip("mcp-servers/umami/page.tsx"), ...apps);
+  out["/i/mcp-servers/openseo"] = sha(ip("mcp-servers/openseo/page.tsx"), ...apps);
   for (const a of AI_PAGES) {
     out[`/i/mcp-servers/dokploy/${a.slug}`] = sha(ip("mcp-servers/dokploy/[ai]/page.tsx"), read("components/ipages/DokploySteps.tsx"), JSON.stringify(a), ...shared);
   }

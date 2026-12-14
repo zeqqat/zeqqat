@@ -20,11 +20,19 @@
     "date": "2026-12-13"
   },
   "/i/mcp-gateway": {
-    "hash": "cbb60c657801888a",
-    "date": "2026-12-13"
+    "hash": "771712753e180246",
+    "date": "2026-12-14"
   },
   "/i/mcp-servers/dokploy": {
     "hash": "5a5d78dcc6b428d4",
+    "date": "2026-12-14"
+  },
+  "/i/mcp-servers/umami": {
+    "hash": "d9f716655db49b86",
+    "date": "2026-12-14"
+  },
+  "/i/mcp-servers/openseo": {
+    "hash": "01eb0a304457860c",
     "date": "2026-12-14"
   },
   "/i/mcp-servers/dokploy/claude": {
