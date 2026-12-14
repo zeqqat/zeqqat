@@ -447,6 +447,9 @@ Public policies are listed on `/<ns>` and at
 `/<ns>/<integration>.policy.<name>`; copying makes the installer's own copy
 (`copied_from_*`), which only gets an "update available" note. Only org
 owners write policies. A policy attached to a grant can't be deleted.
+**New policy** (`/<username>/policies/new`) is two steps: pick the app, then
+(`?app=<slug>`) name it and allow that app's tools. The half-written form is
+kept per app in the browser (`components/NewPolicy.tsx`) until it's created.
 
 **Personal accounts** (`organization.kind = 'personal'`, the user's
 `@username`; the other kind is `'organization'`, never "team") have exactly one owner, forever: nobody can be invited or

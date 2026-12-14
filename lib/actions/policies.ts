@@ -37,7 +37,8 @@ export async function savePolicyFormAction(formData: FormData) {
   const visibility = formData.get("visibility")?.toString() === "public" ? "public" : "private";
   const allow = formData.getAll("allow").map((v) => v.toString());
   const workspaceIds = formData.getAll("workspace").map((v) => v.toString());
-  const back = id ? `${base}/policies/${id}?tab=tools` : `${base}/policies/new`;
+  const app = formData.get("app")?.toString() ?? "";
+  const back = id ? `${base}/policies/${id}?tab=tools` : `${base}/policies/new?app=${encodeURIComponent(app)}`;
 
   if (!name || !isValidSegment(name)) redirect(`${back}${back.includes("?") ? "&" : "?"}error=name`);
   const allowedIntegrations = await policyIntegrations(ws.organizationId);
@@ -55,7 +56,7 @@ export async function savePolicyFormAction(formData: FormData) {
     throw err;
   }
   revalidatePath(`${base}/policies`);
-  redirect(`${base}/policies/${saved}?tab=${id ? "tools" : "map"}&saved=1`);
+  redirect(`${base}/policies/${saved}?tab=${id ? "tools" : "map"}&saved=1${id ? "" : "&made=1"}`);
 }
 
 // A policy still attached to a connection can't be deleted (the foreign

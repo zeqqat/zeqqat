@@ -1,7 +1,8 @@
 import { eq } from "drizzle-orm";
 import { notFound } from "next/navigation";
 import { CrumbLast } from "./AppShell";
-import { DokployMark } from "./Marks";
+import { IntegrationMark } from "./Marks";
+import { ClearDraft } from "./NewPolicy";
 import { colorOf } from "../lib/avatar-color";
 import { ManageRow } from "./McpUrlPage";
 import { PolicyTools } from "./PolicyClient";
@@ -78,7 +79,7 @@ export async function PolicyPageView({
     db.select({ id: workspace.id, name: workspace.name }).from(workspace).where(eq(workspace.organizationId, ws.organizationId)),
     policyWorkspaceIds(row.id),
     db
-      .select({ ns: organization.slug, slug: integration.slug })
+      .select({ ns: organization.slug, slug: integration.slug, logoUrl: integration.logoUrl })
       .from(integration)
       .innerJoin(organization, eq(organization.id, integration.organizationId))
       .where(eq(integration.id, row.integrationId))
@@ -94,6 +95,7 @@ export async function PolicyPageView({
   return (
     <div className="zq-in-card zq-pl-page">
       <CrumbLast text={row.name} />
+      {one("made") === "1" && <ClearDraft organizationId={ws.organizationId} integrationId={row.integrationId} />}
       <div className="zq-pl-row is-head">
         <PolicyCardBody card={card} bio={row.description} />
       </div>
@@ -209,7 +211,7 @@ export async function PolicyPageView({
                   <span className="zq-mu-mrow-t">
                     <b>Integration</b>
                     <small className="zq-pl-integ">
-                      <DokployMark size={13} /> {integ ? `@${integ.ns}/${integ.slug}` : found.integrationTitle}
+                      <IntegrationMark slug={integ?.slug ?? ""} name={found.integrationTitle} logo={integ?.logoUrl} size={13} /> {integ ? `@${integ.ns}/${integ.slug}` : found.integrationTitle}
                     </small>
                   </span>
                 </div>

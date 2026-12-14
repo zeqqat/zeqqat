@@ -1,21 +1,14 @@
 import { CountHead } from "./AccountPages";
-import { DokployMark } from "./Marks";
+import { IntegrationMark } from "./Marks";
+import { Shield } from "./PolicyShield";
 import { PolicyName } from "./PolicyClient";
+export { Shield };
 import { KIND_ORDER, type MapRow, type PolicyCardData } from "../lib/policy-pages";
 
 // The Policies pages' shared parts: the policy card (list row and the top of
 // a policy's page), the list, and the Map tab.
 
 const LABEL = { read: "Read", create: "Create", edit: "Edit", delete: "Delete" } as const;
-
-export function Shield({ size = 15 }: { size?: number }) {
-  return (
-    <svg className="zq-pl-shield" viewBox="0 0 24 24" width={size} height={size} aria-hidden="true">
-      <path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z" />
-      <path d="M8.5 12l2.5 2.5 4.5-5" />
-    </svg>
-  );
-}
 
 function KindRatios({ card }: { card: PolicyCardData }) {
   return (
@@ -107,7 +100,7 @@ export function PolicyMapRows({ rows, account }: { rows: MapRow[]; account: stri
               <span className="ln ar" />
             </span>
             <a className="zq-mv-n" href={`/${account}/${r.instanceWsSlug}/apps/${r.instanceId}`}>
-              <DokployMark size={14} />
+              <IntegrationMark slug={r.appSlug} name={r.appName} logo={r.appLogo} size={14} />
               <span>{r.instanceAlias}</span>
             </a>
           </div>

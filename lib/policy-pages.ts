@@ -74,12 +74,16 @@ async function grantsIn(workspaceIds: string[]) {
       instanceWsSlug: connWs.slug,
       connectionWsSlug: connWs.slug,
       integrationId: instance.integrationId,
+      appSlug: integration.slug,
+      appName: integration.name,
+      appLogo: integration.logoUrl,
       policyId: connectionGrant.policyId,
     })
     .from(connectionGrant)
     .innerJoin(connection, eq(connection.id, connectionGrant.connectionId))
     .innerJoin(instance, eq(instance.id, connectionGrant.instanceId))
     .innerJoin(connWs, eq(connWs.id, connection.workspaceId))
+    .innerJoin(integration, eq(integration.id, instance.integrationId))
     .where(and(inArray(connection.workspaceId, workspaceIds), isNull(connection.deletedAt)))
     .orderBy(asc(connection.name), asc(instance.alias));
 }
@@ -143,6 +147,9 @@ export type MapRow = {
   instanceAlias: string;
   instanceWsSlug: string;
   connectionWsSlug: string;
+  appSlug: string;
+  appName: string;
+  appLogo: string | null;
   calls: number;
 };
 
@@ -173,6 +180,9 @@ export async function policyMap(workspaceIds: string[], policyId: string | null,
     instanceAlias: g.instanceAlias,
     instanceWsSlug: g.instanceWsSlug,
     connectionWsSlug: g.connectionWsSlug,
+    appSlug: g.appSlug,
+    appName: g.appName,
+    appLogo: g.appLogo,
     calls: n.get(`${g.connectionId}:${g.instanceId}`) ?? 0,
   }));
 }

@@ -75,6 +75,8 @@ export function PolicyTools({
   presets,
   submitLabel,
   emptyNote,
+  draft,
+  onDraft,
 }: {
   tools: Tool[];
   allow: string[];
@@ -85,8 +87,11 @@ export function PolicyTools({
   presets?: { label: string; allow: string[] }[];
   submitLabel?: string;
   emptyNote?: string;
+  // A new policy picks up where it was left, and reports every change.
+  draft?: { allow: string[]; preset: number };
+  onDraft?: (allow: string[], preset: number) => void;
 }) {
-  const [on, setOn] = useState<Set<string>>(() => new Set(allow));
+  const [on, setOn] = useState<Set<string>>(() => new Set(draft?.allow ?? allow));
   // What's saved. The page passes a new `key` after a save, so this resets.
   const [base] = useState<Set<string>>(() => new Set(allow));
   const [show, setShow] = useState<Show>(() =>
@@ -94,7 +99,12 @@ export function PolicyTools({
   );
   const [q, setQ] = useState("");
   const [open, setOpen] = useState(false);
-  const [preset, setPreset] = useState(0);
+  const [preset, setPreset] = useState(draft?.preset ?? 0);
+  const report = useRef(onDraft);
+  useEffect(() => {
+    report.current = onDraft;
+  });
+  useEffect(() => report.current?.([...on], preset), [on, preset]);
   const box = useRef<HTMLDivElement>(null);
 
   useEffect(() => {

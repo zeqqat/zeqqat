@@ -417,7 +417,7 @@ export async function policyIntegrations(organizationId: string) {
   ]);
   if (!ids.size) return [];
   return db
-    .select({ id: integration.id, slug: integration.slug, title: integration.name, ns: organization.slug })
+    .select({ id: integration.id, slug: integration.slug, title: integration.name, ns: organization.slug, logoUrl: integration.logoUrl })
     .from(integration)
     .innerJoin(organization, eq(organization.id, integration.organizationId))
     .where(inArray(integration.id, [...ids]))
