@@ -75,7 +75,7 @@ function selfHostedOnly(path: string): NextResponse | null {
   if (path === "/robots.txt") {
     return new NextResponse("User-agent: *\nDisallow: /\n", { headers: { "content-type": "text/plain" } });
   }
-  const site = ["/blog", "/i/blog", "/i/mcp-gateway", "/i/mcp-servers"];
+  const site = ["/blog", "/i/blog", "/i/mcp-gateway", "/i/mcp-servers", "/i/why-zeqqat", "/i/who-its-for"];
   if (path === "/sitemap.xml" || path === "/rss.xml" || site.some((p) => path === p || path.startsWith(`${p}/`))) {
     return new NextResponse(null, { status: 404 });
   }

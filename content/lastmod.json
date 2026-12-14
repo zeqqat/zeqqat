@@ -20,7 +20,7 @@
     "date": "2026-12-13"
   },
   "/i/mcp-gateway": {
-    "hash": "771712753e180246",
+    "hash": "549eef4ba93e8c68",
     "date": "2026-12-14"
   },
   "/i/mcp-servers/dokploy": {
@@ -33,6 +33,14 @@
   },
   "/i/mcp-servers/openseo": {
     "hash": "01eb0a304457860c",
+    "date": "2026-12-14"
+  },
+  "/i/why-zeqqat": {
+    "hash": "ed7d9dcd72afd02f",
+    "date": "2026-12-14"
+  },
+  "/i/who-its-for": {
+    "hash": "a1ea3c03e3cca2b7",
     "date": "2026-12-14"
   },
   "/i/mcp-servers/dokploy/claude": {

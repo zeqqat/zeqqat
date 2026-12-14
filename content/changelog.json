@@ -1,5 +1,15 @@
 [
   {
+    "version": "0.11.14",
+    "date": "2026-12-14",
+    "at": "2026-12-14T12:26:15Z",
+    "changes": [
+      "New pages: why Zeqqat and who it's for",
+      "Comparison posts: Zeqqat vs Zapier MCP, Composio, Docker MCP Gateway, Arcade, Smithery, MintMCP, agentgateway, MetaMCP and IBM ContextForge, plus the best MCP gateways compared",
+      "Umami vs Google Analytics, Umami vs Plausible, OpenSEO vs Semrush and OpenSEO vs Ahrefs"
+    ]
+  },
+  {
     "version": "0.11.13",
     "date": "2026-12-14",
     "at": "2026-12-14T12:00:34Z",

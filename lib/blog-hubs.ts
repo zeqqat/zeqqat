@@ -10,7 +10,7 @@ export const HUBS: Hub[] = [
   {
     slug: "mcp-gateways",
     title: "MCP gateways",
-    description: "What an MCP gateway is, how it compares to running MCP servers directly, and which one fits your setup.",
+    description: "What an MCP gateway is, how Zeqqat compares with Zapier MCP, Composio, Docker and other gateways, and which one fits your setup.",
     intro:
       "Start here if you are deciding how to connect an AI agent to your tools. An MCP server gives an agent one app. An MCP gateway sits in front, so you sign in once, keep your keys in one place and see what every agent did. These posts explain the difference, set up Dokploy MCP both ways and show how to run an MCP server on your own VPS.",
     pillar: { href: "/i/mcp-gateway", label: "Connect your AI through Zeqqat MCP gateway" },
@@ -41,9 +41,9 @@ export const HUBS: Hub[] = [
   {
     slug: "alternatives",
     title: "Alternatives and comparisons",
-    description: "Leaving Vercel, Heroku, Railway or Netlify, and how the self-hosted platforms compare.",
+    description: "Leaving Vercel, Heroku, Railway or Netlify, how the self-hosted platforms compare, and open source alternatives to Google Analytics, Semrush and Ahrefs.",
     intro:
-      "If you are leaving a hosted platform or choosing a self-hosted one, these compare the options and show how to move an app, its database and its domains across.",
+      "If you are leaving a hosted platform or tool, or choosing a self-hosted one, these compare the options: deploy platforms, analytics like Umami against Google Analytics and Plausible, and SEO tools like OpenSEO against Semrush and Ahrefs.",
   },
 ];
 
@@ -53,6 +53,16 @@ export const POST_HUB: Record<string, string> = {
   "dokploy-mcp-directly-vs-gateway": "mcp-gateways",
   "how-to-host-an-mcp-server-on-a-vps": "mcp-gateways",
   "self-hosted-claude": "mcp-gateways",
+  "best-mcp-gateways": "mcp-gateways",
+  "zapier-mcp-vs-zeqqat": "mcp-gateways",
+  "composio-alternatives": "mcp-gateways",
+  "docker-mcp-gateway-vs-zeqqat": "mcp-gateways",
+  "smithery-alternative": "mcp-gateways",
+  "arcade-vs-zeqqat": "mcp-gateways",
+  "mintmcp-vs-zeqqat": "mcp-gateways",
+  "agentgateway-vs-zeqqat": "mcp-gateways",
+  "metamcp-vs-zeqqat": "mcp-gateways",
+  "contextforge-vs-zeqqat": "mcp-gateways",
 
   "mcp-security": "mcp-security",
   "mcp-authentication-vs-authorization": "mcp-security",
@@ -91,6 +101,10 @@ export const POST_HUB: Record<string, string> = {
   "portainer-alternative": "alternatives",
   "railway-alternatives": "alternatives",
   "vercel-alternatives": "alternatives",
+  "umami-vs-google-analytics": "alternatives",
+  "umami-vs-plausible": "alternatives",
+  "openseo-vs-semrush": "alternatives",
+  "openseo-vs-ahrefs": "alternatives",
 };
 
 export function hubOf(slug: string): string | null {
