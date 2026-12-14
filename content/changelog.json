@@ -1,5 +1,13 @@
 [
   {
+    "version": "0.11.9",
+    "date": "2026-12-14",
+    "at": "2026-12-14T06:09:16Z",
+    "changes": [
+      "Umami and OpenSEO: paste an address and a key; apps can come in through their MCP link"
+    ]
+  },
+  {
     "version": "0.11.8",
     "date": "2026-12-13",
     "at": "2026-12-13T11:42:34Z",

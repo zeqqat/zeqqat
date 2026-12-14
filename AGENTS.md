@@ -129,6 +129,31 @@ need an org on zeqqat.com, not a local one (planned, not built).
   classify any new endpoints in `kinds.json` and summarize them in
   `summaries.json`, update `kinds.json`'s `specSha256` and the manifest's
   `release`, run `pnpm test` (it fails while an endpoint lacks either).
+- **Umami** (`catalog/umami/`, 179 endpoints, named by operationId) is
+  rebuilt from Umami's own sources, because Umami builds its
+  `public/openapi.json` at build time and doesn't commit it: the typed API
+  client (`packages/api-client/src/generated/types.ts`, generated from that
+  file) plus each route's contract for auth. A pasted `umami_` API key is
+  sent as Bearer; Umami refuses API keys on `/api/auth`, `/api/2fa`,
+  `/api/users`, `/api/admin`, `/api/me/password` and `/api/me/api-keys`
+  (`catalog/umami/rules.ts` says so on a 403). Connecting checks the key
+  against `/api/me`. The manifest's `logo` and `docsUrl` set the
+  integration's logo and docs link.
+- **Field labels** for apps Zeqqat knows (Umami, OpenSEO) live in
+  `lib/app-presets.ts`; any other app gets the generic form.
+
+**Apps reached through MCP** (`lib/mcp-proxy.ts`). OpenSEO has no REST
+API, only an MCP server at `/mcp`. Adding such an app (a preset in
+`lib/app-presets.ts`, or "Another app, from its MCP link") lists the
+server's tools with the pasted key (initialize, then tools/list), writes
+them as an OpenAPI document of Zeqqat's own (one POST per tool, marked
+`x-zeqqat-mcp`) and imports it into the account's own catalog as
+`@<account>/<slug>`, with `integration.mcp_path` set. Each tool's kind
+comes from its annotations (readOnlyHint, destructiveHint), then its name.
+At run time those endpoints have `body_encoding = 'mcp'`: the executor
+opens an MCP session to the instance and sends `tools/call`; a tool result
+with `isError` counts as a failed call. The key is sent as Bearer.
+Connecting another instance lists the tools again.
 
 **MCP URL, not connection.** What the code calls a `connection` (table,
 files, `lib/connections.ts`) is an **MCP URL** everywhere a person or an

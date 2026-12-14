@@ -59,7 +59,7 @@ export function isPrivateAddress(ip: string): boolean {
   return true;
 }
 
-async function checkHost(url: URL) {
+export async function checkHost(url: URL) {
   if (url.protocol !== "https:" && url.protocol !== "http:") {
     throw new ImportError("The link must start with https:// or http://.");
   }

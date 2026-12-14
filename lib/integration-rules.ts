@@ -11,6 +11,7 @@
 // app's full, untrimmed response.
 
 import { dokployRules } from "../catalog/dokploy/rules";
+import { umamiRules } from "../catalog/umami/rules";
 
 export type Trimmed = { data: unknown; notes: string[] };
 
@@ -36,6 +37,7 @@ export type IntegrationRules = {
 // copies get rules: someone's own import of the same app is theirs.
 const RULES: Record<string, IntegrationRules> = {
   "@zeqqat/dokploy": dokployRules,
+  "@zeqqat/umami": umamiRules,
 };
 
 export function rulesFor(integration: string): IntegrationRules | undefined {

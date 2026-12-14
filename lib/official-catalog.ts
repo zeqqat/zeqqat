@@ -25,7 +25,7 @@ import { newId } from "./id";
 import type { KindMap } from "./importer/openapi";
 
 export const OFFICIAL_ORG_SLUG = "zeqqat";
-const OFFICIAL_INTEGRATIONS = ["dokploy"];
+const OFFICIAL_INTEGRATIONS = ["dokploy", "umami"];
 const CATALOG_DIR = join(process.cwd(), "catalog");
 // Any constant works; it only has to be the same for every replica.
 const LOCK_KEY = 7_311_002_026;
@@ -39,6 +39,9 @@ type Manifest = {
   spec: string;
   kinds: string;
   summaries?: string;
+  // Shown in the dashboard: a file under public/ (or a URL), and the API docs.
+  logo?: string;
+  docsUrl?: string;
 };
 
 type KindsFile = { specSha256?: string; kinds: KindMap };
@@ -180,6 +183,12 @@ export async function syncOfficialCatalog(): Promise<ImportSummary[]> {
         summaries,
         nameFrom: manifest.nameFrom,
       });
+      if (manifest.logo || manifest.docsUrl) {
+        await tx
+          .update(integration)
+          .set({ logoUrl: manifest.logo ?? null, docsUrl: manifest.docsUrl ?? null })
+          .where(eq(integration.id, s.integrationId));
+      }
       console.log(
         `[zeqqat] official catalog @${OFFICIAL_ORG_SLUG}/${manifest.slug}: ${s.endpoints} endpoints` +
           ` (${s.added} new, ${s.removed} removed${s.newSnapshot ? ", new spec snapshot" : ""})` +

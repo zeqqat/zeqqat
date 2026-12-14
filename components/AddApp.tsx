@@ -2,8 +2,10 @@ import { and, asc, desc, eq, ne, or } from "drizzle-orm";
 import { db } from "../db";
 import { instance, integration, workspaceInstance } from "../db/schema";
 import { giveInstancesAction } from "../lib/actions/instances";
+import { CONNECT_HINTS, GENERIC_MCP_HINTS, MCP_PRESETS } from "../lib/app-presets";
 import { ConnectAppForm } from "./ConnectAppForm";
 import { ConnectDokployForm } from "./ConnectDokployForm";
+import { ConnectMcpForm } from "./ConnectMcpForm";
 import { CrumbTrail } from "./AppShell";
 import { ImportAppForm } from "./ImportAppForm";
 import { IntegrationMark } from "./Marks";
@@ -52,6 +54,8 @@ export async function AddApp({
         name: integration.name,
         logoUrl: integration.logoUrl,
         defaultBaseUrl: integration.defaultBaseUrl,
+        official: integration.official,
+        mcpPath: integration.mcpPath,
       })
       .from(integration)
       .where(and(ne(integration.slug, "dokploy"), or(eq(integration.official, true), eq(integration.organizationId, organizationId))))
@@ -68,17 +72,35 @@ export async function AddApp({
   ]);
 
   const fromLink = canImport && params.from === "link";
-  const slug = canConnect && !fromLink ? text(params.app) : undefined;
+  // A new app from its MCP link adds to the account's catalog and connects
+  // it in one go, so it's for those who may connect.
+  const fromMcp = canConnect && params.from === "mcp";
+  const slug = canConnect && !fromLink && !fromMcp ? text(params.app) : undefined;
   const dokploy = slug === "dokploy";
   const picked = slug && !dokploy ? apps.find((a) => a.slug === slug) : undefined;
-  const picking = !fromLink && !dokploy && !picked;
+  // Apps reached through their MCP server that nobody here has added yet.
+  const presets = MCP_PRESETS.filter((p) => !apps.some((a) => a.slug === p.slug));
+  const preset = slug && !picked ? presets.find((p) => p.slug === slug) : undefined;
+  const picking = !fromLink && !fromMcp && !dokploy && !picked && !preset;
   const inWorkspaceIds = new Set(given.map((g) => g.instanceId));
   const unused =
     workspace && canConnect && !fromLink
       ? mine.filter((i) => !inWorkspaceIds.has(i.id) && (picking || i.appSlug === slug))
       : [];
   const dokployCount = mine.filter((i) => i.appSlug === "dokploy").length;
-  const here = dokploy ? "Dokploy" : picked ? picked.name : fromLink ? "From a link" : null;
+  const here = dokploy
+    ? "Dokploy"
+    : picked
+      ? picked.name
+      : preset
+        ? preset.name
+        : fromLink
+          ? "From a link"
+          : fromMcp
+            ? "From an MCP link"
+            : null;
+  const hintsFor = (a: { slug: string; official: boolean; mcpPath: string | null }) =>
+    a.official || a.mcpPath ? CONNECT_HINTS[a.slug] : undefined;
 
   return (
     <div className="zq-add">
@@ -140,7 +162,17 @@ export async function AddApp({
                   <IntegrationMark slug={a.slug} name={a.name} logo={a.logoUrl} size={24} />
                   <span className="t">
                     <b>{a.name}</b>
-                    <small>Its address and a key</small>
+                    <small>{hintsFor(a)?.row ?? (a.mcpPath ? "Its MCP link and a key" : "Its address and a key")}</small>
+                  </span>
+                </a>
+              ))}
+            {canConnect &&
+              presets.map((p) => (
+                <a key={p.slug} className="zq-add-row" href={`${base}/apps/add?app=${encodeURIComponent(p.slug)}`}>
+                  <IntegrationMark slug={p.slug} name={p.name} logo={p.logo} size={24} />
+                  <span className="t">
+                    <b>{p.name}</b>
+                    <small>{CONNECT_HINTS[p.slug]?.row ?? "Its MCP link and a key"}</small>
                   </span>
                 </a>
               ))}
@@ -155,23 +187,54 @@ export async function AddApp({
                 </span>
               </a>
             )}
+            {canConnect && (
+              <a className="zq-add-row zq-add-row-new" href={`${base}/apps/add?from=mcp`}>
+                <span className="zq-add-plus" aria-hidden="true">
+                  +
+                </span>
+                <span className="t">
+                  <b>Another app</b>
+                  <small>From its MCP link</small>
+                </span>
+              </a>
+            )}
           </div>
         </section>
       )}
 
-      {(dokploy || picked) && (
+      {(dokploy || picked || preset || fromMcp) && (
         <section className="zq-add-part">
           {unused.length > 0 && <h2 className="zq-add-h">Connect a new one</h2>}
           {dokploy ? (
             <ConnectDokployForm next={workspace ? "apps" : "account"} defaultAlias={dokployCount ? `my-dokploy-${dokployCount + 1}` : "my-dokploy"} />
-          ) : (
+          ) : picked && !picked.mcpPath ? (
             <ConnectAppForm
-              key={picked!.id}
+              key={picked.id}
               next={workspace ? "apps" : "account"}
-              integrationId={picked!.id}
-              appName={picked!.name}
-              defaultBaseUrl={picked!.defaultBaseUrl}
+              integrationId={picked.id}
+              appName={picked.name}
+              defaultBaseUrl={picked.defaultBaseUrl}
+              hints={hintsFor(picked)}
             />
+          ) : picked ? (
+            <ConnectMcpForm
+              key={picked.id}
+              next={workspace ? "apps" : "account"}
+              integrationId={picked.id}
+              appName={picked.name}
+              defaultMcpUrl={picked.defaultBaseUrl}
+              hints={CONNECT_HINTS[picked.slug] ?? GENERIC_MCP_HINTS}
+            />
+          ) : preset ? (
+            <ConnectMcpForm
+              key={preset.slug}
+              next={workspace ? "apps" : "account"}
+              preset={preset.slug}
+              appName={preset.name}
+              hints={CONNECT_HINTS[preset.slug] ?? GENERIC_MCP_HINTS}
+            />
+          ) : (
+            <ConnectMcpForm key="mcp" next={workspace ? "apps" : "account"} appName={null} hints={GENERIC_MCP_HINTS} />
           )}
         </section>
       )}

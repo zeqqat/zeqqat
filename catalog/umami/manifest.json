@@ -1,0 +1,11 @@
+{
+  "slug": "umami",
+  "name": "Umami",
+  "nameFrom": "operationId",
+  "sourceUrl": "https://github.com/umami-software/umami/tree/v3.4.0/packages/api-client/src/generated/types.ts",
+  "release": "v3.4.0",
+  "spec": "openapi.json",
+  "kinds": "kinds.json",
+  "logo": "/logos/umami.png",
+  "docsUrl": "https://umami.is/docs/api"
+}

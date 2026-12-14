@@ -13,6 +13,7 @@ import { accountHref, hrefIn, requireAccount, requireOrgOwner, requireOwner, req
 import { newId } from "../id";
 import { deleteInstances, giveInstance, takeInstance } from "../instance-ops";
 import { syncOfficialCatalog } from "../official-catalog";
+import { CONNECT_HINTS } from "../app-presets";
 import { testAppConnection } from "../spec-import";
 
 export type ConnectState = { error?: string; values?: { alias: string; baseUrl: string } };
@@ -124,8 +125,16 @@ export async function connectAppAction(_prev: ConnectState, formData: FormData):
     return { error: "Use lowercase letters, numbers, dashes or underscores for the name, for example my-dokploy.", values };
   }
 
-  const result = await testAppConnection(baseUrlRaw);
+  const hints = integ.official ? CONNECT_HINTS[integ.slug] : undefined;
+  // "https://umami.example.com/api" would double the /api every tool adds.
+  const trimmed = hints?.checkPath?.startsWith("/api/") ? baseUrlRaw.replace(/\/api\/?$/, "") : baseUrlRaw;
+  const result = await testAppConnection(trimmed);
   if (result.status !== "ok") return { error: result.message, values };
+  if (hints?.checkPath) {
+    if (!apiKey) return { error: `Paste the ${integ.name} API key.`, values };
+    const checked = await checkAppKey(result.baseUrl!, hints.checkPath, apiKey);
+    if (checked) return { error: checked.replace("{app}", integ.name), values };
+  }
 
   const instanceId = newId();
   try {
@@ -153,6 +162,28 @@ export async function connectAppAction(_prev: ConnectState, formData: FormData):
   revalidatePath("/", "layout");
   const base = toWorkspace ? hrefIn(toWorkspace) : accountHref(acct);
   redirect(`${base}/apps?connected=${encodeURIComponent(alias)}`);
+}
+
+// For apps with a known page that needs the key (Umami's /api/me): a typo
+// or a wrong address is caught here, not on the agent's first call.
+async function checkAppKey(baseUrl: string, path: string, apiKey: string): Promise<string | null> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 10_000);
+  try {
+    const res = await fetch(new URL(path, `${baseUrl}/`).toString(), {
+      redirect: "manual",
+      signal: controller.signal,
+      headers: { "user-agent": "Zeqqat", authorization: `Bearer ${apiKey}`, accept: "application/json" },
+    });
+    if (res.ok) return null;
+    if (res.status === 401 || res.status === 403) return "{app} didn't accept that key. Check it, or create a new one.";
+    if (res.status === 404) return "Couldn't find {app}'s API at that address. Use the address you open {app} at.";
+    return `{app} answered HTTP ${res.status} when the key was checked. Check the address.`;
+  } catch {
+    return "Couldn't check the key with {app}. Check the address.";
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 async function isDokploy(integrationId: string) {

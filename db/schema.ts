@@ -301,6 +301,10 @@ export const integration = pgTable("integration", {
   docsUrl: text("docs_url"),
   logoUrl: text("logo_url"),
   defaultBaseUrl: text("default_base_url"),
+  // Set for an app reached through its MCP server instead of a REST API
+  // (lib/mcp-proxy.ts): the path of its MCP endpoint, e.g. /mcp. Its tools
+  // are listed again each time an instance is connected.
+  mcpPath: text("mcp_path"),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 }, (t) => [
   unique("integration_org_slug_unique").on(t.organizationId, t.slug),

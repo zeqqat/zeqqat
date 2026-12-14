@@ -232,6 +232,13 @@
       "when": 1797083781934,
       "tag": "0032_dizzy_tombstone",
       "breakpoints": true
+    },
+    {
+      "idx": 33,
+      "version": "7",
+      "when": 1797228245314,
+      "tag": "0033_classy_marvel_boy",
+      "breakpoints": true
     }
   ]
 }

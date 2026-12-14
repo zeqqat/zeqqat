@@ -11,6 +11,7 @@ import { reachableInstances } from "./mcp-context";
 import { accessFor, toolAllowed, type InstanceAccess } from "./policies";
 import { decryptCredential } from "./crypto";
 import { newId } from "./id";
+import { callMcpTool } from "./mcp-proxy";
 import { REDACTED, scrubSecrets } from "./scrub";
 import { HandleMinter, resolveHandles } from "./secret-handles";
 
@@ -179,6 +180,7 @@ async function checkAccess(ctx: Ctx, instanceId: string, tool: { name: string; k
 }
 
 type RequestShape = {
+  name?: string;
   method: string;
   path: string;
   pathParams: string[];
@@ -231,7 +233,12 @@ export function buildRequest(baseUrl: string, endpoint: RequestShape, inputs: Re
 
   let body: string | undefined;
   let contentType: string | undefined;
-  if (endpoint.method === "GET" || endpoint.method === "DELETE") {
+  if (endpoint.bodyEncoding === "mcp") {
+    // A tool of the app's MCP server: every input is a tool argument. This
+    // is the request as logged; the executor sends it in an MCP session.
+    body = JSON.stringify({ jsonrpc: "2.0", method: "tools/call", params: { name: endpoint.name, arguments: remaining } });
+    contentType = "application/json";
+  } else if (endpoint.method === "GET" || endpoint.method === "DELETE") {
     for (const [k, v] of Object.entries(remaining)) setQuery(k, v);
   } else {
     for (const q of endpoint.queryParams ?? []) {
@@ -415,14 +422,21 @@ export async function runEndpoint(
   });
 
   const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 30_000);
+  const timeout = setTimeout(() => controller.abort(), endpoint.bodyEncoding === "mcp" ? 120_000 : 30_000);
   try {
-    const res = await fetch(url.toString(), {
-      method: endpoint.method,
-      headers,
-      body,
-      signal: controller.signal,
-    });
+    // An MCP tool goes out as tools/call in its own MCP session; a tool
+    // error (isError) counts as a failed call like an HTTP error.
+    const res =
+      endpoint.bodyEncoding === "mcp"
+        ? await callMcpTool(url.toString(), headers, endpoint.name, mcpArguments(resolved.inputs, endpoint.pathParams), controller.signal).then(
+            (r) => ({ ok: r.ok, status: r.ok ? r.status : r.status >= 400 ? r.status : 422, text: async () => r.text }),
+          )
+        : await fetch(url.toString(), {
+            method: endpoint.method,
+            headers,
+            body,
+            signal: controller.signal,
+          });
     const text = await res.text();
     const durationMs = Date.now() - start;
 
@@ -479,6 +493,12 @@ export async function runEndpoint(
   } finally {
     clearTimeout(timeout);
   }
+}
+
+function mcpArguments(inputs: Record<string, unknown>, pathParams: string[]): Record<string, unknown> {
+  const out = { ...inputs };
+  for (const p of pathParams) delete out[p];
+  return out;
 }
 
 const HANDLE_NOTE =

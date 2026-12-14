@@ -1,0 +1,56 @@
+// What the "Add an app" forms say for apps Zeqqat knows, so connecting one
+// is: paste its address and a key. Keyed by the integration's slug.
+
+export type ConnectHints = {
+  urlLabel: string;
+  urlPlaceholder: string;
+  urlHelp: string;
+  keyLabel: string;
+  keyPlaceholder: string;
+  keyHelp: string;
+  // The line under the app's name in the list.
+  row: string;
+  // Checked with the key before saving (GET, relative to the address).
+  checkPath?: string;
+};
+
+export const CONNECT_HINTS: Record<string, ConnectHints> = {
+  umami: {
+    urlLabel: "Umami address",
+    urlPlaceholder: "https://analytics.example.com",
+    urlHelp: "The address you open your Umami at, without /api. Self-hosted Umami.",
+    keyLabel: "API key",
+    keyPlaceholder: "umami_...",
+    keyHelp: "In Umami: Settings, API keys, Create key. Sent as a Bearer token. Encrypted, never shown again.",
+    row: "Its address and an API key",
+    checkPath: "/api/me",
+  },
+  openseo: {
+    urlLabel: "OpenSEO MCP link",
+    urlPlaceholder: "https://seo.example.com/mcp",
+    urlHelp: "Your OpenSEO's MCP link. Its address alone works too; Zeqqat adds /mcp.",
+    keyLabel: "API key",
+    keyPlaceholder: "oseo_...",
+    keyHelp: "In OpenSEO: Settings, API keys. Encrypted, never shown again. Some OpenSEO tools spend its credits.",
+    row: "Its MCP link and an API key",
+  },
+};
+
+// Apps reached through their MCP server (lib/mcp-proxy.ts) that the list
+// offers before anyone has added them. Adding one lists its tools into the
+// account's own catalog as @<account>/<slug>.
+export type McpPreset = { slug: string; name: string; logo: string; docsUrl: string; mcpPath: string };
+
+export const MCP_PRESETS: McpPreset[] = [
+  { slug: "openseo", name: "OpenSEO", logo: "/logos/openseo.png", docsUrl: "https://github.com/every-app/open-seo", mcpPath: "/mcp" },
+];
+
+export const GENERIC_MCP_HINTS: ConnectHints = {
+  urlLabel: "MCP link",
+  urlPlaceholder: "https://app.example.com/mcp",
+  urlHelp: "The app's MCP server link (Streamable HTTP).",
+  keyLabel: "API key or token",
+  keyPlaceholder: "Paste an API key or token",
+  keyHelp: "Sent as a Bearer token. Encrypted, never shown again. Leave it empty for a server that needs no key.",
+  row: "From its MCP link",
+};

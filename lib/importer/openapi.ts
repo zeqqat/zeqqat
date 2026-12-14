@@ -42,7 +42,9 @@ export type ImportedEndpoint = {
   outputSchema: Record<string, unknown> | null;
   pathParams: string[];
   queryParams: string[];
-  bodyEncoding: "json" | "form";
+  // "mcp": the endpoint is a tool of the app's MCP server, sent as an MCP
+  // tools/call to `path` (lib/mcp-proxy.ts).
+  bodyEncoding: "json" | "form" | "mcp";
   credentialScheme: CredentialScheme;
   kind: Kind;
   importWarnings: string[];
@@ -275,6 +277,11 @@ export function convertOpenApi(doc: unknown, opts: ConvertOptions): ConvertResul
         epWarnings.push(issue.kind === "circular" ? `Circular reference ${issue.ref} omitted.` : `Unresolvable reference ${issue.ref} omitted.`);
       }
 
+      // An operation Zeqqat wrote for an MCP tool (lib/mcp-proxy.ts): the
+      // call goes to the MCP endpoint's path as tools/call.
+      const mcp = asObj(op["x-zeqqat-mcp"]);
+      const mcpPath = typeof mcp.path === "string" && mcp.path.startsWith("/") ? mcp.path : null;
+
       const { kind, classified } = kindOf(opts.kinds, name);
       if (!classified) {
         epWarnings.push(`Kind not assigned yet; set to "${UNCLASSIFIED_KIND}" until it is classified.`);
@@ -284,7 +291,7 @@ export function convertOpenApi(doc: unknown, opts: ConvertOptions): ConvertResul
         name,
         action,
         method,
-        path: `${basePath}${specPath.startsWith("/") ? specPath : `/${specPath}`}`,
+        path: mcpPath ? `${basePath}${mcpPath}` : `${basePath}${specPath.startsWith("/") ? specPath : `/${specPath}`}`,
         summary:
           (typeof op.summary === "string" && op.summary.trim() ? op.summary.trim() : null) ??
           opts.summaries?.[name]?.trim() ??
@@ -295,7 +302,7 @@ export function convertOpenApi(doc: unknown, opts: ConvertOptions): ConvertResul
         outputSchema,
         pathParams,
         queryParams,
-        bodyEncoding,
+        bodyEncoding: mcpPath ? "mcp" : bodyEncoding,
         credentialScheme: cred.scheme,
         kind,
         importWarnings: [...new Set(epWarnings)],
