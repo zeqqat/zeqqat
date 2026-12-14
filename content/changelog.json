@@ -1,5 +1,14 @@
 [
   {
+    "version": "0.11.17",
+    "date": "2026-12-14",
+    "at": "2026-12-14T13:49:44Z",
+    "changes": [
+      "Top bar: signed in, every public page shows Go to dashboard, not only the home page",
+      "Top bar: the Dokploy link is gone"
+    ]
+  },
+  {
     "version": "0.11.16",
     "date": "2026-12-14",
     "at": "2026-12-14T13:45:43Z",

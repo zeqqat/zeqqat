@@ -1,4 +1,4 @@
-import { getServerSession } from "../lib/session";
+import { signedInDashboard } from "../lib/site-dashboard";
 import { SOCIAL_LINKS } from "../lib/social-links";
 import { ThemeToggle } from "./ThemeToggle";
 
@@ -34,10 +34,10 @@ function Brand() {
   );
 }
 
-// Signed-in visitors get "Dashboard" where others get "Sign in", so coming
-// back to zeqqat.com is one click from their work.
+// Signed-in visitors get "Go to dashboard" where others get "Sign in", the
+// same as the landing page and the /i pages (components/ipages/Frame.tsx).
 export async function SiteHeader() {
-  const session = await getServerSession();
+  const dashboard = await signedInDashboard();
   return (
     <header className="zq-top">
       <div className="zq-top-left">
@@ -56,9 +56,9 @@ export async function SiteHeader() {
           />
           <span className="zq-top-gh-t">GitHub</span>
         </a>
-        {session?.user ? (
-          <a href={SITE_LINKS.app} className="zq-link zq-link-strong">
-            Dashboard
+        {dashboard ? (
+          <a href={dashboard} className="zq-link zq-link-strong">
+            Go to dashboard
           </a>
         ) : (
           <a href={SITE_LINKS.signin} className="zq-link zq-link-strong">

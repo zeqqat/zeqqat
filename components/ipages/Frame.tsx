@@ -4,6 +4,7 @@ import { ThemeToggle } from "../ThemeToggle";
 import { edition } from "../../lib/edition";
 import { AI_PAGES, connectPrompt } from "../../lib/ipages";
 import { SITE_URL } from "../../lib/seo";
+import { signedInDashboard } from "../../lib/site-dashboard";
 import { GetStarted, type GiveAi } from "./GiveToAi";
 
 export const MCP_URL = `${SITE_URL}/mcp`;
@@ -21,9 +22,9 @@ const body = localFont({
   display: "swap",
 });
 
-// `home` is the landing page: it names no single app, and someone signed in
-// gets one way on, to their dashboard.
-export function SiteFrame({
+// `home` is the landing page: it names no single app. On every page, someone
+// signed in gets one way on, to their dashboard.
+export async function SiteFrame({
   trail,
   home,
   children,
@@ -35,6 +36,7 @@ export function SiteFrame({
   // A self-hosted install serves only the docs from here (proxy.ts), so it
   // shows no links to zeqqat.com's own pages.
   const cloud = edition() === "cloud";
+  const dashboard = home ? home.dashboard : await signedInDashboard();
   return (
     <div className={`bl ${body.variable}`}>
       <header className="bl-top">
@@ -48,11 +50,6 @@ export function SiteFrame({
           {trail}
         </div>
         <nav className="bl-nav">
-          {cloud && !home && (
-            <Link href="/i/mcp-servers/dokploy" className="bl-top-link bl-wide-only">
-              Dokploy
-            </Link>
-          )}
           <Link href="/i/docs" className="bl-top-link">
             Docs
           </Link>
@@ -64,14 +61,14 @@ export function SiteFrame({
           <a href="https://github.com/zeqqat/zeqqat" className="bl-top-link bl-wide-only">
             GitHub
           </a>
-          {!home?.dashboard && (
+          {!dashboard && (
             <Link href="/signin" className="bl-top-link">
               Sign in
             </Link>
           )}
           <ThemeToggle />
-          {home?.dashboard ? (
-            <Link href={home.dashboard} className="ip-btn bl-top-btn">
+          {dashboard ? (
+            <Link href={dashboard} className="ip-btn bl-top-btn">
               Go to dashboard
             </Link>
           ) : (
