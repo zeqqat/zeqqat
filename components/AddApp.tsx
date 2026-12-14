@@ -10,7 +10,7 @@ import { CrumbTrail } from "./AppShell";
 import { ImportAppForm } from "./ImportAppForm";
 import { IntegrationMark } from "./Marks";
 
-// The page behind "Add an app" (/apps/add), for the account and for one
+// The page behind "Add" (/apps/add), for the account and for one
 // workspace of it. It lists what can be connected; picking one (?app=) shows
 // its form, and ?from=link adds a new app from its OpenAPI spec. In a
 // workspace it also offers the account's instances the workspace can't use
@@ -104,7 +104,7 @@ export async function AddApp({
 
   return (
     <div className="zq-add">
-      <CrumbTrail items={here ? [{ text: "Add an app", href: `${base}/apps/add` }, { text: here }] : [{ text: "Add an app" }]} />
+      <CrumbTrail items={here ? [{ text: "Add", href: `${base}/apps/add` }, { text: here }] : [{ text: "Add" }]} />
 
       {params.imported && picked && (
         <div className="zq-ok-box" role="status" style={{ marginBottom: 16 }}>

@@ -86,10 +86,10 @@ export default async function DokployInstancesPage({
   const who = admin ? [admin.name, admin.username ? `@${admin.username}` : ""].filter(Boolean).join(" ") : "an owner";
   const app = typeof params.app === "string" ? params.app : null;
   const [totals, jar] = await Promise.all([countsByApp(cards), cookies()]);
-  const add = (href: string, noun: "app" | "instance") =>
+  const add = (href: string) =>
     canGive ? (
       <a className="zq-action zq-action-primary" href={href}>
-        Add an {noun}
+        Add
       </a>
     ) : null;
 
@@ -132,8 +132,8 @@ export default async function DokployInstancesPage({
         totals={totals}
         app={app}
         initialAll={jar.get(APPS_ALL_COOKIE)?.value === "1"}
-        addSlot={add(`${base}/apps/add`, "app")}
-        appAddSlot={add(`${base}/apps/add?app=${encodeURIComponent(app ?? "")}`, "instance")}
+        addSlot={add(`${base}/apps/add`)}
+        appAddSlot={add(`${base}/apps/add?app=${encodeURIComponent(app ?? "")}`)}
         emptyText={
           canGive
             ? `${ws.workspaceSlug} can’t reach any app yet. Add one of @${ws.organizationSlug}’s apps to it.`

@@ -166,7 +166,7 @@ in through one are "connected".
 (`<username>/apps` and `<ws>/apps`; the old `dokploy-instances` addresses
 redirect). "Integration" is the code's word for a published tool set
 (`@zeqqat/dokploy`), not a menu label. The page is
-`components/AppsView.tsx`: the app count on the left, "Add an app" on the
+`components/AppsView.tsx`: the app count on the left, "Add" on the
 right, an eye toggle "Instances & accounts" (off by default, kept in the
 `zq_apps_all` cookie), then one card per app summed over its instances.
 MCP URLs and people on an app card are distinct counts, not sums. The ring
@@ -175,7 +175,7 @@ more. Toggle on, every instance is listed under its app. An app card opens
 `?app=<slug>`: the app's card, then its instances. An instance's page is
 `apps/<id>` (breadcrumb Apps / app / instance). Each app keeps its own code
 in `catalog/<slug>/` (see `lib/integration-rules.ts`).
-"Add an app" opens its own page, `apps/add` at both levels
+"Add" opens its own page, `apps/add` at both levels
 (`components/AddApp.tsx`): pick an app (`?app=<slug>`) for its connect form,
 or `?from=link` for an OpenAPI spec link. In a workspace it also offers the
 account's instances the workspace can't use yet. The forms say which level

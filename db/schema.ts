@@ -375,7 +375,8 @@ export const apiEndpoint = pgTable("api_endpoint", {
   // Inputs the spec puts in the query string. On GET/DELETE every input
   // that isn't a path param goes there anyway; on POST/PUT/PATCH only these.
   queryParams: jsonb("query_params").notNull().default(sql`'[]'::jsonb`).$type<string[]>(),
-  // How a request body is sent: JSON, or form-encoded (Stripe and others).
+  // How a request body is sent: JSON, form-encoded (Stripe and others), or
+  // as an MCP tools/call for apps that came in through their MCP link.
   bodyEncoding: text("body_encoding").notNull().default("json"),
   credentialScheme: jsonb("credential_scheme").notNull(),
   // Assigned by hand in catalog/<slug>/kinds.json and applied on every
@@ -401,7 +402,7 @@ export const apiEndpoint = pgTable("api_endpoint", {
   check("api_endpoint_path_check", sql`${t.path} like '/%'`),
   check("api_endpoint_input_schema_check", sql`jsonb_typeof(${t.inputSchema}) = 'object'`),
   check("api_endpoint_output_schema_source_check", sql`${t.outputSchemaSource} in ('declared','observed')`),
-  check("api_endpoint_body_encoding_check", sql`${t.bodyEncoding} in ('json','form')`),
+  check("api_endpoint_body_encoding_check", sql`${t.bodyEncoding} in ('json','form','mcp')`),
   check("api_endpoint_kind_check", sql`${t.kind} in ('read','create','edit','delete')`),
   check("api_endpoint_summary_source_check", sql`${t.summarySource} in ('spec','accepted')`),
   check("api_endpoint_kind_source_check", sql`${t.kindSource} in ('spec','accepted')`),

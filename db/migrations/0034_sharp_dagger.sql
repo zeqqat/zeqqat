@@ -1,0 +1,2 @@
+ALTER TABLE "api_endpoint" DROP CONSTRAINT "api_endpoint_body_encoding_check";--> statement-breakpoint
+ALTER TABLE "api_endpoint" ADD CONSTRAINT "api_endpoint_body_encoding_check" CHECK ("api_endpoint"."body_encoding" in ('json','form','mcp'));

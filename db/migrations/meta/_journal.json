@@ -239,6 +239,13 @@
       "when": 1797228245314,
       "tag": "0033_classy_marvel_boy",
       "breakpoints": true
+    },
+    {
+      "idx": 34,
+      "version": "7",
+      "when": 1797231483190,
+      "tag": "0034_sharp_dagger",
+      "breakpoints": true
     }
   ]
 }

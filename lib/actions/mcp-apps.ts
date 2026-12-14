@@ -137,7 +137,10 @@ export async function connectMcpAppAction(_prev: McpConnectState, formData: Form
     if (toWorkspace) await primaryConnection(toWorkspace, user.id);
   } catch (err) {
     if (pgCode(err) === "23505") return { error: `You already have an instance called "${alias}". Pick another name.`, values };
-    throw err;
+    // Show the form again with a message, not an error page, so the person
+    // knows nothing was saved.
+    console.error("connect MCP app failed", err);
+    return { error: `Zeqqat listed ${tools.length} tools but couldn't save them. Nothing was saved; try again in a minute.`, values };
   }
 
   revalidatePath("/", "layout");

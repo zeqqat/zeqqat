@@ -10,7 +10,7 @@ export function AddDokploy() {
           In Dokploy, open <b>Settings → Profile → API/CLI</b> and create an API key.
         </li>
         <li>
-          In Zeqqat, open <b>Apps</b> and click <b>Add an app</b>. Paste your Dokploy&apos;s address and the key.
+          In Zeqqat, open <b>Apps</b> and click <b>Add</b>. Paste your Dokploy&apos;s address and the key.
         </li>
         <li>Your connected AI reaches it right away. The key stays encrypted in Zeqqat and never reaches the AI.</li>
       </ol>
