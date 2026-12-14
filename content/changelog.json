@@ -1,5 +1,13 @@
 [
   {
+    "version": "0.11.15",
+    "date": "2026-12-14",
+    "at": "2026-12-14T13:38:58Z",
+    "changes": [
+      "MCP servers on your own computer, like Blender's, can now be reached through your MCP URL with the new Zeqqat CLI. Tools that run code stay off until you allow them."
+    ]
+  },
+  {
     "version": "0.11.14",
     "date": "2026-12-14",
     "at": "2026-12-14T12:26:15Z",

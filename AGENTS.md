@@ -155,6 +155,36 @@ opens an MCP session to the instance and sends `tools/call`; a tool result
 with `isError` counts as a failed call. The key is sent as Bearer.
 Connecting another instance lists the tools again.
 
+**MCP servers on someone's own computer** (`lib/local-relay.ts`,
+`lib/local-servers.ts`, `app/api/cli/`, the CLI at github.com/zeqqat/cli).
+A stdio MCP server such as Blender's runs on the person's machine, so
+Zeqqat can't open a session to it. The Zeqqat CLI starts the servers listed
+in its own config file and dials out; it opens no port, and Zeqqat can only
+name a configured server and one of its tools, never a command.
+- Sign-in is RFC 8628 style: `zeqqat login` gets a device code and a short
+  user code (`cli_login`), the person approves at `/oauth/device`, picking a
+  workspace they own, and the CLI's poll mints a `zqd_` token once. Only
+  hashes are kept (`cli_device.token_hash`). `zeqqat logout` revokes it.
+- On `zeqqat start` the CLI reports each server's tools
+  (`POST /api/cli/servers`). Each becomes `@<account>/<server>` in the
+  account's catalog, like an app added from its MCP link, plus one instance
+  per computer and server with `local_device_id` and `local_server` set and
+  `base_url` `zeqqat-local://<computer>/<server>` (display only). A new
+  instance is given to the device's workspace and its first MCP URL.
+- A run on such an instance goes through `runLocal` in the executor:
+  policy and the `call_log` row first, as for any tool, then a `relay_call`
+  row (arguments encrypted) that the CLI picks up with a long poll
+  (`POST /api/cli/poll`, held 25s) and answers on `/api/cli/result`. Rows
+  are deleted once answered or given up on. With no poll in the last 60s
+  the computer counts as offline and the agent is told to run
+  `zeqqat start`.
+- Tools that run code they are given (`runsCode`: exec, eval, shell,
+  python... in the name, or "arbitrary code" in the description) are kind
+  `delete`, so no MCP URL allows them until someone turns delete on for that
+  instance. Blender's `execute_blender_code` is one.
+- Tested end to end by `tests/e2e/local-relay-flow.ts` (needs a built CLI,
+  see its header).
+
 **MCP URL, not connection.** What the code calls a `connection` (table,
 files, `lib/connections.ts`) is an **MCP URL** everywhere a person or an
 agent reads it: the dashboard (`<ws>/mcp-urls`), tool descriptions, errors, the context (`mcpUrl`), the docs
@@ -532,7 +562,8 @@ databases.
 Postgres full-text search, and they're public at `/docs/agents/<page>`
 (each passage links to its `#section`).
 
-**Scope right now:** Dokploy only, HTTP tools only. Workflows,
+**Scope right now:** Dokploy, apps reached over HTTP or MCP, and MCP
+servers on a person's computer through the CLI. Workflows,
 collections, other integrations, custom connection domains, community
 tools and guest access are planned but not built. Open an issue to
 discuss one before starting on it.

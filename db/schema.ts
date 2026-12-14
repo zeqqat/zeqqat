@@ -458,6 +458,13 @@ export const instance = pgTable("instance", {
   // A protected instance (usually production) needs explicit confirmation
   // before changes run on it.
   protected: boolean("protected").notNull().default(false),
+  // Set for an MCP server that runs on someone's own computer and is
+  // reached through the Zeqqat CLI (lib/local-relay.ts), not over the
+  // network: the computer it runs on and the server's name in that
+  // computer's CLI config. base_url is then zeqqat-local://<computer>/<server>,
+  // for display only. Calls go down the CLI's own connection.
+  localDeviceId: uuid("local_device_id").references((): AnyPgColumn => cliDevice.id, { onDelete: "set null" }),
+  localServer: text("local_server"),
   createdByUserId: uuid("created_by_user_id").references(() => user.id, { onDelete: "set null" }),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 }, (t) => [
@@ -980,3 +987,74 @@ export const toolsSeen = pgTable("tools_seen", {
   currentTools: jsonb("current_tools").$type<Record<string, Record<string, string>>>(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });
+
+// A computer running the Zeqqat CLI (github.com/zeqqat/cli), signed in to
+// one workspace through the device sign-in (/oauth/device). The CLI starts
+// the MCP servers configured on that computer and keeps an outbound
+// long-poll open to Zeqqat, so no port is opened on the computer
+// (lib/local-relay.ts). Only the token's sha256 is kept. A revoked device
+// keeps its row so its instances and call history still name it.
+export const cliDevice = pgTable("cli_device", {
+  id: uuid("id").primaryKey(),
+  organizationId: uuid("organization_id")
+    .notNull()
+    .references(() => organization.id, { onDelete: "cascade" }),
+  workspaceId: uuid("workspace_id")
+    .notNull()
+    .references(() => workspace.id, { onDelete: "cascade" }),
+  // Who approved the sign-in. The CLI acts for them when it registers servers.
+  userId: uuid("user_id").references(() => user.id, { onDelete: "set null" }),
+  // The computer's name, as the CLI reported it (its hostname by default).
+  name: text("name").notNull(),
+  tokenHash: text("token_hash").notNull().unique(),
+  tokenHint: text("token_hint").notNull(),
+  cliVersion: text("cli_version"),
+  platform: text("platform"),
+  lastSeenAt: timestamp("last_seen_at", { withTimezone: true }),
+  revokedAt: timestamp("revoked_at", { withTimezone: true }),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+// One device sign-in in progress (RFC 8628 style). The CLI holds the device
+// code (only its sha256 is kept here) and polls; the person types or opens
+// the user code at /oauth/device, picks the workspace and approves. The
+// token is minted when the CLI collects it, so it is never stored.
+export const cliLogin = pgTable("cli_login", {
+  id: uuid("id").primaryKey(),
+  deviceCodeHash: text("device_code_hash").notNull().unique(),
+  userCode: text("user_code").notNull().unique(),
+  deviceName: text("device_name").notNull(),
+  // 'pending' | 'approved' | 'denied' | 'claimed'
+  status: text("status").notNull().default("pending"),
+  userId: uuid("user_id").references(() => user.id, { onDelete: "cascade" }),
+  workspaceId: uuid("workspace_id").references(() => workspace.id, { onDelete: "cascade" }),
+  deviceId: uuid("device_id").references(() => cliDevice.id, { onDelete: "set null" }),
+  expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+// A tool call on its way to a computer and back (lib/local-relay.ts). The
+// executor inserts it after the policy check, the computer's CLI claims it
+// on its next poll, runs it on the local MCP server and posts the result.
+// Transient: the executor deletes the row once it has the answer or gives
+// up; call_log is the record. Arguments are encrypted because secret
+// handles are already filled in by then.
+export const relayCall = pgTable("relay_call", {
+  id: uuid("id").primaryKey(),
+  deviceId: uuid("device_id")
+    .notNull()
+    .references(() => cliDevice.id, { onDelete: "cascade" }),
+  server: text("server").notNull(),
+  tool: text("tool").notNull(),
+  arguments: jsonb("arguments").notNull().$type<{ ciphertext: string; iv: string; tag: string }>(),
+  // 'pending' | 'claimed' | 'done'
+  status: text("status").notNull().default("pending"),
+  // What the tool answered, as the executor reads it (lib/mcp-proxy.ts
+  // toolCallOutput): ok and the text. Not scrubbed yet; the executor scrubs.
+  result: jsonb("result").$type<{ ok: boolean; text: string }>(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  claimedAt: timestamp("claimed_at", { withTimezone: true }),
+  finishedAt: timestamp("finished_at", { withTimezone: true }),
+}, (t) => [
+  index("relay_call_device_status_idx").on(t.deviceId, t.status),
+]);

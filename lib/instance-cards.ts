@@ -5,6 +5,7 @@ import { callLog, connection, connectionGrant, instance, oauthGrant } from "../d
 import { decryptCredential } from "./crypto";
 import { normalizeBaseUrl, testDokployConnection } from "./dokploy-check";
 import { fetchDokploySpec } from "./instance-spec";
+import { isLocalBaseUrl, onlineDevices } from "./local-relay";
 import type { Usage } from "./mcp-urls";
 import { appCallsOnly } from "./overview";
 
@@ -216,10 +217,11 @@ export type CardRow = {
 };
 export async function cardsFor(rows: CardRow[], workspaceId: string | null, workspacesOf?: Map<string, string[]>) {
   const ids = rows.map((r) => r.id);
-  const [usage, counts, fresh] = await Promise.all([
+  const [usage, counts, fresh, local] = await Promise.all([
     usageByInstance(workspaceId, ids),
     instanceCounts(ids),
     freshDokploy(rows.filter((r) => r.appSlug === "dokploy" && !r.keyDeletedAt)),
+    localStatus(rows.filter((r) => isLocalBaseUrl(r.baseUrl)).map((r) => r.id)),
   ]);
   return rows.map((r) => {
     const f = fresh.get(r.id);
@@ -236,7 +238,7 @@ export async function cardsFor(rows: CardRow[], workspaceId: string | null, work
       appName: r.appName,
       appSlug: r.appSlug,
       appLogo: r.appLogo,
-      status: r.keyDeletedAt ? "key_deleted" : (f?.status ?? r.lastStatus),
+      status: r.keyDeletedAt ? "key_deleted" : (local.get(r.id) ?? f?.status ?? r.lastStatus),
       version: f?.version ?? r.lastVersion,
       latest: f?.latest ?? null,
       urls: counts.urls.get(r.id) ?? 0,
@@ -245,4 +247,18 @@ export async function cardsFor(rows: CardRow[], workspaceId: string | null, work
       ...(workspacesOf ? { workspaces: workspacesOf.get(r.id) ?? [] } : {}),
     };
   });
+}
+
+// A server on someone's computer is healthy while that computer's Zeqqat CLI
+// is connected (lib/local-relay.ts); otherwise it shows as unreachable.
+async function localStatus(ids: string[]): Promise<Map<string, string>> {
+  const out = new Map<string, string>();
+  if (ids.length === 0) return out;
+  const rows = await db
+    .select({ id: instance.id, deviceId: instance.localDeviceId })
+    .from(instance)
+    .where(inArray(instance.id, ids));
+  const online = await onlineDevices(rows.map((r) => r.deviceId).filter((d): d is string => !!d));
+  for (const r of rows) out.set(r.id, r.deviceId && online.has(r.deviceId) ? "ok" : "unreachable");
+  return out;
 }

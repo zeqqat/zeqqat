@@ -12,6 +12,7 @@ import { accessFor, toolAllowed, type InstanceAccess } from "./policies";
 import { instanceSecret, McpOAuthError } from "./mcp-oauth";
 import { newId } from "./id";
 import { callMcpTool } from "./mcp-proxy";
+import { RelayError, relayToolCall } from "./local-relay";
 import { REDACTED, scrubSecrets } from "./scrub";
 import { HandleMinter, resolveHandles } from "./secret-handles";
 
@@ -419,6 +420,12 @@ export async function runEndpoint(
     return toolError(`Not sent: ${resolved.error}`);
   }
 
+  // A server on someone's own computer: the call goes down that computer's
+  // Zeqqat CLI connection instead of the network (lib/local-relay.ts).
+  if (inst.localServer) {
+    return runLocal(ctx, { inst, endpoint, base, start, inputs: resolved.inputs, shownInputs: params.inputs, used: resolved.used });
+  }
+
   const scheme = endpoint.credentialScheme as { type: string; in?: string; name?: string };
   const { url, body, contentType } = buildRequest(inst.baseUrl, endpoint, resolved.inputs);
   const shown = buildRequest(inst.baseUrl, endpoint, params.inputs);
@@ -520,6 +527,72 @@ export async function runEndpoint(
     return toolError(`Could not reach ${inst.alias}: ${message}`);
   } finally {
     clearTimeout(timeout);
+  }
+}
+
+type Endpoint = NonNullable<Awaited<ReturnType<typeof findEndpoint>>>;
+
+async function runLocal(
+  ctx: Ctx,
+  p: {
+    inst: typeof instance.$inferSelect;
+    endpoint: Endpoint;
+    base: CallSetting & { toolName: string; instanceId: string; apiEndpointId: string; requestArgs: Record<string, unknown> };
+    start: number;
+    inputs: Record<string, unknown>;
+    shownInputs: Record<string, unknown>;
+    used: string[];
+  },
+): Promise<ToolResult> {
+  const { inst, endpoint, base, start } = p;
+  if (!inst.localDeviceId) {
+    await logCall(ctx, { ...base, outcome: "error", durationMs: Date.now() - start, errorMessage: "computer signed out" });
+    return toolError(`"${inst.alias}" ran on a computer that was signed out of Zeqqat. Tell the user to run \`zeqqat login\` there again.`);
+  }
+  // What went out, as logged: the tools/call the computer's CLI receives,
+  // with handles as the agent sent them.
+  const callId = await logCall(ctx, {
+    ...base,
+    outcome: "running",
+    durationMs: 0,
+    outboundRequest: {
+      method: "MCP",
+      url: inst.baseUrl,
+      via: "Zeqqat CLI",
+      body: scrubSecrets({ jsonrpc: "2.0", method: "tools/call", params: { name: endpoint.name, arguments: mcpArguments(p.shownInputs, endpoint.pathParams) } }),
+    },
+  });
+  try {
+    const r = await relayToolCall({
+      deviceId: inst.localDeviceId,
+      server: inst.localServer!,
+      tool: endpoint.name,
+      args: mcpArguments(p.inputs, endpoint.pathParams),
+    });
+    const durationMs = Date.now() - start;
+    const minter = new HandleMinter();
+    const scrubbedText = scrubSecrets(r.text, 0, minter.redact);
+    const parsed = safeJson(r.text);
+    const scrubbedParsed = parsed !== undefined ? scrubSecrets(parsed, 0, minter.redact) : undefined;
+    await minter.persist(ctx.connectionId, inst.id);
+    const handleNote = filledNote(p.used) + (minter.count > 0 ? `${HANDLE_NOTE}\n` : "");
+    await finishCall(callId, { outcome: r.ok ? "ok" : "error", httpStatus: r.ok ? 200 : 422, durationMs, responseBody: scrubbedParsed ?? scrubbedText });
+    if (!r.ok) {
+      const errBody = scrubbedParsed !== undefined ? JSON.stringify(scrubbedParsed) : scrubbedText;
+      return toolError(`${handleNote}${inst.alias} reported an error: ${errBody.slice(0, 1500)}`);
+    }
+    const ref = integrationRef(endpoint.orgSlug, endpoint.integrationSlug);
+    void reportFirstToolCall({ userId: ctx.userId, oauthClientId: ctx.oauthClientId, integration: ref, kind: endpoint.kind });
+    if (scrubbedParsed !== undefined) return toolOk(scrubbedParsed, cutText(handleNote, JSON.stringify(scrubbedParsed)));
+    return toolOk(scrubbedText.slice(0, 8000), cutText(handleNote, scrubbedText));
+  } catch (err) {
+    const message = scrubSecrets(err instanceof Error ? err.message : String(err));
+    await finishCall(callId, {
+      outcome: "error",
+      durationMs: Date.now() - start,
+      errorMessage: err instanceof RelayError ? message : `relay failed: ${message}`,
+    });
+    return toolError(err instanceof RelayError ? `Not run: ${message}` : `Could not reach ${inst.alias}: ${message}`);
   }
 }
 

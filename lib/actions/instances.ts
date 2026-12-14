@@ -1,6 +1,7 @@
 "use server";
 
 import { and, eq, inArray } from "drizzle-orm";
+import { onlineDevices } from "../local-relay";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { db } from "../../db";
@@ -254,6 +255,9 @@ export async function retestInstanceAction(formData: FormData) {
       const result = await testDokployConnection(inst.baseUrl, decryptCredential(inst.credential));
       status = result.status;
       if (result.version) version = result.version;
+    } else if (inst.localDeviceId || inst.localServer) {
+      // On someone's computer: fine while its Zeqqat CLI is connected.
+      status = inst.localDeviceId && (await onlineDevices([inst.localDeviceId])).size ? "ok" : "unreachable";
     } else {
       const result = await testAppConnection(inst.baseUrl);
       status = result.status === "ok" ? "ok" : "unreachable";
