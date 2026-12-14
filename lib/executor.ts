@@ -2,14 +2,14 @@ import { runToolName } from "./tool-names";
 import { and, eq } from "drizzle-orm";
 import { db } from "../db";
 import { callLog, instance, integrationApiSpecSnapshot } from "../db/schema";
-import { endpointNames, findEndpoint, integrationRef } from "./catalog";
+import { endpointNames, findEndpoint, findEndpoints, integrationRef } from "./catalog";
 import { cutText } from "./trim";
 import { applyRules, explainError, pagedToolFor } from "./integration-rules";
 import { capJson } from "./call-log";
 import type { McpContext } from "./mcp-auth";
 import { reachableInstances } from "./mcp-context";
 import { accessFor, toolAllowed, type InstanceAccess } from "./policies";
-import { decryptCredential } from "./crypto";
+import { instanceSecret, McpOAuthError } from "./mcp-oauth";
 import { newId } from "./id";
 import { callMcpTool } from "./mcp-proxy";
 import { REDACTED, scrubSecrets } from "./scrub";
@@ -292,9 +292,28 @@ export async function runEndpoint(
 ): Promise<ToolResult> {
   const start = Date.now();
 
-  const inst = await db.query.instance.findFirst({
+  // Names are unique within an app, not across apps, so two apps can each
+  // have a "production". The tool picks which one: the instance whose app
+  // has it. A canonical name (@org/app.…) settles a tool both apps share.
+  const named = await db.query.instance.findMany({
     where: and(inWorkspace(ctx.workspaceId), eq(instance.alias, params.instanceAlias)),
   });
+  let inst = named[0];
+  let endpoint: Awaited<ReturnType<typeof findEndpoint>> = null;
+  if (named.length > 1) {
+    const found = await findEndpoints(params.endpointName, named.map((i) => i.integrationId));
+    if (found.length > 1) {
+      const names = found.map((e) => endpointNames(e, e.orgSlug, e.integrationSlug).canonical);
+      return toolError(
+        `More than one instance called "${params.instanceAlias}" has a tool called "${params.endpointName}". ` +
+          `Use the full name to say which: ${names.join(" or ")}.`,
+      );
+    }
+    if (found.length === 1) {
+      endpoint = found[0];
+      inst = named.find((i) => i.integrationId === found[0].integrationId)!;
+    }
+  }
   if (!inst) {
     await logCall(ctx, {
       toolName: params.endpointName,
@@ -317,7 +336,7 @@ export async function runEndpoint(
   // integrations (or two orgs' copies of one) can share endpoint names.
   // Any form of the tool's name works (wire, canonical, dotted, or the raw
   // operationId). Endpoints gone from the latest spec are not callable.
-  const endpoint = await findEndpoint(params.endpointName, [inst.integrationId]);
+  endpoint ??= await findEndpoint(params.endpointName, [inst.integrationId]);
   if (!endpoint) {
     return toolError(`"${inst.alias}" has no tool called "${params.endpointName}". Use zeqqat_search to find the operationId.`);
   }
@@ -410,7 +429,16 @@ export async function runEndpoint(
   // Some APIs (GitHub) refuse requests without a User-Agent.
   const headers = new Headers({ "user-agent": "Zeqqat" });
   if (contentType) headers.set("content-type", contentType);
-  applyCredential(headers, url, scheme, decryptCredential(inst.credential));
+  // A signed-in instance sends its access token, refreshed when it runs out.
+  let secret: string;
+  try {
+    secret = await instanceSecret(inst);
+  } catch (err) {
+    const why = err instanceof McpOAuthError ? err.message : "Couldn't renew this instance's sign-in. Sign in again in Zeqqat.";
+    await logCall(ctx, { ...base, outcome: "error", durationMs: Date.now() - start, errorMessage: why });
+    return toolError(`Not sent: ${why}`);
+  }
+  applyCredential(headers, url, scheme, secret);
 
   // Logged as running before the request goes out, so a slow call shows
   // in Activity while it is in flight; finishCall records the outcome.

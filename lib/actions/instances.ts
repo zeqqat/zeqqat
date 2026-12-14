@@ -94,7 +94,7 @@ export async function connectDokployAction(_prev: ConnectState, formData: FormDa
     // First instance in a workspace: make sure it has a URL to hand out.
     if (toWorkspace) await primaryConnection(toWorkspace, user.id);
   } catch (err) {
-    if (pgCode(err) === "23505") return { error: `You already have an instance called "${alias}". Pick another name.`, values };
+    if (pgCode(err) === "23505") return { error: `This app already has an instance called "${alias}". Pick another name.`, values };
     throw err;
   }
 
@@ -155,7 +155,7 @@ export async function connectAppAction(_prev: ConnectState, formData: FormData):
     });
     if (toWorkspace) await primaryConnection(toWorkspace, user.id);
   } catch (err) {
-    if (pgCode(err) === "23505") return { error: `You already have an instance called "${alias}". Pick another name.`, values };
+    if (pgCode(err) === "23505") return { error: `This app already has an instance called "${alias}". Pick another name.`, values };
     throw err;
   }
 

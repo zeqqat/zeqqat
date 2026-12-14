@@ -224,6 +224,7 @@ export async function AddApp({
               appName={picked.name}
               defaultMcpUrl={picked.defaultBaseUrl}
               hints={CONNECT_HINTS[picked.slug] ?? GENERIC_MCP_HINTS}
+              signInError={text(params.signin)}
             />
           ) : preset ? (
             <ConnectMcpForm
@@ -232,9 +233,10 @@ export async function AddApp({
               preset={preset.slug}
               appName={preset.name}
               hints={CONNECT_HINTS[preset.slug] ?? GENERIC_MCP_HINTS}
+              signInError={text(params.signin)}
             />
           ) : (
-            <ConnectMcpForm key="mcp" next={workspace ? "apps" : "account"} appName={null} hints={GENERIC_MCP_HINTS} />
+            <ConnectMcpForm key="mcp" next={workspace ? "apps" : "account"} appName={null} hints={GENERIC_MCP_HINTS} signInError={text(params.signin)} />
           )}
         </section>
       )}

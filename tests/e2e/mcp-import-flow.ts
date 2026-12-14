@@ -1,6 +1,7 @@
 // An app that comes in through its MCP link saves its tools in Postgres:
 // every endpoint is stored with body_encoding 'mcp', which the database must
 // accept (v0.11.9 shipped without that and OpenSEO failed to save).
+// Instance names are unique within one app, not across apps (v0.11.11).
 //
 //   pnpm exec tsx tests/e2e/mcp-import-flow.ts
 
@@ -37,6 +38,8 @@ async function main() {
     const { importSpec } = await import("../../lib/catalog-import");
     const { mcpKinds, mcpToolsToOpenApi } = await import("../../lib/mcp-proxy");
     const { newId } = await import("../../lib/id");
+    const { encryptCredential } = await import("../../lib/crypto");
+    process.env.ZEQQAT_ENCRYPTION_KEY ??= Buffer.alloc(32, 7).toString("base64");
     closePool = async () => {
       await (db as unknown as { $client: { end(): Promise<void> } }).$client.end().catch(() => {});
     };
@@ -76,6 +79,43 @@ async function main() {
     assert(rows.every((r) => r.bodyEncoding === "mcp"), "every tool is saved as an MCP call");
     const kinds = Object.fromEntries(rows.map((r) => [r.name, r.kind]));
     assert(kinds.whoami === "read" && kinds.create_project === "create" && kinds.delete_report === "delete", "kinds come from the MCP hints and names");
+
+    // Two apps may each have an instance called "production"; one app may not have two.
+    const other = await db.transaction((tx) =>
+      importSpec(tx, {
+        organizationId: orgId,
+        orgSlug: "test",
+        integrationSlug: "other",
+        integrationName: "Other",
+        official: false,
+        rawSpec: JSON.stringify(mcpToolsToOpenApi(tools, { title: "Other", version: "1.0.0", mcpPath: "/mcp" })),
+        sourceUrl: "https://other.example.com/mcp",
+        release: "1.0.0",
+        kinds: mcpKinds(tools),
+        nameFrom: "operationId",
+      }),
+    );
+    const addInstance = (integrationId: string) =>
+      db.insert(schema.instance).values({
+        id: newId(),
+        organizationId: orgId,
+        integrationId,
+        alias: "production",
+        baseUrl: "https://example.com",
+        credential: encryptCredential("k"),
+        createdByUserId: userId,
+      });
+    await addInstance(integ!.id);
+    await addInstance(other.integrationId);
+    assert(true, "two apps can each have an instance called production");
+    let refused = false;
+    try {
+      await addInstance(integ!.id);
+    } catch (err) {
+      const e = err as { code?: string; cause?: { code?: string } };
+      refused = (e.code ?? e.cause?.code) === "23505";
+    }
+    assert(refused, "one app can't have two instances called production");
   } finally {
     await closePool();
     await pg.stop();

@@ -1,0 +1,349 @@
+// Sign in to an app's MCP server with OAuth, as MCP clients do (MCP spec
+// 2025-06-18, Authorization): find the server's sign-in from its
+// protected-resource metadata, register Zeqqat there with dynamic client
+// registration, send the person to sign in with PKCE, and keep the tokens,
+// refreshing them before they run out. Works the same for an app's cloud
+// and for every self-hosted install, since each install is its own sign-in
+// server. OpenSEO is the first app that uses it.
+
+import { createHash, randomBytes } from "node:crypto";
+import { eq } from "drizzle-orm";
+import { db } from "../db";
+import { instance } from "../db/schema";
+import { decryptCredential, encryptCredential, type EncryptedCredential } from "./crypto";
+import { checkHost } from "./spec-import";
+
+export class McpOAuthError extends Error {}
+
+const TIMEOUT_MS = 15_000;
+
+// What Zeqqat keeps for a signed-in instance, encrypted like an API key.
+export type OAuthCredential = {
+  accessToken: string;
+  refreshToken: string | null;
+  // Epoch ms, or null when the server didn't say.
+  expiresAt: number | null;
+  tokenEndpoint: string;
+  clientId: string;
+  clientSecret: string | null;
+  resource: string;
+};
+
+const PREFIX = "zq-oauth:v1:";
+
+export function isOAuthSecret(secret: string) {
+  return secret.startsWith(PREFIX);
+}
+
+export function encodeOAuthCredential(c: OAuthCredential): string {
+  return PREFIX + JSON.stringify(c);
+}
+
+export function decodeOAuthCredential(secret: string): OAuthCredential | null {
+  if (!isOAuthSecret(secret)) return null;
+  try {
+    return JSON.parse(secret.slice(PREFIX.length)) as OAuthCredential;
+  } catch {
+    return null;
+  }
+}
+
+type Json = Record<string, unknown>;
+
+async function getJson(url: string): Promise<Json | null> {
+  await checkHost(new URL(url));
+  const res = await fetch(url, {
+    headers: { accept: "application/json", "user-agent": "Zeqqat", "mcp-protocol-version": "2025-06-18" },
+    redirect: "error",
+    signal: AbortSignal.timeout(TIMEOUT_MS),
+  }).catch(() => null);
+  if (!res || !res.ok) return null;
+  const body = (await res.json().catch(() => null)) as unknown;
+  return body && typeof body === "object" && !Array.isArray(body) ? (body as Json) : null;
+}
+
+// RFC 9728/8414 well-known addresses: the path goes after the well-known
+// part, then the bare one as a fallback.
+function wellKnown(base: string, name: string): string[] {
+  const u = new URL(base);
+  const path = u.pathname.replace(/\/+$/, "");
+  const out = [`${u.origin}/.well-known/${name}${path}`];
+  if (path) out.push(`${u.origin}/.well-known/${name}`);
+  return out;
+}
+
+async function firstJson(urls: string[]): Promise<Json | null> {
+  for (const url of urls) {
+    const j = await getJson(url);
+    if (j) return j;
+  }
+  return null;
+}
+
+// The resource_metadata address a server names in its 401 answer.
+async function resourceMetadataFrom401(mcpUrl: string): Promise<string | null> {
+  await checkHost(new URL(mcpUrl));
+  const res = await fetch(mcpUrl, {
+    method: "POST",
+    headers: { "content-type": "application/json", accept: "application/json, text/event-stream", "user-agent": "Zeqqat" },
+    body: JSON.stringify({
+      jsonrpc: "2.0",
+      id: 1,
+      method: "initialize",
+      params: { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "Zeqqat", version: "1" } },
+    }),
+    redirect: "error",
+    signal: AbortSignal.timeout(TIMEOUT_MS),
+  }).catch(() => null);
+  if (!res || res.status !== 401) return null;
+  const m = /resource_metadata="([^"]+)"/i.exec(res.headers.get("www-authenticate") ?? "");
+  if (!m) return null;
+  try {
+    return new URL(m[1], mcpUrl).toString();
+  } catch {
+    return null;
+  }
+}
+
+export type SignInServer = {
+  resource: string;
+  authorizationEndpoint: string;
+  tokenEndpoint: string;
+  registrationEndpoint: string | null;
+  scopes: string[];
+  issuer: string;
+};
+
+// Finds where to sign in for an MCP server.
+export async function discoverSignIn(mcpUrl: string): Promise<SignInServer> {
+  const named = await resourceMetadataFrom401(mcpUrl);
+  const prm = await firstJson([...(named ? [named] : []), ...wellKnown(mcpUrl, "oauth-protected-resource")]);
+  const resource = typeof prm?.resource === "string" ? prm.resource : mcpUrl;
+  const servers = Array.isArray(prm?.authorization_servers) ? (prm!.authorization_servers as unknown[]).filter((s): s is string => typeof s === "string") : [];
+  // Older servers (spec 2025-03-26) have no resource metadata: their sign-in
+  // is on the MCP server's own origin.
+  const issuer = servers[0] ?? new URL(mcpUrl).origin;
+  const as = await firstJson([...wellKnown(issuer, "oauth-authorization-server"), ...wellKnown(issuer, "openid-configuration")]);
+  if (!as) throw new McpOAuthError(`${new URL(mcpUrl).host} doesn't offer sign-in for apps. Use an API key instead.`);
+  const authorizationEndpoint = typeof as.authorization_endpoint === "string" ? as.authorization_endpoint : null;
+  const tokenEndpoint = typeof as.token_endpoint === "string" ? as.token_endpoint : null;
+  if (!authorizationEndpoint || !tokenEndpoint) throw new McpOAuthError(`${new URL(mcpUrl).host}'s sign-in details are incomplete. Use an API key instead.`);
+  const methods = Array.isArray(as.code_challenge_methods_supported) ? (as.code_challenge_methods_supported as unknown[]) : null;
+  if (methods && !methods.includes("S256")) throw new McpOAuthError(`${new URL(mcpUrl).host}'s sign-in doesn't support PKCE. Use an API key instead.`);
+  for (const u of [authorizationEndpoint, tokenEndpoint]) {
+    if (new URL(u).protocol !== "https:" && !isLocal(u)) throw new McpOAuthError("The app's sign-in must use https.");
+  }
+  const prmScopes = Array.isArray(prm?.scopes_supported) ? (prm!.scopes_supported as unknown[]).filter((s): s is string => typeof s === "string") : [];
+  const asScopes = Array.isArray(as.scopes_supported) ? (as.scopes_supported as unknown[]).filter((s): s is string => typeof s === "string") : [];
+  // The resource's scopes, plus offline_access when the server offers it,
+  // so Zeqqat gets a refresh token and the sign-in lasts.
+  const scopes = [...new Set([...prmScopes, ...(asScopes.includes("offline_access") ? ["offline_access"] : [])])];
+  return {
+    resource,
+    authorizationEndpoint,
+    tokenEndpoint,
+    registrationEndpoint: typeof as.registration_endpoint === "string" ? as.registration_endpoint : null,
+    scopes,
+    issuer: typeof as.issuer === "string" ? as.issuer : issuer,
+  };
+}
+
+function isLocal(u: string) {
+  const h = new URL(u).hostname;
+  return h === "localhost" || h === "127.0.0.1" || h === "[::1]";
+}
+
+// Dynamic client registration (RFC 7591): Zeqqat registers itself with this
+// sign-in server as a public client.
+export async function registerClient(server: SignInServer, redirectUri: string): Promise<{ clientId: string; clientSecret: string | null }> {
+  if (!server.registrationEndpoint) {
+    throw new McpOAuthError("This app's sign-in doesn't let new apps register themselves. Use an API key instead.");
+  }
+  await checkHost(new URL(server.registrationEndpoint));
+  const res = await fetch(server.registrationEndpoint, {
+    method: "POST",
+    headers: { "content-type": "application/json", accept: "application/json", "user-agent": "Zeqqat" },
+    body: JSON.stringify({
+      client_name: "Zeqqat",
+      client_uri: "https://zeqqat.com",
+      redirect_uris: [redirectUri],
+      grant_types: ["authorization_code", "refresh_token"],
+      response_types: ["code"],
+      token_endpoint_auth_method: "none",
+      ...(server.scopes.length ? { scope: server.scopes.join(" ") } : {}),
+    }),
+    redirect: "error",
+    signal: AbortSignal.timeout(TIMEOUT_MS),
+  }).catch(() => null);
+  if (!res) throw new McpOAuthError(`Couldn't reach ${new URL(server.registrationEndpoint).host} to register Zeqqat.`);
+  const body = (await res.json().catch(() => null)) as Json | null;
+  if (!res.ok || typeof body?.client_id !== "string") {
+    const why = typeof body?.error_description === "string" ? `: ${body.error_description}` : "";
+    throw new McpOAuthError(`The app refused to register Zeqqat (${res.status})${why}.`);
+  }
+  return { clientId: body.client_id, clientSecret: typeof body.client_secret === "string" ? body.client_secret : null };
+}
+
+const b64url = (b: Buffer) => b.toString("base64url");
+
+export function newPkce() {
+  const verifier = b64url(randomBytes(32));
+  const challenge = b64url(createHash("sha256").update(verifier).digest());
+  return { verifier, challenge };
+}
+
+export function newState() {
+  return b64url(randomBytes(24));
+}
+
+export function authorizeUrl(
+  server: SignInServer,
+  p: { clientId: string; redirectUri: string; challenge: string; state: string },
+): string {
+  const u = new URL(server.authorizationEndpoint);
+  u.searchParams.set("response_type", "code");
+  u.searchParams.set("client_id", p.clientId);
+  u.searchParams.set("redirect_uri", p.redirectUri);
+  u.searchParams.set("code_challenge", p.challenge);
+  u.searchParams.set("code_challenge_method", "S256");
+  u.searchParams.set("state", p.state);
+  u.searchParams.set("resource", server.resource);
+  if (server.scopes.length) u.searchParams.set("scope", server.scopes.join(" "));
+  return u.toString();
+}
+
+type TokenAnswer = { access_token?: unknown; refresh_token?: unknown; expires_in?: unknown; error?: unknown; error_description?: unknown };
+
+async function tokenRequest(tokenEndpoint: string, params: Record<string, string>, clientSecret: string | null): Promise<TokenAnswer & { status: number }> {
+  await checkHost(new URL(tokenEndpoint));
+  const body = new URLSearchParams(params);
+  if (clientSecret) body.set("client_secret", clientSecret);
+  const res = await fetch(tokenEndpoint, {
+    method: "POST",
+    headers: { "content-type": "application/x-www-form-urlencoded", accept: "application/json", "user-agent": "Zeqqat" },
+    body,
+    redirect: "error",
+    signal: AbortSignal.timeout(TIMEOUT_MS),
+  }).catch(() => null);
+  if (!res) throw new McpOAuthError(`Couldn't reach ${new URL(tokenEndpoint).host} to finish signing in.`);
+  const json = ((await res.json().catch(() => null)) ?? {}) as TokenAnswer;
+  return { ...json, status: res.status };
+}
+
+function toCredential(t: TokenAnswer, base: Omit<OAuthCredential, "accessToken" | "refreshToken" | "expiresAt">, previousRefresh: string | null): OAuthCredential {
+  if (typeof t.access_token !== "string" || !t.access_token) throw new McpOAuthError("The app's sign-in sent no access token.");
+  const expiresIn = typeof t.expires_in === "number" ? t.expires_in : Number(t.expires_in);
+  return {
+    ...base,
+    accessToken: t.access_token,
+    // A server may keep the same refresh token and not send it again.
+    refreshToken: typeof t.refresh_token === "string" ? t.refresh_token : previousRefresh,
+    expiresAt: Number.isFinite(expiresIn) && expiresIn > 0 ? Date.now() + expiresIn * 1000 : null,
+  };
+}
+
+export async function exchangeCode(p: {
+  tokenEndpoint: string;
+  code: string;
+  redirectUri: string;
+  verifier: string;
+  clientId: string;
+  clientSecret: string | null;
+  resource: string;
+}): Promise<OAuthCredential> {
+  const t = await tokenRequest(
+    p.tokenEndpoint,
+    { grant_type: "authorization_code", code: p.code, redirect_uri: p.redirectUri, code_verifier: p.verifier, client_id: p.clientId, resource: p.resource },
+    p.clientSecret,
+  );
+  if (t.status >= 400) {
+    const why = typeof t.error_description === "string" ? t.error_description : typeof t.error === "string" ? t.error : `HTTP ${t.status}`;
+    throw new McpOAuthError(`Signing in didn't finish: ${why}.`);
+  }
+  return toCredential(t, { tokenEndpoint: p.tokenEndpoint, clientId: p.clientId, clientSecret: p.clientSecret, resource: p.resource }, null);
+}
+
+export async function refreshCredential(c: OAuthCredential): Promise<OAuthCredential> {
+  if (!c.refreshToken) throw new McpOAuthError("The sign-in ran out. Sign in again in Zeqqat.");
+  const t = await tokenRequest(
+    c.tokenEndpoint,
+    { grant_type: "refresh_token", refresh_token: c.refreshToken, client_id: c.clientId, resource: c.resource },
+    c.clientSecret,
+  );
+  if (t.status >= 400) throw new McpOAuthError("The sign-in ran out or was revoked. Sign in again in Zeqqat.");
+  return toCredential(t, { tokenEndpoint: c.tokenEndpoint, clientId: c.clientId, clientSecret: c.clientSecret, resource: c.resource }, c.refreshToken);
+}
+
+// One refresh at a time per instance: servers that rotate refresh tokens
+// would refuse the second of two refreshes sent together.
+const refreshing = new Map<string, Promise<string>>();
+
+// The value to send as the Bearer token for an instance. For a signed-in
+// instance it's the access token, refreshed (and saved) when it is about to
+// run out; anything else is an API key, sent as it is.
+export async function instanceSecret(inst: { id: string; credential: EncryptedCredential }): Promise<string> {
+  const secret = decryptCredential(inst.credential);
+  const c = decodeOAuthCredential(secret);
+  if (!c) return secret;
+  if (c.expiresAt === null || c.expiresAt - 60_000 > Date.now()) return c.accessToken;
+  let job = refreshing.get(inst.id);
+  if (!job) {
+    job = (async () => {
+      // Another server process may have refreshed it already.
+      const row = await db.query.instance.findFirst({ where: eq(instance.id, inst.id) });
+      const latest = row ? decodeOAuthCredential(decryptCredential(row.credential)) : null;
+      if (latest && latest.expiresAt !== null && latest.expiresAt - 60_000 > Date.now()) return latest.accessToken;
+      const next = await refreshCredential(latest ?? c);
+      await db.update(instance).set({ credential: encryptCredential(encodeOAuthCredential(next)), lastValidatedAt: new Date() }).where(eq(instance.id, inst.id));
+      return next.accessToken;
+    })().finally(() => refreshing.delete(inst.id));
+    refreshing.set(inst.id, job);
+  }
+  return job;
+}
+
+// The sign-in in progress, kept in an encrypted cookie between leaving for
+// the app's sign-in page and coming back.
+export type PendingSignIn = {
+  state: string;
+  verifier: string;
+  userId: string;
+  organizationId: string;
+  workspaceId: string | null;
+  alias: string;
+  mcpUrl: string;
+  name: string;
+  integrationId: string;
+  preset: string;
+  // The app's short name, to find its form again if something goes wrong.
+  appSlug: string;
+  clientId: string;
+  clientSecret: string | null;
+  tokenEndpoint: string;
+  resource: string;
+  redirectUri: string;
+  at: number;
+};
+
+export const PENDING_COOKIE = "zq_mcp_signin";
+export const PENDING_MAX_AGE_S = 15 * 60;
+
+export function sealPending(p: PendingSignIn): string {
+  return Buffer.from(JSON.stringify(encryptCredential(JSON.stringify(p)))).toString("base64url");
+}
+
+export function openPending(raw: string | undefined): PendingSignIn | null {
+  if (!raw) return null;
+  try {
+    const p = JSON.parse(decryptCredential(JSON.parse(Buffer.from(raw, "base64url").toString()))) as PendingSignIn;
+    if (Date.now() - p.at > PENDING_MAX_AGE_S * 1000) return null;
+    return p;
+  } catch {
+    return null;
+  }
+}
+
+export function callbackUrl(): string {
+  const base = (process.env.ZEQQAT_PUBLIC_URL ?? "http://localhost:3000").replace(/\/+$/, "");
+  return `${base}/api/mcp-oauth/callback`;
+}

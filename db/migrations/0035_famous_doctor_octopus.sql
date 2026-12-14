@@ -1,0 +1,2 @@
+ALTER TABLE "instance" DROP CONSTRAINT "instance_org_alias_unique";--> statement-breakpoint
+ALTER TABLE "instance" ADD CONSTRAINT "instance_org_integration_alias_unique" UNIQUE("organization_id","integration_id","alias");

@@ -4867,6 +4867,42 @@ button.zq-look:focus-visible {
 .zq-key-input::placeholder {
   font-family: inherit;
 }
+.zq-key-input.zq-key-shown {
+  -webkit-text-security: none;
+  text-security: none;
+}
+/* the eye button sits inside the field, on the right */
+.zq-key-wrap {
+  position: relative;
+  display: flex;
+  min-width: 0;
+}
+.zq-key-wrap > .zq-key-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  width: 100%;
+  padding-right: 38px;
+}
+.zq-key-eye {
+  position: absolute;
+  top: 50%;
+  right: 6px;
+  transform: translateY(-50%);
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--faint);
+  cursor: pointer;
+}
+.zq-key-eye:hover,
+.zq-key-eye[aria-pressed="true"] {
+  color: var(--fg);
+}
 
 /* one-button self-host install (SelfHostFlow.tsx): state is shown by the
    mark, not by words */

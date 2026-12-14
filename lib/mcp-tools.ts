@@ -122,7 +122,7 @@ function blockedHint(kind: string, allowed: string[]) {
 }
 
 function instanceNames(instances: ReachableInstance[]): string {
-  return instances.length ? instances.map((i) => i.alias).join(", ") : "none yet (the user adds instances in the Zeqqat dashboard)";
+  return instances.length ? [...new Set(instances.map((i) => i.alias))].join(", ") : "none yet (the user adds instances in the Zeqqat dashboard)";
 }
 
 export async function toolSearch(ctx: Ctx, args: { query?: string; limit?: number }): Promise<ToolResult> {
@@ -242,8 +242,9 @@ export async function toolDescribe(ctx: Ctx, args: { name?: string; instance?: s
   const instances = await reachableInstances(ctx);
   let integrationIds = [...new Set(instances.map((i) => i.integrationId))];
   if (args.instance) {
-    const inst = instances.find((i) => i.alias === args.instance);
-    if (!inst) {
+    // Names are unique within an app, so one name can cover several apps.
+    const named = instances.filter((i) => i.alias === args.instance);
+    if (named.length === 0) {
       return logged(
         ctx,
         TOOL_NAMES.describe,
@@ -251,7 +252,7 @@ export async function toolDescribe(ctx: Ctx, args: { name?: string; instance?: s
         toolError(`No instance called "${args.instance}" on this MCP URL. Instances you can use: ${instanceNames(instances)}.`),
       );
     }
-    integrationIds = [inst.integrationId];
+    integrationIds = [...new Set(named.map((i) => i.integrationId))];
   }
 
   const found = await findEndpoints(args.name, integrationIds);
@@ -294,9 +295,9 @@ export async function toolRun(
 // The searches earlier in this request that missed this tool teach it new
 // keywords (lib/keywords.ts).
 async function learnAfterRun(ctx: Ctx, name: string, alias: string) {
-  const inst = (await reachableInstances(ctx)).find((i) => i.alias === alias);
-  if (!inst) return;
-  const e = await findEndpoint(name, [inst.integrationId]);
+  const named = (await reachableInstances(ctx)).filter((i) => i.alias === alias);
+  if (named.length === 0) return;
+  const e = await findEndpoint(name, named.map((i) => i.integrationId));
   if (!e) return;
   await learnFromRun(ctx, {
     id: e.id,
@@ -486,8 +487,9 @@ export async function toolFeedback(
   const instances = await reachableInstances(ctx);
   let integrationIds = [...new Set(instances.map((i) => i.integrationId))];
   if (args.instance) {
-    const inst = instances.find((i) => i.alias === args.instance);
-    if (!inst) {
+    // Names are unique within an app, so one name can cover several apps.
+    const named = instances.filter((i) => i.alias === args.instance);
+    if (named.length === 0) {
       return logged(
         ctx,
         TOOL_NAMES.feedback,
@@ -495,7 +497,7 @@ export async function toolFeedback(
         toolError(`No instance called "${args.instance}" on this MCP URL. Instances you can use: ${instanceNames(instances)}.`),
       );
     }
-    integrationIds = [inst.integrationId];
+    integrationIds = [...new Set(named.map((i) => i.integrationId))];
   }
   const found = await findEndpoints(args.name, integrationIds);
   if (found.length !== 1) {
@@ -548,8 +550,8 @@ export async function toolCheck(ctx: Ctx, args: { address?: string; instance?: s
 
   if (args.port !== undefined) {
     const instances = await reachableInstances(ctx);
-    const inst = instances.find((i) => i.alias === args.instance);
-    if (!inst || inst.integrationSlug !== "dokploy") {
+    const inst = instances.find((i) => i.alias === args.instance && i.integrationSlug === "dokploy");
+    if (!inst) {
       return logged(ctx, TOOL_NAMES.check, requestArgs, toolError(`instance must be a Dokploy instance on this MCP URL: ${instanceNames(instances.filter((i) => i.integrationSlug === "dokploy"))}.`));
     }
     if (!(CHECKABLE_PORTS as readonly number[]).includes(args.port)) {

@@ -461,7 +461,9 @@ export const instance = pgTable("instance", {
   createdByUserId: uuid("created_by_user_id").references(() => user.id, { onDelete: "set null" }),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 }, (t) => [
-  unique("instance_org_alias_unique").on(t.organizationId, t.alias),
+  // Names are unique within one app, so a Dokploy and an OpenSEO can both be
+  // called "production". Calls pick the instance by name and tool.
+  unique("instance_org_integration_alias_unique").on(t.organizationId, t.integrationId, t.alias),
 ]);
 
 // Which workspaces may use which of the account's instances. The account

@@ -1,5 +1,13 @@
 [
   {
+    "version": "0.11.11",
+    "date": "2026-12-14",
+    "at": "2026-12-14T07:18:59Z",
+    "changes": [
+      "Sign in with OpenSEO instead of pasting a key, on its cloud or your own install. Key fields get an eye to show what you pasted. Instance names only need to be unique within one app, so Dokploy and OpenSEO can both have a production."
+    ]
+  },
+  {
     "version": "0.11.10",
     "date": "2026-12-14",
     "at": "2026-12-14T07:00:23Z",

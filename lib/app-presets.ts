@@ -12,6 +12,9 @@ export type ConnectHints = {
   row: string;
   // Checked with the key before saving (GET, relative to the address).
   checkPath?: string;
+  // The app's MCP server takes a sign-in (OAuth), so the form offers it
+  // before the key (lib/mcp-oauth.ts).
+  signIn?: boolean;
 };
 
 export const CONNECT_HINTS: Record<string, ConnectHints> = {
@@ -32,7 +35,8 @@ export const CONNECT_HINTS: Record<string, ConnectHints> = {
     keyLabel: "API key",
     keyPlaceholder: "oseo_...",
     keyHelp: "In OpenSEO: Settings, API keys. Encrypted, never shown again. Some OpenSEO tools spend its credits.",
-    row: "Its MCP link and an API key",
+    row: "Sign in, or its MCP link and an API key",
+    signIn: true,
   },
 };
 
