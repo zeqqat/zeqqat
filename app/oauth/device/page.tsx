@@ -40,7 +40,7 @@ function CodeForm({ error }: { error?: string }) {
   return (
     <Shell>
       <h1 className="zq-card-h">Sign in the Zeqqat CLI</h1>
-      <p className="zq-consent-sub">Type the code your terminal shows after `zeqqat login`.</p>
+      <p className="zq-consent-sub">Type the code your terminal shows after <code>zeqqat login</code>.</p>
       <form method="get" action="/oauth/device">
         <input
           name="code"
@@ -68,7 +68,7 @@ export default async function DevicePage({ searchParams }: { searchParams: Promi
     return (
       <Shell>
         <h1 className="zq-card-h">Your computer is signed in</h1>
-        <p className="zq-consent-sub">Go back to your terminal. Run `zeqqat start` to connect its MCP servers.</p>
+        <p className="zq-consent-sub">Go back to your terminal. Run <code>zeqqat start</code> to connect its MCP servers.</p>
       </Shell>
     );
   }
@@ -84,7 +84,7 @@ export default async function DevicePage({ searchParams }: { searchParams: Promi
   const raw = get("code");
   const errors: Record<string, string> = {
     code: "That doesn't look like a code. It has 8 letters and numbers, like ABCD-EFGH.",
-    expired: "That code has run out or was already used. Run `zeqqat login` again.",
+    expired: "That code has run out or was already used. Run zeqqat login again.",
     workspace: "Pick a workspace in an account you own.",
   };
   const code = raw ? normalizeUserCode(raw) : null;
@@ -111,7 +111,7 @@ export default async function DevicePage({ searchParams }: { searchParams: Promi
       <p className="zq-consent-sub">Check that your terminal shows this code:</p>
       <p style={{ fontFamily: "var(--mono, monospace)", fontSize: 24, letterSpacing: "0.12em", textAlign: "center", margin: "8px 0 16px" }}>{code}</p>
       <p className="zq-consent-sub">
-        The MCP servers you start with `zeqqat start` on this computer become apps in the workspace you pick. Agents reach them only through
+        The MCP servers you start with <code>zeqqat start</code> on this computer become apps in the workspace you pick. Agents reach them only through
         that workspace&apos;s MCP URLs, within their policies, and every call is logged. Tools that run code are off until you turn them on.
       </p>
       {owned.length === 0 ? (

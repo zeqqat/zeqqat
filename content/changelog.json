@@ -1,5 +1,13 @@
 [
   {
+    "version": "0.11.16",
+    "date": "2026-12-14",
+    "at": "2026-12-14T13:45:43Z",
+    "changes": [
+      "The CLI sign-in page shows commands as code."
+    ]
+  },
+  {
     "version": "0.11.15",
     "date": "2026-12-14",
     "at": "2026-12-14T13:38:58Z",
