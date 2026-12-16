@@ -27,8 +27,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   });
 }
 
-// One author's profile: who they are, what they write about, where else to
-// find them and every post they wrote.
+// One author's profile: who they are, where else to find them and every
+// post they wrote.
 export default async function AuthorPage({ params }: Props) {
   const a = getAuthor((await params).author);
   if (!a) notFound();
@@ -73,11 +73,6 @@ export default async function AuthorPage({ params }: Props) {
           <p key={p}>{p}</p>
         ))}
       </div>
-      <ul className="bl-au-tags" aria-label="Writes about">
-        {a.knowsAbout.map((k) => (
-          <li key={k}>{k}</li>
-        ))}
-      </ul>
       <ul className="bl-au-links">
         <li>
           <Link href="/about">About Zeqqat</Link>

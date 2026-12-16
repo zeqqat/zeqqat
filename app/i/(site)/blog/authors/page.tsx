@@ -9,7 +9,7 @@ import { pageMeta } from "@/lib/seo";
 export const metadata: Metadata = pageMeta({
   title: "Authors | Zeqqat blog",
   absolute: true,
-  description: "The people who write the Zeqqat blog, what they build and what they write from.",
+  description: "The people who write the Zeqqat blog.",
   path: AUTHORS_PATH,
 });
 
@@ -40,7 +40,7 @@ export default function AuthorsPage() {
         <Link href={BLOG_PATH}>Blog</Link> › Authors
       </p>
       <h1 className="bl-h1">Authors</h1>
-      <p className="bl-lede">Who writes the Zeqqat blog, and what they write from.</p>
+      <p className="bl-lede">Who writes the Zeqqat blog.</p>
       <ul className="bl-list">
         {AUTHORS.map((a) => (
           <li key={a.slug}>

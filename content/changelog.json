@@ -1,5 +1,13 @@
 [
   {
+    "version": "0.11.25",
+    "date": "2026-12-16",
+    "at": "2026-12-16T13:51:54Z",
+    "changes": [
+      "Author page: short bio, Gaita's photo and his GitHub. About now says MCP gateway for all your apps"
+    ]
+  },
+  {
     "version": "0.11.24",
     "date": "2026-12-16",
     "at": "2026-12-16T13:30:53Z",

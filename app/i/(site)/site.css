@@ -504,8 +504,6 @@ a.lp-app:hover { border-color: var(--cobalt); text-decoration: none !important; 
 .bl-au-s { color: var(--dim); font-size: 15px; line-height: 1.55; margin: 6px 0 0; }
 .bl-au-head { display: flex; gap: 20px; align-items: center; }
 .bl-au-links { display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 18px 0 0; padding: 0; list-style: none; font-size: 15px; }
-.bl-au-tags { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 0; padding: 0; list-style: none; }
-.bl-au-tags li { font-family: var(--font-mono), monospace; font-size: 11.5px; color: var(--dim); border: 1px solid var(--line); border-radius: 999px; padding: 3px 10px; }
 
 /* Every MCP gateway */
 .gw-list { list-style: none; margin: 16px 0 0; padding: 0; display: grid; gap: 10px; }

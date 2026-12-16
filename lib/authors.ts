@@ -3,11 +3,10 @@ import { SOCIAL_LINKS } from "./social-links";
 
 // Who writes the blog. Every post's byline, author box and BlogPosting
 // schema point at one of these, and each has a profile at
-// /i/blog/authors/<slug> (E-E-A-T: a real person, what they do, what they
-// write from, where else to find them).
-// Public copy rule (same as /about): say what the person builds and writes,
-// never "founder", "solo" or where they live, and never promise features
-// Zeqqat doesn't have today.
+// /i/blog/authors/<slug>.
+// Gaita asked (Dec 16 2026) for a short bio that says who he is and links
+// his socials, nothing more. Keep it that way: no lines about how the posts
+// are written or what connects to what.
 
 export type Author = {
   slug: string;
@@ -29,20 +28,18 @@ export const AUTHORS: Author[] = [
   {
     slug: "gaita",
     name: "Gaita",
-    role: "Builds Zeqqat",
-    short: "Builds Zeqqat, the open source MCP gateway for all your apps, and writes every post here from his own servers.",
+    role: "Founder of Zeqqat",
+    short: "Founder of Zeqqat, the open source MCP gateway for all your apps.",
     bio: [
-      "Gaita builds Zeqqat, the open source MCP gateway for all your apps. Claude, ChatGPT, Cursor and other agents connect to one MCP URL, and Zeqqat reaches Dokploy, Umami, OpenSEO and the other apps behind it, with permissions he sets and every call logged.",
-      "He writes every post on this blog. Most of them start with something he did on his own servers: deploying and fixing apps on Dokploy, reading Umami analytics, doing keyword research in OpenSEO, all of it through an AI agent connected to Zeqqat. The posts show what he ran, what came back and what he changed.",
-      "When a post compares Zeqqat with another tool, he links to that tool's own site and docs so you can check the claims yourself.",
+      "Gaita is the founder of Zeqqat, the open source MCP gateway for all your apps. He has been writing software for 9 years.",
     ],
-    knowsAbout: ["Model Context Protocol", "MCP gateways", "AI agents", "Dokploy", "Self-hosting", "Umami analytics", "SEO"],
+    knowsAbout: ["Model Context Protocol", "MCP gateways", "Software development"],
     links: [
       { label: "GitHub", href: "https://github.com/Perminus-Gaita" },
       { label: "Zeqqat on GitHub", href: SOCIAL_LINKS.github },
       { label: "Zeqqat on X", href: SOCIAL_LINKS.x },
     ],
-    image: null,
+    image: "https://cdn.zeqqat.com/blog-authors/profile-picture/gaita.jpg",
   },
 ];
 
@@ -73,7 +70,7 @@ export function personJsonLd(a: Author) {
     knowsAbout: a.knowsAbout,
     sameAs: [`${SITE_URL}/about`, ...a.links.map((l) => l.href)],
     worksFor: { "@type": "Organization", name: "Zeqqat", url: SITE_URL },
-    ...(a.image ? { image: `${SITE_URL}${a.image}` } : {}),
+    ...(a.image ? { image: a.image.startsWith("http") ? a.image : `${SITE_URL}${a.image}` } : {}),
   };
 }
 

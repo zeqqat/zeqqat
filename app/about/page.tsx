@@ -7,14 +7,15 @@ import "../i/(site)/site.css";
 
 export const metadata: Metadata = pageMeta({
   title: "About",
-  description: "Zeqqat is built by Gaita. He writes the blog, mostly from what he did on his own Dokploy server.",
+  description: "Zeqqat is the open source MCP gateway for all your apps, built by Gaita.",
   path: "/about",
 });
 
 // Who is behind Zeqqat. Search engines and readers both look for a real
 // person behind a product and its posts; blog bylines link here.
-// Public copy rule: say what he builds, never "founder", "solo" or where he
-// lives, and never promise features Zeqqat doesn't have today.
+// Public copy rule: say what he builds, never "solo" or where he lives, and
+// never promise features Zeqqat doesn't have today. ("Founder" is fine on
+// his author page since Dec 16 2026, his call.)
 export default function About() {
   const person = {
     "@context": "https://schema.org",
@@ -24,6 +25,7 @@ export default function About() {
     url: `${SITE_URL}${authorPath(DEFAULT_AUTHOR)}`,
     sameAs: [`${SITE_URL}/about`, ...DEFAULT_AUTHOR.links.map((l) => l.href)],
     worksFor: { "@type": "Organization", name: "Zeqqat", url: SITE_URL },
+    ...(DEFAULT_AUTHOR.image ? { image: DEFAULT_AUTHOR.image } : {}),
   };
   return (
     <SiteFrame>
@@ -35,14 +37,14 @@ export default function About() {
         <p className="bl-kicker">About</p>
         <h1 className="bl-h1">I&rsquo;m Gaita, building Zeqqat.</h1>
         <p className="bl-lede">
-          Zeqqat is the MCP gateway for Dokploy. You connect your Dokploy once, and Claude or any other agent can run it for you,
-          with permissions you set and without ever seeing your secrets.
+          Zeqqat is the open source MCP gateway for all your apps. You connect your apps once, and Claude or any other agent can
+          use them through one MCP URL, with permissions you set and without ever seeing your secrets.
         </p>
         <div className="bl-prose">
           <h2>What Zeqqat does</h2>
           <p>
-            A Dokploy API key can do everything you can: deploy, change env vars, delete a database. If you hand that key to an AI
-            agent, the only limit is what the agent decides to do. Zeqqat keeps the key instead. The agent signs in to Zeqqat, asks
+            An app&rsquo;s API key can do everything you can, like deploying, changing env vars or deleting a database. If you hand
+            that key to an AI agent, the only limit is what the agent decides to do. Zeqqat keeps the key instead. The agent signs in to Zeqqat, asks
             for what it needs, and Zeqqat makes the call.
           </p>
           <p>
@@ -52,9 +54,8 @@ export default function About() {
           <h2>How it is built</h2>
           <p>
             Zeqqat is a Next.js app with a Postgres database, in one container. It speaks MCP with OAuth sign-in, so Claude, ChatGPT,
-            Cursor and other clients connect to it the same way. It includes all of Dokploy&rsquo;s API and adds its own rules for
-            Dokploy, such as plain words for deploy status and shorter results for long lists. Other apps can be added from their
-            OpenAPI spec. The <a href="/i/docs">docs</a> explain each part.
+            Cursor and other clients connect to it the same way. Today it connects to Dokploy, Umami and OpenSEO, and you can add any
+            app that has an OpenAPI spec or its own MCP server. The <a href="/i/docs">docs</a> explain each part.
           </p>
           <h2>Cloud or your own server</h2>
           <p>
@@ -63,8 +64,7 @@ export default function About() {
           </p>
           <h2>The blog</h2>
           <p>
-            I write every post on the <a href={SITE_LINKS.blog}>blog</a> (<a href={authorPath(DEFAULT_AUTHOR)}>my author page</a>). Most of them are things I did on my own Dokploy server, with
-            the real numbers.
+            I write the posts on the <a href={SITE_LINKS.blog}>blog</a>. More about me is on <a href={authorPath(DEFAULT_AUTHOR)}>my author page</a>.
           </p>
           <h2>The code</h2>
           <p>
@@ -75,7 +75,7 @@ export default function About() {
           <ul>
             {SITE_LINKS.discord ? (
               <li>
-                <a href={SITE_LINKS.discord} rel="noreferrer noopener">Discord</a>, where I answer questions about Zeqqat and Dokploy.
+                <a href={SITE_LINKS.discord} rel="noreferrer noopener">Discord</a>, where I answer questions about Zeqqat.
               </li>
             ) : null}
             <li>
