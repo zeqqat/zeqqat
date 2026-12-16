@@ -67,8 +67,20 @@ export async function sendServerEvent(event: { name: string; url: string; distin
       }),
       signal: AbortSignal.timeout(5000),
     });
-    return res.ok;
-  } catch {
+    // Umami answers 200 with {"beep":"boop"} when it drops a request as a
+    // bot, so a 2xx alone doesn't mean the event was kept.
+    const body = await res.text().catch(() => "");
+    let dropped = false;
+    try {
+      dropped = (JSON.parse(body) as { beep?: unknown } | null)?.beep !== undefined;
+    } catch {}
+    if (!res.ok || dropped) {
+      console.warn(`[umami] ${event.name} not recorded: HTTP ${res.status}${dropped ? " (dropped as a bot)" : ""}`);
+      return false;
+    }
+    return true;
+  } catch (err) {
+    console.warn(`[umami] ${event.name} not sent: ${err instanceof Error ? err.message : "error"}`);
     return false;
   }
 }
@@ -78,20 +90,29 @@ const SERVER_UA = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, li
 // People already reported in this process, so a busy MCP URL doesn't hit the
 // database on every call. The column is the real record.
 const reported = new Set<string>();
+// After a send that failed, wait this long before trying again for that
+// person, so an Umami outage doesn't cost a request on every call.
+const RETRY_AFTER_MS = 10 * 60 * 1000;
+const retryAt = new Map<string, number>();
 
 /**
  * The person's first tool call that worked: the moment Zeqqat did its job
- * for them. Sent once per account, ever; the atomic update is what makes it
- * once, even across processes.
+ * for them. Sent once per account, ever. The column is claimed atomically
+ * first, so two processes can't both send it; if the send then fails, the
+ * claim is undone and a later call that works tries again.
  */
 export async function reportFirstToolCall(call: { userId: string | null; oauthClientId: string | null; integration: string; kind: string }): Promise<void> {
+  const userId = call.userId;
+  if (!userId || reported.has(userId) || !umamiConfig()) return;
+  if ((retryAt.get(userId) ?? 0) > Date.now()) return;
+  reported.add(userId);
+  let claimedAt: Date | null = null;
   try {
-    if (!call.userId || reported.has(call.userId) || !umamiConfig()) return;
-    reported.add(call.userId);
+    claimedAt = new Date();
     const won = await db
       .update(userTable)
-      .set({ firstToolCallReportedAt: new Date() })
-      .where(and(eq(userTable.id, call.userId), isNull(userTable.firstToolCallReportedAt)))
+      .set({ firstToolCallReportedAt: claimedAt })
+      .where(and(eq(userTable.id, userId), isNull(userTable.firstToolCallReportedAt)))
       .returning({ id: userTable.id });
     if (won.length === 0) return;
     let aiClient = "unknown";
@@ -99,11 +120,27 @@ export async function reportFirstToolCall(call: { userId: string | null; oauthCl
       const c = await db.query.oauthClient.findFirst({ columns: { clientName: true }, where: eq(oauthClient.id, call.oauthClientId) });
       if (c?.clientName) aiClient = c.clientName.slice(0, 100);
     }
-    await sendServerEvent({
+    const sent = await sendServerEvent({
       name: "first_tool_call",
       url: "/mcp",
-      distinctId: umamiDistinctId(call.userId),
+      distinctId: umamiDistinctId(userId),
       data: { integration: call.integration.slice(0, 100), kind: call.kind, ai_client: aiClient },
     });
+    if (sent) {
+      retryAt.delete(userId);
+      return;
+    }
+  } catch {
+    // fall through: undo the claim below
+  }
+  // Not sent: give the claim back so a later call that works tries again.
+  reported.delete(userId);
+  retryAt.set(userId, Date.now() + RETRY_AFTER_MS);
+  if (!claimedAt) return;
+  try {
+    await db
+      .update(userTable)
+      .set({ firstToolCallReportedAt: null })
+      .where(and(eq(userTable.id, userId), eq(userTable.firstToolCallReportedAt, claimedAt)));
   } catch {}
 }

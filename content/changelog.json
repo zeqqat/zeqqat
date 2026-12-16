@@ -1,5 +1,13 @@
 [
   {
+    "version": "0.11.28",
+    "date": "2026-12-16",
+    "at": "2026-12-16T14:21:17Z",
+    "changes": [
+      "Zeqqat now tries again when it can't record a person's first tool call, instead of losing it"
+    ]
+  },
+  {
     "version": "0.11.27",
     "date": "2026-12-16",
     "at": "2026-12-16T14:13:12Z",
