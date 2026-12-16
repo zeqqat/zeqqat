@@ -136,7 +136,7 @@ I stopped there. Deploying and scheduling the backup are each one more call, and
 
 Self-hosted Supabase on a VPS is one template in Dokploy and a few settings: your domain on HTTPS with the matching URLs, real SMTP, the right `SITE_URL`, and a scheduled backup of the `db` service, not a volume backup. And if you'd rather not learn where all of those live, you can ask your AI to check them for you.
 
-Zeqqat is a free and open source MCP gateway for Dokploy. Self-host it or use [zeqqat.com](https://zeqqat.com). The code is on [GitHub](https://github.com/zeqqat/zeqqat).
+Zeqqat is one connection from your AI to your apps, free and open source. Self-host it or use [zeqqat.com](https://zeqqat.com). The code is on [GitHub](https://github.com/zeqqat/zeqqat).
 
 ## FAQ
 

@@ -37,7 +37,7 @@ export default function Logos() {
           it stays sharp at any size. Pick the version that stands out on your background, and keep its colors and shape as they are.
         </p>
         <p className="zq-sub">
-          Writing about Zeqqat? It is the open source MCP gateway for Dokploy. The <a href="/i/docs">docs</a> say what it does, and the
+          Writing about Zeqqat? It is one connection from your AI to your apps, free and open source. The <a href="/i/docs">docs</a> say what it does, and the
           code is on <a href="https://github.com/zeqqat/zeqqat" rel="noreferrer noopener">GitHub</a>.
         </p>
         <div className="zq-logo-grid">

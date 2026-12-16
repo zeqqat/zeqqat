@@ -122,7 +122,7 @@ If you want the steps for both, they're in [Dokploy MCP: set it up, and what it 
 
 If you stay with the official server, do these three things today. Make the API key from a Dokploy user with limited access, not the owner. If your AI app can deny tools, deny the ones with remove, delete, clean, clear or rebuild in their name. And look at what your apps print in their logs.
 
-Zeqqat is a free and open source MCP gateway for Dokploy. Self-host it or use [zeqqat.com](https://zeqqat.com). The code is on [GitHub](https://github.com/zeqqat/zeqqat).
+Zeqqat is one connection from your AI to your apps, free and open source. Self-host it or use [zeqqat.com](https://zeqqat.com). The code is on [GitHub](https://github.com/zeqqat/zeqqat).
 
 ## FAQ
 

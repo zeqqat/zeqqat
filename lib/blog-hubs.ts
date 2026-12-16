@@ -13,7 +13,7 @@ export const HUBS: Hub[] = [
     description: "What an MCP gateway is, how Zeqqat compares with Zapier MCP, Composio, Docker and other gateways, and which one fits your setup.",
     intro:
       "Start here if you are deciding how to connect an AI agent to your tools. An MCP server gives an agent one app. An MCP gateway sits in front, so you sign in once, keep your keys in one place and see what every agent did. These posts explain the difference, set up Dokploy MCP both ways and show how to run an MCP server on your own VPS.",
-    pillar: { href: "/i/mcp-gateway", label: "Connect your AI through Zeqqat MCP gateway" },
+    pillar: { href: "/i/mcp-gateway", label: "One connection from your AI to your apps, with Zeqqat" },
   },
   {
     slug: "mcp-security",

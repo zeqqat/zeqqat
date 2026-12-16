@@ -183,7 +183,7 @@ I stopped there. Deploying is one more call to Dokploy's deploy-template tool, a
 
 Hosting an MCP server is the same job as hosting any small web service: a container, a domain, HTTPS and a key. The only MCP-specific part is that most servers speak stdio, and Supergateway turns them into a URL. Dokploy makes the rest a Compose file and a domain form. The one thing I'd never skip is the key.
 
-Zeqqat is a free and open source MCP gateway for Dokploy. Self-host it or use [zeqqat.com](https://zeqqat.com). The code is on [GitHub](https://github.com/zeqqat/zeqqat).
+Zeqqat is one connection from your AI to your apps, free and open source. Self-host it or use [zeqqat.com](https://zeqqat.com). The code is on [GitHub](https://github.com/zeqqat/zeqqat).
 
 ## FAQ
 

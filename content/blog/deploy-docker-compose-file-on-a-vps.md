@@ -159,7 +159,7 @@ Every call was a read. My Zeqqat connection does allow creating and deploying, b
 
 Deploying a Docker Compose file on a VPS is four things in Dokploy: paste the file, set the environment, add a domain with HTTPS, deploy. The three file changes (`expose` instead of `ports`, no `container_name`, secrets as variables) are what make it safe on a public server. And if you'd rather not learn where any of that lives, you can hand your AI the file and ask it to check.
 
-Zeqqat is a free and open source MCP gateway for Dokploy. Self-host it or use [zeqqat.com](https://zeqqat.com). The code is on [GitHub](https://github.com/zeqqat/zeqqat).
+Zeqqat is one connection from your AI to your apps, free and open source. Self-host it or use [zeqqat.com](https://zeqqat.com). The code is on [GitHub](https://github.com/zeqqat/zeqqat).
 
 ## FAQ
 

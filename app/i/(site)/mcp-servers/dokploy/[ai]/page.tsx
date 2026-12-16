@@ -53,7 +53,7 @@ export default async function DokployAiPage({ params }: Props) {
       <div className="ip-title-row">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={ai.logo} alt="" className="ip-title-logo" />
-        <h1 className="ip-h1">Connect {ai.name} to Dokploy through Zeqqat MCP gateway</h1>
+        <h1 className="ip-h1">Connect {ai.name} to Dokploy through Zeqqat</h1>
       </div>
       <p className="ip-lede">
         Deploy, read logs and fix your apps by asking {ai.name}. It never sees your Dokploy API key, and it can only use the tools you allow.
@@ -114,7 +114,7 @@ export default async function DokployAiPage({ params }: Props) {
         <AiChips href={(a) => `/i/mcp-servers/dokploy/${a.slug}`} except={ai.slug} />
         <p className="ip-small">
           More on Dokploy and Zeqqat: <Link href="/i/mcp-servers/dokploy">Dokploy MCP server</Link> ·{" "}
-          <Link href="/i/mcp-gateway">What an MCP gateway is</Link>
+          <Link href="/i/mcp-gateway">How one connection works</Link>
         </p>
       </section>
     </div>

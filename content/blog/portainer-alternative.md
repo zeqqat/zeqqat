@@ -130,7 +130,7 @@ My Zeqqat connection allows reading, creating and editing, but delete is switche
 
 If Portainer was your window into Docker, the thing you actually want next is probably fewer moving parts: Git in, HTTPS out, one dashboard. That's Dokploy. Moving is an afternoon per few stacks: recreate each one from Git or a template, add the domain, copy the volumes. And you don't have to learn Dokploy first if you'd rather ask your AI to do it.
 
-Zeqqat is a free and open source MCP gateway for Dokploy. Self-host it or use [zeqqat.com](https://zeqqat.com). The code is on [GitHub](https://github.com/zeqqat/zeqqat).
+Zeqqat is one connection from your AI to your apps, free and open source. Self-host it or use [zeqqat.com](https://zeqqat.com). The code is on [GitHub](https://github.com/zeqqat/zeqqat).
 
 ## FAQ
 

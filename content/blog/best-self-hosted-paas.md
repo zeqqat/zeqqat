@@ -112,7 +112,7 @@ My Zeqqat connection allows reading, creating and editing, but delete is switche
 
 The best self-hosted PaaS is the one you'll actually keep running. For most people starting out, that's a dashboard with templates and backups, which means Dokploy or Coolify. I pick Dokploy. Installing it is one command, and your first app is about five clicks. And you don't have to learn those clicks first if you'd rather tell your AI what you want.
 
-Zeqqat is a free and open source MCP gateway for Dokploy. Self-host it or use [zeqqat.com](https://zeqqat.com). The code is on [GitHub](https://github.com/zeqqat/zeqqat).
+Zeqqat is one connection from your AI to your apps, free and open source. Self-host it or use [zeqqat.com](https://zeqqat.com). The code is on [GitHub](https://github.com/zeqqat/zeqqat).
 
 ## FAQ
 

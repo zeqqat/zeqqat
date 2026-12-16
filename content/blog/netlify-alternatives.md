@@ -111,7 +111,7 @@ My Zeqqat connection allows reading, creating and editing, but delete is switche
 
 For a static site, leaving Netlify is four things: repo, build with a publish directory, domain, redirects. The one field people miss is **Publish Directory**. With it, Dokploy serves your built site with nginx and you pay for one server, however often you push. And you don't have to learn Dokploy first if you'd rather ask your AI to do it.
 
-Zeqqat is a free and open source MCP gateway for Dokploy. Self-host it or use [zeqqat.com](https://zeqqat.com). The code is on [GitHub](https://github.com/zeqqat/zeqqat).
+Zeqqat is one connection from your AI to your apps, free and open source. Self-host it or use [zeqqat.com](https://zeqqat.com). The code is on [GitHub](https://github.com/zeqqat/zeqqat).
 
 ## FAQ
 

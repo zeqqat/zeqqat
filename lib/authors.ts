@@ -29,9 +29,9 @@ export const AUTHORS: Author[] = [
     slug: "gaita",
     name: "Gaita",
     role: "Founder of Zeqqat",
-    short: "Founder of Zeqqat, the open source MCP gateway for all your apps.",
+    short: "Founder of Zeqqat, one connection from your AI to your apps.",
     bio: [
-      "Gaita is the founder of Zeqqat, the open source MCP gateway for all your apps. He has been writing software for 9 years.",
+      "Gaita is the founder of Zeqqat, one connection from your AI to your apps. He has been writing software for 9 years.",
     ],
     knowsAbout: ["Model Context Protocol", "MCP gateways", "Software development"],
     links: [

@@ -124,7 +124,7 @@ The agent can't read what's behind the handle, but it can put it back, or put it
 
 **Use a gateway if** your Dokploy runs things you can't afford to lose, you use more than one agent or machine, or other people's agents need access.
 
-Zeqqat is a free and open source MCP gateway for Dokploy. Self-host it or use [zeqqat.com](https://zeqqat.com). The code is on [GitHub](https://github.com/zeqqat/zeqqat).
+Zeqqat is one connection from your AI to your apps, free and open source. Self-host it or use [zeqqat.com](https://zeqqat.com). The code is on [GitHub](https://github.com/zeqqat/zeqqat).
 
 ## FAQ
 

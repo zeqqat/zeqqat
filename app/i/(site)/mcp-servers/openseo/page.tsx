@@ -109,7 +109,7 @@ export default function OpenSeoMcpPage() {
             <Link href="/i/mcp-servers/dokploy">Dokploy MCP server</Link>
           </li>
           <li>
-            <Link href="/i/mcp-gateway">What an MCP gateway is</Link>
+            <Link href="/i/mcp-gateway">How one connection works</Link>
           </li>
         </ul>
       </section>

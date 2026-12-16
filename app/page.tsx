@@ -18,7 +18,7 @@ import "./i/(site)/site.css";
 // Every line describes what Zeqqat does today.
 
 const DESCRIPTION =
-  "Open source MCP gateway. Connect Claude, ChatGPT or Cursor once. Zeqqat holds your app keys, limits what each AI may do and logs every call.";
+  "One connection from your AI to your apps. Connect Claude, ChatGPT or Cursor once. Zeqqat holds your app keys, limits what each AI may do and logs every call.";
 
 export const metadata = pageMeta({
   title: "Zeqqat: one connection from your AI to your apps",
@@ -52,9 +52,9 @@ const JSON_LD = [
 
 const FAQ = [
   {
-    q: "What is an MCP gateway?",
+    q: "What does one connection mean?",
     intro:
-      "It sits between your AI and your apps. Your AI connects to one address. The gateway holds the keys, decides what each AI may do, and logs every call. An MCP server only gives the AI tools; a gateway adds the control around them.",
+      "Your AI connects to one address, Zeqqat, and reaches all your apps through it. Zeqqat holds the keys, decides what each AI may do, and logs every call. An MCP server only gives the AI tools; Zeqqat adds the control around them.",
     points: [] as string[],
   },
   {
@@ -112,7 +112,7 @@ export default async function LandingPage() {
         <section className="lp-hero">
           <p className="lp-badge">
             <span className="lp-live" aria-hidden="true" />
-            Open source · MCP gateway
+            Open source · Free
           </p>
           <h1 className="ip-h1 lp-h1">
             One connection from your AI

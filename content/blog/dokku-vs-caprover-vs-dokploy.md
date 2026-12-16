@@ -182,7 +182,7 @@ My Zeqqat connection allows reading, creating and editing, but delete is switche
 
 Dokku is still the purest `git push` experience, and CapRover is still a calm little dashboard for single containers. But if you run Docker Compose stacks, want one-click templates, or want backups without writing cron jobs, Dokploy does all of it for free. Moving is an afternoon: new VPS, databases first, then apps, domains and backups. And if you miss typing commands, you can type sentences to your AI instead.
 
-Zeqqat is a free and open source MCP gateway for Dokploy. Self-host it or use [zeqqat.com](https://zeqqat.com). The code is on [GitHub](https://github.com/zeqqat/zeqqat).
+Zeqqat is one connection from your AI to your apps, free and open source. Self-host it or use [zeqqat.com](https://zeqqat.com). The code is on [GitHub](https://github.com/zeqqat/zeqqat).
 
 ## FAQ
 

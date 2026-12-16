@@ -205,7 +205,7 @@ export function GatewayDiagram({ groups, app, note = true }: { groups: DiagramGr
             <img src="/zeqqat-square.svg" alt="" draggable={false} />
             <span>
               <b>Zeqqat</b>
-              <small>MCP gateway</small>
+              <small>One connection</small>
             </span>
           </div>
           <a

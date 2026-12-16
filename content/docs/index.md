@@ -1,10 +1,10 @@
 ---
 title: What Zeqqat is
 nav: What Zeqqat is
-description: Zeqqat is the open source MCP gateway for Dokploy. How it sits between your AI and your server, and where to go next in the docs.
+description: Zeqqat is one connection from your AI to your apps. How it sits between your AI and your apps, and where to go next in the docs.
 ---
 
-Zeqqat is an MCP gateway for Dokploy. You give it your Dokploy API key once. Then Claude, ChatGPT, Cursor or any other MCP client connects to Zeqqat and asks it to do things: deploy an app, read the build logs, find out why a database is unreachable.
+Zeqqat is one connection from your AI to your apps. You give it an app's API key once, for example your Dokploy key. Then Claude, ChatGPT, Cursor or any other MCP client connects to Zeqqat and asks it to do things: deploy an app, read the build logs, find out why a database is unreachable.
 
 The AI never gets your key. Zeqqat makes each call for it, checks that the call is allowed, takes secrets out of the answer and writes down what happened.
 

@@ -71,7 +71,7 @@ export default function GatewaysPage() {
         <h2>Missing one?</h2>
         <p className="ip-small">
           Tell us on <a href="https://github.com/zeqqat/zeqqat/issues" rel="noopener">GitHub</a> and we&apos;ll add it. To connect your AI
-          to your own apps, start at the <Link href="/i/mcp-gateway">Zeqqat MCP gateway</Link> or read{" "}
+          to your own apps, start at <Link href="/i/mcp-gateway">Zeqqat</Link> or read{" "}
           <Link href="/i/why-zeqqat">why Zeqqat</Link>.
         </p>
       </section>

@@ -166,7 +166,7 @@ My Zeqqat connection allows reading, creating and editing, but delete is switche
 
 Easypanel is a good panel, and if you have a couple of projects and like its UI, the free plan works. But once you have more than 3 projects, or you want backups without paying per server, Dokploy gives you the same kind of dashboard for free, and it's open source. Moving is an afternoon: new VPS, databases first, then apps, domains and backups. And you don't have to learn Dokploy first if you'd rather ask your AI to do it.
 
-Zeqqat is a free and open source MCP gateway for Dokploy. Self-host it or use [zeqqat.com](https://zeqqat.com). The code is on [GitHub](https://github.com/zeqqat/zeqqat).
+Zeqqat is one connection from your AI to your apps, free and open source. Self-host it or use [zeqqat.com](https://zeqqat.com). The code is on [GitHub](https://github.com/zeqqat/zeqqat).
 
 ## FAQ
 

@@ -6,7 +6,7 @@ import { pageMeta } from "../../lib/seo";
 
 export const metadata: Metadata = pageMeta({
   title: "Releases",
-  description: "What changed in each version of Zeqqat, the open source MCP gateway for Dokploy.",
+  description: "What changed in each version of Zeqqat, one connection from your AI to your apps.",
   path: "/releases",
 });
 

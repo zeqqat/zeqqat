@@ -82,14 +82,14 @@ export function SiteFooter() {
             </span>
             <span className="zq-name">zeqqat</span>
           </span>
-          <p>The open source MCP gateway for Dokploy.</p>
+          <p>One connection from your AI to your apps.</p>
         </div>
         <nav aria-label="Product">
           <h2>Product</h2>
           <ul>
             <li><a href={SITE_LINKS.docs}>Docs</a></li>
             <li><a href={SITE_LINKS.selfHost}>Self-hosting</a></li>
-            <li><a href={SITE_LINKS.gateway}>MCP gateway</a></li>
+            <li><a href={SITE_LINKS.gateway}>One connection</a></li>
             <li><a href={SITE_LINKS.dokployMcp}>Dokploy MCP</a></li>
             <li><a href={SITE_LINKS.blog}>Blog</a></li>
             <li><a href={SITE_LINKS.releases}>Releases</a></li>

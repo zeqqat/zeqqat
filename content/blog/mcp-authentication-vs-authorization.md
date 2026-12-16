@@ -8,7 +8,7 @@ keywords: "mcp authentication, mcp authorization, mcp auth, mcp authentication a
 
 Short answer: **MCP authentication answers "who is this AI acting for?" MCP authorization answers "what is it allowed to do?"** The MCP spec covers both with OAuth 2.1. Your AI signs in, gets a token, and sends it on every request. But the spec only gets you as far as "this token is valid for this server". Which tools the AI may actually call is left to the server, and that's the part that protects you.
 
-I build an MCP gateway called Zeqqat, so I had to implement both sides. Here's how they work, in plain words, and what it looks like on a real server.
+I build Zeqqat, one connection from your AI to your apps, so I had to implement both sides. Here's how they work, in plain words, and what it looks like on a real server.
 
 ## MCP authentication vs authorization, side by side
 
@@ -79,7 +79,7 @@ What I'd do, in order:
 - **Do permissions at call time.** Keep scopes simple, and check each tool call against rules you can change without anyone signing in again.
 - **Log the "who" with every call.** Authentication gives you a person and an app. Write both down with each call, or you'll never know which AI did what.
 
-Zeqqat is a free and open source MCP gateway for Dokploy. Self-host it or use [zeqqat.com](https://zeqqat.com). The code is on [GitHub](https://github.com/zeqqat/zeqqat).
+Zeqqat is one connection from your AI to your apps, free and open source. Self-host it or use [zeqqat.com](https://zeqqat.com). The code is on [GitHub](https://github.com/zeqqat/zeqqat).
 
 ## FAQ
 

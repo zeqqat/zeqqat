@@ -10,10 +10,10 @@ import { appCatalog, connectPrompt, DIAGRAM_GROUPS } from "@/lib/ipages";
 import { pageMeta } from "@/lib/seo";
 
 export const metadata: Metadata = pageMeta({
-  title: "MCP gateway: one connection from your AI to every app | Zeqqat",
+  title: "One connection from your AI to your apps | Zeqqat",
   absolute: true,
   description:
-    "An MCP gateway sits between your AI and your apps. Connect once; Zeqqat holds the keys, decides what each agent may do and logs every call.",
+    "Connect your AI to Zeqqat once and it reaches all your apps. Zeqqat holds the keys, decides what each agent may do and logs every call.",
   path: "/i/mcp-gateway",
 });
 
@@ -24,8 +24,8 @@ export default function McpGatewayPillar() {
   const posts = getAllPosts().filter((p) => hubOf(p.slug) === "mcp-gateways");
   return (
     <div className="ip-wide">
-      <JsonLd data={crumbs(SITE_URL, [{ name: "MCP gateway", path: "/i/mcp-gateway" }])} />
-      <h1 className="ip-h1 ip-center">MCP gateway: one connection from your AI to every app, with Zeqqat</h1>
+      <JsonLd data={crumbs(SITE_URL, [{ name: "One connection", path: "/i/mcp-gateway" }])} />
+      <h1 className="ip-h1 ip-center">One connection from your AI to your apps</h1>
       <div className="ip-center-row">
         <ConnectBar mcpUrl={MCP_URL} prompt={connectPrompt(MCP_URL)} more={{ href: "#ais", label: "Steps for your AI" }} />
       </div>
@@ -34,7 +34,7 @@ export default function McpGatewayPillar() {
         app={{ name: "Dokploy", logo: "/logos/dokploy-dark.svg", href: "/i/mcp-servers/dokploy", detail: dokploy ? `${dokploy.total} actions` : "" }}
       />
       <p className="ip-lede ip-center">
-        An MCP gateway sits between your AI and your apps. Your AI connects once. The gateway holds the keys, decides what each agent may
+        Zeqqat sits between your AI and your apps. Your AI connects once. Zeqqat holds the keys, decides what each agent may
         do, and logs every call.
       </p>
 

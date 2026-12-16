@@ -139,7 +139,7 @@ All six are there, so for those apps, moving is: deploy the template, copy the d
 
 The best Coolify alternative depends on how you like to work, but if you want the same kind of dashboard, Dokploy is the closest, and it has more templates than its reputation suggests. Moving is a weekend job: recreate the apps, copy the databases, switch DNS. And you don't have to learn Dokploy first if you'd rather ask your AI to do it.
 
-Zeqqat is a free and open source MCP gateway for Dokploy. Self-host it or use [zeqqat.com](https://zeqqat.com). The code is on [GitHub](https://github.com/zeqqat/zeqqat).
+Zeqqat is one connection from your AI to your apps, free and open source. Self-host it or use [zeqqat.com](https://zeqqat.com). The code is on [GitHub](https://github.com/zeqqat/zeqqat).
 
 ## FAQ
 

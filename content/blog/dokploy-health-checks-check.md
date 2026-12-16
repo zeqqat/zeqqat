@@ -95,7 +95,7 @@ Ten services that Docker can only call "Up", including every database Dokploy cr
 
 This is the same pattern as [memory limits](/blog/dokploy-memory-limits-check) and [rollbacks](/blog/dokploy-rollback-check). Dokploy leaves the field empty, and an empty field looks the same as a choice. One container list was enough to see it.
 
-Zeqqat is a free and open source MCP gateway for Dokploy. Self-host it or use [zeqqat.com](https://zeqqat.com). The code is on [GitHub](https://github.com/zeqqat/zeqqat).
+Zeqqat is one connection from your AI to your apps, free and open source. Self-host it or use [zeqqat.com](https://zeqqat.com). The code is on [GitHub](https://github.com/zeqqat/zeqqat).
 
 ## FAQ
 

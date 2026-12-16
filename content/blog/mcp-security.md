@@ -10,7 +10,7 @@ Short answer: **MCP security comes down to three questions. Who wrote the MCP se
 
 I connect AI to the server my apps run on, so a bad tool call for me is a deleted database, not a wrong answer in a chat. Here are the risks I think matter, the real cases behind them, and what to do about each one. Then I check my own setup and show you what came back, including what it doesn't protect me from.
 
-I build an MCP gateway called Zeqqat, so know that when you get to that part. Most of the checklist works without it.
+I build Zeqqat, one connection from your AI to your apps, so know that when you get to that part. Most of the checklist works without it.
 
 ## MCP security risks, in plain words
 
@@ -132,7 +132,7 @@ A gateway doesn't make MCP safe by itself. This is what's left:
 
 That last one is for me too.
 
-Zeqqat is a free and open source MCP gateway for Dokploy. Self-host it or use [zeqqat.com](https://zeqqat.com). The code is on [GitHub](https://github.com/zeqqat/zeqqat).
+Zeqqat is one connection from your AI to your apps, free and open source. Self-host it or use [zeqqat.com](https://zeqqat.com). The code is on [GitHub](https://github.com/zeqqat/zeqqat).
 
 ## FAQ
 

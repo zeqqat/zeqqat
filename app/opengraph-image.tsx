@@ -6,5 +6,5 @@ export const contentType = "image/png";
 
 // The card shown when zeqqat.com is pasted into Discord, X, Slack or LinkedIn.
 export default function Image() {
-  return ogImage({ label: "Open source MCP gateway", title: "Your AI, your apps." });
+  return ogImage({ label: "One connection from your AI to your apps", title: "Your AI, your apps." });
 }

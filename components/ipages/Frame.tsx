@@ -83,7 +83,7 @@ export async function SiteFrame({
           <Link href="/i/docs">Docs</Link>
           {cloud && (
             <>
-              <Link href="/i/mcp-gateway">MCP gateway</Link>
+              <Link href="/i/mcp-gateway">One connection</Link>
               <Link href="/i/why-zeqqat">Why Zeqqat</Link>
               <Link href="/i/who-its-for">Who it&apos;s for</Link>
               {!home && <Link href="/i/mcp-servers/dokploy">Dokploy MCP</Link>}

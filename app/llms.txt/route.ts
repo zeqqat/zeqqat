@@ -8,11 +8,11 @@ export const dynamic = "force-static";
 export function GET() {
   const body = `# Zeqqat
 
-> The open source MCP gateway for all your apps.
+> One connection from your AI to your apps.
 
 ## Start here
 
-- [MCP gateway](${SITE_URL}/i/mcp-gateway): connect any AI to ${SITE_URL}/mcp, then add your apps
+- [One connection](${SITE_URL}/i/mcp-gateway): connect any AI to ${SITE_URL}/mcp, then add your apps
 - [Dokploy MCP server](${SITE_URL}/i/mcp-servers/dokploy): Dokploy through Zeqqat, every tool labeled read, create, edit or delete
 - [Umami MCP server](${SITE_URL}/i/mcp-servers/umami): self-hosted Umami analytics through Zeqqat, a self-hosted alternative to a Google Analytics MCP
 - [OpenSEO MCP server](${SITE_URL}/i/mcp-servers/openseo): OpenSEO through Zeqqat, Search Console, keywords, rankings and site audits in one SEO MCP

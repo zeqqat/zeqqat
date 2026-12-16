@@ -32,7 +32,7 @@ export default function DokployMcpPage() {
         MCP servers › Dokploy
       </p>
       <p className="ip-mono ip-dim">Dokploy MCP server</p>
-      <h1 className="ip-h1">Connect Dokploy MCP to your AI through Zeqqat MCP gateway</h1>
+      <h1 className="ip-h1">Connect Dokploy MCP to your AI through Zeqqat</h1>
       <p className="ip-lede">
         A Dokploy API key lets an agent do anything: read your env variables, change settings, delete projects and databases. Zeqqat gives
         your AI Dokploy without the key, and only the tools you allow.

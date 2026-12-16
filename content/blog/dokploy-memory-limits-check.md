@@ -70,7 +70,7 @@ Twenty-one containers sharing 7.6 GB with nothing stopping any one of them from 
 
 Dokploy doesn't warn you that a service has no limit. The fields are empty by default, and an empty field looks the same as a setting you chose. Asking an agent to check took one stats call.
 
-Zeqqat is a free and open source MCP gateway for Dokploy. Self-host it or use [zeqqat.com](https://zeqqat.com). The code is on [GitHub](https://github.com/zeqqat/zeqqat).
+Zeqqat is one connection from your AI to your apps, free and open source. Self-host it or use [zeqqat.com](https://zeqqat.com). The code is on [GitHub](https://github.com/zeqqat/zeqqat).
 
 ## FAQ
 

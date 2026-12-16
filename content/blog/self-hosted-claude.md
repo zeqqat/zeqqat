@@ -196,7 +196,7 @@ I stopped there. Deploying is one more call to Dokploy's deploy-template tool, a
 
 Self-hosted Claude isn't the model on your server. It's your chat, your agents, your data and your key on a box you control, with Anthropic doing the thinking. Dokploy makes the hosting part a template and an app from Git. The one thing I'd never skip is replacing the two LibreChat secrets the template doesn't generate.
 
-Zeqqat is a free and open source MCP gateway for Dokploy. Self-host it or use [zeqqat.com](https://zeqqat.com). The code is on [GitHub](https://github.com/zeqqat/zeqqat).
+Zeqqat is one connection from your AI to your apps, free and open source. Self-host it or use [zeqqat.com](https://zeqqat.com). The code is on [GitHub](https://github.com/zeqqat/zeqqat).
 
 ## FAQ
 

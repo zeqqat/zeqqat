@@ -63,7 +63,7 @@ Right now my rollback plan is `git revert` and push, then wait for a full build.
 
 The bigger lesson is the same one as when I [checked my backups](/blog/dokploy-database-backups-check): a safety feature you've never checked is a safety feature you might not have. Dokploy won't warn you that rollbacks are off. You find out the day you need the button and it isn't there. Asking an agent to check every app took a few minutes.
 
-Zeqqat is a free and open source MCP gateway for Dokploy. Self-host it or use [zeqqat.com](https://zeqqat.com). The code is on [GitHub](https://github.com/zeqqat/zeqqat).
+Zeqqat is one connection from your AI to your apps, free and open source. Self-host it or use [zeqqat.com](https://zeqqat.com). The code is on [GitHub](https://github.com/zeqqat/zeqqat).
 
 ## FAQ
 

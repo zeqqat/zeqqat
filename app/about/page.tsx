@@ -7,7 +7,7 @@ import "../i/(site)/site.css";
 
 export const metadata: Metadata = pageMeta({
   title: "About",
-  description: "Zeqqat is the open source MCP gateway for all your apps, built by Gaita.",
+  description: "Zeqqat is one connection from your AI to your apps, built by Gaita.",
   path: "/about",
 });
 
@@ -37,7 +37,7 @@ export default function About() {
         <p className="bl-kicker">About</p>
         <h1 className="bl-h1">I&rsquo;m Gaita, building Zeqqat.</h1>
         <p className="bl-lede">
-          Zeqqat is the open source MCP gateway for all your apps. You connect your apps once, and Claude or any other agent can
+          Zeqqat is one connection from your AI to your apps. It is open source. You connect your apps once, and Claude or any other agent can
           use them through one MCP URL, with permissions you set and without ever seeing your secrets.
         </p>
         <div className="bl-prose">

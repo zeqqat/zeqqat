@@ -8,7 +8,7 @@ import { connectPrompt } from "@/lib/ipages";
 import { pageMeta } from "@/lib/seo";
 
 export const metadata: Metadata = pageMeta({
-  title: "Why Zeqqat: an MCP gateway built for your own servers | Zeqqat",
+  title: "Why Zeqqat: one connection from your AI to your own apps | Zeqqat",
   absolute: true,
   description:
     "Why use Zeqqat instead of plain MCP servers or a hosted gateway: read, create, edit and delete rules, secrets your AI never reads, one log, any API, free and open source.",

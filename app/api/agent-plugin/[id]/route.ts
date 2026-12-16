@@ -28,7 +28,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
           $schema: "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
           name: slug,
           version: APP_VERSION,
-          description: `Zeqqat, the MCP gateway for Dokploy, through the MCP URL ${url.name}/${url.shortId}. Your agent never holds your Dokploy keys; Zeqqat enforces permissions and logs every call.`,
+          description: `Zeqqat, one connection from your AI to your apps, through the MCP URL ${url.name}/${url.shortId}. Your agent never holds your app keys; Zeqqat enforces permissions and logs every call.`,
           author: { name: "Zeqqat", url: "https://zeqqat.com" },
           homepage: "https://zeqqat.com/i/docs",
           repository: "https://github.com/zeqqat/zeqqat",

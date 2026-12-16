@@ -132,7 +132,7 @@ I stopped there. Deploying is one more call, and my Zeqqat connection allows it 
 
 Self-hosting n8n on a VPS is a template and four settings in Dokploy: your domain with HTTPS, the right webhook URL, your timezone, and an encryption key you've saved somewhere. Add a backup and you have the cheapest serious n8n setup there is. And if you'd rather not learn where all of those live, you can ask your AI to check them for you.
 
-Zeqqat is a free and open source MCP gateway for Dokploy. Self-host it or use [zeqqat.com](https://zeqqat.com). The code is on [GitHub](https://github.com/zeqqat/zeqqat).
+Zeqqat is one connection from your AI to your apps, free and open source. Self-host it or use [zeqqat.com](https://zeqqat.com). The code is on [GitHub](https://github.com/zeqqat/zeqqat).
 
 ## FAQ
 

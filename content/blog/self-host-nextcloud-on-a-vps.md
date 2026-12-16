@@ -179,7 +179,7 @@ I stopped there. Deploying is one more call, and my Zeqqat connection allows it 
 
 Self-hosting Nextcloud on a VPS is a template, a domain set before the first visit, one script, and two volumes to back up. That gets you your own file sync with a real database and Redis behind it. And if you'd rather not learn where all of that lives in Dokploy, you can ask your AI to check it for you.
 
-Zeqqat is a free and open source MCP gateway for Dokploy. Self-host it or use [zeqqat.com](https://zeqqat.com). The code is on [GitHub](https://github.com/zeqqat/zeqqat).
+Zeqqat is one connection from your AI to your apps, free and open source. Self-host it or use [zeqqat.com](https://zeqqat.com). The code is on [GitHub](https://github.com/zeqqat/zeqqat).
 
 ## FAQ
 

@@ -11,7 +11,7 @@ export const metadata: Metadata = pageMeta({
   title: "Who Zeqqat is for: developers and teams who self-host | Zeqqat",
   absolute: true,
   description:
-    "Zeqqat is an open source MCP gateway for people who run their own servers and apps and want their AI to work on them safely. Who it fits, and who it doesn't.",
+    "Zeqqat is one connection from your AI to your apps, open source and built for people who run their own servers and apps and want their AI to work on them safely. Who it fits, and who it doesn't.",
   path: "/i/who-its-for",
 });
 

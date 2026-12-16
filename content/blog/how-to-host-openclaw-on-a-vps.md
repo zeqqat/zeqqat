@@ -115,7 +115,7 @@ I stopped there. Deploying is one more call, Dokploy's deploy-template tool, and
 
 Hosting OpenClaw on a VPS is a template and a few settings in Dokploy. Hosting it securely is mostly three things: HTTPS on your own domain, the gateway bound to loopback so the login can't be skipped, and a firewall that actually applies to Docker. And if you'd rather not learn where all of those live, you can ask your AI to check them for you.
 
-Zeqqat is a free and open source MCP gateway for Dokploy. Self-host it or use [zeqqat.com](https://zeqqat.com). The code is on [GitHub](https://github.com/zeqqat/zeqqat).
+Zeqqat is one connection from your AI to your apps, free and open source. Self-host it or use [zeqqat.com](https://zeqqat.com). The code is on [GitHub](https://github.com/zeqqat/zeqqat).
 
 ## FAQ
 
