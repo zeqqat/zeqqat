@@ -486,3 +486,23 @@ a.lp-app:hover { border-color: var(--cobalt); text-decoration: none !important; 
 .dc-col .bl-prose p code, .dc-col .bl-prose li code { overflow-wrap: anywhere; }
 .bl-nav { white-space: nowrap; }
 @media (max-width: 460px) { .bl-nav { gap: 10px; } .bl-top { gap: 8px; } .bl-name { display: none; } }
+
+/* Authors */
+.bl-au-av {
+  flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%;
+  overflow: hidden; background: var(--code-bg); border: 1px solid var(--line); color: var(--fg);
+  font-family: var(--font-display), sans-serif; font-weight: 800;
+}
+.bl-au-av img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.bl-au {
+  display: flex; gap: 16px; align-items: flex-start; margin-top: 48px; padding: 20px 22px;
+  border: 1px solid var(--line); border-radius: 8px; background: var(--panel);
+}
+.bl-au-k { font-family: var(--font-mono), monospace; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--faint); margin: 0; }
+.bl-au-n { font-family: var(--font-display), sans-serif; font-weight: 800; font-size: 19px; margin: 4px 0 0; }
+.bl-au-n a { color: var(--fg) !important; }
+.bl-au-s { color: var(--dim); font-size: 15px; line-height: 1.55; margin: 6px 0 0; }
+.bl-au-head { display: flex; gap: 20px; align-items: center; }
+.bl-au-links { display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 18px 0 0; padding: 0; list-style: none; font-size: 15px; }
+.bl-au-tags { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 0; padding: 0; list-style: none; }
+.bl-au-tags li { font-family: var(--font-mono), monospace; font-size: 11.5px; color: var(--dim); border: 1px solid var(--line); border-radius: 999px; padding: 3px 10px; }

@@ -4,6 +4,8 @@ import { notFound } from "next/navigation";
 import { getAllPosts, getPost, getPostSlugs, formatDate, SITE_URL } from "@/lib/blog";
 import { getHub, hubOf, hubPath, postPath, BLOG_PATH } from "@/lib/blog-hubs";
 import { pageMeta } from "@/lib/seo";
+import { AuthorBox } from "@/components/ipages/AuthorBox";
+import { DEFAULT_AUTHOR, authorPath, authorRef } from "@/lib/authors";
 
 type Props = { params: Promise<{ hub: string; slug: string }> };
 
@@ -32,7 +34,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     ...meta,
     keywords: post.keywords,
-    authors: [{ name: "Gaita", url: `${SITE_URL}/about` }],
+    authors: [{ name: DEFAULT_AUTHOR.name, url: `${SITE_URL}${authorPath(DEFAULT_AUTHOR)}` }],
     openGraph: { ...meta.openGraph, title: post.title },
     twitter: { ...meta.twitter, title: post.title },
   };
@@ -61,7 +63,7 @@ export default async function PostPage({ params }: Props) {
       mainEntityOfPage: url,
       url,
       keywords: post.keywords.join(", "),
-      author: { "@type": "Person", name: "Gaita", url: `${SITE_URL}/about` },
+      author: authorRef(DEFAULT_AUTHOR),
       publisher: { "@type": "Organization", name: "Zeqqat", url: SITE_URL },
     },
     {
@@ -97,9 +99,10 @@ export default async function PostPage({ params }: Props) {
       </p>
       <h1 className="bl-h1">{post.title}</h1>
       <p className="bl-meta">
-        By <Link href="/about" rel="author">Gaita</Link> · <time dateTime={post.date}>{formatDate(post.date)}</time> · {post.readingMinutes} min read
+        By <Link href={authorPath(DEFAULT_AUTHOR)} rel="author">{DEFAULT_AUTHOR.name}</Link> · <time dateTime={post.date}>{formatDate(post.date)}</time> · {post.readingMinutes} min read
       </p>
       <div className="bl-prose" dangerouslySetInnerHTML={{ __html: post.html }} />
+      <AuthorBox author={DEFAULT_AUTHOR} />
       {hub.pillar && (
         <Link href={hub.pillar.href} className="bl-cta">
           {hub.pillar.label} →

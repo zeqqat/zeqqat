@@ -1,5 +1,13 @@
 [
   {
+    "version": "0.11.20",
+    "date": "2026-12-16",
+    "at": "2026-12-16T13:14:27Z",
+    "changes": [
+      "Blog: author profile at /i/blog/authors, with an author box and byline on every post"
+    ]
+  },
+  {
     "version": "0.11.19",
     "date": "2026-12-16",
     "at": "2026-12-16T13:11:29Z",

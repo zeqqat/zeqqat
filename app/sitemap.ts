@@ -59,6 +59,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "monthly" as const,
       priority: 0.7,
     })),
+    { url: `${SITE_URL}/i/blog/authors`, lastModified: at("/i/blog/authors"), changeFrequency: "monthly", priority: 0.4 },
+    { url: `${SITE_URL}/i/blog/authors/gaita`, lastModified: newestPost, changeFrequency: "weekly", priority: 0.5 },
     { url: `${SITE_URL}/about`, lastModified: at("/about"), changeFrequency: "yearly", priority: 0.4 },
     { url: `${SITE_URL}/releases`, lastModified: released, changeFrequency: "weekly", priority: 0.6 },
     { url: `${SITE_URL}/i/logo`, lastModified: at("/i/logo"), changeFrequency: "yearly", priority: 0.3 },

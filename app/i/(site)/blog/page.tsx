@@ -23,6 +23,9 @@ export default function BlogIndex() {
         Practical guides for people who run their own servers and want AI agents to help without handing over the keys to
         everything.
       </p>
+      <p className="bl-meta">
+        Written by <Link href="/i/blog/authors/gaita" rel="author">Gaita</Link> · <Link href="/i/blog/authors">All authors</Link>
+      </p>
       {HUBS.map((hub) => {
         const mine = posts.filter((p) => hubOf(p.slug) === hub.slug);
         if (!mine.length) return null;

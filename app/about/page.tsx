@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { SiteFrame } from "../../components/ipages/Frame";
 import { SITE_LINKS } from "../../components/SiteChrome";
 import { pageMeta, SITE_URL } from "../../lib/seo";
+import { DEFAULT_AUTHOR, authorId, authorPath } from "../../lib/authors";
 import "../i/(site)/site.css";
 
 export const metadata: Metadata = pageMeta({
@@ -18,9 +19,10 @@ export default function About() {
   const person = {
     "@context": "https://schema.org",
     "@type": "Person",
+    "@id": authorId(DEFAULT_AUTHOR),
     name: "Gaita",
-    url: `${SITE_URL}/about`,
-    sameAs: [SITE_LINKS.github],
+    url: `${SITE_URL}${authorPath(DEFAULT_AUTHOR)}`,
+    sameAs: [`${SITE_URL}/about`, ...DEFAULT_AUTHOR.links.map((l) => l.href)],
     worksFor: { "@type": "Organization", name: "Zeqqat", url: SITE_URL },
   };
   return (
@@ -61,7 +63,7 @@ export default function About() {
           </p>
           <h2>The blog</h2>
           <p>
-            I write every post on the <a href={SITE_LINKS.blog}>blog</a>. Most of them are things I did on my own Dokploy server, with
+            I write every post on the <a href={SITE_LINKS.blog}>blog</a> (<a href={authorPath(DEFAULT_AUTHOR)}>my author page</a>). Most of them are things I did on my own Dokploy server, with
             the real numbers.
           </p>
           <h2>The code</h2>
