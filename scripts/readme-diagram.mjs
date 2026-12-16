@@ -17,7 +17,7 @@ const AIS = [
   ["Perplexity", "perplexity.svg"],
 ];
 const APPS = [
-  ["Dokploy", "dokploy.svg", "Deploys and servers"],
+  ["Dokploy", "dokploy-dark.svg", "Deploys and servers"],
   ["Umami", "umami.png", "Web analytics"],
   ["OpenSEO", "openseo.png", "SEO research"],
   ["Your apps", "apps.svg", "via OpenAPI or MCP"],

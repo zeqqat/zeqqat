@@ -1,5 +1,13 @@
 [
   {
+    "version": "0.11.23",
+    "date": "2026-12-16",
+    "at": "2026-12-16T13:23:59Z",
+    "changes": [
+      "README: the Dokploy logo now shows in the picture"
+    ]
+  },
+  {
     "version": "0.11.22",
     "date": "2026-12-16",
     "at": "2026-12-16T13:22:21Z",
