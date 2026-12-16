@@ -194,3 +194,10 @@ Yes. Nextcloud's server is open source and free to run on your own VPS. You pay 
 ### Is Dokploy's Nextcloud template the same as Nextcloud AIO?
 
 No, even though its id is `nextcloud-aio`. Nextcloud AIO is Nextcloud's own installer, which starts and manages its own containers. Dokploy's template is the official `nextcloud` Docker image with MariaDB, Redis and a cron container, defined in one Compose file you can read and edit.
+
+## Sources
+
+- [Nextcloud All-in-One on GitHub](https://github.com/nextcloud/all-in-one)
+- [Dokploy docs: Docker Compose](https://docs.dokploy.com/docs/core/docker-compose)
+- [Dokploy docs: Domains](https://docs.dokploy.com/docs/core/domains)
+- [Dokploy docs: Backups](https://docs.dokploy.com/docs/core/backups)

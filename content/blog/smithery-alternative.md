@@ -67,3 +67,10 @@ Yes. The registry stays, and verified servers list direct MCP URLs you can use w
 ### Can Zeqqat host my MCP server?
 
 No. Zeqqat doesn't run servers. It connects to a server that is already running at a URL, adds sign-in, permissions and a log, and gives your AI one address. If you need somewhere to run the server, a self-hosted platform like Dokploy works, and Zeqqat can manage that too.
+
+## Sources
+
+- [Smithery](https://smithery.ai/)
+- [Arcade docs](https://docs.arcade.dev/)
+- [MetaMCP on GitHub](https://github.com/metatool-ai/metamcp)
+- [Zapier MCP](https://zapier.com/mcp)

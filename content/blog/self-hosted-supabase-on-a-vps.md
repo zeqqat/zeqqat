@@ -151,3 +151,9 @@ The self-hosted stack ships with placeholder SMTP settings, and email confirmati
 ### What is the self-hosted Supabase Studio username and password?
 
 On the Dokploy template the username is `supabase` and the password is the generated `DASHBOARD_PASSWORD` in the service's Environment tab. The gateway asks for them before it shows Studio.
+
+## Sources
+
+- [Supabase docs: Self-hosting with Docker](https://supabase.com/docs/guides/self-hosting/docker)
+- [Dokploy docs: Docker Compose](https://docs.dokploy.com/docs/core/docker-compose)
+- [Dokploy docs: Backups](https://docs.dokploy.com/docs/core/backups)

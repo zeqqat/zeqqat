@@ -130,3 +130,10 @@ Only behind a login and HTTPS. The Dokploy template puts nginx basic auth in fro
 ### Can I host OpenClaw without Docker?
 
 Yes, OpenClaw can be installed directly, but then you set up the reverse proxy, HTTPS certificates, restarts and updates yourself. With Dokploy the template handles the containers, Traefik handles the domain and certificate, and updating is changing the image tag and redeploying.
+
+## Sources
+
+- [OpenClaw on GitHub](https://github.com/openclaw/openclaw)
+- [OpenClaw docs](https://docs.openclaw.ai/)
+- [Dokploy docs: Docker Compose](https://docs.dokploy.com/docs/core/docker-compose)
+- [Dokploy docs: Domains](https://docs.dokploy.com/docs/core/domains)

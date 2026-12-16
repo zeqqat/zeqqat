@@ -147,3 +147,10 @@ n8n builds webhook URLs from its own settings, and behind a reverse proxy it doe
 ### What happens if I lose the n8n encryption key?
 
 n8n encrypts every saved credential with `N8N_ENCRYPTION_KEY`. If you move or restore n8n without the same key, it can't decrypt them and you have to enter every credential again. Set the key yourself, keep a copy, and back up n8n's data volume.
+
+## Sources
+
+- [n8n docs: Docker Compose](https://docs.n8n.io/hosting/installation/server-setups/docker-compose/)
+- [Docker docs: Compose](https://docs.docker.com/compose/)
+- [Dokploy docs: Docker Compose](https://docs.dokploy.com/docs/core/docker-compose)
+- [Dokploy docs: Backups](https://docs.dokploy.com/docs/core/backups)

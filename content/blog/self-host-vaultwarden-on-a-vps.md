@@ -150,3 +150,10 @@ No. Vaultwarden is a separate, unofficial server written to be compatible with B
 ### Is self-hosted Vaultwarden free?
 
 Yes. Vaultwarden is open source and free to run on your own VPS. You pay for the server, your domain, and wherever you store your backups.
+
+## Sources
+
+- [Vaultwarden on GitHub](https://github.com/dani-garcia/vaultwarden)
+- [Dokploy docs: Docker Compose](https://docs.dokploy.com/docs/core/docker-compose)
+- [Dokploy docs: Domains](https://docs.dokploy.com/docs/core/domains)
+- [Dokploy docs: Backups](https://docs.dokploy.com/docs/core/backups)

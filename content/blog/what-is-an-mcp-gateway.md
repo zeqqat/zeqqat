@@ -106,3 +106,9 @@ It adds one network hop, usually a few milliseconds. Compared with the time a mo
 ### Do MCP gateways work with Claude and ChatGPT?
 
 Yes. A gateway exposes a standard remote MCP endpoint, so any client that supports remote MCP servers, including Claude, ChatGPT, Cursor and Claude Code, can connect to it.
+
+## Sources
+
+- [Model Context Protocol: Introduction](https://modelcontextprotocol.io/docs/getting-started/intro)
+- [MCP specification: Authorization](https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization)
+- [MCP docs: Security best practices](https://modelcontextprotocol.io/docs/2026-07-28/tutorials/security/security_best_practices)

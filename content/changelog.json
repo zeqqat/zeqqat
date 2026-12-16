@@ -1,5 +1,13 @@
 [
   {
+    "version": "0.11.26",
+    "date": "2026-12-16",
+    "at": "2026-12-16T13:57:31Z",
+    "changes": [
+      "Every blog post now ends with a Sources list linking the docs and pages it draws on"
+    ]
+  },
+  {
     "version": "0.11.25",
     "date": "2026-12-16",
     "at": "2026-12-16T13:51:54Z",

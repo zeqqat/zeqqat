@@ -72,3 +72,9 @@ The MCP Toolkit is Docker Desktop's interface for picking and configuring MCP se
 ### Does Zeqqat run MCP servers in containers?
 
 No. Zeqqat calls an app's API directly, or forwards to an MCP server that is already running. It doesn't start servers for you.
+
+## Sources
+
+- [Docker docs: MCP Gateway](https://docs.docker.com/ai/mcp-gateway/)
+- [Docker MCP Gateway on GitHub](https://github.com/docker/mcp-gateway)
+- [MCP specification: Authorization](https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization)

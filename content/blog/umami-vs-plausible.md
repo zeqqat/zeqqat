@@ -62,3 +62,10 @@ Yes. Plausible Community Edition is free under the AGPL, with some features held
 ### Which uses less server resources?
 
 Umami needs one container and Postgres. Plausible Community Edition adds ClickHouse.
+
+## Sources
+
+- [Umami docs](https://docs.umami.is/docs)
+- [Umami on GitHub](https://github.com/umami-software/umami)
+- [Plausible docs](https://plausible.io/docs)
+- [Plausible Community Edition on GitHub](https://github.com/plausible/community-edition)

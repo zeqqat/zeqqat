@@ -181,3 +181,10 @@ They're close in features: both deploy from Git, Docker images and Compose files
 ### How many projects can I have on Easypanel's free plan?
 
 Up to 3 projects, with unlimited services and deployments inside them. For more projects, Easypanel's paid plans start with Hobby, priced per server per month. Self-hosted Dokploy has no project limit.
+
+## Sources
+
+- [Easypanel docs](https://easypanel.io/docs)
+- [Dokploy docs](https://docs.dokploy.com/docs/core)
+- [Dokploy docs: Backups](https://docs.dokploy.com/docs/core/backups)
+- [Dokploy docs: Domains](https://docs.dokploy.com/docs/core/domains)

@@ -66,3 +66,10 @@ Arcade lists deployment in your VPC or fully air-gapped on its Enterprise plan. 
 ### Is Zeqqat a replacement for Arcade?
 
 For SaaS apps where each user signs in to their own account, no. For connecting your AI to servers and apps you run, yes.
+
+## Sources
+
+- [Arcade docs](https://docs.arcade.dev/)
+- [Smithery](https://smithery.ai/)
+- [Model Context Protocol: Introduction](https://modelcontextprotocol.io/docs/getting-started/intro)
+- [MCP specification: Authorization](https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization)

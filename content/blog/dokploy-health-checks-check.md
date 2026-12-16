@@ -110,3 +110,9 @@ Nanoseconds, because the values go straight to the Docker Swarm API. 30 seconds 
 ### Does a health check give me zero downtime deploys in Dokploy?
 
 It's half of it. Swarm needs a health check to know the new container actually works, and an update order of `start-first` so it starts the new one before stopping the old. With both, the old container keeps serving until the new one passes. Without a health check, Swarm switches over as soon as the new process starts.
+
+## Sources
+
+- [Dokploy docs: Advanced settings (resources and health checks)](https://docs.dokploy.com/docs/core/applications/advanced)
+- [Dokploy docs: Rollbacks](https://docs.dokploy.com/docs/core/applications/rollbacks)
+- [Dokploy API reference](https://docs.dokploy.com/docs/api)

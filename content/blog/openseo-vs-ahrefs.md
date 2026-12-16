@@ -59,3 +59,9 @@ Ahrefs' pricing page lists API and MCP access on its Lite, Standard and Advanced
 ### Is OpenSEO as good as Ahrefs for backlinks?
 
 Not for heavy link-building work. Ahrefs runs its own crawler. OpenSEO uses DataForSEO's backlink data, which is enough for checking your own site and a few competitors.
+
+## Sources
+
+- [OpenSEO on GitHub](https://github.com/every-app/open-seo)
+- [Ahrefs pricing](https://ahrefs.com/pricing)
+- [DataForSEO pricing](https://dataforseo.com/pricing)

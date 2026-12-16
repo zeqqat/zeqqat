@@ -118,3 +118,10 @@ Treat them as long-lived and rotate them yourself, especially after removing an 
 ### Is it safer to use Dokploy Cloud with an AI agent?
 
 The same rules apply. Dokploy Cloud hosts the dashboard for you, but API keys work the same way and can do the same things on your servers.
+
+## Sources
+
+- [Dokploy API reference](https://docs.dokploy.com/docs/api)
+- [Dokploy MCP server on GitHub](https://github.com/Dokploy/mcp)
+- [MCP docs: Security best practices](https://modelcontextprotocol.io/docs/2026-07-28/tutorials/security/security_best_practices)
+- [OWASP MCP Security Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/MCP_Security_Cheat_Sheet)

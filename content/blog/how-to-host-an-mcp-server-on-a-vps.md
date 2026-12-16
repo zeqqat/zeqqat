@@ -198,3 +198,11 @@ A local MCP server runs on your own computer and your AI app talks to it over st
 ### Can Claude connect to an MCP server on my VPS?
 
 Yes, if it's on a public HTTPS URL on port 443. Claude Code and Cursor can send an API key in a header, so a key-protected server works with them. Claude on the web and desktop supports servers with OAuth sign-in or no sign-in, and fixed header keys only as a beta for some organizations, so check that before you pick how to protect the server.
+
+## Sources
+
+- [Model Context Protocol: Introduction](https://modelcontextprotocol.io/docs/getting-started/intro)
+- [MCP specification: Authorization](https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization)
+- [Supergateway on GitHub](https://github.com/supercorp-ai/supergateway)
+- [Dokploy docs: Domains](https://docs.dokploy.com/docs/core/domains)
+- [Let's Encrypt: Challenge types](https://letsencrypt.org/docs/challenge-types/)

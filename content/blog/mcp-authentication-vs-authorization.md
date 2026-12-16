@@ -94,3 +94,8 @@ Yes, for remote MCP servers reached over HTTP. The spec is based on OAuth 2.1 wi
 ### Do MCP scopes control which tools an AI can use?
 
 Only if the server makes a scope per tool, and few do. Most servers have one or two scopes, so the token gives the AI everything the server's API key can do. Per-tool rules have to be checked by the server, or by a gateway in front of it, on every call.
+
+## Sources
+
+- [MCP specification: Authorization](https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization)
+- [MCP docs: Security best practices](https://modelcontextprotocol.io/docs/2026-07-28/tutorials/security/security_best_practices)

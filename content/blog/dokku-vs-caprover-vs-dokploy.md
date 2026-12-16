@@ -197,3 +197,10 @@ Only partly. CapRover's docs call its Compose import experimental. It reads a sh
 ### Is Dokku free?
 
 Yes. Dokku is MIT licensed and free to self-host. The web UI and REST API are part of Dokku Pro, a one-time lifetime license priced at $999 as of its 1.5.0 release.
+
+## Sources
+
+- [Dokku docs: Getting started](https://dokku.com/docs/getting-started/installation/)
+- [CapRover docs: Getting started](https://caprover.com/docs/get-started.html)
+- [Dokploy docs](https://docs.dokploy.com/docs/core)
+- [Dokploy docs: Backups](https://docs.dokploy.com/docs/core/backups)

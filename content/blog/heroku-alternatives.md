@@ -173,3 +173,12 @@ No. In February 2026 Heroku said it is moving to a sustaining engineering model,
 ### Is there a free alternative to Render?
 
 Self-hosting is the closest. Dokploy is free and open source, and you pay only for the server. Unlike Render's free tier, your apps don't spin down after 15 minutes and your Postgres database doesn't expire after 30 days, because it all runs on a VPS you rent.
+
+## Sources
+
+- [Heroku pricing](https://www.heroku.com/pricing)
+- [Render pricing](https://render.com/pricing)
+- [Railway pricing](https://railway.com/pricing)
+- [Coolify docs](https://coolify.io/docs/)
+- [Dokku docs: Getting started](https://dokku.com/docs/getting-started/installation/)
+- [Dokploy docs](https://docs.dokploy.com/docs/core)

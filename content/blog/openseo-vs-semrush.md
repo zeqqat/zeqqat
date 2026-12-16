@@ -68,3 +68,9 @@ Semrush lists "MCP access" on its Starter plan and above.
 ### Can I self-host OpenSEO?
 
 Yes. Its README offers Docker (it works with Dokploy, Coolify and Portainer) and a Cloudflare deploy.
+
+## Sources
+
+- [OpenSEO on GitHub](https://github.com/every-app/open-seo)
+- [Semrush pricing](https://www.semrush.com/prices/)
+- [DataForSEO pricing](https://dataforseo.com/pricing)

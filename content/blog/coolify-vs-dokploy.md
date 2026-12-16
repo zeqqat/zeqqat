@@ -122,3 +122,11 @@ Yes. Both deploy Docker Compose files directly, which is also the fallback when 
 ### Which is better for AI agents?
 
 Coolify offers a built-in read-only MCP server and finer API token permissions. Dokploy's official MCP package covers its entire API. In both, write access means trusting the agent with a powerful key, so limit what that key can do.
+
+## Sources
+
+- [Coolify docs](https://coolify.io/docs/)
+- [Coolify on GitHub](https://github.com/coollabsio/coolify)
+- [Dokploy docs](https://docs.dokploy.com/docs/core)
+- [Dokploy on GitHub](https://github.com/Dokploy/dokploy)
+- [Dokploy docs: Backups](https://docs.dokploy.com/docs/core/backups)

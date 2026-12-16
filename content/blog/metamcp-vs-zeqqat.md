@@ -65,3 +65,9 @@ Yes. Add each MCP server by its link and key, and every AI on the same MCP URL r
 ### Which is easier to self-host?
 
 Both run with Docker. If you already use Dokploy, Zeqqat has a one-button install from inside the app.
+
+## Sources
+
+- [MetaMCP on GitHub](https://github.com/metatool-ai/metamcp)
+- [IBM ContextForge on GitHub](https://github.com/IBM/mcp-context-forge)
+- [MCP specification: Authorization](https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization)

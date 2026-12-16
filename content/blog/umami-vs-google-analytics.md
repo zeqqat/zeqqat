@@ -81,3 +81,9 @@ Umami says it uses no cookies.
 ### Can I ask Claude about my Umami stats?
 
 Yes. Connect Claude to Zeqqat, add your Umami, and ask in plain words. Zeqqat calls Umami's API with your key, which never reaches Claude.
+
+## Sources
+
+- [Umami docs](https://docs.umami.is/docs)
+- [Umami on GitHub](https://github.com/umami-software/umami)
+- [Google Analytics Help: Data retention](https://support.google.com/analytics/answer/7667196?hl=en)

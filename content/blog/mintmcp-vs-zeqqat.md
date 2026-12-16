@@ -65,3 +65,8 @@ Its homepage doesn't list prices. It offers a free trial and a demo.
 ### Is there an open source alternative to MintMCP?
 
 Yes. Zeqqat (Apache 2.0) is open source and self-hostable. MetaMCP and IBM ContextForge are other open source gateways.
+
+## Sources
+
+- [Mintive (formerly MintMCP)](https://www.mintive.com/)
+- [MCP specification: Authorization](https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization)

@@ -65,3 +65,9 @@ Yes. It serves a web UI on port 15000 covering models, keys, guardrails, logs, a
 ### Does Zeqqat route LLM traffic?
 
 No. Zeqqat only sits between your AI and the apps it calls through MCP. Your AI client talks to its model as usual.
+
+## Sources
+
+- [agentgateway on GitHub](https://github.com/agentgateway/agentgateway)
+- [Model Context Protocol: Introduction](https://modelcontextprotocol.io/docs/getting-started/intro)
+- [MCP specification: Authorization](https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization)

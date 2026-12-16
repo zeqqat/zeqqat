@@ -197,3 +197,10 @@ Not to run it. Any SMTP provider works for logins, invites and password resets. 
 ### Is self-hosted Ghost free?
 
 Yes. Ghost is open source and free to run on your own VPS. You pay for the server, your domain, an email provider if you send newsletters, and wherever you store your backups.
+
+## Sources
+
+- [Ghost docs: Install with Docker](https://docs.ghost.org/install/docker)
+- [Dokploy docs: Docker Compose](https://docs.dokploy.com/docs/core/docker-compose)
+- [Dokploy docs: Domains](https://docs.dokploy.com/docs/core/domains)
+- [Dokploy docs: Backups](https://docs.dokploy.com/docs/core/backups)

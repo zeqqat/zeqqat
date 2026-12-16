@@ -126,3 +126,12 @@ Install Dokploy on the VPS, create an Application from your Git repo, choose Nix
 ### Does Dokploy support single page apps and redirects like Netlify?
 
 Yes. Tick Single Page Application (SPA) in the build settings and every path falls back to `index.html`. Other redirects go in the app's Advanced tab, under Redirects, as a regex and a replacement, permanent or not.
+
+## Sources
+
+- [Netlify pricing](https://www.netlify.com/pricing/)
+- [Vercel pricing](https://vercel.com/pricing)
+- [Coolify docs](https://coolify.io/docs/)
+- [CapRover docs: Getting started](https://caprover.com/docs/get-started.html)
+- [Dokku docs: Getting started](https://dokku.com/docs/getting-started/installation/)
+- [Dokploy docs](https://docs.dokploy.com/docs/core)

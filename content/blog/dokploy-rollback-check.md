@@ -78,3 +78,9 @@ Not with the Rollback button. Dokploy's registry-based rollbacks are for applica
 ### Is Redeploy the same as a rollback in Dokploy?
 
 No. Redeploy rebuilds the app from the current state of its branch, or pulls the current image tag. If the latest commit is the broken one, a redeploy builds it again. A rollback runs an earlier saved image instead.
+
+## Sources
+
+- [Dokploy docs: Rollbacks](https://docs.dokploy.com/docs/core/applications/rollbacks)
+- [Dokploy docs: Advanced settings (resources and health checks)](https://docs.dokploy.com/docs/core/applications/advanced)
+- [Dokploy API reference](https://docs.dokploy.com/docs/api)

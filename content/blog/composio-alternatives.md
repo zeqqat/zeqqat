@@ -63,3 +63,12 @@ Yes. Zeqqat (Apache 2.0), MetaMCP (MIT), Docker MCP Gateway (MIT) and IBM Contex
 ### Does Zeqqat work with Claude and ChatGPT?
 
 Yes. Any AI that can add a remote MCP server can connect, including Claude, Claude Code, ChatGPT, Cursor and Gemini.
+
+## Sources
+
+- [Composio docs](https://docs.composio.dev/)
+- [Arcade docs](https://docs.arcade.dev/)
+- [Zapier MCP](https://zapier.com/mcp)
+- [IBM ContextForge on GitHub](https://github.com/IBM/mcp-context-forge)
+- [Docker docs: MCP Gateway](https://docs.docker.com/ai/mcp-gateway/)
+- [MetaMCP on GitHub](https://github.com/metatool-ai/metamcp)

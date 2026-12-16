@@ -154,3 +154,11 @@ Yes, self-hosting Dokploy is free. Its core is Apache 2.0. A few enterprise feat
 ### Can I migrate from Coolify to Dokploy?
 
 Yes, but by hand. There's no import tool. Recreate each app in Dokploy from the same Git repo, Compose file or template, copy its environment variables, dump and restore its database, then point your domain at the new server.
+
+## Sources
+
+- [Coolify docs](https://coolify.io/docs/)
+- [CapRover docs: Getting started](https://caprover.com/docs/get-started.html)
+- [Dokku docs: Getting started](https://dokku.com/docs/getting-started/installation/)
+- [Easypanel docs](https://easypanel.io/docs)
+- [Dokploy docs](https://docs.dokploy.com/docs/core)

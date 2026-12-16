@@ -71,3 +71,16 @@ Not for one AI and one harmless MCP server. You do once an AI holds a key that c
 ### Is Zapier MCP a gateway?
 
 Yes, in the sense that your AI connects to one Zapier URL and reaches many apps behind it. It reaches apps in Zapier's catalog, not your own servers.
+
+## Sources
+
+- [agentgateway on GitHub](https://github.com/agentgateway/agentgateway)
+- [Arcade docs](https://docs.arcade.dev/)
+- [Composio docs](https://docs.composio.dev/)
+- [IBM ContextForge on GitHub](https://github.com/IBM/mcp-context-forge)
+- [Docker docs: MCP Gateway](https://docs.docker.com/ai/mcp-gateway/)
+- [MetaMCP on GitHub](https://github.com/metatool-ai/metamcp)
+- [Mintive (formerly MintMCP)](https://www.mintive.com/)
+- [Zapier MCP](https://zapier.com/mcp)
+- [MCPHub on GitHub](https://github.com/samanhappy/mcphub)
+- [Model Context Protocol: Introduction](https://modelcontextprotocol.io/docs/getting-started/intro)

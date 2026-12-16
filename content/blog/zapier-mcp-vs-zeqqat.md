@@ -72,3 +72,9 @@ In Zeqqat, delete tools are off on every new MCP URL until you allow them, and a
 ### Do I need Zapier if I use Zeqqat?
 
 Not for self-hosted apps. If you also want SaaS apps like Gmail or Slack, keep Zapier MCP for those and add Zeqqat for your servers.
+
+## Sources
+
+- [Zapier MCP](https://zapier.com/mcp)
+- [Composio docs](https://docs.composio.dev/)
+- [MCP specification: Authorization](https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization)

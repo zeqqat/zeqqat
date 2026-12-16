@@ -160,3 +160,10 @@ Usually, once you have more than one always-on service. Railway charges $10 per 
 ### How do I move a Postgres database off Railway?
 
 Copy `DATABASE_PUBLIC_URL` from the Railway Postgres service, run `pg_dump` with it to make a dump file, copy the file to your server, and restore it with `pg_restore` into the new database. Use a Postgres version at least as new as Railway's on the new side, and stop writes to the old database while you copy.
+
+## Sources
+
+- [Railway pricing](https://railway.com/pricing)
+- [Render pricing](https://render.com/pricing)
+- [Coolify docs](https://coolify.io/docs/)
+- [Dokploy docs](https://docs.dokploy.com/docs/core)

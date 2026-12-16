@@ -95,3 +95,9 @@ Nixpacks picks a default Node version unless you tell it otherwise. Set `engines
 ### What does "No space left on device" mean in a Dokploy build?
 
 The server's disk filled up during the build, usually from old Docker images and build cache. Clean them from Dokploy's server settings or with `docker system prune`, and turn on Dokploy's automatic Docker cleanup so it doesn't come back.
+
+## Sources
+
+- [Dokploy docs](https://docs.dokploy.com/docs/core)
+- [Dokploy API reference](https://docs.dokploy.com/docs/api)
+- [Dokploy MCP server on GitHub](https://github.com/Dokploy/mcp)

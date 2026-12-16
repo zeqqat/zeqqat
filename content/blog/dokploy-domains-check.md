@@ -75,3 +75,9 @@ An sslip.io domain resolves to the IP written inside it, which is your server's 
 ### Do I need Let's Encrypt on a Dokploy domain behind a Cloudflare Tunnel?
 
 No. Cloudflare serves the certificate visitors see, and the hop through the tunnel is already encrypted. Route the tunnel to Traefik at `http://localhost:80` and turn HTTPS off on the domain in Dokploy, with the certificate set to None.
+
+## Sources
+
+- [Dokploy docs: Domains](https://docs.dokploy.com/docs/core/domains)
+- [Let's Encrypt: Challenge types](https://letsencrypt.org/docs/challenge-types/)
+- [Dokploy API reference](https://docs.dokploy.com/docs/api)

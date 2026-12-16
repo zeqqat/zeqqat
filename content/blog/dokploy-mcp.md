@@ -147,3 +147,10 @@ The official server has no read-only setting. You can limit the Dokploy user the
 ### Does it work with Dokploy Cloud?
 
 Zeqqat works with Dokploy Cloud and self-hosted Dokploy. In both cases you use your Dokploy's URL and an API key.
+
+## Sources
+
+- [Dokploy MCP server on GitHub](https://github.com/Dokploy/mcp)
+- [Dokploy API reference](https://docs.dokploy.com/docs/api)
+- [Claude Code docs](https://code.claude.com/docs/en/overview)
+- [Model Context Protocol: Introduction](https://modelcontextprotocol.io/docs/getting-started/intro)

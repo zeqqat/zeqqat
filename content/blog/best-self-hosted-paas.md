@@ -127,3 +127,12 @@ Yes. Dokploy (Apache 2.0 core), Coolify (Apache 2.0), CapRover (Apache 2.0) and 
 ### How much does it cost to run a self-hosted PaaS?
 
 The software is free. The server is the cost: Dokploy needs at least 2 GB of RAM and 30 GB of disk, which most VPS providers sell for a few dollars to around $10 a month. One server can run several apps and their databases, so the cost doesn't grow with every app the way it does on Heroku or Railway.
+
+## Sources
+
+- [Dokploy docs](https://docs.dokploy.com/docs/core)
+- [Coolify docs](https://coolify.io/docs/)
+- [CapRover docs: Getting started](https://caprover.com/docs/get-started.html)
+- [Dokku docs: Getting started](https://dokku.com/docs/getting-started/installation/)
+- [Easypanel docs](https://easypanel.io/docs)
+- [Dokploy docs: Installation](https://docs.dokploy.com/docs/core/installation)

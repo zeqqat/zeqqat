@@ -85,3 +85,9 @@ They're passed to Docker Swarm, so memory is in bytes and CPU is in nano CPUs. 5
 ### What happens when a Dokploy container hits its memory limit?
 
 Docker kills that container for running out of memory, and Swarm starts it again. The rest of the server keeps running. Without a limit, the server itself runs out of memory instead, and the kernel kills whatever it chooses, which can be your database, Traefik or Dokploy.
+
+## Sources
+
+- [Dokploy docs: Advanced settings (resources and health checks)](https://docs.dokploy.com/docs/core/applications/advanced)
+- [Dokploy API reference](https://docs.dokploy.com/docs/api)
+- [Dokploy MCP server on GitHub](https://github.com/Dokploy/mcp)

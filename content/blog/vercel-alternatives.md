@@ -134,3 +134,12 @@ Yes. The Next.js docs say running it as a Node.js server or in a Docker containe
 ### Does Dokploy have preview deployments like Vercel?
 
 Yes, for GitHub repos. Turn them on in the app's Preview Deployments settings, add a wildcard domain like `*.yourdomain.com`, and each pull request gets its own copy of the app. It rebuilds on new commits and is removed when the pull request closes. Dokploy keeps 3 per app by default.
+
+## Sources
+
+- [Vercel pricing](https://vercel.com/pricing)
+- [Next.js docs: Self-hosting](https://nextjs.org/docs/app/guides/self-hosting)
+- [Netlify pricing](https://www.netlify.com/pricing/)
+- [Railway pricing](https://railway.com/pricing)
+- [Coolify docs](https://coolify.io/docs/)
+- [Dokploy docs](https://docs.dokploy.com/docs/core)

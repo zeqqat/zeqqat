@@ -192,3 +192,9 @@ For apps you run on your Dokploy server, yes. Each app or Compose service has a 
 ### Can I run Nginx Proxy Manager on the same server as Dokploy?
 
 Not on ports 80 and 443. Dokploy's Traefik needs those ports for domains and certificates, and so does Nginx Proxy Manager. Use one per server, or move your apps into Dokploy and let it handle the domains.
+
+## Sources
+
+- [Nginx Proxy Manager guide](https://nginxproxymanager.com/guide/)
+- [Dokploy docs: Domains](https://docs.dokploy.com/docs/core/domains)
+- [Let's Encrypt: Challenge types](https://letsencrypt.org/docs/challenge-types/)

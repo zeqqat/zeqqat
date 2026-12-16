@@ -174,3 +174,10 @@ Use `expose` for anything behind a reverse proxy. `ports` publishes the containe
 ### Can I use Docker Compose on a Hetzner VPS?
 
 Yes. A Hetzner cloud server running Ubuntu or Debian runs Docker and Docker Compose fine. Installing Dokploy on it gives you a web panel to deploy Compose files with domains and HTTPS, on a server with at least 2 GB of RAM and 30 GB of disk.
+
+## Sources
+
+- [Docker docs: Compose](https://docs.docker.com/compose/)
+- [Dokploy docs: Docker Compose](https://docs.dokploy.com/docs/core/docker-compose)
+- [Dokploy docs: Domains](https://docs.dokploy.com/docs/core/domains)
+- [Let's Encrypt: Challenge types](https://letsencrypt.org/docs/challenge-types/)

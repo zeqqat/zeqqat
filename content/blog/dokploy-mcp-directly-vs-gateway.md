@@ -141,3 +141,10 @@ It hides environment variables, passwords and tokens by default since August 202
 ### Can I stop an AI from deleting things on Dokploy?
 
 With the official server, you can limit the Dokploy user the key belongs to, and deny tools in AI apps that support it. In Zeqqat, deletes are blocked by default on every MCP URL until you allow them.
+
+## Sources
+
+- [Dokploy MCP server on GitHub](https://github.com/Dokploy/mcp)
+- [Dokploy API reference](https://docs.dokploy.com/docs/api)
+- [MCPHub on GitHub](https://github.com/samanhappy/mcphub)
+- [Model Context Protocol: Introduction](https://modelcontextprotocol.io/docs/getting-started/intro)

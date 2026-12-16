@@ -145,3 +145,9 @@ Yes. Portainer said in September 2026 that Community Edition stays on the 2.x li
 ### Can Dokploy deploy a Docker Compose file from Git with HTTPS?
 
 Yes. Create a Compose service, point it at your repo, branch and Compose file path, then add a domain in the Domains tab with HTTPS on and Let's Encrypt as the certificate. Turn on Autodeploy to redeploy on every push.
+
+## Sources
+
+- [Portainer docs](https://docs.portainer.io/)
+- [Dokploy docs](https://docs.dokploy.com/docs/core)
+- [Dokploy docs: Domains](https://docs.dokploy.com/docs/core/domains)

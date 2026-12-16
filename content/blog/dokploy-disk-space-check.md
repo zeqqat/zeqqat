@@ -75,3 +75,9 @@ Not without checking. An unused volume is one that no container has mounted righ
 ### Why does Dokploy say "no space left on device" when Docker cleanup is on?
 
 Cleanup can only remove what nothing is using. Images used by running containers stay, and so does everything outside Docker, like logs, backups written to disk, and other files on the server. Check `docker system df` and `df -h` together to see which side is full.
+
+## Sources
+
+- [Dokploy docs](https://docs.dokploy.com/docs/core)
+- [Dokploy API reference](https://docs.dokploy.com/docs/api)
+- [Dokploy MCP server on GitHub](https://github.com/Dokploy/mcp)

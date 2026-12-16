@@ -147,3 +147,12 @@ Malicious or fake MCP servers, prompt injection through text the AI reads, hidde
 ### Does an MCP gateway stop prompt injection?
 
 No. The AI can still be tricked by what it reads. A gateway limits the damage, because a call your rules don't allow is refused even when the AI is convinced it should make it.
+
+## Sources
+
+- [MCP docs: Security best practices](https://modelcontextprotocol.io/docs/2026-07-28/tutorials/security/security_best_practices)
+- [OWASP MCP Security Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/MCP_Security_Cheat_Sheet)
+- [Invariant Labs: GitHub MCP exploited](https://invariantlabs.ai/blog/mcp-github-vulnerability)
+- [JFrog: CVE-2025-6514 in mcp-remote](https://jfrog.com/blog/2025-6514-critical-mcp-remote-rce-vulnerability/)
+- [The Hacker News: First malicious MCP server found](https://thehackernews.com/2025/09/first-malicious-mcp-server-found.html)
+- [MCP security incidents (Microsoft guide)](https://microsoft.github.io/mcp-azure-security-guide/mcp/incidents/)

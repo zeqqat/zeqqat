@@ -209,3 +209,10 @@ It's the password that protects Odoo's database manager, the page where whole da
 ### How much RAM does self-hosted Odoo need?
 
 For a small team, a 2 GB VPS (Dokploy's minimum) runs Odoo and its Postgres database. Give it more as users and installed apps grow.
+
+## Sources
+
+- [Odoo official image on Docker Hub](https://hub.docker.com/_/odoo)
+- [Dokploy docs: Docker Compose](https://docs.dokploy.com/docs/core/docker-compose)
+- [Dokploy docs: Domains](https://docs.dokploy.com/docs/core/domains)
+- [Dokploy docs: Backups](https://docs.dokploy.com/docs/core/backups)

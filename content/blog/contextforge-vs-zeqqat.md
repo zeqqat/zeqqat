@@ -61,3 +61,9 @@ Yes. Its README lists a REST-to-MCP tool adapter with automatic JSON Schema extr
 ### Which one is lighter to run?
 
 Zeqqat is one container and a Postgres database. ContextForge's full Compose stack uses Postgres and Redis.
+
+## Sources
+
+- [IBM ContextForge on GitHub](https://github.com/IBM/mcp-context-forge)
+- [MetaMCP on GitHub](https://github.com/metatool-ai/metamcp)
+- [MCP specification: Authorization](https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization)

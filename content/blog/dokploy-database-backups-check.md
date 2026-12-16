@@ -88,3 +88,9 @@ The backup runs the dump inside the database's container, so if the database is 
 ### Can Dokploy back up a database that runs inside a Docker Compose service?
 
 Yes. Open the compose service, go to Backups, and add one for the service that runs the database, with its database type, name and user. Dokploy doesn't create these automatically, so a compose stack with Postgres inside has no backups until you add one.
+
+## Sources
+
+- [Dokploy docs: Backups](https://docs.dokploy.com/docs/core/backups)
+- [Dokploy API reference](https://docs.dokploy.com/docs/api)
+- [Dokploy MCP server on GitHub](https://github.com/Dokploy/mcp)

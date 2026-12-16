@@ -211,3 +211,10 @@ It depends on how much you use it. With an API key you pay per token, so a light
 ### What is the best self-hosted UI for Claude?
 
 LibreChat is the most complete: multiple users, conversation search, file uploads and agents, and Dokploy has a one-click template with an `ANTHROPIC_API_KEY` slot. Lobe Chat and Open WebUI also have Dokploy templates, though their templates don't come with an Anthropic key slot, so you set up the Claude connection yourself. Whichever you pick, put it on HTTPS and keep registration closed.
+
+## Sources
+
+- [Claude API docs](https://platform.claude.com/docs/en/api/overview)
+- [Claude Code docs](https://code.claude.com/docs/en/overview)
+- [Claude docs: Remote MCP servers](https://platform.claude.com/docs/en/agents-and-tools/remote-mcp-servers)
+- [Dokploy docs: Domains](https://docs.dokploy.com/docs/core/domains)

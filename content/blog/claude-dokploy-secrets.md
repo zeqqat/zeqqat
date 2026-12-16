@@ -73,3 +73,10 @@ A placeholder like `{{zq_secret_...}}` that stands in for a secret. The agent ca
 ### Can I stop the agent from deleting things in Dokploy?
 
 Yes. Each Zeqqat connection has its own permissions. You can allow read, create and edit and turn delete off, or allow only specific tools. A blocked call is refused by Zeqqat and never sent to Dokploy.
+
+## Sources
+
+- [Dokploy API reference](https://docs.dokploy.com/docs/api)
+- [Dokploy MCP server on GitHub](https://github.com/Dokploy/mcp)
+- [Claude docs: Remote MCP servers](https://platform.claude.com/docs/en/agents-and-tools/remote-mcp-servers)
+- [MCP docs: Security best practices](https://modelcontextprotocol.io/docs/2026-07-28/tutorials/security/security_best_practices)
