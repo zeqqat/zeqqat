@@ -8,7 +8,7 @@ export const dynamic = "force-static";
 export function GET() {
   const body = `# Zeqqat
 
-> The open source MCP gateway for Dokploy.
+> The open source MCP gateway for all your apps.
 
 ## Start here
 
@@ -19,7 +19,9 @@ export function GET() {
 - [Why Zeqqat](${SITE_URL}/i/why-zeqqat): what Zeqqat does that plain MCP servers and hosted gateways don't
 - [Who Zeqqat is for](${SITE_URL}/i/who-its-for): developers and teams who self-host, and who should use something else
 - [The best MCP gateways compared](${SITE_URL}/i/blog/mcp-gateways/best-mcp-gateways): Zeqqat next to Zapier MCP, Composio, Arcade, Docker, agentgateway, ContextForge, MetaMCP and Mintive
+- [Every MCP gateway](${SITE_URL}/i/mcp-gateways): a list of open source, hosted and enterprise MCP gateways, one line each with a link to its own site
 - [Blog](${SITE_URL}/i/blog)
+- [Blog authors](${SITE_URL}/i/blog/authors)
 
 ## Docs
 

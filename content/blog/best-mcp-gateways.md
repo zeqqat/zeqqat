@@ -31,7 +31,7 @@ There are now dozens of them. They fall into four groups, and picking the right 
 | [MetaMCP](/i/blog/mcp-gateways/metamcp-vs-zeqqat) | MCP aggregator | Your server | MIT | Free |
 | **Zeqqat** | Gateway for self-hosted apps | zeqqat.com or your server | Apache 2.0 | Free |
 
-Prices and facts come from each product's own site or repository as of December 14, 2026.
+Prices and facts come from each product's own site or repository as of December 14, 2026. For the full list of more than 40 gateways, each with one line and a link to its own site, see [every MCP gateway](/i/mcp-gateways).
 
 A note on **Smithery**: its MCP proxy and connection services shut down on October 31, 2026. It now runs as a registry. If you relied on it, see [what to use after Smithery](/i/blog/mcp-gateways/smithery-alternative).
 

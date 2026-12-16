@@ -1,5 +1,13 @@
 [
   {
+    "version": "0.11.21",
+    "date": "2026-12-16",
+    "at": "2026-12-16T13:20:03Z",
+    "changes": [
+      "Every MCP gateway: a list of 0 open source, hosted and enterprise MCP gateways at /i/mcp-gateways, EveryApp included"
+    ]
+  },
+  {
     "version": "0.11.20",
     "date": "2026-12-16",
     "at": "2026-12-16T13:14:27Z",
