@@ -13,7 +13,7 @@
     <a href="https://github.com/zeqqat/zeqqat/stargazers"><img src="https://img.shields.io/github/stars/zeqqat/zeqqat?style=flat" alt="Stars"></a>
   </p>
 
-  <p><b>Talk to your Dokploy.</b></p>
+  <p><b>The open source MCP gateway for all your apps.</b></p>
 
   <p>
     <a href="https://zeqqat.com">Website</a> ·
@@ -28,7 +28,14 @@
 
 <br>
 
-Zeqqat is the open source MCP gateway for Dokploy, self-hosted or Cloud. Your agent connects to one Zeqqat URL instead of holding your API keys. Zeqqat decides what it may do, makes the call for it, and records everything. Self-host it on your own Dokploy for free, or use the hosted version at [zeqqat.com](https://zeqqat.com).
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/assets/diagram-dark.svg">
+    <img alt="Claude, ChatGPT, Gemini, Cursor, Claude Code and Perplexity connect to Zeqqat, and Zeqqat connects to Dokploy, Umami, OpenSEO and your other apps" src=".github/assets/diagram-light.svg" width="100%">
+  </picture>
+</p>
+
+Zeqqat is the open source MCP gateway for all your apps: Dokploy, Umami, OpenSEO, and any app with an OpenAPI spec or its own MCP server. Your agent connects to one Zeqqat URL instead of holding your API keys. Zeqqat decides what it may do, makes the call for it, and records everything. Self-host it on your own Dokploy for free, or use the hosted version at [zeqqat.com](https://zeqqat.com).
 
 ## ✨ Features
 

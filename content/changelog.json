@@ -1,10 +1,18 @@
 [
   {
+    "version": "0.11.22",
+    "date": "2026-12-16",
+    "at": "2026-12-16T13:22:21Z",
+    "changes": [
+      "README: a picture of your AIs going through Zeqqat to all your apps, and the new line: the open source MCP gateway for all your apps"
+    ]
+  },
+  {
     "version": "0.11.21",
     "date": "2026-12-16",
     "at": "2026-12-16T13:20:03Z",
     "changes": [
-      "Every MCP gateway: a list of 0 open source, hosted and enterprise MCP gateways at /i/mcp-gateways, EveryApp included"
+      "Every MCP gateway: a list of 45 open source, hosted and enterprise MCP gateways at /i/mcp-gateways, EveryApp included"
     ]
   },
   {
