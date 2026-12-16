@@ -1,11 +1,19 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { IntegrationMark } from "../Marks";
 
 // Under "via <agent>": which instances a request reached and which MCP URLs
 // it came through. One shows its name; more than one shows the icon and a
 // count, and a click lists them with their calls.
-export type PillItem = { key: string; label: string; calls: number; href: string | null };
+// `app` is the app an instance belongs to, so its pill shows that app's logo.
+export type PillItem = {
+  key: string;
+  label: string;
+  calls: number;
+  href: string | null;
+  app?: { slug: string; name: string; logo: string | null };
+};
 
 // Names like prod_eu: the font's underscore renders thinner than the
 // letters at this size, so each one is drawn as a bar of the letters' weight.
@@ -23,8 +31,23 @@ function Name({ text }: { text: string }) {
   );
 }
 
-function DokployIcon() {
-  return <span className="zq-mono-logo zq-mark-ic zq-mark-dokploy zq-pill-ic" aria-hidden="true" />;
+// The instance's own app logo; an app with none gets its first letter.
+function AppIcon({ app }: { app?: PillItem["app"] }) {
+  return (
+    <span className="zq-pill-ic zq-pill-app" aria-hidden="true">
+      <IntegrationMark slug={app?.slug ?? ""} name={app?.name ?? "?"} logo={app?.logo ?? null} size={12} />
+    </span>
+  );
+}
+
+// Instances of more than one app: a plain server, since no one logo fits.
+function ServerIcon() {
+  return (
+    <svg className="zq-pill-ic" viewBox="0 0 24 24" aria-hidden="true">
+      <rect x="4" y="4" width="16" height="7" rx="1.5" />
+      <rect x="4" y="13" width="16" height="7" rx="1.5" />
+    </svg>
+  );
 }
 
 function LinkIcon() {
@@ -54,25 +77,27 @@ function Pill({ kind, items }: { kind: "instance" | "url"; items: PillItem[] }) 
   }, [open]);
 
   if (items.length === 0) return null;
-  const Icon = kind === "instance" ? DokployIcon : LinkIcon;
-  const what = kind === "instance" ? "Dokploy instance" : "MCP URL";
+  const icon = (it?: PillItem) => (kind === "instance" ? <AppIcon app={it?.app} /> : <LinkIcon />);
+  const what = (it?: PillItem) => (kind === "instance" ? `${it?.app?.name ?? "App"} instance` : "MCP URL");
+  // Several instances of one app keep that app's logo on the count.
+  const sameApp = kind === "instance" && items.every((i) => i.app?.slug && i.app.slug === items[0].app?.slug);
 
   if (items.length === 1) {
     const it = items[0];
     const inner = (
       <>
-        <Icon />
+        {icon(it)}
         <Name text={it.label} />
       </>
     );
     return (
       <span className="zq-pill-w">
         {it.href ? (
-          <a className="zq-pill" href={it.href} title={`${what}: ${it.label}`}>
+          <a className="zq-pill" href={it.href} title={`${what(it)}: ${it.label}`}>
             {inner}
           </a>
         ) : (
-          <span className="zq-pill is-static" title={`${what}: ${it.label}`}>
+          <span className="zq-pill is-static" title={`${what(it)}: ${it.label}`}>
             {inner}
           </span>
         )}
@@ -80,7 +105,7 @@ function Pill({ kind, items }: { kind: "instance" | "url"; items: PillItem[] }) 
     );
   }
 
-  const tip = `${items.length} ${what}s`;
+  const tip = kind === "instance" ? `${items.length} instances` : `${items.length} MCP URLs`;
   return (
     <span className="zq-pill-w" ref={ref}>
       <button
@@ -95,7 +120,7 @@ function Pill({ kind, items }: { kind: "instance" | "url"; items: PillItem[] }) 
           setOpen((o) => !o);
         }}
       >
-        <Icon />
+        {kind === "instance" && !sameApp ? <ServerIcon /> : icon(items[0])}
         <b className="zq-pill-n">{items.length}</b>
       </button>
       {open && (
@@ -103,7 +128,7 @@ function Pill({ kind, items }: { kind: "instance" | "url"; items: PillItem[] }) 
           {items.map((it) => {
             const row = (
               <>
-                <Icon />
+                {icon(it)}
                 <Name text={it.label} />
                 <small>{it.calls === 1 ? "1 call" : `${it.calls} calls`}</small>
               </>

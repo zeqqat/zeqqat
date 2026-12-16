@@ -88,6 +88,7 @@ export function RequestCard({ card, linked, heading, base }: { card: Card; linke
             label: i.alias,
             calls: i.calls,
             href: `${base}/apps/${i.id}`,
+            app: { slug: i.appSlug, name: i.appName, logo: i.appLogo },
           }))}
           urls={card.connections.map((c) => ({
             key: c.id,

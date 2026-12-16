@@ -45,11 +45,13 @@ export function Chain({
   state,
   integrationSlug,
   integrationName,
+  integrationLogo = null,
   instance,
 }: {
   state: CallState;
   integrationSlug: string;
   integrationName: string;
+  integrationLogo?: string | null;
   instance: string | null;
 }) {
   const label = `${WORD[state]}${instance ? `, on ${instance}` : ""}`;
@@ -59,7 +61,7 @@ export function Chain({
       <span className={`zq-link-line${state === "blocked" ? " is-off" : state === "running" ? " is-running" : ""}`} />
       <span className={`zq-chain-end is-${state}`}>
         <span className="zq-tile">
-          <IntegrationMark slug={integrationSlug} name={integrationName} size={11} />
+          <IntegrationMark slug={integrationSlug} name={integrationName} logo={integrationLogo} size={11} />
         </span>
         <span className={`zq-pip is-${state}`}>{PIP[state]}</span>
       </span>

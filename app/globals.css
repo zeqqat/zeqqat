@@ -8182,3 +8182,11 @@ button.zq-ag-name {
 .zq-add-row small { color: var(--faint); font-size: 12px; }
 .zq-add-row-new { border-style: dashed !important; }
 .zq-add-plus { width: 24px; height: 24px; flex: none; display: grid; place-items: center; font-size: 20px; color: var(--dim); }
+span.zq-pill-app {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 13px;
+  height: 13px;
+  overflow: hidden;
+}

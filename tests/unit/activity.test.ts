@@ -126,6 +126,8 @@ function call(over: Partial<ActivityCall>): ActivityCall {
     path: "/api/application.one",
     integrationRef: "@zeqqat/dokploy",
     integrationSlug: "dokploy",
+    integrationName: "Dokploy",
+    integrationLogo: null,
     instanceId: "i1",
     instanceAlias: "dokploy-production",
     instanceBaseUrl: "https://d.example.net",
@@ -162,9 +164,22 @@ describe("a request card", () => {
     expect(card.lookups).toBe(1);
     expect(card.note).toEqual({ tone: "blocked", text: "Stopped: application.stop is not on the read_plus_deploy policy." });
     expect(card.blocked).toEqual({ op: "application.stop", instanceAlias: "dokploy-production", connectionId: "k1" });
-    expect(card.instances).toEqual([{ id: "i1", alias: "dokploy-production", calls: 2 }]);
+    expect(card.instances).toEqual([
+      { id: "i1", alias: "dokploy-production", calls: 2, appSlug: "dokploy", appName: "Dokploy", appLogo: null },
+    ]);
     expect(card.connections).toEqual([{ id: "k1", name: "deployment", shortId: "a39f", calls: 2 }]);
     expect(card.href).toBe("/activity/r1");
+  });
+
+  it("gives each instance its own app's logo, not Dokploy's", () => {
+    const card = buildCard("r2", "Render the scene", [
+      call({ id: "b1", integrationRef: "@gaita/blender", integrationSlug: "blender", integrationName: "Blender", instanceId: "i9", instanceAlias: "blender" }),
+      call({ id: "u1", integrationRef: "@zeqqat/umami", integrationSlug: "umami", integrationName: "Umami", integrationLogo: "/logos/umami.png", instanceId: "i8", instanceAlias: "umami" }),
+    ]);
+    expect(card.instances.map((i) => [i.appSlug, i.appName, i.appLogo])).toEqual([
+      ["blender", "Blender", null],
+      ["umami", "Umami", "/logos/umami.png"],
+    ]);
   });
 
   it("names the instance that failed", () => {

@@ -59,7 +59,8 @@ export function CallCard({
         <Chain
           state={call.state}
           integrationSlug={call.integrationSlug ?? ""}
-          integrationName={call.integrationRef ?? call.toolName}
+          integrationName={call.integrationName ?? call.integrationRef ?? call.toolName}
+          integrationLogo={call.integrationLogo}
           instance={call.instanceAlias}
         />
         {position && <span className="zq-cc-pos">{position}</span>}

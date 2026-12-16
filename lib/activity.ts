@@ -39,6 +39,9 @@ async function visibleWorkspaceIds(v: Viewer): Promise<string[]> {
 const personalOrg = alias(organization, "personal_org");
 const integrationOrg = alias(organization, "integration_org");
 const connectionOrg = alias(organization, "connection_org");
+// The app an instance belongs to. A call proxied to an app's own MCP server
+// may have no endpoint row, so its app comes from the instance instead.
+const instIntegration = alias(integration, "inst_integration");
 
 const CALL_COLUMNS = {
   id: callLog.id,
@@ -75,7 +78,11 @@ const CALL_COLUMNS = {
   path: apiEndpoint.path,
   integrationSlug: integration.slug,
   integrationName: integration.name,
+  integrationLogo: integration.logoUrl,
   integrationOrgSlug: integrationOrg.slug,
+  instIntegrationSlug: instIntegration.slug,
+  instIntegrationName: instIntegration.name,
+  instIntegrationLogo: instIntegration.logoUrl,
   connectionId: callLog.connectionId,
   connectionName: connection.name,
   connectionShortId: connection.shortId,
@@ -94,6 +101,7 @@ function callsQuery() {
     .leftJoin(personalOrg, and(eq(personalOrg.ownerUserId, callLog.userId), eq(personalOrg.kind, "personal")))
     .leftJoin(oauthClient, eq(oauthClient.id, callLog.oauthClientId))
     .leftJoin(instance, eq(instance.id, callLog.instanceId))
+    .leftJoin(instIntegration, eq(instIntegration.id, instance.integrationId))
     .leftJoin(apiEndpoint, eq(apiEndpoint.id, callLog.apiEndpointId))
     .leftJoin(integration, eq(integration.id, apiEndpoint.integrationId))
     .leftJoin(integrationOrg, eq(integrationOrg.id, integration.organizationId))
@@ -125,6 +133,9 @@ export type ActivityCall = {
   path: string | null;
   integrationRef: string | null; // @author/slug
   integrationSlug: string | null;
+  // The app's name and logo, for its mark (components/Marks.tsx).
+  integrationName: string | null;
+  integrationLogo: string | null;
   instanceId: string | null;
   instanceAlias: string | null;
   instanceBaseUrl: string | null;
@@ -169,7 +180,9 @@ function toCall(r: CallRow): ActivityCall {
     method: r.method,
     path: r.path,
     integrationRef: r.integrationOrgSlug && r.integrationSlug ? `@${r.integrationOrgSlug}/${r.integrationSlug}` : null,
-    integrationSlug: r.integrationSlug,
+    integrationSlug: r.integrationSlug ?? r.instIntegrationSlug,
+    integrationName: r.integrationName ?? r.instIntegrationName,
+    integrationLogo: r.integrationLogo ?? r.instIntegrationLogo,
     instanceId: r.instanceId,
     instanceAlias: r.loggedAlias ?? r.instanceAlias,
     instanceBaseUrl: r.instanceBaseUrl,
@@ -214,7 +227,7 @@ export type RequestCard = {
   // Each with how many of the request's integration calls went through it.
   connections: { id: string; name: string; shortId: string | null; calls: number }[];
   integrations: { ref: string }[];
-  instances: { id: string; alias: string; calls: number }[];
+  instances: { id: string; alias: string; calls: number; appSlug: string; appName: string; appLogo: string | null }[];
   // The chat it came from (lib/chat-session.ts), when the agent sends one,
   // and how many requests came from that chat. Shown only when it's more
   // than this one.
@@ -298,7 +311,14 @@ export function buildCard(id: string, reason: string, calls: ActivityCall[], leg
     instances: uniqBy(
       work
         .filter((c) => c.instanceId && c.instanceAlias)
-        .map((c) => ({ id: c.instanceId!, alias: c.instanceAlias!, calls: perInstance.get(c.instanceId!) ?? 0 })),
+        .map((c) => ({
+          id: c.instanceId!,
+          alias: c.instanceAlias!,
+          calls: perInstance.get(c.instanceId!) ?? 0,
+          appSlug: c.integrationSlug ?? "",
+          appName: c.integrationName ?? c.instanceAlias!,
+          appLogo: c.integrationLogo,
+        })),
       (c) => c.id,
     ),
     chat: null,
