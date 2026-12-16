@@ -201,8 +201,14 @@ right, an eye toggle "Instances & accounts" (off by default, kept in the
 `zq_apps_all` cookie), then one card per app summed over its instances.
 MCP URLs and people on an app card are distinct counts, not sums. The ring
 around the logo is whole for one instance and split into one arc each for
-more. Toggle on, every instance is listed under its app. An app card opens
-`?app=<slug>`: the app's card, then its instances. An instance's page is
+more. Under an app's name is what it does (`APP_ABOUT` in
+`lib/app-presets.ts`, empty for apps not listed), never its instances'
+names. Toggle on, every instance is listed under its app. An app card opens
+`?app=<slug>`: the app's card, then tabs (`components/AppTabs.tsx`, links
+with `?tab=`): Instances (default, "+ Add an instance" on top), Tools (the
+integration page's search and filter), Calls and Connected (all its
+instances together). No MCP URLs tab: an MCP URL reaches an instance, not
+an app. The account-level page has Instances and Tools only. An instance's page is
 `apps/<id>` (breadcrumb Apps / app / instance). Each app keeps its own code
 in `catalog/<slug>/` (see `lib/integration-rules.ts`).
 "Add" opens its own page, `apps/add` at both levels

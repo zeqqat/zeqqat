@@ -4,18 +4,25 @@ import { oldAddHref } from "../../../../components/AddApp";
 import { redirect } from "next/navigation";
 import { cookies } from "next/headers";
 import { AppsView } from "../../../../components/AppsView";
+import { AppTabs, appTab, type AppTab } from "../../../../components/AppTabs";
 import { db } from "../../../../db";
 import { instance, integration, workspace, workspaceInstance } from "../../../../db/schema";
 import { hereAccount, requireAccount } from "../../../../lib/guard";
 import { APPS_ALL_COOKIE } from "../../../../lib/app-groups";
 import { cardsFor, countsByApp } from "../../../../lib/instance-cards";
+import { integrationCards, integrationTools, KINDS, type Kind } from "../../../../lib/integrations";
+import { reviewableOrgIds } from "../../../../lib/feedback";
+
+// Calls and people belong to a workspace, so the account's app page has
+// only these two tabs.
+const ACCOUNT_TABS: AppTab[] = ["instances", "tools"];
 
 // The account owns its Dokploy instances (connected once, used by any of
 // its workspaces). Each card counts the workspaces that may use it; the
 // instance's page decides which.
 export default async function AccountInstancesPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const acct = await hereAccount();
-  const { acct: ws } = await requireAccount();
+  const { user, acct: ws } = await requireAccount();
   const params = await searchParams;
   const isOwner = ws.orgRole === "owner";
   const old = oldAddHref(acct, params);
@@ -32,6 +39,7 @@ export default async function AccountInstancesPage({ searchParams }: { searchPar
       lastValidatedAt: instance.lastValidatedAt,
       specVersion: instance.specVersion,
       specCheckedAt: instance.specCheckedAt,
+      integrationId: integration.id,
       appSlug: integration.slug,
       appName: integration.name,
       appLogo: integration.logoUrl,
@@ -53,6 +61,39 @@ export default async function AccountInstancesPage({ searchParams }: { searchPar
   const cards = await cardsFor(rows, null, workspacesOf);
   const app = typeof params.app === "string" ? params.app : null;
   const [totals, jar] = await Promise.all([countsByApp(cards), cookies()]);
+
+  const mine = app ? rows.filter((r) => r.appSlug === app) : [];
+  const tab = appTab(params.tab, ACCOUNT_TABS);
+  let detail: React.ReactNode = undefined;
+  if (mine.length > 0) {
+    const integrationId = mine[0].integrationId;
+    const one = (k: string) => (typeof params[k] === "string" ? (params[k] as string) : "");
+    let tools = null;
+    if (tab === "tools") {
+      const kinds = one("kinds")
+        .split(",")
+        .filter((k): k is Kind => (KINDS as readonly string[]).includes(k));
+      const [found, [card], reviewable] = await Promise.all([
+        integrationTools(integrationId, one("q").trim().slice(0, 80), kinds),
+        integrationCards([integrationId]),
+        reviewableOrgIds(user.id),
+      ]);
+      if (card) tools = { ...found, counts: card.kinds, publisher: reviewable.includes(card.orgId), publisherSlug: card.orgSlug };
+    }
+    detail = (
+      <AppTabs
+        slug={app!}
+        tab={tab}
+        tabs={ACCOUNT_TABS}
+        cards={cards.filter((c) => c.appSlug === app)}
+        linkBase={acct}
+        addHref={isOwner ? `${acct}/apps/add?app=${encodeURIComponent(app!)}` : null}
+        tools={tools}
+        activity={null}
+        now={0}
+      />
+    );
+  }
 
   return (
     <div>
@@ -97,6 +138,7 @@ export default async function AccountInstancesPage({ searchParams }: { searchPar
         emptyText="No app connected yet."
         what={params.what === "1"}
         linkBase={acct}
+        detail={detail}
       />
     </div>
   );

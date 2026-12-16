@@ -213,3 +213,40 @@ export async function addedBy(userId: string | null) {
   return r ?? null;
 }
 
+
+// One app's page (app/[org]/[ws]/apps?app=…): its instances' calls, URLs
+// and people, put together. A person connected to two of its instances is
+// one row, with their calls on both.
+export async function appActivity(workspaceId: string, instanceIds: string[]) {
+  const per = await Promise.all(
+    instanceIds.map(async (id) => {
+      const [urls, calls] = await Promise.all([instanceUrls(workspaceId, id), instanceCalls(workspaceId, id)]);
+      return { urls, calls, people: await instancePeople(workspaceId, id, urls) };
+    }),
+  );
+  const urls = new Map<string, InstanceUrl>();
+  for (const p of per) for (const u of p.urls) if (!urls.has(u.id)) urls.set(u.id, u);
+  const calls = per
+    .flatMap((p) => p.calls)
+    .sort((a, b) => b.at.localeCompare(a.at))
+    .slice(0, 500);
+  const people = new Map<string, InstancePerson>();
+  for (const p of per) {
+    for (const x of p.people) {
+      const was = people.get(x.userId);
+      if (!was) {
+        people.set(x.userId, { ...x, urls: [...x.urls], agents: [...x.agents] });
+        continue;
+      }
+      was.calls += x.calls;
+      if (x.since < was.since) was.since = x.since;
+      for (const u of x.urls) if (!was.urls.includes(u)) was.urls.push(u);
+      for (const a of x.agents) if (!was.agents.some((y) => y.brand === a.brand && y.label === a.label)) was.agents.push(a);
+    }
+  }
+  return {
+    urls: [...urls.values()],
+    calls,
+    people: [...people.values()].sort((a, b) => b.calls - a.calls || a.since.localeCompare(b.since)),
+  };
+}

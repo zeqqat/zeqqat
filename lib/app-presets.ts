@@ -40,6 +40,14 @@ export const CONNECT_HINTS: Record<string, ConnectHints> = {
   },
 };
 
+// The line under an app's name on the Apps page: what the app does, in a
+// few words. Apps not listed show nothing there.
+export const APP_ABOUT: Record<string, string> = {
+  dokploy: "Self-hosted deploy platform",
+  umami: "Self-hosted web analytics",
+  openseo: "Self-hosted SEO research",
+};
+
 // Apps reached through their MCP server (lib/mcp-proxy.ts) that the list
 // offers before anyone has added them. Adding one lists its tools into the
 // account's own catalog as @<account>/<slug>.

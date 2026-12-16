@@ -7,12 +7,16 @@ import { IntegrationMark } from "./Marks";
 import { Icon, PeriodPick, Spark, type Period, type UrlUsage } from "./McpUrls";
 import { WhatIsThis } from "./WhatIsThis";
 import { APPS_ALL_COOKIE, groupByApp } from "../lib/app-groups";
+import { APP_ABOUT } from "../lib/app-presets";
 import { changedPart } from "../lib/version-diff";
 
 // The Apps page (<account>/apps and <workspace>/apps): one card per app,
 // summed over its instances. "Instances & accounts" (off by default, kept in
 // a cookie so the page renders right the first time) lists every one of them
-// instead. A card opens the same page narrowed to that app.
+// instead. A card opens the same page narrowed to that app: its card on top,
+// then tabs (Instances, Tools, Calls, Connected) that the page passes in as
+// `detail`. Under the app's name is what the app does, never its instances'
+// names, which can be many.
 
 type Totals = Record<string, { urls: number; people: number }>;
 
@@ -132,9 +136,7 @@ function AppCard({ cards, total, linkBase, linked = true }: { cards: InstanceCar
       <Ring cards={cards} />
       <div className="zq-di-g">
         <b className="zq-di-name">{appName}</b>
-        <span className="zq-di-host" title={names}>
-          {names}
-        </span>
+        <span className="zq-di-host">{APP_ABOUT[appSlug] ?? ""}</span>
         <span className="zq-di-counts zq-mu-counts">
           {workspaces && (
             <span className="zq-mu-ic" title={workspaces.length ? `Workspaces that can use it: ${workspaces.join(", ")}` : "No workspace can use it yet"}>
@@ -179,6 +181,7 @@ export function AppsView({
   emptyText,
   what = false,
   linkBase,
+  detail,
 }: {
   cards: InstanceCard[];
   totals: Totals;
@@ -190,6 +193,8 @@ export function AppsView({
   emptyText: string;
   what?: boolean;
   linkBase?: string;
+  // One app's page: the tabs under its card.
+  detail?: React.ReactNode;
 }) {
   const { ws: wsBase } = useBase();
   const base = linkBase ?? wsBase;
@@ -204,12 +209,16 @@ export function AppsView({
         <div className="zq-di-list zq-ip-one">
           <AppCard cards={one} total={totalOf(one)} linkBase={base} linked={false} />
         </div>
-        {appAddSlot && <div className="zq-apps-add">{appAddSlot}</div>}
-        <div className="zq-di-list">
-          {one.map((c) => (
-            <Card key={c.id} c={c} linkBase={linkBase} />
-          ))}
-        </div>
+        {detail ?? (
+          <>
+            {appAddSlot && <div className="zq-apps-add">{appAddSlot}</div>}
+            <div className="zq-di-list">
+              {one.map((c) => (
+                <Card key={c.id} c={c} linkBase={linkBase} />
+              ))}
+            </div>
+          </>
+        )}
       </div>
     );
   }

@@ -1,5 +1,14 @@
 [
   {
+    "version": "0.11.24",
+    "date": "2026-12-16",
+    "at": "2026-12-16T13:30:53Z",
+    "changes": [
+      "Apps: one app's page shows its card, then tabs: Instances, Tools (with search and filter), Calls and Connected",
+      "Apps: under an app's name, what it does instead of its instances' names"
+    ]
+  },
+  {
     "version": "0.11.23",
     "date": "2026-12-16",
     "at": "2026-12-16T13:23:59Z",

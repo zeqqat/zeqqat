@@ -267,7 +267,7 @@ function useOutside(open: boolean, close: () => void) {
   return ref;
 }
 
-function CallsTab({ calls, urls, period, now }: { calls: InstanceCall[]; urls: InstanceUrl[]; period: Period; now: number }) {
+export function CallsTab({ calls, urls, period, now }: { calls: InstanceCall[]; urls: InstanceUrl[]; period: Period; now: number }) {
   const [sel, setSel] = useState<Sel>({ s: new Set(), u: new Set(), p: new Set() });
   const [open, setOpen] = useState(false);
   const [groupsOpen, setGroupsOpen] = useState<Set<string>>(new Set(["s"]));
@@ -435,7 +435,7 @@ function CallsTab({ calls, urls, period, now }: { calls: InstanceCall[]; urls: I
 
 // ---------- Connected ----------
 
-function PersonRow({ p, now }: { p: InstancePerson; now: number }) {
+export function PersonRow({ p, now }: { p: InstancePerson; now: number }) {
   const ref = useRef<HTMLDivElement>(null);
   const [listOpen, setListOpen] = useState(false);
   const close = useCallback(() => setListOpen(false), []);
