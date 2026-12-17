@@ -1,0 +1,123 @@
+import { cookies } from "next/headers";
+import { revalidatePath } from "next/cache";
+import { eq } from "drizzle-orm";
+import { db } from "../../../../db";
+import { instance, integration } from "../../../../db/schema";
+import { APP_PENDING_COOKIE, openAppPending, type AppPendingSignIn } from "../../../../lib/app-oauth-pending";
+import { primaryConnection } from "../../../../lib/connections";
+import { encryptCredential } from "../../../../lib/crypto";
+import { accountHref, hrefIn } from "../../../../lib/guard";
+import { newId } from "../../../../lib/id";
+import { giveInstance } from "../../../../lib/instance-ops";
+import { encodeOAuthCredential, exchangeAppCode, type OAuthCredential } from "../../../../lib/mcp-oauth";
+import { githubInstallUrl, OAUTH_APPS } from "../../../../lib/oauth-apps";
+import { getServerSession } from "../../../../lib/session";
+import { listUserAccounts, listUserWorkspaces } from "../../../../lib/workspace";
+
+// Where GitHub or Google sends the person back after "Sign in with ..." on
+// an official app (lib/actions/app-oauth.ts). It checks the sign-in is the
+// one this browser started, for the same person, who still owns the
+// account, trades the code for tokens and saves the instance with them.
+
+export const dynamic = "force-dynamic";
+
+type Code = "denied" | "expired" | "taken" | "failed";
+
+function back(location: string) {
+  return new Response(null, { status: 303, headers: { location, "cache-control": "no-store" } });
+}
+
+// Has the person installed the GitHub App anywhere yet? Its token reaches
+// no repository until they do.
+async function hasGithubInstall(c: OAuthCredential): Promise<boolean> {
+  try {
+    const res = await fetch("https://api.github.com/user/installations?per_page=1", {
+      headers: { authorization: `Bearer ${c.accessToken}`, accept: "application/vnd.github+json", "user-agent": "Zeqqat" },
+      redirect: "error",
+      signal: AbortSignal.timeout(10_000),
+    });
+    if (!res.ok) return true; // don't send them off on a guess
+    const j = (await res.json()) as { total_count?: unknown };
+    return typeof j.total_count === "number" ? j.total_count > 0 : true;
+  } catch {
+    return true;
+  }
+}
+
+export async function GET(req: Request) {
+  const url = new URL(req.url);
+  const jar = await cookies();
+  const pending: AppPendingSignIn | null = openAppPending(jar.get(APP_PENDING_COOKIE)?.value);
+  jar.delete({ name: APP_PENDING_COOKIE, path: "/api/app-oauth" });
+
+  const session = await getServerSession();
+  if (!session?.user) return back("/signin");
+  if (!pending || pending.userId !== session.user.id) return back("/");
+
+  const accounts = await listUserAccounts(session.user.id);
+  const acct = accounts.find((a) => a.organizationId === pending.organizationId);
+  if (!acct || acct.orgRole !== "owner") return back("/");
+  const workspaces = pending.workspaceId ? await listUserWorkspaces(session.user.id) : [];
+  const ws = workspaces.find((w) => w.workspaceId === pending.workspaceId && w.organizationId === acct.organizationId) ?? null;
+  const base = ws ? hrefIn(ws) : accountHref(acct);
+  const failTo = (code: Code) => back(`${base}/apps/add?app=${encodeURIComponent(pending.appSlug)}&signin=${code}`);
+
+  const app = OAUTH_APPS[pending.appSlug];
+  const integ = await db.query.integration.findFirst({ where: eq(integration.id, pending.integrationId) });
+  if (!app || !integ?.official || integ.slug !== app.slug) return failTo("failed");
+
+  const state = url.searchParams.get("state");
+  if (!state || state !== pending.state) return failTo("expired");
+  if (url.searchParams.get("error")) return failTo("denied");
+  const code = url.searchParams.get("code");
+  if (!code) return failTo("failed");
+
+  let credential: OAuthCredential;
+  try {
+    credential = await exchangeAppCode({
+      provider: app.provider,
+      tokenEndpoint: app.tokenUrl,
+      code,
+      redirectUri: pending.redirectUri,
+      verifier: pending.verifier,
+    });
+  } catch (err) {
+    console.error(`${app.label} sign-in: code exchange failed`, err instanceof Error ? err.message : err);
+    return failTo("failed");
+  }
+
+  const instanceId = newId();
+  try {
+    await db.transaction(async (tx) => {
+      await tx.insert(instance).values({
+        id: instanceId,
+        organizationId: acct.organizationId,
+        integrationId: integ.id,
+        alias: pending.alias,
+        baseUrl: app.baseUrl,
+        credential: encryptCredential(encodeOAuthCredential(credential)),
+        // Nothing of a token is shown; the page says it was a sign-in.
+        keyHint: { start: "", end: "" },
+        lastValidatedAt: new Date(),
+        lastStatus: "ok",
+        createdByUserId: session.user.id,
+      });
+      if (ws) await giveInstance(tx, ws.workspaceId, instanceId);
+    });
+    if (ws) await primaryConnection(ws, session.user.id);
+  } catch (err) {
+    const pg = (err as { code?: string; cause?: { code?: string } })?.cause?.code ?? (err as { code?: string })?.code;
+    if (pg === "23505") return failTo("taken");
+    console.error(`${app.label} sign-in: saving failed`, err);
+    return failTo("failed");
+  }
+  revalidatePath("/", "layout");
+
+  // A GitHub App reaches only the repositories it is installed on, so a
+  // first-time user goes straight to pick them.
+  if (app.provider === "github") {
+    const install = githubInstallUrl();
+    if (install && !(await hasGithubInstall(credential))) return back(install);
+  }
+  return back(`${base}/apps?connected=${encodeURIComponent(pending.alias)}`);
+}

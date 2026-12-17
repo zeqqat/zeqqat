@@ -1,17 +1,29 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
+import { startAppSignInAction } from "../lib/actions/app-oauth";
 import { connectAppAction, type ConnectState } from "../lib/actions/instances";
 import type { ConnectHints } from "../lib/app-presets";
 import { KeyInput, noAutofill } from "./KeyInput";
 
+const SIGN_IN_ERRORS: Record<string, string> = {
+  denied: "The sign-in was cancelled, so nothing was saved.",
+  expired: "That sign-in took too long or was started elsewhere. Start it again.",
+  taken: "This app already has an instance with that name. Pick another name and sign in again.",
+  failed: "Signing in didn't finish, so nothing was saved. Try again.",
+};
+
 // An instance of an imported app: where it lives and the key Zeqqat sends.
+// Apps that GitHub or Google run are connected by signing in instead
+// (lib/oauth-apps.ts); GitHub still takes a token for those who prefer one.
 export function ConnectAppForm({
   next,
   integrationId,
   appName,
   defaultBaseUrl,
   hints,
+  signIn,
+  signInError,
 }: {
   next: "apps" | "account";
   integrationId: string;
@@ -19,8 +31,19 @@ export function ConnectAppForm({
   defaultBaseUrl: string | null;
   // What to call the fields for an app Zeqqat knows (lib/app-presets.ts).
   hints?: ConnectHints;
+  // Set for an app connected by signing in: the platform's name, whether
+  // this Zeqqat has its client set up, and where repositories are picked.
+  signIn?: { label: string; ready: boolean; installUrl?: string | null; access: string };
+  signInError?: string;
 }) {
-  const [state, action, pending] = useActionState<ConnectState, FormData>(connectAppAction, {});
+  const [saved, action, saving] = useActionState<ConnectState, FormData>(connectAppAction, {});
+  const [started, startSignIn, starting] = useActionState<ConnectState, FormData>(startAppSignInAction, {});
+  const [tried, setTried] = useState<"key" | "signin">(signIn ? "signin" : "key");
+  const state = tried === "signin" ? started : saved;
+  const pending = saving || starting;
+  const error = state.error ?? (signInError ? SIGN_IN_ERRORS[signInError] : undefined);
+  // Google's apps take no key at all; GitHub's takes one as a fallback.
+  const keyless = Boolean(signIn) && !hints?.keyLabel;
   return (
     <form className="zq-panel-box" action={action} style={{ maxWidth: 640 }}>
       <input type="hidden" name="next" value={next} />
@@ -40,6 +63,38 @@ export function ConnectAppForm({
         />
         <p className="zq-help">How agents and your activity log refer to this {appName}, for example production.</p>
       </div>
+      {signIn && (
+        <div className="zq-field">
+          <button
+            type="submit"
+            formAction={startSignIn}
+            onClick={() => setTried("signin")}
+            className="zq-action zq-action-primary"
+            disabled={pending || !signIn.ready}
+          >
+            {starting ? "Opening the sign-in..." : `Sign in with ${signIn.label}`}
+          </button>
+          <p className="zq-help">
+            {signIn.ready ? signIn.access : `Signing in with ${signIn.label} isn't set up on this Zeqqat yet. Its operator adds it in the settings.`}
+            {signIn.installUrl && (
+              <>
+                {" "}
+                Already signed in? Change which repositories Zeqqat reaches{" "}
+                <a href={signIn.installUrl} target="_blank" rel="noreferrer">
+                  on GitHub
+                </a>
+                .
+              </>
+            )}
+          </p>
+          {!keyless && (
+            <p className="zq-label" style={{ marginTop: 18 }}>
+              Or use a token
+            </p>
+          )}
+        </div>
+      )}
+      {!keyless && !hints?.fixedUrl && (
       <div className="zq-field">
         <label className="zq-label" htmlFor="base_url">
           {hints?.urlLabel ?? "API URL"}
@@ -56,6 +111,8 @@ export function ConnectAppForm({
         />
         <p className="zq-help">{hints?.urlHelp ?? "Where the API answers. Filled in from the spec when it says."}</p>
       </div>
+      )}
+      {!keyless && (
       <div className="zq-field">
         <label className="zq-label" htmlFor="api_key">
           {hints?.keyLabel ?? "API key or token"}
@@ -66,19 +123,22 @@ export function ConnectAppForm({
             "Sent the way the spec says (a header, a Bearer token or Basic auth). Encrypted, never shown again. Leave it empty for an API that needs no key."}
         </p>
       </div>
-      {state.error && (
+      )}
+      {error && (
         <div className="zq-warn-box" role="alert">
           <span className="ic" aria-hidden="true">
             !
           </span>
-          <span>{state.error}</span>
+          <span>{error}</span>
         </div>
       )}
-      <div className="zq-row-actions" style={{ marginTop: 4 }}>
-        <button type="submit" className="zq-action zq-action-primary" disabled={pending}>
-          {pending ? "Checking..." : "Save"}
-        </button>
-      </div>
+      {!keyless && (
+        <div className="zq-row-actions" style={{ marginTop: 4 }}>
+          <button type="submit" onClick={() => setTried("key")} className={signIn ? "zq-action" : "zq-action zq-action-primary"} disabled={pending}>
+            {saving ? "Checking..." : signIn ? "Save with token" : "Save"}
+          </button>
+        </div>
+      )}
     </form>
   );
 }

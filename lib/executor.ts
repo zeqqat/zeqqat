@@ -10,6 +10,7 @@ import type { McpContext } from "./mcp-auth";
 import { reachableInstances } from "./mcp-context";
 import { accessFor, toolAllowed, type InstanceAccess } from "./policies";
 import { instanceSecret, McpOAuthError } from "./mcp-oauth";
+import { allowedExtraOrigin } from "./oauth-apps";
 import { newId } from "./id";
 import { callMcpTool } from "./mcp-proxy";
 import { RelayError, relayToolCall } from "./local-relay";
@@ -429,7 +430,7 @@ export async function runEndpoint(
   const scheme = endpoint.credentialScheme as { type: string; in?: string; name?: string };
   const { url, body, contentType } = buildRequest(inst.baseUrl, endpoint, resolved.inputs);
   const shown = buildRequest(inst.baseUrl, endpoint, params.inputs);
-  if (!staysOnInstance(url, inst.baseUrl)) {
+  if (!staysOnInstance(url, inst.baseUrl) && !allowedExtraOrigin(endpoint.orgSlug, endpoint.integrationSlug, url)) {
     await logCall(ctx, { ...base, outcome: "blocked", durationMs: Date.now() - start, errorMessage: "tool path leaves the instance's host" });
     return toolError("Not sent: this tool's path points away from the instance's address.");
   }

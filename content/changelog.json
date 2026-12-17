@@ -1,5 +1,14 @@
 [
   {
+    "version": "0.11.31",
+    "date": "2026-12-17",
+    "at": "2026-12-17T16:52:07Z",
+    "changes": [
+      "Apps: add GitHub (1,307 tools, sign in with GitHub or a token), Coolify (135 tools, API token), Google Analytics (66 tools) and Search Console (11 tools) with sign in with Google, and PostHog through its own MCP link",
+      "Self-hosting: new settings for sign in with GitHub and Google on apps"
+    ]
+  },
+  {
     "version": "0.11.30",
     "date": "2026-12-17",
     "at": "2026-12-17T16:24:09Z",

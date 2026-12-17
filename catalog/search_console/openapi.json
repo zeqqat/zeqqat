@@ -1,0 +1,1366 @@
+{
+ "openapi": "3.0.3",
+ "info": {
+  "title": "Google Search Console",
+  "version": "v1",
+  "description": "Built by Zeqqat from Google API discovery documents: searchconsole v1 rev 20261216."
+ },
+ "servers": [
+  {
+   "url": "https://searchconsole.googleapis.com"
+  }
+ ],
+ "paths": {
+  "/webmasters/v3/sites/{siteUrl}/sitemaps/{feedpath}": {
+   "put": {
+    "operationId": "sitemaps.submit",
+    "summary": "Submits a sitemap for a site",
+    "tags": [
+     "sitemaps"
+    ],
+    "description": "Submits a sitemap for a site.",
+    "parameters": [
+     {
+      "name": "feedpath",
+      "in": "path",
+      "schema": {
+       "type": "string"
+      },
+      "description": "The URL of the actual sitemap. For example: `http://www.example.com/sitemap.xml`.",
+      "required": true
+     },
+     {
+      "name": "siteUrl",
+      "in": "path",
+      "schema": {
+       "type": "string"
+      },
+      "description": "The site's URL, including protocol. For example: `http://www.example.com/`.",
+      "required": true
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "No content"
+     }
+    },
+    "security": [
+     {
+      "google": []
+     }
+    ]
+   },
+   "delete": {
+    "operationId": "sitemaps.delete",
+    "summary": "Deletes a sitemap from the Sitemaps report",
+    "tags": [
+     "sitemaps"
+    ],
+    "description": "Deletes a sitemap from the Sitemaps report. Does not stop Google from crawling this sitemap or the URLs that were previously crawled in the deleted sitemap.",
+    "parameters": [
+     {
+      "name": "siteUrl",
+      "in": "path",
+      "schema": {
+       "type": "string"
+      },
+      "description": "The site's URL, including protocol. For example: `http://www.example.com/`.",
+      "required": true
+     },
+     {
+      "name": "feedpath",
+      "in": "path",
+      "schema": {
+       "type": "string"
+      },
+      "description": "The URL of the actual sitemap. For example: `http://www.example.com/sitemap.xml`.",
+      "required": true
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "No content"
+     }
+    },
+    "security": [
+     {
+      "google": []
+     }
+    ]
+   },
+   "get": {
+    "operationId": "sitemaps.get",
+    "summary": "Retrieves information about a specific sitemap",
+    "tags": [
+     "sitemaps"
+    ],
+    "description": "Retrieves information about a specific sitemap.",
+    "parameters": [
+     {
+      "name": "feedpath",
+      "in": "path",
+      "schema": {
+       "type": "string"
+      },
+      "description": "The URL of the actual sitemap. For example: `http://www.example.com/sitemap.xml`.",
+      "required": true
+     },
+     {
+      "name": "siteUrl",
+      "in": "path",
+      "schema": {
+       "type": "string"
+      },
+      "description": "The site's URL, including protocol. For example: `http://www.example.com/`.",
+      "required": true
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/WmxSitemap"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "google": []
+     }
+    ]
+   }
+  },
+  "/webmasters/v3/sites/{siteUrl}/sitemaps": {
+   "get": {
+    "operationId": "sitemaps.list",
+    "summary": " Lists the [sitemaps-entries](/webmaster-tools/v3/sitemaps) submitted for this site, or included in the sitemap index file (if `sitemapIndex` is specified in the request)",
+    "tags": [
+     "sitemaps"
+    ],
+    "description": " Lists the [sitemaps-entries](/webmaster-tools/v3/sitemaps) submitted for this site, or included in the sitemap index file (if `sitemapIndex` is specified in the request).",
+    "parameters": [
+     {
+      "name": "sitemapIndex",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      },
+      "description": " A URL of a site's sitemap index. For example: `http://www.example.com/sitemapindex.xml`."
+     },
+     {
+      "name": "siteUrl",
+      "in": "path",
+      "schema": {
+       "type": "string"
+      },
+      "description": "The site's URL, including protocol. For example: `http://www.example.com/`.",
+      "required": true
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SitemapsListResponse"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "google": []
+     }
+    ]
+   }
+  },
+  "/webmasters/v3/sites": {
+   "get": {
+    "operationId": "sites.list",
+    "summary": " Lists the user's Search Console sites",
+    "tags": [
+     "sites"
+    ],
+    "description": " Lists the user's Search Console sites.",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SitesListResponse"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "google": []
+     }
+    ]
+   }
+  },
+  "/webmasters/v3/sites/{siteUrl}": {
+   "get": {
+    "operationId": "sites.get",
+    "summary": " Retrieves information about specific site",
+    "tags": [
+     "sites"
+    ],
+    "description": " Retrieves information about specific site.",
+    "parameters": [
+     {
+      "name": "siteUrl",
+      "in": "path",
+      "schema": {
+       "type": "string"
+      },
+      "description": "The URI of the property as defined in Search Console. **Examples:** `http://www.example.com/` or `sc-domain:example.com`.",
+      "required": true
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/WmxSite"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "google": []
+     }
+    ]
+   },
+   "put": {
+    "operationId": "sites.add",
+    "summary": " Adds a site to the set of the user's sites in Search Console",
+    "tags": [
+     "sites"
+    ],
+    "description": " Adds a site to the set of the user's sites in Search Console.",
+    "parameters": [
+     {
+      "name": "siteUrl",
+      "in": "path",
+      "schema": {
+       "type": "string"
+      },
+      "description": "The URL of the site to add.",
+      "required": true
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "No content"
+     }
+    },
+    "security": [
+     {
+      "google": []
+     }
+    ]
+   },
+   "delete": {
+    "operationId": "sites.delete",
+    "summary": " Removes a site from the set of the user's Search Console sites",
+    "tags": [
+     "sites"
+    ],
+    "description": " Removes a site from the set of the user's Search Console sites.",
+    "parameters": [
+     {
+      "name": "siteUrl",
+      "in": "path",
+      "schema": {
+       "type": "string"
+      },
+      "description": "The URI of the property as defined in Search Console. **Examples:** `http://www.example.com/` or `sc-domain:example.com`.",
+      "required": true
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "No content"
+     }
+    },
+    "security": [
+     {
+      "google": []
+     }
+    ]
+   }
+  },
+  "/webmasters/v3/sites/{siteUrl}/searchAnalytics/query": {
+   "post": {
+    "operationId": "searchanalytics.query",
+    "summary": "Query your data with filters and parameters that you define",
+    "tags": [
+     "searchanalytics"
+    ],
+    "description": "Query your data with filters and parameters that you define. Returns zero or more rows grouped by the row keys that you define. You must define a date range of one or more days. When date is one of the group by values, any days without data are omitted from the result list. If you need to know which days have data, issue a broad date range query grouped by date for any metric, and see which day rows are returned.",
+    "parameters": [
+     {
+      "name": "siteUrl",
+      "in": "path",
+      "schema": {
+       "type": "string"
+      },
+      "description": "The site's URL, including protocol. For example: `http://www.example.com/`.",
+      "required": true
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SearchAnalyticsQueryRequest"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SearchAnalyticsQueryResponse"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "google": []
+     }
+    ]
+   }
+  },
+  "/v1/urlTestingTools/mobileFriendlyTest:run": {
+   "post": {
+    "operationId": "urlTestingTools.mobileFriendlyTest.run",
+    "summary": "Runs Mobile-Friendly Test for a given URL",
+    "tags": [
+     "mobileFriendlyTest"
+    ],
+    "description": "Runs Mobile-Friendly Test for a given URL.",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/RunMobileFriendlyTestRequest"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/RunMobileFriendlyTestResponse"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "google": []
+     }
+    ]
+   }
+  },
+  "/v1/urlInspection/index:inspect": {
+   "post": {
+    "operationId": "urlInspection.index.inspect",
+    "summary": "Index inspection",
+    "tags": [
+     "index"
+    ],
+    "description": "Index inspection.",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/InspectUrlIndexRequest"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/InspectUrlIndexResponse"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "google": []
+     }
+    ]
+   }
+  }
+ },
+ "components": {
+  "schemas": {
+   "UrlInspectionResult": {
+    "properties": {
+     "indexStatusResult": {
+      "$ref": "#/components/schemas/IndexStatusInspectionResult",
+      "description": "Result of the index status analysis."
+     },
+     "richResultsResult": {
+      "description": "Result of the Rich Results analysis. Absent if there are no rich results found.",
+      "$ref": "#/components/schemas/RichResultsInspectionResult"
+     },
+     "mobileUsabilityResult": {
+      "$ref": "#/components/schemas/MobileUsabilityInspectionResult",
+      "description": "Result of the Mobile usability analysis."
+     },
+     "ampResult": {
+      "$ref": "#/components/schemas/AmpInspectionResult",
+      "description": "Result of the AMP analysis. Absent if the page is not an AMP page."
+     },
+     "inspectionResultLink": {
+      "description": "Link to Search Console URL inspection.",
+      "type": "string"
+     }
+    },
+    "type": "object",
+    "description": "URL inspection result, including all inspection results."
+   },
+   "MobileFriendlyIssue": {
+    "properties": {
+     "rule": {
+      "description": "Rule violated.",
+      "type": "string",
+      "enum": [
+       "MOBILE_FRIENDLY_RULE_UNSPECIFIED",
+       "USES_INCOMPATIBLE_PLUGINS",
+       "CONFIGURE_VIEWPORT",
+       "FIXED_WIDTH_VIEWPORT",
+       "SIZE_CONTENT_TO_VIEWPORT",
+       "USE_LEGIBLE_FONT_SIZES",
+       "TAP_TARGETS_TOO_CLOSE"
+      ]
+     }
+    },
+    "description": "Mobile-friendly issue.",
+    "type": "object"
+   },
+   "IndexStatusInspectionResult": {
+    "description": "Results of index status inspection for either the live page or the version in Google's index, depending on whether you requested a live inspection or not. For more information, see the [Index coverage report documentation](https://support.google.com/webmasters/answer/7440203).",
+    "properties": {
+     "verdict": {
+      "description": "High level verdict about whether the URL *is* indexed (indexed status), or *can be* indexed (live inspection).",
+      "type": "string",
+      "enum": [
+       "VERDICT_UNSPECIFIED",
+       "PASS",
+       "PARTIAL",
+       "FAIL",
+       "NEUTRAL"
+      ]
+     },
+     "sitemap": {
+      "type": "array",
+      "description": "Any sitemaps that this URL was listed in, as known by Google. Not guaranteed to be an exhaustive list, especially if Google did not discover this URL through a sitemap. Absent if no sitemaps were found.",
+      "items": {
+       "type": "string"
+      }
+     },
+     "lastCrawlTime": {
+      "format": "google-datetime",
+      "type": "string",
+      "description": "Last time this URL was crawled by Google using the [primary crawler](https://support.google.com/webmasters/answer/7440203#primary_crawler). Absent if the URL was never crawled successfully."
+     },
+     "crawledAs": {
+      "description": "Primary crawler that was used by Google to crawl your site.",
+      "type": "string",
+      "enum": [
+       "CRAWLING_USER_AGENT_UNSPECIFIED",
+       "DESKTOP",
+       "MOBILE"
+      ]
+     },
+     "indexingState": {
+      "description": "Whether or not the page blocks indexing through a noindex rule.",
+      "type": "string",
+      "enum": [
+       "INDEXING_STATE_UNSPECIFIED",
+       "INDEXING_ALLOWED",
+       "BLOCKED_BY_META_TAG",
+       "BLOCKED_BY_HTTP_HEADER",
+       "BLOCKED_BY_ROBOTS_TXT"
+      ]
+     },
+     "robotsTxtState": {
+      "type": "string",
+      "enum": [
+       "ROBOTS_TXT_STATE_UNSPECIFIED",
+       "ALLOWED",
+       "DISALLOWED"
+      ],
+      "description": "Whether or not the page is blocked to Google by a robots.txt rule."
+     },
+     "pageFetchState": {
+      "type": "string",
+      "enum": [
+       "PAGE_FETCH_STATE_UNSPECIFIED",
+       "SUCCESSFUL",
+       "SOFT_404",
+       "BLOCKED_ROBOTS_TXT",
+       "NOT_FOUND",
+       "ACCESS_DENIED",
+       "SERVER_ERROR",
+       "REDIRECT_ERROR",
+       "ACCESS_FORBIDDEN",
+       "BLOCKED_4XX",
+       "INTERNAL_CRAWL_ERROR",
+       "INVALID_URL"
+      ],
+      "description": "Whether or not Google could retrieve the page from your server. Equivalent to [\"page fetch\"](https://support.google.com/webmasters/answer/9012289#index_coverage) in the URL inspection report."
+     },
+     "referringUrls": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      },
+      "description": "URLs that link to the inspected URL, directly and indirectly."
+     },
+     "userCanonical": {
+      "description": "The URL that your page or site [declares as canonical](https://developers.google.com/search/docs/advanced/crawling/consolidate-duplicate-urls?#define-canonical). If you did not declare a canonical URL, this field is absent.",
+      "type": "string"
+     },
+     "coverageState": {
+      "type": "string",
+      "description": "Could Google find and index the page. More details about page indexing appear in 'indexing_state'."
+     },
+     "googleCanonical": {
+      "type": "string",
+      "description": "The URL of the page that Google selected as canonical. If the page was not indexed, this field is absent."
+     }
+    },
+    "type": "object"
+   },
+   "SearchAnalyticsQueryRequest": {
+    "type": "object",
+    "properties": {
+     "endDate": {
+      "type": "string",
+      "description": "[Required] End date of the requested date range, in YYYY-MM-DD format, in PST (UTC - 8:00). Must be greater than or equal to the start date. This value is included in the range."
+     },
+     "dimensions": {
+      "items": {
+       "type": "string",
+       "enum": [
+        "DATE",
+        "QUERY",
+        "PAGE",
+        "COUNTRY",
+        "DEVICE",
+        "SEARCH_APPEARANCE",
+        "HOUR",
+        "BRANDED_CLASSIFICATION"
+       ]
+      },
+      "description": "[Optional] Zero or more dimensions to group results by. Dimensions are the group-by values in the Search Analytics page. Dimensions are combined to create a unique row key for each row. Results are grouped in the order that you supply these dimensions.",
+      "type": "array"
+     },
+     "dataState": {
+      "description": "The data state to be fetched, can be full or all, the latter including full and partial data.",
+      "type": "string",
+      "enum": [
+       "DATA_STATE_UNSPECIFIED",
+       "FINAL",
+       "ALL",
+       "HOURLY_ALL"
+      ]
+     },
+     "aggregationType": {
+      "type": "string",
+      "enum": [
+       "AUTO",
+       "BY_PROPERTY",
+       "BY_PAGE",
+       "BY_NEWS_SHOWCASE_PANEL"
+      ],
+      "description": "[Optional; Default is \\\"auto\\\"] How data is aggregated. If aggregated by property, all data for the same property is aggregated; if aggregated by page, all data is aggregated by canonical URI. If you filter or group by page, choose AUTO; otherwise you can aggregate either by property or by page, depending on how you want your data calculated; see the help documentation to learn how data is calculated differently by site versus by page. **Note:** If you group or filter by page, you cannot aggregate by property. If you specify any value other than AUTO, the aggregation type in the result will match the requested type, or if you request an invalid type, you will get an error. The API will never change your aggregation type if the requested type is invalid."
+     },
+     "dimensionFilterGroups": {
+      "items": {
+       "$ref": "#/components/schemas/ApiDimensionFilterGroup"
+      },
+      "description": "[Optional] Zero or more filters to apply to the dimension grouping values; for example, 'query contains \\\"buy\\\"' to see only data where the query string contains the substring \\\"buy\\\" (not case-sensitive). You can filter by a dimension without grouping by it.",
+      "type": "array"
+     },
+     "searchType": {
+      "description": "[Optional; Default is \\\"web\\\"] The search type to filter for.",
+      "type": "string",
+      "enum": [
+       "WEB",
+       "IMAGE",
+       "VIDEO",
+       "NEWS",
+       "DISCOVER",
+       "GOOGLE_NEWS",
+       "WEB_MULTIMODAL"
+      ]
+     },
+     "startRow": {
+      "description": "[Optional; Default is 0] Zero-based index of the first row in the response. Must be a non-negative number.",
+      "format": "int32",
+      "type": "integer"
+     },
+     "scope": {
+      "type": "string",
+      "enum": [
+       "SCOPE_UNSPECIFIED",
+       "OVERALL",
+       "GENERATIVE_AI"
+      ],
+      "description": "Optional. [Optional] The performance scope within the requested `type`: overall performance (default), or performance in generative AI features only."
+     },
+     "type": {
+      "type": "string",
+      "enum": [
+       "WEB",
+       "IMAGE",
+       "VIDEO",
+       "NEWS",
+       "DISCOVER",
+       "GOOGLE_NEWS",
+       "WEB_MULTIMODAL"
+      ],
+      "description": "Optional. [Optional; Default is \\\"web\\\"] Type of report: search type, or either Discover or Gnews."
+     },
+     "startDate": {
+      "type": "string",
+      "description": " [Required] Start date of the requested date range, in YYYY-MM-DD format, in PST time (UTC - 8:00). Must be less than or equal to the end date. This value is included in the range."
+     },
+     "rowLimit": {
+      "format": "int32",
+      "description": "[Optional; Default is 1000] The maximum number of rows to return. Must be a number from 1 to 25,000 (inclusive).",
+      "type": "integer"
+     }
+    }
+   },
+   "RunMobileFriendlyTestRequest": {
+    "properties": {
+     "requestScreenshot": {
+      "type": "boolean",
+      "description": "Whether or not screenshot is requested. Default is false."
+     },
+     "url": {
+      "type": "string",
+      "description": "URL for inspection."
+     }
+    },
+    "type": "object",
+    "description": "Mobile-friendly test request."
+   },
+   "Item": {
+    "description": "A specific rich result found on the page.",
+    "type": "object",
+    "properties": {
+     "name": {
+      "type": "string",
+      "description": "The user-provided name of this item."
+     },
+     "issues": {
+      "items": {
+       "$ref": "#/components/schemas/RichResultsIssue"
+      },
+      "description": "A list of zero or more rich result issues found for this instance.",
+      "type": "array"
+     }
+    }
+   },
+   "BlockedResource": {
+    "properties": {
+     "url": {
+      "type": "string",
+      "description": "URL of the blocked resource."
+     }
+    },
+    "description": "Blocked resource.",
+    "type": "object"
+   },
+   "WmxSite": {
+    "type": "object",
+    "properties": {
+     "permissionLevel": {
+      "description": "The user's permission level for the site.",
+      "type": "string",
+      "enum": [
+       "SITE_PERMISSION_LEVEL_UNSPECIFIED",
+       "SITE_OWNER",
+       "SITE_FULL_USER",
+       "SITE_RESTRICTED_USER",
+       "SITE_UNVERIFIED_USER"
+      ]
+     },
+     "platformProperty": {
+      "description": "Set for platform properties (site URLs starting with `sc-creator-profile:`).",
+      "$ref": "#/components/schemas/ScPlatformProperty"
+     },
+     "siteUrl": {
+      "type": "string",
+      "description": "The URL of the site."
+     }
+    },
+    "description": "Contains permission level information about a Search Console site. For more information, see [Permissions in Search Console](https://support.google.com/webmasters/answer/2451999)."
+   },
+   "RichResultsIssue": {
+    "properties": {
+     "severity": {
+      "description": "Severity of this issue: WARNING, or ERROR. Items with an issue of status ERROR cannot appear with rich result features in Google Search results.",
+      "type": "string",
+      "enum": [
+       "SEVERITY_UNSPECIFIED",
+       "WARNING",
+       "ERROR"
+      ]
+     },
+     "issueMessage": {
+      "description": "Rich Results issue type.",
+      "type": "string"
+     }
+    },
+    "description": "Severity and status of a single issue affecting a single rich result instance on a page.",
+    "type": "object"
+   },
+   "ApiDimensionFilterList": {
+    "type": "object",
+    "properties": {
+     "dimension": {
+      "description": "Required. The dimension to filter by. Only supported for `COUNTRY` and `DEVICE`.",
+      "type": "string",
+      "enum": [
+       "QUERY",
+       "PAGE",
+       "COUNTRY",
+       "DEVICE",
+       "SEARCH_APPEARANCE",
+       "BRANDED_CLASSIFICATION"
+      ]
+     },
+     "expressions": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      },
+      "description": "Required. The values to filter against. A row matches if its value for the specified `dimension` equals any of these `expressions` (implicit OR logic between the `expressions`). The maximum number of `expressions` allowed is 1000."
+     }
+    },
+    "description": "A filter that allows specifying multiple values for a single dimension. The matching logic is an implicit OR of equality matches (e.g., `COUNTRY` is `'usa'` OR `'can'`). Only supported for `COUNTRY` and `DEVICE`."
+   },
+   "SitesListResponse": {
+    "type": "object",
+    "properties": {
+     "siteEntry": {
+      "description": "Contains permission level information about a Search Console site. For more information, see [Permissions in Search Console](https://support.google.com/webmasters/answer/2451999).",
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/WmxSite"
+      }
+     }
+    },
+    "description": "List of sites with access level information."
+   },
+   "ApiDimensionFilterGroup": {
+    "properties": {
+     "groupType": {
+      "type": "string",
+      "enum": [
+       "AND"
+      ],
+      "description": "Optional. The logic operator between filters of the same group."
+     },
+     "filters": {
+      "description": "Optional. A list of single-value filters in this group. A list of multi-value dimension filters. A row matches if its value for the specified dimension matches any of the values in the filter list (implicit OR logic, e.g., `COUNTRY` is `'usa'` OR `'can'`).",
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/ApiDimensionFilter"
+      }
+     },
+     "filterLists": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/ApiDimensionFilterList"
+      },
+      "description": "Optional. Unlike the `filters` field which only supports a single value per entry, `filter_lists` allows matching against a list of values for a single dimension in one filter. `filter_lists` supports `COUNTRY` and `DEVICE` dimensions only. The maximum number of `expressions` allowed in a single filter list is 1000."
+     }
+    },
+    "description": "A set of `dimension` value filters to test against each row. Only rows that pass all filter groups will be returned. All results within a filter group are either AND'ed or OR'ed together, depending on the group type selected. All filter groups are AND'ed together.",
+    "type": "object"
+   },
+   "SitemapsListResponse": {
+    "description": "List of sitemaps.",
+    "properties": {
+     "sitemap": {
+      "description": "Contains detailed information about a specific URL submitted as a [sitemap](https://support.google.com/webmasters/answer/156184).",
+      "items": {
+       "$ref": "#/components/schemas/WmxSitemap"
+      },
+      "type": "array"
+     }
+    },
+    "type": "object"
+   },
+   "InspectUrlIndexRequest": {
+    "properties": {
+     "inspectionUrl": {
+      "description": "Required. URL to inspect. Must be under the property specified in \"site_url\".",
+      "type": "string"
+     },
+     "siteUrl": {
+      "description": "Required. The URL of the property as defined in Search Console. **Examples:** `http://www.example.com/` for a URL-prefix property, or `sc-domain:example.com` for a Domain property.",
+      "type": "string"
+     },
+     "languageCode": {
+      "type": "string",
+      "description": "Optional. An [IETF BCP-47](https://en.wikipedia.org/wiki/IETF_language_tag) language code representing the requested language for translated issue messages, e.g. \"en-US\", \"or \"de-CH\". Default value is \"en-US\"."
+     }
+    },
+    "type": "object",
+    "description": "Index inspection request."
+   },
+   "MobileUsabilityIssue": {
+    "type": "object",
+    "description": "Mobile-usability issue.",
+    "properties": {
+     "severity": {
+      "description": "Not returned; reserved for future use.",
+      "type": "string",
+      "enum": [
+       "SEVERITY_UNSPECIFIED",
+       "WARNING",
+       "ERROR"
+      ]
+     },
+     "message": {
+      "type": "string",
+      "description": "Additional information regarding the issue."
+     },
+     "issueType": {
+      "description": "Mobile-usability issue type.",
+      "type": "string",
+      "enum": [
+       "MOBILE_USABILITY_ISSUE_TYPE_UNSPECIFIED",
+       "USES_INCOMPATIBLE_PLUGINS",
+       "CONFIGURE_VIEWPORT",
+       "FIXED_WIDTH_VIEWPORT",
+       "SIZE_CONTENT_TO_VIEWPORT",
+       "USE_LEGIBLE_FONT_SIZES",
+       "TAP_TARGETS_TOO_CLOSE"
+      ]
+     }
+    }
+   },
+   "MobileUsabilityInspectionResult": {
+    "type": "object",
+    "description": "Mobile-usability inspection results.",
+    "properties": {
+     "verdict": {
+      "description": "High-level mobile-usability inspection result for this URL.",
+      "type": "string",
+      "enum": [
+       "VERDICT_UNSPECIFIED",
+       "PASS",
+       "PARTIAL",
+       "FAIL",
+       "NEUTRAL"
+      ]
+     },
+     "issues": {
+      "type": "array",
+      "description": "A list of zero or more mobile-usability issues detected for this URL.",
+      "items": {
+       "$ref": "#/components/schemas/MobileUsabilityIssue"
+      }
+     }
+    }
+   },
+   "WmxSitemap": {
+    "type": "object",
+    "properties": {
+     "lastSubmitted": {
+      "type": "string",
+      "format": "google-datetime",
+      "description": "Date & time in which this sitemap was submitted. Date format is in RFC 3339 format (yyyy-mm-dd)."
+     },
+     "path": {
+      "type": "string",
+      "description": "The url of the sitemap."
+     },
+     "isPending": {
+      "description": "If true, the sitemap has not been processed.",
+      "type": "boolean"
+     },
+     "errors": {
+      "format": "int64",
+      "type": "string",
+      "description": "Number of errors in the sitemap. These are issues with the sitemap itself that need to be fixed before it can be processed correctly."
+     },
+     "type": {
+      "description": "The type of the sitemap. For example: `rssFeed`.",
+      "type": "string",
+      "enum": [
+       "NOT_SITEMAP",
+       "URL_LIST",
+       "SITEMAP",
+       "RSS_FEED",
+       "ATOM_FEED",
+       "PATTERN_SITEMAP",
+       "OCEANFRONT"
+      ]
+     },
+     "lastDownloaded": {
+      "description": "Date & time in which this sitemap was last downloaded. Date format is in RFC 3339 format (yyyy-mm-dd).",
+      "type": "string",
+      "format": "google-datetime"
+     },
+     "isSitemapsIndex": {
+      "type": "boolean",
+      "description": "If true, the sitemap is a collection of sitemaps."
+     },
+     "warnings": {
+      "format": "int64",
+      "description": "Number of warnings for the sitemap. These are generally non-critical issues with URLs in the sitemaps.",
+      "type": "string"
+     },
+     "contents": {
+      "items": {
+       "$ref": "#/components/schemas/WmxSitemapContent"
+      },
+      "type": "array",
+      "description": "The various content types in the sitemap."
+     }
+    },
+    "description": "Contains detailed information about a specific URL submitted as a [sitemap](https://support.google.com/webmasters/answer/156184)."
+   },
+   "InspectUrlIndexResponse": {
+    "type": "object",
+    "properties": {
+     "inspectionResult": {
+      "$ref": "#/components/schemas/UrlInspectionResult",
+      "description": "URL inspection results."
+     }
+    },
+    "description": "Index-Status inspection response."
+   },
+   "AmpIssue": {
+    "description": "AMP issue.",
+    "properties": {
+     "severity": {
+      "description": "Severity of this issue: WARNING or ERROR.",
+      "type": "string",
+      "enum": [
+       "SEVERITY_UNSPECIFIED",
+       "WARNING",
+       "ERROR"
+      ]
+     },
+     "issueMessage": {
+      "description": "Brief description of this issue.",
+      "type": "string"
+     }
+    },
+    "type": "object"
+   },
+   "Image": {
+    "description": "Describe image data.",
+    "type": "object",
+    "properties": {
+     "data": {
+      "type": "string",
+      "description": "Image data in format determined by the mime type. Currently, the format will always be \"image/png\", but this might change in the future.",
+      "format": "byte"
+     },
+     "mimeType": {
+      "type": "string",
+      "description": "The mime-type of the image data."
+     }
+    }
+   },
+   "ApiDataRow": {
+    "properties": {
+     "ctr": {
+      "format": "double",
+      "type": "number"
+     },
+     "position": {
+      "format": "double",
+      "type": "number"
+     },
+     "keys": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "clicks": {
+      "format": "double",
+      "type": "number"
+     },
+     "impressions": {
+      "type": "number",
+      "format": "double"
+     }
+    },
+    "type": "object"
+   },
+   "RunMobileFriendlyTestResponse": {
+    "description": "Mobile-friendly test response, including mobile-friendly issues and resource issues.",
+    "properties": {
+     "mobileFriendlyIssues": {
+      "items": {
+       "$ref": "#/components/schemas/MobileFriendlyIssue"
+      },
+      "type": "array",
+      "description": "List of mobile-usability issues."
+     },
+     "mobileFriendliness": {
+      "description": "Test verdict, whether the page is mobile friendly or not.",
+      "type": "string",
+      "enum": [
+       "MOBILE_FRIENDLY_TEST_RESULT_UNSPECIFIED",
+       "MOBILE_FRIENDLY",
+       "NOT_MOBILE_FRIENDLY"
+      ]
+     },
+     "resourceIssues": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/ResourceIssue"
+      },
+      "description": "Information about embedded resources issues."
+     },
+     "testStatus": {
+      "$ref": "#/components/schemas/TestStatus",
+      "description": "Final state of the test, can be either complete or an error."
+     },
+     "screenshot": {
+      "$ref": "#/components/schemas/Image",
+      "description": "Screenshot of the requested URL."
+     }
+    },
+    "type": "object"
+   },
+   "Metadata": {
+    "type": "object",
+    "properties": {
+     "firstIncompleteHour": {
+      "type": "string",
+      "description": "The first hour for which the data is still being collected and processed, presented in `YYYY-MM-DDThh:mm:ss[+|-]hh:mm` format (ISO-8601 extended offset date-time format). This field is populated only when the request's `dataState` is \"`hourly_all`\", data is grouped by \"`HOUR`\" and the requested date range contains incomplete data points. All values after the `first_incomplete_hour` may still change noticeably."
+     },
+     "firstIncompleteDate": {
+      "type": "string",
+      "description": "The first date for which the data is still being collected and processed, presented in `YYYY-MM-DD` format (ISO-8601 extended local date format). This field is populated only when the request's `dataState` is \"`all`\", data is grouped by \"`DATE`\", and the requested date range contains incomplete data points. All values after the `first_incomplete_date` may still change noticeably."
+     }
+    },
+    "description": "An object that may be returned with your query results, providing context about the state of the data. When you request recent data (using `all` or `hourly_all` for `dataState`), some of the rows returned may represent data that is incomplete, which means that the data is still being collected and processed. This metadata object helps you identify exactly when this starts and ends. All dates and times provided in this object are in the `America/Los_Angeles` time zone. The specific field returned within this object depends on how you've grouped your data in the request. See details in inner fields."
+   },
+   "WmxSitemapContent": {
+    "properties": {
+     "type": {
+      "description": "The specific type of content in this sitemap. For example: `web`.",
+      "type": "string",
+      "enum": [
+       "WEB",
+       "IMAGE",
+       "VIDEO",
+       "NEWS",
+       "MOBILE",
+       "ANDROID_APP",
+       "PATTERN",
+       "IOS_APP",
+       "DATA_FEED_ELEMENT"
+      ]
+     },
+     "indexed": {
+      "description": "*Deprecated; do not use.*",
+      "format": "int64",
+      "type": "string"
+     },
+     "submitted": {
+      "type": "string",
+      "description": "The number of URLs in the sitemap (of the content type).",
+      "format": "int64"
+     }
+    },
+    "type": "object",
+    "description": "Information about the various content types in the sitemap."
+   },
+   "AmpInspectionResult": {
+    "properties": {
+     "lastCrawlTime": {
+      "type": "string",
+      "description": "Last time this AMP version was crawled by Google. Absent if the URL was never crawled successfully.",
+      "format": "google-datetime"
+     },
+     "ampUrl": {
+      "type": "string",
+      "description": "URL of the AMP that was inspected. If the submitted URL is a desktop page that refers to an AMP version, the AMP version will be inspected."
+     },
+     "indexingState": {
+      "type": "string",
+      "enum": [
+       "AMP_INDEXING_STATE_UNSPECIFIED",
+       "AMP_INDEXING_ALLOWED",
+       "BLOCKED_DUE_TO_NOINDEX",
+       "BLOCKED_DUE_TO_EXPIRED_UNAVAILABLE_AFTER"
+      ],
+      "description": "Whether or not the page blocks indexing through a noindex rule."
+     },
+     "issues": {
+      "items": {
+       "$ref": "#/components/schemas/AmpIssue"
+      },
+      "type": "array",
+      "description": "A list of zero or more AMP issues found for the inspected URL."
+     },
+     "verdict": {
+      "type": "string",
+      "enum": [
+       "VERDICT_UNSPECIFIED",
+       "PASS",
+       "PARTIAL",
+       "FAIL",
+       "NEUTRAL"
+      ],
+      "description": "The status of the most severe error on the page. If a page has both warnings and errors, the page status is error. Error status means the page cannot be shown in Search results."
+     },
+     "robotsTxtState": {
+      "type": "string",
+      "enum": [
+       "ROBOTS_TXT_STATE_UNSPECIFIED",
+       "ALLOWED",
+       "DISALLOWED"
+      ],
+      "description": "Whether or not the page is blocked to Google by a robots.txt rule."
+     },
+     "pageFetchState": {
+      "description": "Whether or not Google could fetch the AMP.",
+      "type": "string",
+      "enum": [
+       "PAGE_FETCH_STATE_UNSPECIFIED",
+       "SUCCESSFUL",
+       "SOFT_404",
+       "BLOCKED_ROBOTS_TXT",
+       "NOT_FOUND",
+       "ACCESS_DENIED",
+       "SERVER_ERROR",
+       "REDIRECT_ERROR",
+       "ACCESS_FORBIDDEN",
+       "BLOCKED_4XX",
+       "INTERNAL_CRAWL_ERROR",
+       "INVALID_URL"
+      ]
+     },
+     "ampIndexStatusVerdict": {
+      "type": "string",
+      "enum": [
+       "VERDICT_UNSPECIFIED",
+       "PASS",
+       "PARTIAL",
+       "FAIL",
+       "NEUTRAL"
+      ],
+      "description": "Index status of the AMP URL."
+     }
+    },
+    "description": "AMP inspection result of the live page or the current information from Google's index, depending on whether you requested a live inspection or not.",
+    "type": "object"
+   },
+   "DetectedItems": {
+    "properties": {
+     "richResultType": {
+      "type": "string",
+      "description": "Rich Results type"
+     },
+     "items": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/Item"
+      },
+      "description": "List of Rich Results items."
+     }
+    },
+    "description": "Rich Results items grouped by type.",
+    "type": "object"
+   },
+   "ApiDimensionFilter": {
+    "type": "object",
+    "description": "A filter test to be applied to each row in the data set, where a match can return the row. Filters are string comparisons, and values and dimension names are not case-sensitive. Individual filters are either AND'ed or OR'ed within their parent filter group, according to the group's group type. You do not need to group by a specified dimension to filter against it.",
+    "properties": {
+     "expression": {
+      "type": "string"
+     },
+     "dimension": {
+      "type": "string",
+      "enum": [
+       "QUERY",
+       "PAGE",
+       "COUNTRY",
+       "DEVICE",
+       "SEARCH_APPEARANCE",
+       "BRANDED_CLASSIFICATION"
+      ]
+     },
+     "operator": {
+      "type": "string",
+      "enum": [
+       "EQUALS",
+       "NOT_EQUALS",
+       "CONTAINS",
+       "NOT_CONTAINS",
+       "INCLUDING_REGEX",
+       "EXCLUDING_REGEX"
+      ]
+     }
+    }
+   },
+   "ResourceIssue": {
+    "type": "object",
+    "description": "Information about a resource with issue.",
+    "properties": {
+     "blockedResource": {
+      "description": "Describes a blocked resource issue.",
+      "$ref": "#/components/schemas/BlockedResource"
+     }
+    }
+   },
+   "SearchAnalyticsQueryResponse": {
+    "properties": {
+     "metadata": {
+      "description": "An object that may be returned with your query results, providing context about the state of the data. See details in Metadata object documentation.",
+      "$ref": "#/components/schemas/Metadata"
+     },
+     "responseAggregationType": {
+      "type": "string",
+      "enum": [
+       "AUTO",
+       "BY_PROPERTY",
+       "BY_PAGE",
+       "BY_NEWS_SHOWCASE_PANEL"
+      ],
+      "description": "How the results were aggregated."
+     },
+     "rows": {
+      "description": "A list of rows grouped by the key values in the order given in the query.",
+      "items": {
+       "$ref": "#/components/schemas/ApiDataRow"
+      },
+      "type": "array"
+     }
+    },
+    "description": "A list of rows, one per result, grouped by key. Metrics in each row are aggregated for all data grouped by that key either by page or property, as specified by the aggregation type parameter.",
+    "type": "object"
+   },
+   "ScPlatformProperty": {
+    "properties": {
+     "handle": {
+      "description": "The profile handle. May be unset.",
+      "type": "string"
+     },
+     "platform": {
+      "type": "string",
+      "enum": [
+       "PLATFORM_UNSPECIFIED",
+       "YOUTUBE",
+       "INSTAGRAM",
+       "TIKTOK",
+       "X"
+      ],
+      "description": "The content platform."
+     }
+    },
+    "description": "Information about a platform property.",
+    "type": "object"
+   },
+   "RichResultsInspectionResult": {
+    "description": "Rich-Results inspection result, including any rich results found at this URL.",
+    "type": "object",
+    "properties": {
+     "verdict": {
+      "type": "string",
+      "enum": [
+       "VERDICT_UNSPECIFIED",
+       "PASS",
+       "PARTIAL",
+       "FAIL",
+       "NEUTRAL"
+      ],
+      "description": "High-level rich results inspection result for this URL."
+     },
+     "detectedItems": {
+      "items": {
+       "$ref": "#/components/schemas/DetectedItems"
+      },
+      "type": "array",
+      "description": "A list of zero or more rich results detected on this page. Rich results that cannot even be parsed due to syntactic issues will not be listed here."
+     }
+    }
+   },
+   "TestStatus": {
+    "description": "Final state of the test, including error details if necessary.",
+    "properties": {
+     "status": {
+      "description": "Status of the test.",
+      "type": "string",
+      "enum": [
+       "TEST_STATUS_UNSPECIFIED",
+       "COMPLETE",
+       "INTERNAL_ERROR",
+       "PAGE_UNREACHABLE"
+      ]
+     },
+     "details": {
+      "description": "Error details if applicable.",
+      "type": "string"
+     }
+    },
+    "type": "object"
+   }
+  },
+  "securitySchemes": {
+   "google": {
+    "type": "oauth2",
+    "flows": {
+     "authorizationCode": {
+      "authorizationUrl": "https://accounts.google.com/o/oauth2/v2/auth",
+      "tokenUrl": "https://oauth2.googleapis.com/token",
+      "scopes": {}
+     }
+    }
+   }
+  }
+ }
+}

@@ -1,0 +1,11 @@
+{
+  "slug": "google_analytics",
+  "name": "Google Analytics",
+  "nameFrom": "operationId",
+  "sourceUrl": "https://analyticsdata.googleapis.com/$discovery/rest?version=v1beta",
+  "release": "v1beta",
+  "spec": "openapi.json",
+  "kinds": "kinds.json",
+  "logo": "/logos/google-analytics.svg",
+  "docsUrl": "https://developers.google.com/analytics/devguides/reporting/data/v1"
+}

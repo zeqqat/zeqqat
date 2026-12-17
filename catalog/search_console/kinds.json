@@ -1,0 +1,26 @@
+{
+ "integration": "search_console",
+ "specSha256": "b38220beb220a0b32fe0d70105129f6d9e83d161cd8e406dd724ece0f9c240f6",
+ "definitions": {
+  "read": "Reads search performance, sitemaps, sites and URL inspection results. Changes nothing.",
+  "create": "Adds a site to Search Console.",
+  "edit": "Submits a sitemap so Google crawls it.",
+  "delete": "Removes a site or a sitemap from Search Console."
+ },
+ "kinds": {
+  "searchanalytics.query": "read",
+  "sitemaps.delete": "delete",
+  "sitemaps.get": "read",
+  "sitemaps.list": "read",
+  "sitemaps.submit": {
+   "kind": "edit",
+   "reason": "Asks Google to crawl the sitemap."
+  },
+  "sites.add": "create",
+  "sites.delete": "delete",
+  "sites.get": "read",
+  "sites.list": "read",
+  "urlInspection.index.inspect": "read",
+  "urlTestingTools.mobileFriendlyTest.run": "read"
+ }
+}

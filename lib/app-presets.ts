@@ -15,6 +15,9 @@ export type ConnectHints = {
   // The app's MCP server takes a sign-in (OAuth), so the form offers it
   // before the key (lib/mcp-oauth.ts).
   signIn?: boolean;
+  // The API has one address for everyone (GitHub's), so the form asks for
+  // no URL and saves this one.
+  fixedUrl?: string;
 };
 
 export const CONNECT_HINTS: Record<string, ConnectHints> = {
@@ -38,6 +41,55 @@ export const CONNECT_HINTS: Record<string, ConnectHints> = {
     row: "Sign in, or its MCP link and an API key",
     signIn: true,
   },
+  posthog: {
+    urlLabel: "PostHog MCP link",
+    urlPlaceholder: "https://mcp.posthog.com/mcp",
+    urlHelp: "PostHog's own MCP link, filled in for you. It works for US and EU accounts.",
+    keyLabel: "Personal API key",
+    keyPlaceholder: "phx_...",
+    keyHelp: "In PostHog: Settings, Personal API keys, Create key, with the MCP server preset. Encrypted, never shown again.",
+    row: "Sign in, or a personal API key",
+    signIn: true,
+  },
+  coolify: {
+    urlLabel: "Coolify address",
+    urlPlaceholder: "https://coolify.example.com",
+    urlHelp: "The address you open your Coolify at, without /api/v1. Self-hosted or Coolify Cloud (https://app.coolify.io).",
+    keyLabel: "API token",
+    keyPlaceholder: "Paste a Coolify API token",
+    keyHelp: "In Coolify: Keys & Tokens, API tokens, Create. Give it the permissions you want agents to have. Sent as a Bearer token. Encrypted, never shown again.",
+    row: "Its address and an API token",
+    checkPath: "/api/v1/version",
+  },
+  github: {
+    urlLabel: "GitHub API address",
+    urlPlaceholder: "https://api.github.com",
+    urlHelp: "Only for a token: GitHub's API address.",
+    keyLabel: "Personal access token",
+    keyPlaceholder: "github_pat_...",
+    keyHelp: "Only if you'd rather not sign in: a fine-grained token from GitHub, Settings, Developer settings. Encrypted, never shown again.",
+    row: "Sign in with GitHub, then pick repositories",
+    checkPath: "/user",
+    fixedUrl: "https://api.github.com",
+  },
+  google_analytics: {
+    urlLabel: "",
+    urlPlaceholder: "",
+    urlHelp: "",
+    keyLabel: "",
+    keyPlaceholder: "",
+    keyHelp: "",
+    row: "Sign in with Google",
+  },
+  search_console: {
+    urlLabel: "",
+    urlPlaceholder: "",
+    urlHelp: "",
+    keyLabel: "",
+    keyPlaceholder: "",
+    keyHelp: "",
+    row: "Sign in with Google",
+  },
 };
 
 // The line under an app's name on the Apps page: what the app does, in a
@@ -46,15 +98,29 @@ export const APP_ABOUT: Record<string, string> = {
   dokploy: "Self-hosted deploy platform",
   umami: "Self-hosted web analytics",
   openseo: "Self-hosted SEO research",
+  posthog: "Product analytics, flags and experiments",
+  coolify: "Self-hosted deploy platform",
+  github: "Repositories, issues, pull requests and Actions",
+  google_analytics: "Traffic and conversion reports",
+  search_console: "Google search clicks, queries and indexing",
 };
 
 // Apps reached through their MCP server (lib/mcp-proxy.ts) that the list
 // offers before anyone has added them. Adding one lists its tools into the
 // account's own catalog as @<account>/<slug>.
-export type McpPreset = { slug: string; name: string; logo: string; docsUrl: string; mcpPath: string };
+// `url` fills the form for a hosted app everyone reaches at one link.
+export type McpPreset = { slug: string; name: string; logo: string; docsUrl: string; mcpPath: string; url?: string };
 
 export const MCP_PRESETS: McpPreset[] = [
   { slug: "openseo", name: "OpenSEO", logo: "/logos/openseo.png", docsUrl: "https://github.com/every-app/open-seo", mcpPath: "/mcp" },
+  {
+    slug: "posthog",
+    name: "PostHog",
+    logo: "/logos/posthog.svg",
+    docsUrl: "https://posthog.com/docs/model-context-protocol",
+    mcpPath: "/mcp",
+    url: "https://mcp.posthog.com/mcp",
+  },
 ];
 
 export const GENERIC_MCP_HINTS: ConnectHints = {

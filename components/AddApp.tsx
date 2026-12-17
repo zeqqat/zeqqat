@@ -3,6 +3,7 @@ import { db } from "../db";
 import { instance, integration, workspaceInstance } from "../db/schema";
 import { giveInstancesAction } from "../lib/actions/instances";
 import { CONNECT_HINTS, GENERIC_MCP_HINTS, MCP_PRESETS } from "../lib/app-presets";
+import { githubInstallUrl, OAUTH_APPS, oauthClient } from "../lib/oauth-apps";
 import { ConnectAppForm } from "./ConnectAppForm";
 import { ConnectDokployForm } from "./ConnectDokployForm";
 import { ConnectMcpForm } from "./ConnectMcpForm";
@@ -16,6 +17,14 @@ import { IntegrationMark } from "./Marks";
 // workspace it also offers the account's instances the workspace can't use
 // yet.
 type Params = Record<string, string | string[] | undefined>;
+
+// What signing in gives Zeqqat, said under the button.
+const ACCESS_LINE: Record<string, string> = {
+  github: "You approve Zeqqat on GitHub, then pick which repositories it may reach. No token to copy.",
+  google_analytics: "You approve read-only access to your Google Analytics reports and settings. No key to copy.",
+  search_console:
+    "You approve access to your Search Console sites: search performance, URL inspection, and adding sitemaps. No key to copy.",
+};
 
 const text = (v: Params[string]) => (typeof v === "string" ? v : undefined);
 
@@ -101,6 +110,18 @@ export async function AddApp({
             : null;
   const hintsFor = (a: { slug: string; official: boolean; mcpPath: string | null }) =>
     a.official || a.mcpPath ? CONNECT_HINTS[a.slug] : undefined;
+  // Official apps that GitHub or Google run are connected by signing in.
+  const signInFor = (a: { slug: string; official: boolean }) => {
+    const app = a.official ? OAUTH_APPS[a.slug] : undefined;
+    if (!app) return undefined;
+    const install = app.provider === "github" ? githubInstallUrl() : null;
+    return {
+      label: app.label,
+      ready: Boolean(oauthClient(app.provider)),
+      installUrl: install,
+      access: ACCESS_LINE[a.slug] ?? "",
+    };
+  };
 
   return (
     <div className="zq-add">
@@ -215,6 +236,8 @@ export async function AddApp({
               appName={picked.name}
               defaultBaseUrl={picked.defaultBaseUrl}
               hints={hintsFor(picked)}
+              signIn={signInFor(picked)}
+              signInError={text(params.signin)}
             />
           ) : picked ? (
             <ConnectMcpForm
@@ -231,6 +254,7 @@ export async function AddApp({
               key={preset.slug}
               next={workspace ? "apps" : "account"}
               preset={preset.slug}
+              defaultMcpUrl={preset.url}
               appName={preset.name}
               hints={CONNECT_HINTS[preset.slug] ?? GENERIC_MCP_HINTS}
               signInError={text(params.signin)}

@@ -45,6 +45,8 @@ Without Dokploy, the same file works with `docker compose up -d` after you copy 
 | `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` | for GitHub sign-in | A GitHub OAuth app |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | for Google sign-in | A Google OAuth client |
 | `MAIL_FROM` with `SMTP_URL` or `RESEND_API_KEY` | for email sign-in | How Zeqqat sends mail |
+| `ZEQQAT_GITHUB_APP_CLIENT_ID`, `ZEQQAT_GITHUB_APP_CLIENT_SECRET`, `ZEQQAT_GITHUB_APP_SLUG` | for connecting GitHub by signing in | A GitHub App, apart from the sign-in app. Callback URL: your address + `/api/app-oauth/callback` |
+| `ZEQQAT_GOOGLE_APPS_CLIENT_ID`, `ZEQQAT_GOOGLE_APPS_CLIENT_SECRET` | for connecting Google Analytics and Search Console | A Google OAuth client with your address + `/api/app-oauth/callback` as a redirect URI. Without these, the Google sign-in client is used |
 
 Keep `ZEQQAT_ENCRYPTION_KEY` somewhere safe and include it in your backups. With a new key, the stored Dokploy keys can't be read and you have to add them again.
 

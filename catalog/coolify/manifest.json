@@ -1,0 +1,11 @@
+{
+  "slug": "coolify",
+  "name": "Coolify",
+  "nameFrom": "operationId",
+  "sourceUrl": "https://github.com/coollabsio/coolify/blob/v4.0.0-beta.474/openapi.json",
+  "release": "v4.0.0-beta.474",
+  "spec": "openapi.json",
+  "kinds": "kinds.json",
+  "logo": "/logos/coolify-app.svg",
+  "docsUrl": "https://coolify.io/docs/api-reference/authorization"
+}

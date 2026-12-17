@@ -101,6 +101,20 @@ export function basePathOf(doc: Obj): string {
   return path === "/" ? "" : path.replace(/\/+$/, "");
 }
 
+// The https host an operation or path item's own `servers` gives, as a
+// scheme-relative prefix (//host/base), so the stored path still starts
+// with "/" and keeps the instance's https; null when it gives none.
+function ownServer(o: Obj): string | null {
+  const first = Array.isArray(o.servers) ? asObj(o.servers[0]).url : undefined;
+  if (typeof first !== "string" || !/^https:\/\//i.test(first)) return null;
+  try {
+    const u = new URL(first);
+    return `//${u.host}${u.pathname === "/" ? "" : u.pathname.replace(/\/+$/, "")}`;
+  } catch {
+    return null;
+  }
+}
+
 export function kindOf(kinds: KindMap, name: string): { kind: Kind; classified: boolean } {
   const entry = kinds[name];
   const kind = typeof entry === "string" ? entry : entry?.kind;
@@ -287,11 +301,18 @@ export function convertOpenApi(doc: unknown, opts: ConvertOptions): ConvertResul
         epWarnings.push(`Kind not assigned yet; set to "${UNCLASSIFIED_KIND}" until it is classified.`);
       }
 
+      // An operation on another host of the same API (Google's Admin API
+      // next to its Data API) names that host in its own `servers`. Its
+      // path is then //host/path; the executor sends it only for
+      // official integrations that list the host (lib/oauth-apps.ts).
+      const opBase = ownServer(op) ?? ownServer(item);
+      const cleanPath = specPath.startsWith("/") ? specPath : `/${specPath}`;
+
       endpoints.push({
         name,
         action,
         method,
-        path: mcpPath ? `${basePath}${mcpPath}` : `${basePath}${specPath.startsWith("/") ? specPath : `/${specPath}`}`,
+        path: mcpPath ? `${basePath}${mcpPath}` : opBase ? `${opBase}${cleanPath}` : `${basePath}${cleanPath}`,
         summary:
           (typeof op.summary === "string" && op.summary.trim() ? op.summary.trim() : null) ??
           opts.summaries?.[name]?.trim() ??

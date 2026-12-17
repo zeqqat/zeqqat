@@ -11,6 +11,9 @@
 // app's full, untrimmed response.
 
 import { dokployRules } from "../catalog/dokploy/rules";
+import { githubRules } from "../catalog/github/rules";
+import { googleAnalyticsRules } from "../catalog/google_analytics/rules";
+import { searchConsoleRules } from "../catalog/search_console/rules";
 import { umamiRules } from "../catalog/umami/rules";
 
 export type Trimmed = { data: unknown; notes: string[] };
@@ -38,6 +41,9 @@ export type IntegrationRules = {
 const RULES: Record<string, IntegrationRules> = {
   "@zeqqat/dokploy": dokployRules,
   "@zeqqat/umami": umamiRules,
+  "@zeqqat/github": githubRules,
+  "@zeqqat/google_analytics": googleAnalyticsRules,
+  "@zeqqat/search_console": searchConsoleRules,
 };
 
 export function rulesFor(integration: string): IntegrationRules | undefined {

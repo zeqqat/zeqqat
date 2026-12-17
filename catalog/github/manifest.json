@@ -1,0 +1,11 @@
+{
+  "slug": "github",
+  "name": "GitHub",
+  "nameFrom": "operationId",
+  "sourceUrl": "https://github.com/github/rest-api-description/blob/main/descriptions/api.github.com/api.github.com.json",
+  "release": "1.1.4",
+  "spec": "openapi.json",
+  "kinds": "kinds.json",
+  "logo": "/logos/github-app.svg",
+  "docsUrl": "https://docs.github.com/en/rest"
+}

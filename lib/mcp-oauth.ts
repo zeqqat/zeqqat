@@ -12,6 +12,7 @@ import { db } from "../db";
 import { instance } from "../db/schema";
 import { decryptCredential, encryptCredential, type EncryptedCredential } from "./crypto";
 import { checkHost } from "./spec-import";
+import { oauthClient, type OAuthProvider } from "./oauth-apps";
 
 export class McpOAuthError extends Error {}
 
@@ -27,6 +28,9 @@ export type OAuthCredential = {
   clientId: string;
   clientSecret: string | null;
   resource: string;
+  // Set for an app signed in with GitHub or Google (lib/oauth-apps.ts):
+  // its client secret comes from the environment, not from here.
+  provider?: OAuthProvider;
 };
 
 const PREFIX = "zq-oauth:v1:";
@@ -216,7 +220,8 @@ type TokenAnswer = { access_token?: unknown; refresh_token?: unknown; expires_in
 
 async function tokenRequest(tokenEndpoint: string, params: Record<string, string>, clientSecret: string | null): Promise<TokenAnswer & { status: number }> {
   await checkHost(new URL(tokenEndpoint));
-  const body = new URLSearchParams(params);
+  // Empty values (no PKCE verifier, no resource) are left out.
+  const body = new URLSearchParams(Object.entries(params).filter(([, v]) => v !== ""));
   if (clientSecret) body.set("client_secret", clientSecret);
   const res = await fetch(tokenEndpoint, {
     method: "POST",
@@ -256,22 +261,43 @@ export async function exchangeCode(p: {
     { grant_type: "authorization_code", code: p.code, redirect_uri: p.redirectUri, code_verifier: p.verifier, client_id: p.clientId, resource: p.resource },
     p.clientSecret,
   );
-  if (t.status >= 400) {
+  // GitHub answers a bad code with 200 and an error.
+  if (t.status >= 400 || typeof t.error === "string") {
     const why = typeof t.error_description === "string" ? t.error_description : typeof t.error === "string" ? t.error : `HTTP ${t.status}`;
     throw new McpOAuthError(`Signing in didn't finish: ${why}.`);
   }
   return toCredential(t, { tokenEndpoint: p.tokenEndpoint, clientId: p.clientId, clientSecret: p.clientSecret, resource: p.resource }, null);
 }
 
+// Trades the code of a GitHub or Google sign-in (lib/oauth-apps.ts). The
+// saved credential keeps no client secret.
+export async function exchangeAppCode(p: {
+  provider: OAuthProvider;
+  tokenEndpoint: string;
+  code: string;
+  redirectUri: string;
+  verifier: string;
+}): Promise<OAuthCredential> {
+  const client = oauthClient(p.provider);
+  if (!client) throw new McpOAuthError("Signing in with this app isn't set up on this Zeqqat.");
+  const c = await exchangeCode({ ...p, clientId: client.clientId, clientSecret: client.clientSecret, resource: "" });
+  return { ...c, clientSecret: null, provider: p.provider };
+}
+
 export async function refreshCredential(c: OAuthCredential): Promise<OAuthCredential> {
   if (!c.refreshToken) throw new McpOAuthError("The sign-in ran out. Sign in again in Zeqqat.");
+  const secret = c.provider ? (oauthClient(c.provider)?.clientSecret ?? null) : c.clientSecret;
   const t = await tokenRequest(
     c.tokenEndpoint,
     { grant_type: "refresh_token", refresh_token: c.refreshToken, client_id: c.clientId, resource: c.resource },
-    c.clientSecret,
+    secret,
   );
-  if (t.status >= 400) throw new McpOAuthError("The sign-in ran out or was revoked. Sign in again in Zeqqat.");
-  return toCredential(t, { tokenEndpoint: c.tokenEndpoint, clientId: c.clientId, clientSecret: c.clientSecret, resource: c.resource }, c.refreshToken);
+  if (t.status >= 400 || typeof t.error === "string") throw new McpOAuthError("The sign-in ran out or was revoked. Sign in again in Zeqqat.");
+  return toCredential(
+    t,
+    { tokenEndpoint: c.tokenEndpoint, clientId: c.clientId, clientSecret: c.clientSecret, resource: c.resource, ...(c.provider ? { provider: c.provider } : {}) },
+    c.refreshToken,
+  );
 }
 
 // One refresh at a time per instance: servers that rotate refresh tokens

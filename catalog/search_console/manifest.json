@@ -1,0 +1,11 @@
+{
+  "slug": "search_console",
+  "name": "Google Search Console",
+  "nameFrom": "operationId",
+  "sourceUrl": "https://searchconsole.googleapis.com/$discovery/rest?version=v1",
+  "release": "v1",
+  "spec": "openapi.json",
+  "kinds": "kinds.json",
+  "logo": "/logos/search-console.svg",
+  "docsUrl": "https://developers.google.com/webmaster-tools/v1/api_reference_index"
+}

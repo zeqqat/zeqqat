@@ -113,11 +113,12 @@ export async function connectAppAction(_prev: ConnectState, formData: FormData):
 
   const integrationId = formData.get("integration_id")?.toString() ?? "";
   const alias = (formData.get("alias")?.toString() ?? "").trim().toLowerCase();
-  const baseUrlRaw = (formData.get("base_url")?.toString() ?? "").trim();
   const apiKey = (formData.get("api_key")?.toString() ?? "").trim();
-  const values = { alias, baseUrl: baseUrlRaw };
 
   const integ = await db.query.integration.findFirst({ where: eq(integration.id, integrationId) });
+  const fixedUrl = integ?.official ? CONNECT_HINTS[integ.slug]?.fixedUrl : undefined;
+  const baseUrlRaw = fixedUrl ?? (formData.get("base_url")?.toString() ?? "").trim();
+  const values = { alias, baseUrl: fixedUrl ? "" : baseUrlRaw };
   if (!integ || (!integ.official && integ.organizationId !== acct.organizationId)) {
     return { error: "That app isn't in this account's catalog.", values };
   }
@@ -127,8 +128,9 @@ export async function connectAppAction(_prev: ConnectState, formData: FormData):
   }
 
   const hints = integ.official ? CONNECT_HINTS[integ.slug] : undefined;
-  // "https://umami.example.com/api" would double the /api every tool adds.
-  const trimmed = hints?.checkPath?.startsWith("/api/") ? baseUrlRaw.replace(/\/api\/?$/, "") : baseUrlRaw;
+  // "https://umami.example.com/api" would double the /api every tool adds
+  // (and Coolify's /api/v1).
+  const trimmed = hints?.checkPath?.startsWith("/api/") ? baseUrlRaw.replace(/\/api(\/v1)?\/?$/, "") : baseUrlRaw;
   const result = await testAppConnection(trimmed);
   if (result.status !== "ok") return { error: result.message, values };
   if (hints?.checkPath) {

@@ -139,8 +139,38 @@ need an org on zeqqat.com, not a local one (planned, not built).
   (`catalog/umami/rules.ts` says so on a 403). Connecting checks the key
   against `/api/me`. The manifest's `logo` and `docsUrl` set the
   integration's logo and docs link.
-- **Field labels** for apps Zeqqat knows (Umami, OpenSEO) live in
-  `lib/app-presets.ts`; any other app gets the generic form.
+- **Coolify** (`catalog/coolify/`, 135 endpoints) is Coolify's committed
+  `openapi.json` at its latest release tag. Tools live under `/api/v1` of
+  the user's own Coolify; the API token goes as Bearer and is checked on
+  `/api/v1/version`. Start, stop, restart and deploy are GET in Coolify's
+  API but count as edits.
+- **GitHub** (`catalog/github/`, 1307 endpoints) is GitHub's REST
+  description (github/rest-api-description), slimmed: examples, long
+  descriptions and unused schemas dropped, tags set to GitHub's category.
+  Kinds come from the method and the verb in the operationId.
+- **Google Analytics and Search Console** (`catalog/google_analytics/`,
+  `catalog/search_console/`) are built from Google's API discovery
+  documents (Data API + Admin API v1beta; Search Console v1). Admin API
+  operations carry their own `servers` (another host); the importer then
+  stores `//host/path` as the path, and the executor sends to that host
+  only for the `@zeqqat` copy and only to hosts listed in
+  `lib/oauth-apps.ts` (`extraOrigins`).
+- **Signing in with GitHub or Google** (`lib/oauth-apps.ts`,
+  `lib/actions/app-oauth.ts`, `app/api/app-oauth/callback/route.ts`):
+  Zeqqat is the OAuth client, registered once by the operator (env:
+  `ZEQQAT_GITHUB_APP_CLIENT_ID`, `_SECRET`, `_SLUG` for a GitHub App;
+  Google uses `ZEQQAT_GOOGLE_APPS_CLIENT_ID`/`_SECRET`, else the
+  `GOOGLE_CLIENT_ID`/`_SECRET` of Zeqqat's own Google sign-in). The token
+  is saved like an MCP sign-in (`zq-oauth:v1:` in lib/mcp-oauth.ts) with
+  `provider` set, so refreshing reads the client secret from the
+  environment. GitHub also takes a pasted fine-grained token.
+- **PostHog** is an MCP preset at `https://mcp.posthog.com/mcp` (sign-in
+  or a personal API key). `lib/mcp-proxy.ts` sends
+  `x-posthog-mcp-mode: tools` there, since PostHog's server otherwise
+  lists one command-line tool instead of its tools.
+- **Field labels** for apps Zeqqat knows (Umami, OpenSEO, PostHog,
+  Coolify, GitHub, Google) live in `lib/app-presets.ts`; any other app
+  gets the generic form.
 
 **Apps reached through MCP** (`lib/mcp-proxy.ts`). OpenSEO has no REST
 API, only an MCP server at `/mcp`. Adding such an app (a preset in

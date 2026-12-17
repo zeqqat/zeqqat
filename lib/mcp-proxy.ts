@@ -84,6 +84,22 @@ export type McpSession = {
   nextId: number;
 };
 
+// Headers some hosted MCP servers need to list their tools one by one.
+// PostHog's server otherwise offers a single "exec" tool that runs a
+// command line, which hides its tools from Zeqqat's search and kinds
+// (https://posthog.com/docs/model-context-protocol). The link's query
+// string can't carry this, since Zeqqat keeps the link without it.
+export function serverHeaders(url: string): Record<string, string> {
+  let host = "";
+  try {
+    host = new URL(url).hostname;
+  } catch {
+    return {};
+  }
+  if (host === "mcp.posthog.com" || host === "mcp-eu.posthog.com") return { "x-posthog-mcp-mode": "tools" };
+  return {};
+}
+
 async function post(s: Pick<McpSession, "url" | "headers" | "sessionId">, message: Obj, signal?: AbortSignal) {
   const headers = new Headers(s.headers);
   headers.set("content-type", "application/json");
@@ -91,6 +107,7 @@ async function post(s: Pick<McpSession, "url" | "headers" | "sessionId">, messag
   headers.set("mcp-protocol-version", MCP_PROTOCOL_VERSION);
   if (!headers.has("user-agent")) headers.set("user-agent", "Zeqqat");
   if (s.sessionId) headers.set("mcp-session-id", s.sessionId);
+  for (const [k, v] of Object.entries(serverHeaders(s.url))) if (!headers.has(k)) headers.set(k, v);
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
   const abort = () => controller.abort();
