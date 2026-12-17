@@ -50,6 +50,7 @@ export const HUBS: Hub[] = [
 export const POST_HUB: Record<string, string> = {
   "what-is-an-mcp-gateway": "mcp-gateways",
   "dokploy-mcp": "mcp-gateways",
+  "coolify-mcp": "mcp-gateways",
   "dokploy-mcp-directly-vs-gateway": "mcp-gateways",
   "how-to-host-an-mcp-server-on-a-vps": "mcp-gateways",
   "self-hosted-claude": "mcp-gateways",

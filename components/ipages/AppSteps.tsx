@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { AppCatalog } from "../../lib/ipages";
 
-// Step 2 on the Umami and OpenSEO pages, after connecting the AI, plus the
+// Step 2 on the app MCP server pages, after connecting the AI, plus the
 // pieces those pages share. What the steps say matches lib/app-presets.ts.
 
 function OpenZeqqat() {
@@ -46,6 +46,41 @@ export function AddOpenSeo() {
           Sign in with your OpenSEO account, or paste your OpenSEO&apos;s address and an API key from <b>Settings → API keys</b>.
         </li>
         <li>Zeqqat lists every tool your OpenSEO offers and labels each one. Your AI reaches them right away, and never sees the key.</li>
+      </ol>
+      <OpenZeqqat />
+    </div>
+  );
+}
+
+export function AddCoolify() {
+  return (
+    <div className="ip-steps-card">
+      <ol className="ip-ol">
+        <li>
+          In Coolify, open <b>Keys &amp; Tokens → API tokens</b> and create a token with the permissions you want agents to have.
+        </li>
+        <li>
+          In Zeqqat, open <b>Apps</b>, click <b>Add</b> and pick <b>Coolify</b>. Paste your Coolify&apos;s address (without /api/v1) and the
+          token. Zeqqat checks it before it saves it.
+        </li>
+        <li>Your connected AI reaches it right away. The token stays encrypted in Zeqqat and never reaches the AI.</li>
+      </ol>
+      <OpenZeqqat />
+    </div>
+  );
+}
+
+export function AddPostHog() {
+  return (
+    <div className="ip-steps-card">
+      <ol className="ip-ol">
+        <li>
+          In Zeqqat, open <b>Apps</b>, click <b>Add</b> and pick <b>PostHog</b>. PostHog&apos;s MCP link is filled in for you.
+        </li>
+        <li>
+          Sign in with your PostHog account, or paste a personal API key made with PostHog&apos;s <b>MCP Server</b> preset.
+        </li>
+        <li>Zeqqat lists every tool PostHog offers and labels each one. Your AI reaches them right away, and never sees your key.</li>
       </ol>
       <OpenZeqqat />
     </div>

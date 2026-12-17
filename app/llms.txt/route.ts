@@ -16,6 +16,7 @@ export function GET() {
 - [Dokploy MCP server](${SITE_URL}/i/mcp-servers/dokploy): Dokploy through Zeqqat, every tool labeled read, create, edit or delete
 - [Umami MCP server](${SITE_URL}/i/mcp-servers/umami): self-hosted Umami analytics through Zeqqat, a self-hosted alternative to a Google Analytics MCP
 - [OpenSEO MCP server](${SITE_URL}/i/mcp-servers/openseo): OpenSEO through Zeqqat, Search Console, keywords, rankings and site audits in one SEO MCP
+- [Coolify MCP server](${SITE_URL}/i/mcp-servers/coolify): Coolify through Zeqqat, deploy, logs, variables and backups, every tool labeled read, create, edit or delete
 - [Why Zeqqat](${SITE_URL}/i/why-zeqqat): what Zeqqat does that plain MCP servers and hosted gateways don't
 - [Who Zeqqat is for](${SITE_URL}/i/who-its-for): developers and teams who self-host, and who should use something else
 - [The best MCP gateways compared](${SITE_URL}/i/blog/mcp-gateways/best-mcp-gateways): Zeqqat next to Zapier MCP, Composio, Arcade, Docker, agentgateway, ContextForge, MetaMCP and Mintive

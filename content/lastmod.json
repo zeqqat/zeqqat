@@ -20,20 +20,24 @@
     "date": "2026-12-16"
   },
   "/i/mcp-gateway": {
-    "hash": "078668e75b37d3a2",
-    "date": "2026-12-16"
+    "hash": "ba374a947c40fc81",
+    "date": "2026-12-17"
   },
   "/i/mcp-servers/dokploy": {
     "hash": "4c8b0e29f71fb5f7",
     "date": "2026-12-16"
   },
   "/i/mcp-servers/umami": {
-    "hash": "a37bad471951847a",
-    "date": "2026-12-16"
+    "hash": "721acf9847dae453",
+    "date": "2026-12-17"
   },
   "/i/mcp-servers/openseo": {
-    "hash": "78d71a213be9d438",
-    "date": "2026-12-16"
+    "hash": "04e9269112432f05",
+    "date": "2026-12-17"
+  },
+  "/i/mcp-servers/coolify": {
+    "hash": "ef612da7770e2d66",
+    "date": "2026-12-17"
   },
   "/i/why-zeqqat": {
     "hash": "f0db84487eeb73f5",

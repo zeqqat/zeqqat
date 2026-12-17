@@ -43,6 +43,7 @@ export function pageFingerprints(): Record<string, string> {
   const apps = [read("components/ipages/AppSteps.tsx"), read("lib/app-ipages.ts"), read("catalog/umami/kinds.json"), ...shared];
   out["/i/mcp-servers/umami"] = sha(ip("mcp-servers/umami/page.tsx"), ...apps);
   out["/i/mcp-servers/openseo"] = sha(ip("mcp-servers/openseo/page.tsx"), ...apps);
+  out["/i/mcp-servers/coolify"] = sha(ip("mcp-servers/coolify/page.tsx"), read("catalog/coolify/kinds.json"), ...apps);
   out["/i/why-zeqqat"] = sha(ip("why-zeqqat/page.tsx"), ...shared);
   out["/i/who-its-for"] = sha(ip("who-its-for/page.tsx"), ...shared);
   for (const a of AI_PAGES) {
