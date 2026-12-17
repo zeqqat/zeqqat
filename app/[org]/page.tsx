@@ -1,4 +1,4 @@
-import { and, asc, eq, ilike, isNull, or, sql } from "drizzle-orm";
+import { and, asc, eq, ilike, isNull, notInArray, or, sql } from "drizzle-orm";
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { AppFrame } from "../../components/AppFrame";
@@ -7,6 +7,7 @@ import AccountWorkspacesPage from "./account-home";
 import { db } from "../../db";
 import { apiEndpoint, integration, organization } from "../../db/schema";
 import { listPublicPolicies } from "../../lib/policies";
+import { HIDDEN_FROM_PUBLIC } from "../../lib/public-hidden";
 import { getServerSession } from "../../lib/session";
 import { policyPagePath, toCanonical, toolPagePath } from "../../lib/tool-names";
 import { isValidOrgSlug } from "../../lib/username";
@@ -60,7 +61,7 @@ export default async function OrgPage({ params, searchParams }: Props) {
       })
       .from(integration)
       .leftJoin(apiEndpoint, eq(apiEndpoint.integrationId, integration.id))
-      .where(eq(integration.organizationId, org.id))
+      .where(and(eq(integration.organizationId, org.id), notInArray(integration.slug, HIDDEN_FROM_PUBLIC)))
       .groupBy(integration.id)
       .orderBy(asc(integration.name)),
     db
@@ -76,6 +77,7 @@ export default async function OrgPage({ params, searchParams }: Props) {
       .where(
         and(
           eq(integration.organizationId, org.id),
+          notInArray(integration.slug, HIDDEN_FROM_PUBLIC),
           isNull(apiEndpoint.removedAt),
           q ? or(ilike(apiEndpoint.action, like), ilike(apiEndpoint.summary, like), ilike(apiEndpoint.name, like)) : undefined,
         ),

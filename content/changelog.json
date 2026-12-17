@@ -1,5 +1,13 @@
 [
   {
+    "version": "0.11.30",
+    "date": "2026-12-17",
+    "at": "2026-12-17T16:24:09Z",
+    "changes": [
+      "Zeqqat Operator, the private stats app, no longer shows on your public profile or its tool pages. You still see it in your dashboard."
+    ]
+  },
+  {
     "version": "0.11.29",
     "date": "2026-12-17",
     "at": "2026-12-17T16:21:45Z",

@@ -12,6 +12,9 @@ import { findPolicyByPage } from "../../../lib/policies";
 import { parseDotted, parsePolicyDotted } from "../../../lib/tool-names";
 import { isValidOrgSlug } from "../../../lib/username";
 import { renamedTo } from "../../../lib/username-alias";
+import { hiddenFromPublic } from "../../../lib/public-hidden";
+import { getServerSession } from "../../../lib/session";
+import { listUserAccounts } from "../../../lib/workspace";
 
 type Props = { params: Promise<{ org: string; tool: string }> };
 
@@ -60,6 +63,13 @@ export default async function ToolPage({ params }: Props) {
   if (!org) notFound();
   const t = await findToolByPage(orgSlug, parsed.target, parsed.action);
   if (!t) notFound();
+  // An app kept off public pages (lib/public-hidden.ts): only the account's
+  // own members see its tool pages.
+  if (hiddenFromPublic(parsed.target)) {
+    const session = await getServerSession();
+    const member = session?.user && (await listUserAccounts(session.user.id)).some((a) => a.organizationId === org.id);
+    if (!member) notFound();
+  }
   const names = endpointNames(t, t.orgSlug, t.integrationSlug);
 
   return (
