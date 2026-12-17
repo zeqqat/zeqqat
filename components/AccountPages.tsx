@@ -5,7 +5,7 @@ import type { WorkspaceCard } from "../lib/accounts";
 import { switchWorkspaceAction } from "../lib/actions/workspace";
 import { WorkspaceForm, type InstanceChoice } from "./WorkspaceForm";
 import { InviteForm } from "./InviteForm";
-import { DokployMark } from "./Marks";
+import { IntegrationMark } from "./Marks";
 import { Icon, Spark } from "./McpUrls";
 import { WorkspaceAvatar } from "./PathSwitch";
 
@@ -81,6 +81,11 @@ export function InviteButton({ workspaces }: { workspaces: { id: string; name: s
   );
 }
 
+// One mark per app, however many of its instances the workspace uses.
+function apps(c: WorkspaceCard) {
+  return c.apps.filter((a, i) => c.apps.findIndex((b) => b.slug === a.slug) === i);
+}
+
 export function WorkspaceGrid({ cards }: { cards: WorkspaceCard[] }) {
   return (
     <div className="zq-acc-grid">
@@ -96,10 +101,13 @@ export function WorkspaceGrid({ cards }: { cards: WorkspaceCard[] }) {
               </span>
               <span className="r2">
                 <span className="l">
-                  <span className="zq-acc-num" title="Dokploy instances">
-                    <DokployMark size={13} />
-                    {c.instances}
-                  </span>
+                  {apps(c).length > 0 && (
+                    <span className="zq-acc-num zq-acc-apps" title={apps(c).map((a) => a.name).join(", ")}>
+                      {apps(c).map((a) => (
+                        <IntegrationMark key={a.slug} slug={a.slug} name={a.name} logo={a.logo} size={13} />
+                      ))}
+                    </span>
+                  )}
                   <span className="zq-acc-num" title="MCP URLs">
                     <Icon name="link" />
                     {c.urls}

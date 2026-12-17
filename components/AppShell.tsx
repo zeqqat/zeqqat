@@ -36,7 +36,8 @@ const ITEMS: { pane: Pane; label: string; href: string; also?: string[]; icon?: 
 // menu. The same for your personal account and an organization. Relative
 // to the account.
 const ACCOUNT_ITEMS: { label: string; href: string; icon?: React.ReactNode }[] = [
-  { label: "Workspaces", href: "" },
+  { label: "Overview", href: "" },
+  { label: "Workspaces", href: "/workspaces" },
   { label: "Apps", href: "/apps" },
   { label: "Agents", href: "/agents" },
   { label: "Policies", href: "/policies" },
@@ -507,7 +508,7 @@ export function AppShell({
                     Setup
                   </a>
                 )}
-                {(selfHost ? [...ACCOUNT_ITEMS.slice(0, 2), { label: "Self-host", href: "/self-host" }, ...ACCOUNT_ITEMS.slice(2)] : ACCOUNT_ITEMS).map((item) => {
+                {(selfHost ? [...ACCOUNT_ITEMS.slice(0, 3), { label: "Self-host", href: "/self-host" }, ...ACCOUNT_ITEMS.slice(3)] : ACCOUNT_ITEMS).map((item) => {
                   const isActive = pathname !== setup?.href && accountPage?.href === item.href;
                   const locked = gate === "setup";
                   return (

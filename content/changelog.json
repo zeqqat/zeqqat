@@ -1,5 +1,13 @@
 [
   {
+    "version": "0.11.29",
+    "date": "2026-12-17",
+    "at": "2026-12-17T16:21:45Z",
+    "changes": [
+      "Account Overview: each account now opens on one page with today's calls, apps, workspaces, which workspaces use each app, recent activity and people. The workspace list moved to its own Workspaces page."
+    ]
+  },
+  {
     "version": "0.11.28",
     "date": "2026-12-16",
     "at": "2026-12-16T14:21:17Z",

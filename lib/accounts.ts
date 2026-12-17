@@ -1,6 +1,6 @@
 import { and, eq, gte, inArray, isNull, sql } from "drizzle-orm";
 import { db } from "../db";
-import { callLog, connection, membership, organization, workspaceInstance, workspaceMember } from "../db/schema";
+import { callLog, connection, instance, integration, membership, organization, workspaceInstance, workspaceMember } from "../db/schema";
 import { appCallsOnly } from "./overview";
 import type { UserAccount, UserWorkspace } from "./workspace";
 
@@ -35,6 +35,8 @@ export type WorkspaceCard = {
   id: string;
   name: string;
   instances: number;
+  // The apps it can use, one each however many instances (for its logos).
+  apps: { slug: string; name: string; logo: string | null }[];
   urls: number;
   people: number;
   week: number[]; // calls to apps per UTC day, oldest first, today last
@@ -45,8 +47,15 @@ export async function workspaceCards(orgId: string, mine: UserWorkspace[]): Prom
   const ids = mine.filter((w) => w.organizationId === orgId).map((w) => w.workspaceId);
   if (ids.length === 0) return [];
   const from = new Date(dayStart().getTime() - 6 * 86_400_000);
-  const [inst, urls, members, owners, calls] = await Promise.all([
+  const [inst, appRows, urls, members, owners, calls] = await Promise.all([
     db.select({ ws: workspaceInstance.workspaceId, n: sql<number>`count(*)::int` }).from(workspaceInstance).where(inArray(workspaceInstance.workspaceId, ids)).groupBy(workspaceInstance.workspaceId),
+    db
+      .selectDistinct({ ws: workspaceInstance.workspaceId, slug: integration.slug, name: integration.name, logo: integration.logoUrl })
+      .from(workspaceInstance)
+      .innerJoin(instance, eq(instance.id, workspaceInstance.instanceId))
+      .innerJoin(integration, eq(integration.id, instance.integrationId))
+      .where(inArray(workspaceInstance.workspaceId, ids))
+      .orderBy(integration.name),
     db
       .select({ ws: connection.workspaceId, n: sql<number>`count(*)::int` })
       .from(connection)
@@ -84,6 +93,7 @@ export async function workspaceCards(orgId: string, mine: UserWorkspace[]): Prom
         id: w.workspaceId,
         name: w.workspaceName,
         instances: inst.find((r) => r.ws === w.workspaceId)?.n ?? 0,
+        apps: appRows.filter((r) => r.ws === w.workspaceId).map(({ slug, name, logo }) => ({ slug, name, logo })),
         urls: urls.find((r) => r.ws === w.workspaceId)?.n ?? 0,
         people: people.size,
         week,

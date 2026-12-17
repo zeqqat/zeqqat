@@ -8190,3 +8190,237 @@ span.zq-pill-app {
   height: 13px;
   overflow: hidden;
 }
+
+/* The account's Overview (components/OrgOverview.tsx, /<username>). */
+.zq-ov-hero {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 20px;
+}
+.zq-ov-av {
+  width: 40px;
+  height: 40px;
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  background: var(--cobalt);
+  color: var(--bg);
+  font-family: var(--font-display);
+  font-size: 20px;
+}
+.zq-ov-hero h1 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 24px;
+  line-height: 1.1;
+  color: var(--fg);
+}
+.zq-ov-hero p {
+  margin: 3px 0 0;
+  color: var(--dim);
+  font-size: 12.5px;
+}
+.zq-stats.zq-kpis.zq-ov-kpis {
+  grid-template-columns: repeat(5, 1fr);
+}
+@media (max-width: 900px) {
+  .zq-stats.zq-kpis.zq-ov-kpis {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+@media (max-width: 600px) {
+  .zq-stats.zq-kpis.zq-ov-kpis {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+.zq-ov-marks {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--dim);
+  min-width: 0;
+  overflow: hidden;
+}
+.zq-ov-n {
+  margin-left: 6px;
+  color: var(--faint);
+  font-size: 11.5px;
+  font-weight: 400;
+}
+.zq-ov-box {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--panel);
+  overflow: hidden;
+}
+.zq-ov-need,
+.zq-ov-person {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+}
+.zq-ov-need + .zq-ov-need,
+.zq-ov-person + .zq-ov-person {
+  border-top: 1px solid var(--line);
+}
+.zq-ov-need-ic {
+  width: 28px;
+  height: 28px;
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  border-radius: 7px;
+  color: var(--amber);
+  background: color-mix(in srgb, var(--amber) 12%, var(--panel));
+  border: 1px solid color-mix(in srgb, var(--amber) 30%, var(--panel));
+}
+.zq-ov-need-ic svg {
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.zq-ov-need-t,
+.zq-ov-person-t {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 13px;
+  color: var(--fg);
+}
+.zq-ov-need-t b {
+  font-weight: 600;
+}
+.zq-ov-need-t small,
+.zq-ov-person-t small {
+  color: var(--dim);
+  font-size: 11.5px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.zq-ov-need .zq-action {
+  flex: 0 0 auto;
+}
+.zq-ov-mx-wrap {
+  overflow-x: auto;
+}
+.zq-ov-mx {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+.zq-ov-mx th {
+  text-align: center;
+  font-weight: 400;
+  font-size: 12px;
+  color: var(--dim);
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--line);
+  white-space: nowrap;
+}
+.zq-ov-mx th:first-child {
+  text-align: left;
+}
+.zq-ov-mx td {
+  text-align: center;
+  padding: 10px 14px;
+  border-top: 1px solid var(--line);
+}
+.zq-ov-mx tbody tr:first-child td {
+  border-top: 0;
+}
+.zq-ov-mx td:first-child {
+  text-align: left;
+}
+.zq-ov-mx-ws {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.zq-ov-mx-ws .zq-acc-ws {
+  width: 18px;
+  height: 18px;
+  font-size: 9.5px;
+}
+.zq .zq-ov-mx-app {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--fg);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.zq .zq-ov-mx-app:hover b {
+  text-decoration: underline;
+}
+.zq-ov-mx-app b {
+  font-weight: 600;
+}
+.zq-ov-dot {
+  display: inline-grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 1.5px solid var(--line2);
+}
+.zq-ov-dot.is-on {
+  border-color: var(--mint);
+  background: color-mix(in srgb, var(--mint) 16%, var(--panel));
+  color: var(--mint);
+}
+.zq-ov-dot svg {
+  width: 12px;
+  height: 12px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.zq-ov-note {
+  margin: 8px 2px 0;
+  color: var(--faint);
+  font-size: 11.5px;
+}
+.zq-ov-cols {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+  gap: 0 20px;
+}
+@media (max-width: 900px) {
+  .zq-ov-cols {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.zq-ov-face {
+  width: 28px;
+  height: 28px;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--line2);
+  background: color-mix(in srgb, var(--fg) 8%, var(--panel));
+  color: var(--dim);
+  font-size: 12px;
+  font-weight: 600;
+}
+.zq-ov-face img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.zq-acc-apps {
+  gap: 4px;
+}
