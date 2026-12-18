@@ -29,8 +29,9 @@ export default function Privacy() {
           <ul className="zq-steps">
             <li>Your account: the name, email address and profile picture your sign-in provider shares with us, and your username.</li>
             <li>
-              The API keys you add for your Dokploy instances. They are encrypted before they are stored and are never
-              shown to you, to anyone else, or to any AI agent.
+              The API keys and sign-in tokens for the apps you connect, such as Dokploy, GitHub, Google Analytics or
+              Search Console. They are encrypted before they are stored and are never shown to you, to anyone else, or
+              to any AI agent.
             </li>
             <li>
               A log of what your agents do through Zeqqat: which tool was called, when, by which agent, the reason it
@@ -57,9 +58,41 @@ export default function Privacy() {
         </section>
 
         <section className="zq-block">
+          <h2 className="zq-block-t">Google Analytics and Search Console</h2>
+          <ul className="zq-steps">
+            <li>
+              When you connect Google Analytics or Search Console, you sign in with Google and approve read-only access
+              to your Analytics reports and access to Search Console for your verified sites. Zeqqat keeps the sign-in
+              token, encrypted, and nothing else from your Google account.
+            </li>
+            <li>
+              Zeqqat reads your Google data only when an AI agent you connected calls one of these apps&rsquo; tools,
+              and only to answer that call for you. The request and response appear in your Activity log, which only
+              you and the members of your account can see.
+            </li>
+            <li>
+              We do not sell Google data, share it with anyone else, use it for advertising, or use it to train AI
+              models. People at Zeqqat do not read it, except with your permission, for security, or where the law
+              requires it.
+            </li>
+            <li>
+              Zeqqat&rsquo;s use and transfer of information received from Google APIs follows the{" "}
+              <a href="https://developers.google.com/terms/api-services-user-data-policy">
+                Google API Services User Data Policy
+              </a>
+              , including the Limited Use requirements.
+            </li>
+            <li>
+              You can remove the connection in Zeqqat at any time, which deletes the stored token, and you can also
+              revoke Zeqqat&rsquo;s access in your Google Account settings.
+            </li>
+          </ul>
+        </section>
+
+        <section className="zq-block">
           <h2 className="zq-block-t">Your choices</h2>
           <ul className="zq-steps">
-            <li>You can remove your Dokploy keys from the dashboard at any time.</li>
+            <li>You can remove any connected app and its keys from the dashboard at any time.</li>
             <li>
               To delete your account and its data, or for any privacy question, open an issue at
               github.com/zeqqat/zeqqat or report it privately through the repository&rsquo;s Security tab.

@@ -1,5 +1,13 @@
 [
   {
+    "version": "0.11.35",
+    "date": "2026-12-18",
+    "at": "2026-12-18T21:30:50Z",
+    "changes": [
+      "Privacy: how Zeqqat handles Google Analytics and Search Console data, with Google's Limited Use statement"
+    ]
+  },
+  {
     "version": "0.11.34",
     "date": "2026-12-18",
     "at": "2026-12-18T16:34:40Z",
