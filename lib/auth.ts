@@ -153,8 +153,10 @@ const authFor = (baseURL: string | undefined) => betterAuth({
           }
           // Self-hosted: Google, GitHub and email codes make new accounts
           // only for the first person or someone with an open invite, like
-          // passwords. zeqqat.com stays open to anyone.
-          if (edition() !== "cloud" && !(await socialSignUpAllowed(user.email, !!user.emailVerified))) {
+          // passwords. zeqqat.com stays open to anyone. Only sign-ins count
+          // (they come with a request path); accounts the app makes itself
+          // don't.
+          if (edition() !== "cloud" && ctx?.path && !(await socialSignUpAllowed(user.email, !!user.emailVerified))) {
             throw new APIError("FORBIDDEN", { code: "signups_closed", message: "Sign-ups are closed. Ask an owner for an invite." });
           }
         },

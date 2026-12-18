@@ -1,5 +1,13 @@
 [
   {
+    "version": "0.11.34",
+    "date": "2026-12-18",
+    "at": "2026-12-18T16:34:40Z",
+    "changes": [
+      "Self-hosted invite rule only checks sign-ins, not accounts the app makes itself"
+    ]
+  },
+  {
     "version": "0.11.33",
     "date": "2026-12-18",
     "at": "2026-12-18T16:23:21Z",
