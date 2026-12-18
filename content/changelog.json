@@ -1,5 +1,13 @@
 [
   {
+    "version": "0.11.33",
+    "date": "2026-12-18",
+    "at": "2026-12-18T16:23:21Z",
+    "changes": [
+      "Self-hosted: Google, GitHub and email-code sign-ups need an invite, like passwords"
+    ]
+  },
+  {
     "version": "0.11.32",
     "date": "2026-12-17",
     "at": "2026-12-17T16:58:38Z",

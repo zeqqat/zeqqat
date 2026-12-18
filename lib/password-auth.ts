@@ -1,7 +1,7 @@
 import { and, asc, eq, sql } from "drizzle-orm";
 import { db } from "../db";
 import { account, user } from "../db/schema";
-import { findOpenInvite } from "./invites";
+import { findOpenInvite, hasOpenInviteFor } from "./invites";
 import { claimAllowed, currentSeed } from "./seed-claim";
 
 // Password accounts on a self-hosted install. Nobody can sign themselves up
@@ -23,6 +23,18 @@ export async function passwordSignUpAllowed(email: string, inviteToken: string |
   if (!inviteToken) return false;
   const invite = await findOpenInvite(inviteToken);
   return !!invite && invite.email === email.trim().toLowerCase();
+}
+
+// Google, GitHub and email-code accounts on a self-hosted install follow
+// the same rule, except the invite is matched by email: those sign-ins come
+// back from the provider without the invite link's token. So the provider
+// must vouch for the email, or anyone could claim an invite by putting that
+// address on their own GitHub account. The first account
+// of a seeded install is only the claimed one, which signs up with a
+// password, so these routes can't take it.
+export async function socialSignUpAllowed(email: string, emailVerified: boolean): Promise<boolean> {
+  if (await hasNoUsers()) return !currentSeed();
+  return emailVerified && hasOpenInviteFor(email);
 }
 
 // The install's owner: its first account. Only they make password reset

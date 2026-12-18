@@ -10,7 +10,7 @@ import { flippedUrl, usesFlippedScheme } from "./auth-scheme";
 import { edition } from "./edition";
 import { newId } from "./id";
 import { mailerConfigured, passwordResetMail, sendMail, signInCodeMail } from "./mailer";
-import { passwordSignUpAllowed } from "./password-auth";
+import { passwordSignUpAllowed, socialSignUpAllowed } from "./password-auth";
 import { findOpenInvite, joinInvite } from "./invites";
 import { runSignupTransaction } from "./signup";
 import { applySeed, claimAllowed, currentSeed, requestOrigin } from "./seed-claim";
@@ -22,7 +22,7 @@ export { signInProviders } from "./auth-providers";
 // zeqqat.com is open to anyone, so an account there must prove its email
 // through a provider (a claimed address is how someone takes over another
 // person's account). A self-hosted install is closed (first account, then
-// invites), so it doesn't check.
+// invites), so it only checks for an invite matched by email.
 const requireVerifiedEmail = edition() === "cloud";
 
 // The whole Better Auth setup for one base URL. Built once for
@@ -150,6 +150,12 @@ const authFor = (baseURL: string | undefined) => betterAuth({
           }
           if (requireVerifiedEmail && !user.emailVerified) {
             throw new APIError("FORBIDDEN", { code: "email_not_verified", message: "Email not verified" });
+          }
+          // Self-hosted: Google, GitHub and email codes make new accounts
+          // only for the first person or someone with an open invite, like
+          // passwords. zeqqat.com stays open to anyone.
+          if (edition() !== "cloud" && !(await socialSignUpAllowed(user.email, !!user.emailVerified))) {
+            throw new APIError("FORBIDDEN", { code: "signups_closed", message: "Sign-ups are closed. Ask an owner for an invite." });
           }
         },
         after: async (user, ctx) => {

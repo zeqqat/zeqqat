@@ -140,6 +140,7 @@ const CODE_ERRORS: Record<string, string> = {
   OTP_EXPIRED: "That code has expired. Send a new one.",
   TOO_MANY_ATTEMPTS: "Too many wrong codes. Send a new one.",
   email_not_verified: "Sign-in didn't work. Try again.",
+  signups_closed: "Sign-ups are closed. Ask an owner of this Zeqqat for an invite.",
 };
 
 function codeError(e: { code?: string; status?: number; message?: string } | null | undefined): string {

@@ -82,6 +82,26 @@ export async function findOpenInviteById(id: string) {
     : null;
 }
 
+// Whether an invite to this email can still be accepted. On a self-hosted
+// install this is what lets a new person sign up with Google, GitHub or an
+// email code (lib/auth.ts); they accept it on the invite page afterwards.
+export async function hasOpenInviteFor(email: string): Promise<boolean> {
+  const [row] = await db
+    .select({ id: invitation.id })
+    .from(invitation)
+    .where(
+      and(
+        eq(invitation.email, email.trim().toLowerCase()),
+        isNull(invitation.acceptedAt),
+        isNull(invitation.revokedAt),
+        isNull(invitation.declinedAt),
+        gt(invitation.expiresAt, new Date()),
+      ),
+    )
+    .limit(1);
+  return !!row;
+}
+
 // Accepting an invite: the person joins the organization and the
 // workspace it names (or the organization's first), and goes on the MCP
 // URL it names (or the workspace's first members-only one). Returns the

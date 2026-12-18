@@ -56,7 +56,7 @@ Agents such as Claude need an `https` address. If your install is on plain `http
 
 ## Invite your team {#team}
 
-The first account owns the install. Everyone else joins with an invite link from the **Members** page. Without a mail server, that page is also where the owner makes a password reset link.
+The first account owns the install. Everyone else joins with an invite link from the **Members** page. That holds for every sign-in method: with Google, GitHub or email codes turned on, only the first person and people with an open invite can make an account. An invite matched this way needs an email the provider has verified. Without a mail server, that page is also where the owner makes a password reset link.
 
 ## Updates and backups {#updates}
 
