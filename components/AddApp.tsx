@@ -2,6 +2,7 @@ import { and, asc, desc, eq, ne, or } from "drizzle-orm";
 import { db } from "../db";
 import { instance, integration, workspaceInstance } from "../db/schema";
 import { giveInstancesAction } from "../lib/actions/instances";
+import { removeAppAction } from "../lib/actions/integrations";
 import { CONNECT_HINTS, GENERIC_MCP_HINTS, MCP_PRESETS } from "../lib/app-presets";
 import { githubInstallUrl, OAUTH_APPS, oauthClient } from "../lib/oauth-apps";
 import { ConnectAppForm } from "./ConnectAppForm";
@@ -65,6 +66,7 @@ export async function AddApp({
         defaultBaseUrl: integration.defaultBaseUrl,
         official: integration.official,
         mcpPath: integration.mcpPath,
+        organizationId: integration.organizationId,
       })
       .from(integration)
       .where(and(ne(integration.slug, "dokploy"), or(eq(integration.official, true), eq(integration.organizationId, organizationId))))
@@ -108,6 +110,10 @@ export async function AddApp({
           : fromMcp
             ? "From an MCP link"
             : null;
+  // The account's own apps (not official) that no instance uses can be
+  // removed, by an owner, from the account level.
+  const removable =
+    !workspace && canConnect && !!picked && !picked.official && picked.organizationId === organizationId && !mine.some((i) => i.appSlug === picked?.slug);
   const hintsFor = (a: { slug: string; official: boolean; mcpPath: string | null }) =>
     a.official || a.mcpPath ? CONNECT_HINTS[a.slug] : undefined;
   // Official apps that GitHub or Google run are connected by signing in.
@@ -263,6 +269,27 @@ export async function AddApp({
             <ConnectMcpForm key="mcp" next={workspace ? "apps" : "account"} appName={null} hints={GENERIC_MCP_HINTS} signInError={text(params.signin)} />
           )}
         </section>
+      )}
+
+      {removable && picked && (
+        <section className="zq-add-part">
+          <h2 className="zq-add-h">Remove {picked.name}</h2>
+          <form action={removeAppAction} className="zq-remove-app">
+            <p className="zq-note">
+              {picked.name} was added by @{account} and no instance uses it. Removing it deletes its tools from Zeqqat and takes it off this list and your public
+              page. Past calls stay in Activity.
+            </p>
+            <input type="hidden" name="integration_id" value={picked.id} />
+            <input className="zq-input" name="confirm" placeholder={`Type ${picked.slug} to confirm`} autoComplete="off" aria-label={`Type ${picked.slug} to confirm`} />
+            {params.remove === "confirm" && <p className="zq-form-err">Type {picked.slug} to confirm.</p>}
+            <button type="submit" className="zq-action zq-action-sm zq-action-danger" style={{ marginTop: 8 }}>
+              Remove {picked.name}
+            </button>
+          </form>
+        </section>
+      )}
+      {params.remove === "in_use" && picked && (
+        <p className="zq-form-err">{picked.name} still has an instance. Remove its instances first.</p>
       )}
 
       {fromLink && (

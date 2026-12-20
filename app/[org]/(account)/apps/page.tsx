@@ -107,6 +107,16 @@ export default async function AccountInstancesPage({ searchParams }: { searchPar
           </span>
         </div>
       )}
+      {params.app_removed && (
+        <div className="zq-ok-box" role="status" style={{ marginBottom: 16 }}>
+          <span className="ic" aria-hidden="true">
+            ✓
+          </span>
+          <span>
+            Removed <b>{String(params.app_removed)}</b> and its tools from Zeqqat.
+          </span>
+        </div>
+      )}
       {params.removed && (
         <div className="zq-ok-box" role="status" style={{ marginBottom: 16 }}>
           <span className="ic" aria-hidden="true">

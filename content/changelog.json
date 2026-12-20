@@ -1,5 +1,13 @@
 [
   {
+    "version": "0.11.40",
+    "date": "2026-12-20",
+    "at": "2026-12-20T20:36:28Z",
+    "changes": [
+      "Apps: remove an app your account added itself once no instance uses it (Add, pick the app, Remove)"
+    ]
+  },
+  {
     "version": "0.11.39",
     "date": "2026-12-20",
     "at": "2026-12-20T19:58:15Z",
