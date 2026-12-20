@@ -3,7 +3,7 @@ import { and, eq } from "drizzle-orm";
 import { db } from "../db";
 import { callLog, instance, integrationApiSpecSnapshot } from "../db/schema";
 import { endpointNames, findEndpoint, findEndpoints, integrationRef } from "./catalog";
-import { cutText } from "./trim";
+import { cutText, cutTextEnds } from "./trim";
 import { applyRules, explainError, pagedToolFor } from "./integration-rules";
 import { capJson } from "./call-log";
 import type { McpContext } from "./mcp-auth";
@@ -520,7 +520,8 @@ export async function runEndpoint(
       const head = handleNote + ruled.notes.map((n) => `${n}\n`).join("");
       return toolOk(ruled.data, cutText(head, JSON.stringify(ruled.data), paged));
     }
-    return toolOk(scrubbedText.slice(0, 8000), cutText(handleNote, scrubbedText, paged));
+    const shown = cutTextEnds(handleNote, scrubbedText);
+    return toolOk(shown, shown);
   } catch (err) {
     const durationMs = Date.now() - start;
     const message = scrubSecrets(err instanceof Error ? err.message : String(err));
@@ -585,7 +586,8 @@ async function runLocal(
     const ref = integrationRef(endpoint.orgSlug, endpoint.integrationSlug);
     void reportFirstToolCall({ userId: ctx.userId, oauthClientId: ctx.oauthClientId, integration: ref, kind: endpoint.kind });
     if (scrubbedParsed !== undefined) return toolOk(scrubbedParsed, cutText(handleNote, JSON.stringify(scrubbedParsed)));
-    return toolOk(scrubbedText.slice(0, 8000), cutText(handleNote, scrubbedText));
+    const shownText = cutTextEnds(handleNote, scrubbedText);
+    return toolOk(shownText, shownText);
   } catch (err) {
     const message = scrubSecrets(err instanceof Error ? err.message : String(err));
     await finishCall(callId, {

@@ -1,5 +1,13 @@
 [
   {
+    "version": "0.11.38",
+    "date": "2026-12-20",
+    "at": "2026-12-20T19:56:29Z",
+    "changes": [
+      "Long plain-text results like CI job logs keep their end, where the error is, and say what was skipped"
+    ]
+  },
+  {
     "version": "0.11.37",
     "date": "2026-12-20",
     "at": "2026-12-20T19:49:08Z",

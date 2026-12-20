@@ -22,3 +22,16 @@ export function cutText(head: string, body: string, paged?: string, max = MAX_TE
     : `Ask for less: a narrower tool or inputs (zeqqat_search), or read one item at a time.`;
   return `${head}${body.slice(0, max)}\n\n[Cut at ${fmt(max)} of ${fmt(body.length)} characters. ${how}]`;
 }
+
+// Plain text (a CI job log, a build log, a file) usually ends with what
+// matters: the error, the exit code, the summary. So a long plain text
+// keeps its first `keepHead` characters and its end, and says what was
+// skipped in between. The same cut text is both what the agent reads and
+// the call's data, so no client ever gets a silently shorter copy.
+export function cutTextEnds(head: string, body: string, max = MAX_TEXT_CHARS, keepHead = 1500): string {
+  if (body.length <= max) return head + body;
+  const tail = max - keepHead;
+  const from = keepHead;
+  const to = body.length - tail;
+  return `${head}${body.slice(0, from)}\n\n[Skipped characters ${fmt(from)} to ${fmt(to)} of ${fmt(body.length)}. The start and the last ${fmt(tail)} are kept, since logs usually end with the error.]\n\n${body.slice(to)}`;
+}

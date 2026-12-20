@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cutText } from "../../lib/trim";
+import { cutText, cutTextEnds } from "../../lib/trim";
 import { applyRules, explainError, pagedToolFor } from "../../lib/integration-rules";
 
 const D = "@zeqqat/dokploy";
@@ -81,5 +81,20 @@ describe("Dokploy rules", () => {
     expect(explainError(D, "postgres.readLogs", 500, body)).toContain("This database has no running container");
     expect(explainError(D, "application.readLogs", 500, { message: "boom" })).toBeUndefined();
     expect(explainError("@someone/else", "application.readLogs", 500, body)).toBeUndefined();
+  });
+});
+
+describe("cutTextEnds", () => {
+  it("leaves short text alone", () => {
+    expect(cutTextEnds("h\n", "abc")).toBe("h\nabc");
+  });
+
+  it("keeps the start and the end of a long log and says what it skipped", () => {
+    const log = "setup line\n" + "x".repeat(20000) + "\nError: tests failed\n";
+    const out = cutTextEnds("", log);
+    expect(out.startsWith("setup line")).toBe(true);
+    expect(out.endsWith("Error: tests failed\n")).toBe(true);
+    expect(out).toContain("Skipped characters 1,500 to");
+    expect(out.length).toBeLessThan(8300);
   });
 });
