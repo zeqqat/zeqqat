@@ -1,5 +1,13 @@
 [
   {
+    "version": "0.11.37",
+    "date": "2026-12-20",
+    "at": "2026-12-20T19:49:08Z",
+    "changes": [
+      "Three posts on asking Claude about GitHub CI, a GA4 weekly report and Search Console indexing, in a new Ask your AI hub"
+    ]
+  },
+  {
     "version": "0.11.36",
     "date": "2026-12-20",
     "at": "2026-12-20T19:22:23Z",

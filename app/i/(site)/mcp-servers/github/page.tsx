@@ -105,6 +105,15 @@ export default function GitHubMcpPage() {
       </section>
 
       <section className="ip-section ip-more">
+        <h2>Read more</h2>
+        <ul>
+          <li>
+            <Link href="/i/blog/ask-your-ai/github-actions-failed-ask-claude">I connected Claude to GitHub and asked why my CI failed</Link>
+          </li>
+        </ul>
+      </section>
+
+      <section className="ip-section ip-more">
         <h2>Other apps</h2>
         <ul>
           <li>

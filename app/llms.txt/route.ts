@@ -25,6 +25,7 @@ export function GET() {
 - [The best MCP gateways compared](${SITE_URL}/i/blog/mcp-gateways/best-mcp-gateways): Zeqqat next to Zapier MCP, Composio, Arcade, Docker, agentgateway, ContextForge, MetaMCP and Mintive
 - [Every MCP gateway](${SITE_URL}/i/mcp-gateways): a list of open source, hosted and enterprise MCP gateways, one line each with a link to its own site
 - [Blog](${SITE_URL}/i/blog)
+- [Ask your AI](${SITE_URL}/i/blog/ask-your-ai): real questions asked of Claude through Zeqqat, GitHub CI failures, a GA4 weekly report and Search Console indexing
 - [Blog authors](${SITE_URL}/i/blog/authors)
 
 ## Docs

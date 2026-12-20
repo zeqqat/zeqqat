@@ -105,6 +105,15 @@ export default function GoogleAnalyticsMcpPage() {
       </section>
 
       <section className="ip-section ip-more">
+        <h2>Read more</h2>
+        <ul>
+          <li>
+            <Link href="/i/blog/ask-your-ai/ga4-weekly-report-ask-claude">I asked Claude for my weekly GA4 report</Link>
+          </li>
+        </ul>
+      </section>
+
+      <section className="ip-section ip-more">
         <h2>Other apps</h2>
         <ul>
           <li>

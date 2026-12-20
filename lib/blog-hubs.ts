@@ -32,6 +32,14 @@ export const HUBS: Hub[] = [
     pillar: { href: "/i/mcp-servers/dokploy", label: "Connect your AI to Dokploy" },
   },
   {
+    slug: "ask-your-ai",
+    title: "Ask your AI",
+    description: "Real questions I asked Claude about my own GitHub, Google Analytics and Search Console: what it found and what it couldn't do.",
+    intro:
+      "Each of these started as one question I asked Claude about my own apps, connected through Zeqqat: why CI failed, what my weekly traffic really looks like, which pages Google has indexed. Each post shows what it ran, what it found and how to check the same thing yourself.",
+    pillar: { href: "/i/mcp-gateway", label: "One connection from your AI to your apps, with Zeqqat" },
+  },
+  {
     slug: "self-hosting",
     title: "Self-hosting",
     description: "Running real apps on your own server: n8n, Supabase, Ghost, Nextcloud, OpenClaw and more.",
@@ -52,6 +60,9 @@ export const POST_HUB: Record<string, string> = {
   "dokploy-mcp": "mcp-gateways",
   "coolify-mcp": "mcp-gateways",
   "github-mcp": "mcp-gateways",
+  "github-actions-failed-ask-claude": "ask-your-ai",
+  "ga4-weekly-report-ask-claude": "ask-your-ai",
+  "search-console-pages-not-indexed-ask-claude": "ask-your-ai",
   "google-analytics-mcp": "mcp-gateways",
   "search-console-mcp": "mcp-gateways",
   "dokploy-mcp-directly-vs-gateway": "mcp-gateways",

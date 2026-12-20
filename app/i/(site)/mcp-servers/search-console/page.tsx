@@ -105,6 +105,15 @@ export default function SearchConsoleMcpPage() {
       </section>
 
       <section className="ip-section ip-more">
+        <h2>Read more</h2>
+        <ul>
+          <li>
+            <Link href="/i/blog/ask-your-ai/search-console-pages-not-indexed-ask-claude">I asked Claude which of my pages Google has indexed</Link>
+          </li>
+        </ul>
+      </section>
+
+      <section className="ip-section ip-more">
         <h2>Other apps</h2>
         <ul>
           <li>
