@@ -1,3 +1,4 @@
+import { catalogFor } from "../../../../lib/catalog-owner";
 import { getServerSession } from "../../../../lib/session";
 import { ImportError, importFromUrl } from "../../../../lib/spec-import";
 import { getUserWorkspace } from "../../../../lib/workspace";
@@ -22,9 +23,11 @@ export async function POST(req: Request) {
     return Response.json({ error: "spec_url is required." }, { status: 400 });
   }
   try {
+    // The operator's new apps go into @zeqqat (lib/catalog-owner.ts).
+    const catalog = await catalogFor(session.user.id, ws, null);
     const r = await importFromUrl({
-      organizationId: ws.organizationId,
-      orgSlug: ws.organizationSlug,
+      organizationId: catalog.organizationId,
+      orgSlug: catalog.organizationSlug,
       specUrl: body.spec_url,
       docsUrl: typeof body.docs_url === "string" ? body.docs_url : null,
       name: typeof body.name === "string" ? body.name : null,

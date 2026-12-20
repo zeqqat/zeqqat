@@ -10,6 +10,7 @@ import { decryptCredential, encryptCredential } from "../crypto";
 import { keyHint } from "../key-hint";
 import { CONNECTION_MESSAGES, normalizeBaseUrl, testDokployConnection } from "../dokploy-check";
 import { primaryConnection } from "../connections";
+import { catalogOrgIds } from "../catalog-owner";
 import { accountHref, hrefIn, requireAccount, requireOrgOwner, requireOwner, requireWorkspaceOrgOwner } from "../guard";
 import { newId } from "../id";
 import { deleteInstances, giveInstance, takeInstance } from "../instance-ops";
@@ -119,7 +120,7 @@ export async function connectAppAction(_prev: ConnectState, formData: FormData):
   const fixedUrl = integ?.official ? CONNECT_HINTS[integ.slug]?.fixedUrl : undefined;
   const baseUrlRaw = fixedUrl ?? (formData.get("base_url")?.toString() ?? "").trim();
   const values = { alias, baseUrl: fixedUrl ? "" : baseUrlRaw };
-  if (!integ || (!integ.official && integ.organizationId !== acct.organizationId)) {
+  if (!integ || (!integ.official && !(await catalogOrgIds(user.id, acct.organizationId)).includes(integ.organizationId))) {
     return { error: "That app isn't in this account's catalog.", values };
   }
   if (!alias || !baseUrlRaw) return { error: "Fill in the name and the URL.", values };

@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { catalogFor } from "../catalog-owner";
 import { accountHref, hrefIn, requireOrgOwner, requireOwner } from "../guard";
 import { ImportError, importFromUrl } from "../spec-import";
 
@@ -15,13 +16,16 @@ export async function importAppAction(_prev: ImportState, formData: FormData): P
   let base: string;
   let account: { organizationId: string; organizationSlug: string };
   let canConnect: boolean;
+  let userId: string;
   if (formData.get("next") === "account") {
-    const { acct } = await requireOrgOwner();
-    [base, account, canConnect] = [accountHref(acct), acct, true];
+    const { user, acct } = await requireOrgOwner();
+    [base, account, canConnect, userId] = [accountHref(acct), acct, true, user.id];
   } else {
-    const { ws } = await requireOwner();
-    [base, account, canConnect] = [hrefIn(ws), ws, ws.orgRole === "owner"];
+    const { user, ws } = await requireOwner();
+    [base, account, canConnect, userId] = [hrefIn(ws), ws, ws.orgRole === "owner", user.id];
   }
+  // The operator's new apps go into @zeqqat unless they chose their own name (lib/catalog-owner.ts).
+  const catalog = await catalogFor(userId, account, formData.get("catalog")?.toString());
   const values = {
     specUrl: (formData.get("spec_url")?.toString() ?? "").trim(),
     docsUrl: (formData.get("docs_url")?.toString() ?? "").trim(),
@@ -34,8 +38,8 @@ export async function importAppAction(_prev: ImportState, formData: FormData): P
   let updated: boolean;
   try {
     const r = await importFromUrl({
-      organizationId: account.organizationId,
-      orgSlug: account.organizationSlug,
+      organizationId: catalog.organizationId,
+      orgSlug: catalog.organizationSlug,
       specUrl: values.specUrl,
       docsUrl: values.docsUrl || null,
       name: values.name || null,

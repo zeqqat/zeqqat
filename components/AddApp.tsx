@@ -1,9 +1,11 @@
-import { and, asc, desc, eq, ne, or } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, ne, or } from "drizzle-orm";
 import { db } from "../db";
-import { instance, integration, workspaceInstance } from "../db/schema";
+import { instance, integration, organization, workspaceInstance } from "../db/schema";
 import { giveInstancesAction } from "../lib/actions/instances";
 import { removeAppAction } from "../lib/actions/integrations";
 import { CONNECT_HINTS, GENERIC_MCP_HINTS, MCP_PRESETS } from "../lib/app-presets";
+import { zeqqatCatalogFor } from "../lib/catalog-owner";
+import { getServerSession } from "../lib/session";
 import { githubInstallUrl, OAUTH_APPS, oauthClient } from "../lib/oauth-apps";
 import { ConnectAppForm } from "./ConnectAppForm";
 import { ConnectDokployForm } from "./ConnectDokployForm";
@@ -56,6 +58,12 @@ export async function AddApp({
   canImport: boolean;
   params: Params;
 }) {
+  // On zeqqat.com the operator's new apps go into @zeqqat (lib/catalog-owner.ts),
+  // so its apps are theirs to connect too.
+  const session = await getServerSession();
+  const zeqqat = session?.user ? await zeqqatCatalogFor(session.user.id, organizationId) : null;
+  const catalogs = zeqqat ? [organizationId, zeqqat.organizationId] : [organizationId];
+  const catalogChoice = zeqqat ? { zeqqat: zeqqat.organizationSlug, account } : null;
   const [apps, mine, given] = await Promise.all([
     db
       .select({
@@ -67,9 +75,11 @@ export async function AddApp({
         official: integration.official,
         mcpPath: integration.mcpPath,
         organizationId: integration.organizationId,
+        orgSlug: organization.slug,
       })
       .from(integration)
-      .where(and(ne(integration.slug, "dokploy"), or(eq(integration.official, true), eq(integration.organizationId, organizationId))))
+      .innerJoin(organization, eq(organization.id, integration.organizationId))
+      .where(and(ne(integration.slug, "dokploy"), or(eq(integration.official, true), inArray(integration.organizationId, catalogs))))
       .orderBy(asc(integration.name)),
     db
       .select({ id: instance.id, alias: instance.alias, baseUrl: instance.baseUrl, appSlug: integration.slug, appName: integration.name, appLogo: integration.logoUrl })
@@ -139,7 +149,7 @@ export async function AddApp({
             ✓
           </span>
           <span>
-            {params.updated ? "Updated" : "Added"} <b>@{account}/{picked.slug}</b> with {text(params.tools) ?? 0} tools. Each tool&apos;s kind (read,
+            {params.updated ? "Updated" : "Added"} <b>@{picked.orgSlug}/{picked.slug}</b> with {text(params.tools) ?? 0} tools. Each tool&apos;s kind (read,
             create, edit, delete) is guessed from its method and name; anything that looks destructive counts as delete. Connect it below to use it.
           </span>
         </div>
@@ -264,9 +274,17 @@ export async function AddApp({
               appName={preset.name}
               hints={CONNECT_HINTS[preset.slug] ?? GENERIC_MCP_HINTS}
               signInError={text(params.signin)}
+              catalogChoice={catalogChoice}
             />
           ) : (
-            <ConnectMcpForm key="mcp" next={workspace ? "apps" : "account"} appName={null} hints={GENERIC_MCP_HINTS} signInError={text(params.signin)} />
+            <ConnectMcpForm
+              key="mcp"
+              next={workspace ? "apps" : "account"}
+              appName={null}
+              hints={GENERIC_MCP_HINTS}
+              signInError={text(params.signin)}
+              catalogChoice={catalogChoice}
+            />
           )}
         </section>
       )}
@@ -296,6 +314,7 @@ export async function AddApp({
         <ImportAppForm
           next={workspace ? "apps" : "account"}
           account={account}
+          catalogChoice={catalogChoice}
           prefill={{ specUrl: text(params.spec), docsUrl: text(params.docs), name: text(params.name) }}
         />
       )}

@@ -1,7 +1,8 @@
-import { and, eq } from "drizzle-orm";
+import { and, eq, inArray } from "drizzle-orm";
 import { db } from "../db";
-import { instance, integration } from "../db/schema";
+import { instance, integration, organization } from "../db/schema";
 import { MCP_PRESETS } from "./app-presets";
+import type { CatalogOwner } from "./catalog-owner";
 import { importSpec } from "./catalog-import";
 import { primaryConnection } from "./connections";
 import { encryptCredential } from "./crypto";
@@ -36,7 +37,8 @@ export type McpTarget = {
 
 // Checks the form's name, link and app before anything is sent anywhere.
 export async function checkMcpTarget(p: {
-  organizationId: string;
+  // Catalogs the app may already be in (lib/catalog-owner.ts catalogOrgIds).
+  catalogOrgIds: string[];
   alias: string;
   mcpUrlRaw: string;
   integrationId: string;
@@ -44,7 +46,7 @@ export async function checkMcpTarget(p: {
 }): Promise<{ error: string } | McpTarget> {
   const existing = p.integrationId
     ? await db.query.integration.findFirst({
-        where: and(eq(integration.id, p.integrationId), eq(integration.organizationId, p.organizationId)),
+        where: and(eq(integration.id, p.integrationId), inArray(integration.organizationId, p.catalogOrgIds)),
       })
     : undefined;
   if (p.integrationId && (!existing || !existing.mcpPath)) return { error: "That app isn't in this account's catalog." };
@@ -65,12 +67,16 @@ export async function checkMcpTarget(p: {
 }
 
 // Lists the server's tools with the credential (which also proves the link
-// and the credential work), puts them in the account's own catalog as
-// @<account>/<slug>, then saves the instance. Connecting another instance
+// and the credential work), puts them in a catalog (the account's own as
+// @<account>/<slug>, or @zeqqat for the operator, lib/catalog-owner.ts;
+// an app already added stays where it is), then saves the instance under
+// the account. Connecting another instance
 // lists the tools again, so the catalog follows the server.
 export async function saveMcpApp(p: {
   userId: string;
-  acct: { organizationId: string; organizationSlug: string };
+  acct: CatalogOwner;
+  // Whose catalog a new app goes into; defaults to the account's.
+  catalog?: CatalogOwner;
   toWorkspace: UserWorkspace | null;
   target: McpTarget;
   nameRaw: string;
@@ -102,11 +108,18 @@ export async function saveMcpApp(p: {
   const slug = existing?.slug ?? preset?.slug ?? normalizeSlug(nameRaw || serverInfo.name || serverInfo.title || new URL(baseUrl).hostname.split(".")[0]);
   if (slug.length < 2) return { error: "Couldn't make a short name for this app. Fill in its name." };
 
+  // An app already added stays in its catalog; a new one goes where the form said.
+  let catalog = p.catalog ?? acct;
+  if (existing && existing.organizationId !== catalog.organizationId) {
+    const org = await db.query.organization.findFirst({ where: eq(organization.id, existing.organizationId) });
+    if (!org) return { error: "That app isn't in this account's catalog." };
+    catalog = { organizationId: org.id, organizationSlug: org.slug };
+  }
   const sameSlug = await db.query.integration.findFirst({
-    where: and(eq(integration.organizationId, acct.organizationId), eq(integration.slug, slug)),
+    where: and(eq(integration.organizationId, catalog.organizationId), eq(integration.slug, slug)),
   });
   if (sameSlug && !sameSlug.mcpPath) {
-    return { error: `This account already has an app called ${slug} from an OpenAPI spec. Give this one another name.` };
+    return { error: `@${catalog.organizationSlug} already has an app called ${slug} from an OpenAPI spec. Give this one another name.` };
   }
 
   const doc = mcpToolsToOpenApi(tools, { title: name, version: serverInfo.version, mcpPath });
@@ -114,8 +127,8 @@ export async function saveMcpApp(p: {
   try {
     await db.transaction(async (tx) => {
       const s = await importSpec(tx, {
-        organizationId: acct.organizationId,
-        orgSlug: acct.organizationSlug,
+        organizationId: catalog.organizationId,
+        orgSlug: catalog.organizationSlug,
         integrationSlug: slug,
         integrationName: sameSlug?.name ?? name,
         official: false,

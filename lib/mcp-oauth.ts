@@ -341,6 +341,8 @@ export type PendingSignIn = {
   name: string;
   integrationId: string;
   preset: string;
+  // Whose catalog a new app goes into ("zeqqat" or "account"); older cookies lack it.
+  catalog?: string;
   // The app's short name, to find its form again if something goes wrong.
   appSlug: string;
   clientId: string;

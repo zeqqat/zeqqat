@@ -3,6 +3,7 @@
 import { useActionState, useState } from "react";
 import { connectMcpAppAction, type McpConnectState, startMcpSignInAction } from "../lib/actions/mcp-apps";
 import type { ConnectHints } from "../lib/app-presets";
+import { CatalogChoice } from "./CatalogChoice";
 import { KeyInput, noAutofill } from "./KeyInput";
 
 // An app reached through its MCP server: its MCP link and a key, or a
@@ -24,6 +25,7 @@ export function ConnectMcpForm({
   defaultMcpUrl,
   hints,
   signInError,
+  catalogChoice,
 }: {
   next: "apps" | "account";
   // Null for a new app from any MCP link.
@@ -34,6 +36,8 @@ export function ConnectMcpForm({
   hints: ConnectHints;
   // From ?signin= after a sign-in that didn't finish.
   signInError?: string;
+  // For the operator adding a new app: @zeqqat or their own account.
+  catalogChoice?: { zeqqat: string; account: string } | null;
 }) {
   const [saved, action, saving] = useActionState<McpConnectState, FormData>(connectMcpAppAction, {});
   const [started, signIn, starting] = useActionState<McpConnectState, FormData>(startMcpSignInAction, {});
@@ -48,13 +52,14 @@ export function ConnectMcpForm({
       <input type="hidden" name="next" value={next} />
       {integrationId && <input type="hidden" name="integration_id" value={integrationId} />}
       {preset && <input type="hidden" name="preset" value={preset} />}
+      {catalogChoice && !integrationId && <CatalogChoice {...catalogChoice} />}
       {!appName && (
         <div className="zq-field">
           <label className="zq-label" htmlFor="name">
             App name
           </label>
           <input className="zq-input" id="name" name="name" maxLength={80} placeholder="Taken from the server when empty" defaultValue={state.values?.name ?? ""} {...noAutofill} />
-          <p className="zq-help">Its tools are listed as @your-account/its-name.</p>
+          <p className="zq-help">Its tools are listed as @{catalogChoice ? "zeqqat" : "your-account"}/its-name.</p>
         </div>
       )}
       <div className="zq-field">

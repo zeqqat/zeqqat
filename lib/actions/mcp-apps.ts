@@ -4,6 +4,7 @@ import { cookies } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireOrgOwner } from "../guard";
+import { catalogFor, catalogOrgIds } from "../catalog-owner";
 import { keyHint } from "../key-hint";
 import { checkMcpTarget, saveMcpApp } from "../mcp-app-save";
 import {
@@ -33,6 +34,8 @@ function readForm(formData: FormData) {
     apiKey: (formData.get("api_key")?.toString() ?? "").trim(),
     integrationId: formData.get("integration_id")?.toString() ?? "",
     presetSlug: formData.get("preset")?.toString() ?? "",
+    // "zeqqat" or "account": whose catalog a new app goes into (lib/catalog-owner.ts).
+    catalog: formData.get("catalog")?.toString() ?? "",
     toApps: formData.get("next")?.toString() === "apps",
     values: { alias, mcpUrl: mcpUrlRaw, name: nameRaw },
   };
@@ -42,12 +45,13 @@ function readForm(formData: FormData) {
 export async function connectMcpAppAction(_prev: McpConnectState, formData: FormData): Promise<McpConnectState> {
   const { user, acct, ws } = await requireOrgOwner();
   const f = readForm(formData);
-  const target = await checkMcpTarget({ organizationId: acct.organizationId, ...f });
+  const target = await checkMcpTarget({ catalogOrgIds: await catalogOrgIds(user.id, acct.organizationId), ...f });
   if ("error" in target) return { error: target.error, values: f.values };
 
   const result = await saveMcpApp({
     userId: user.id,
     acct,
+    catalog: await catalogFor(user.id, acct, f.catalog),
     toWorkspace: f.toApps && ws ? ws : null,
     target,
     nameRaw: f.nameRaw,
@@ -67,7 +71,7 @@ export async function connectMcpAppAction(_prev: McpConnectState, formData: Form
 export async function startMcpSignInAction(_prev: McpConnectState, formData: FormData): Promise<McpConnectState> {
   const { user, acct, ws } = await requireOrgOwner();
   const f = readForm(formData);
-  const target = await checkMcpTarget({ organizationId: acct.organizationId, ...f });
+  const target = await checkMcpTarget({ catalogOrgIds: await catalogOrgIds(user.id, acct.organizationId), ...f });
   if ("error" in target) return { error: target.error, values: f.values };
 
   let to: string;
@@ -91,6 +95,7 @@ export async function startMcpSignInAction(_prev: McpConnectState, formData: For
         name: f.nameRaw,
         integrationId: f.integrationId,
         preset: f.presetSlug,
+        catalog: f.catalog,
         appSlug: target.existing?.slug ?? target.preset?.slug ?? "",
         clientId: client.clientId,
         clientSecret: client.clientSecret,

@@ -15,6 +15,8 @@ export async function register() {
       }
       const { syncOfficialCatalogOnStartup } = await import("./lib/official-catalog");
       await syncOfficialCatalogOnStartup();
+      const { adoptOperatorPresetApps } = await import("./lib/catalog-owner");
+      await adoptOperatorPresetApps().catch((err) => console.error("[zeqqat] moving the operator's apps to @zeqqat failed:", err));
       const { backfillKeyHints } = await import("./lib/key-hint-backfill");
       await backfillKeyHints().catch((err) => console.error("[zeqqat] key hint backfill failed:", err));
     } catch (err) {

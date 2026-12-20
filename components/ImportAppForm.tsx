@@ -2,6 +2,7 @@
 
 import { useActionState } from "react";
 import { importAppAction, type ImportState } from "../lib/actions/imports";
+import { CatalogChoice } from "./CatalogChoice";
 
 // Add any app from its OpenAPI spec. The spec link is all Zeqqat needs;
 // the docs link is kept for people (and agents) who want more context.
@@ -9,9 +10,12 @@ export function ImportAppForm({
   next,
   account,
   prefill,
+  catalogChoice,
 }: {
   next: "apps" | "account";
   account: string;
+  // For the operator: @zeqqat (default) or their own account.
+  catalogChoice?: { zeqqat: string; account: string } | null;
   // A link can fill the form in (?from=link&spec=...).
   prefill?: { specUrl?: string; docsUrl?: string; name?: string };
 }) {
@@ -19,6 +23,7 @@ export function ImportAppForm({
   return (
     <form className="zq-panel-box" action={action} style={{ maxWidth: 640 }}>
       <input type="hidden" name="next" value={next} />
+      {catalogChoice && <CatalogChoice {...catalogChoice} />}
       <div className="zq-field">
         <label className="zq-label" htmlFor="spec_url">
           OpenAPI spec link
@@ -53,7 +58,7 @@ export function ImportAppForm({
         </label>
         <input className="zq-input" id="name" name="name" maxLength={80} placeholder="Defaults to the spec's title" defaultValue={state.values?.name ?? prefill?.name} />
         <p className="zq-help">
-          The app is added as @{account}/&lt;name&gt;. Adding the same link again updates it.
+          The app is added as @{catalogChoice ? `${catalogChoice.zeqqat} (or @${account})` : account}/&lt;name&gt;. Adding the same link again updates it.
         </p>
       </div>
       {state.error && (

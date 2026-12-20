@@ -1,5 +1,15 @@
 [
   {
+    "version": "0.11.42",
+    "date": "2026-12-20",
+    "at": "2026-12-20T20:54:44Z",
+    "changes": [
+      "Apps the Zeqqat operator adds now go under @zeqqat by default, with a choice to keep a private tool under their own name",
+      "OpenSEO now lives under @zeqqat, and existing connections keep working",
+      "OpenSEO's connect form names its cloud link, app.openseo.so/mcp"
+    ]
+  },
+  {
     "version": "0.11.41",
     "date": "2026-12-20",
     "at": "2026-12-20T20:52:25Z",

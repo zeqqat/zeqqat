@@ -33,8 +33,8 @@ export const CONNECT_HINTS: Record<string, ConnectHints> = {
   },
   openseo: {
     urlLabel: "OpenSEO MCP link",
-    urlPlaceholder: "https://seo.example.com/mcp",
-    urlHelp: "Your OpenSEO's MCP link. Its address alone works too; Zeqqat adds /mcp.",
+    urlPlaceholder: "https://app.openseo.so/mcp",
+    urlHelp: "On OpenSEO's cloud it's https://app.openseo.so/mcp. On your own install, its address; Zeqqat adds /mcp.",
     keyLabel: "API key",
     keyPlaceholder: "oseo_...",
     keyHelp: "In OpenSEO: Settings, API keys. Encrypted, never shown again. Some OpenSEO tools spend its credits.",
@@ -97,7 +97,7 @@ export const CONNECT_HINTS: Record<string, ConnectHints> = {
 export const APP_ABOUT: Record<string, string> = {
   dokploy: "Self-hosted deploy platform",
   umami: "Self-hosted web analytics",
-  openseo: "Self-hosted SEO research",
+  openseo: "SEO research, on its cloud or your own install",
   posthog: "Product analytics, flags and experiments",
   coolify: "Self-hosted deploy platform",
   github: "Repositories, issues, pull requests and Actions",

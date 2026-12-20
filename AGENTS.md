@@ -185,6 +185,21 @@ opens an MCP session to the instance and sends `tools/call`; a tool result
 with `isError` counts as a failed call. The key is sent as Bearer.
 Connecting another instance lists the tools again.
 
+**Whose catalog a new app goes into** (`lib/catalog-owner.ts`). Normally
+the adding account's (`@<account>/<slug>`). On zeqqat.com, apps the
+operator (owner of `@zeqqat`) adds from their personal account go into
+`@zeqqat` by default: Zeqqat's own integrations live under the Zeqqat org,
+never under a person's name. The instance (address, key) still belongs to
+the account. The forms (MCP link, preset, OpenAPI link) show the operator a
+choice to keep a private tool under their own name; `zeqqat_import` and
+`POST /api/integrations/import` use the default. An app already added stays
+in its catalog when another instance is connected. On start,
+`adoptOperatorPresetApps` moves the operator's personal copies of the MCP
+presets (OpenSEO, PostHog) into `@zeqqat`, keeping their ids, so instances,
+MCP URLs, policies and past calls keep working. Self-hosted installs never
+do any of this (their `@zeqqat` has no owner). Tested by
+`pnpm exec tsx tests/e2e/zeqqat-catalog-flow.ts`.
+
 **MCP servers on someone's own computer** (`lib/local-relay.ts`,
 `lib/local-servers.ts`, `app/api/cli/`, the CLI at github.com/zeqqat/cli).
 A stdio MCP server such as Blender's runs on the person's machine, so

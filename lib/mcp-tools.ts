@@ -1,3 +1,4 @@
+import { catalogFor } from "./catalog-owner";
 import { agentName } from "../components/Marks";
 import { and, eq, ilike, inArray, isNull, or, sql } from "drizzle-orm";
 import { wsBase } from "./paths";
@@ -441,9 +442,13 @@ export async function toolImport(
     return logged(ctx, TOOL_NAMES.import, requestArgs, toolError("spec_url is required: a link to the app's OpenAPI spec (JSON or YAML)."));
   }
   try {
+    // The operator's new apps go into @zeqqat (lib/catalog-owner.ts).
+    const catalog = ctx.userId
+      ? await catalogFor(ctx.userId, { organizationId: ctx.organizationId, organizationSlug: ctx.organizationSlug }, null)
+      : { organizationId: ctx.organizationId, organizationSlug: ctx.organizationSlug };
     const r = await importFromUrl({
-      organizationId: ctx.organizationId,
-      orgSlug: ctx.organizationSlug,
+      organizationId: catalog.organizationId,
+      orgSlug: catalog.organizationSlug,
       specUrl: args.spec_url,
       docsUrl: args.docs_url ?? null,
       name: args.name ?? null,

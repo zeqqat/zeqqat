@@ -1,5 +1,6 @@
 import { cookies } from "next/headers";
 import { revalidatePath } from "next/cache";
+import { catalogFor, catalogOrgIds } from "../../../../lib/catalog-owner";
 import { accountHref, hrefIn } from "../../../../lib/guard";
 import { checkMcpTarget, saveMcpApp } from "../../../../lib/mcp-app-save";
 import { encodeOAuthCredential, exchangeCode, openPending, PENDING_COOKIE, type PendingSignIn } from "../../../../lib/mcp-oauth";
@@ -50,7 +51,7 @@ export async function GET(req: Request) {
   if (!code) return failTo("failed");
 
   const target = await checkMcpTarget({
-    organizationId: acct.organizationId,
+    catalogOrgIds: await catalogOrgIds(session.user.id, acct.organizationId),
     alias: pending.alias,
     mcpUrlRaw: pending.mcpUrl,
     integrationId: pending.integrationId,
@@ -77,6 +78,7 @@ export async function GET(req: Request) {
   const result = await saveMcpApp({
     userId: session.user.id,
     acct,
+    catalog: await catalogFor(session.user.id, acct, pending.catalog),
     toWorkspace: ws,
     target,
     nameRaw: pending.name,
