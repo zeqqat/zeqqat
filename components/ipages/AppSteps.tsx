@@ -87,6 +87,43 @@ export function AddPostHog() {
   );
 }
 
+export function AddGitHub() {
+  return (
+    <div className="ip-steps-card">
+      <ol className="ip-ol">
+        <li>
+          In Zeqqat, open <b>Apps</b>, click <b>Add</b> and pick <b>GitHub</b>, then <b>Sign in with GitHub</b>.
+        </li>
+        <li>
+          GitHub asks you to install the Zeqqat app. Pick your account or organization, and either all repositories or only the ones you
+          choose.
+        </li>
+        <li>Your connected AI reaches those repositories right away. GitHub&apos;s token stays encrypted in Zeqqat and never reaches the AI.</li>
+      </ol>
+      <OpenZeqqat />
+    </div>
+  );
+}
+
+export function AddGoogle({ app }: { app: "Google Analytics" | "Search Console" }) {
+  return (
+    <div className="ip-steps-card">
+      <ol className="ip-ol">
+        <li>
+          In Zeqqat, open <b>Apps</b>, click <b>Add</b> and pick <b>{app}</b>, then <b>Sign in with Google</b>.
+        </li>
+        <li>
+          {app === "Google Analytics"
+            ? "Google asks you to allow read-only access to your Analytics reports. Zeqqat never asks to change your Analytics settings."
+            : "Google asks you to allow access to Search Console for the sites you've verified there."}
+        </li>
+        <li>Your connected AI reaches it right away. Google&apos;s token stays encrypted in Zeqqat and never reaches the AI.</li>
+      </ol>
+      <OpenZeqqat />
+    </div>
+  );
+}
+
 // Every tool of a bundled app, counted by kind, with what an MCP URL allows
 // by default. The numbers come from the bundled catalog.
 export function AppKindTable({ c, app, meaning }: { c: AppCatalog; app: string; meaning: Record<"read" | "create" | "edit" | "delete", string> }) {

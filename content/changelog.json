@@ -1,5 +1,13 @@
 [
   {
+    "version": "0.11.36",
+    "date": "2026-12-20",
+    "at": "2026-12-20T19:22:23Z",
+    "changes": [
+      "GitHub, Google Analytics and Search Console MCP pages and launch posts"
+    ]
+  },
+  {
     "version": "0.11.35",
     "date": "2026-12-18",
     "at": "2026-12-18T21:30:50Z",

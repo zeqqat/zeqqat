@@ -42,3 +42,36 @@ export const POSTHOG_EXAMPLES: Example[] = [
   { ask: "Which of my experiments has a winner?", does: "Reads each running experiment and its results." },
   { ask: "Make a dashboard with signups, activation and weekly active users.", does: "Creates the insights and a dashboard that holds them." },
 ];
+
+// GitHub's names are operationIds from catalog/github. The Zeqqat GitHub App
+// asks for contents, issues and pull requests (read and write) and Actions
+// and checks (read), so every example stays inside those.
+export const GITHUB_EXAMPLES: Example[] = [
+  { ask: "My last CI run on main failed. Read the logs and tell me why.", does: "Finds the run with actions/list-workflow-runs-for-repo, its jobs with actions/list-jobs-for-workflow-run, and reads actions/download-job-logs-for-workflow-run." },
+  { ask: "Which pull requests are waiting on me, and which have failing checks?", does: "Searches with search/issues-and-pull-requests, then reads each head commit's checks with checks/list-for-ref." },
+  { ask: "Fix the typo in README.md and open a pull request.", does: "Reads the file with repos/get-content, makes a branch with git/create-ref, commits with repos/create-or-update-file-contents and opens it with pulls/create." },
+  { ask: "Open an issue for the bug we just found, with the steps to reproduce.", does: "Creates it with issues/create, in the repository you name." },
+  { ask: "Review the open pull request on my API repo and leave comments.", does: "Reads the changes with pulls/list-files and posts a review with pulls/create-review." },
+  { ask: "Which repositories can you reach?", does: "Lists them with apps/list-installation-repos-for-authenticated-user. Only the ones you picked when you installed the app." },
+];
+
+// Google Analytics names are operationIds from catalog/google_analytics.
+// Zeqqat signs in with read-only access, so every example only reads.
+export const GA_EXAMPLES: Example[] = [
+  { ask: "Which pages got the most organic visitors in the last 28 days?", does: "Runs data.properties.runReport with landingPage and sessions, filtered to organic search." },
+  { ask: "How many people are on my site right now, and on which pages?", does: "Reads data.properties.runRealtimeReport." },
+  { ask: "Did traffic drop after last week's deploy? Compare the two weeks.", does: "Runs one report with two date ranges and reads the difference by channel." },
+  { ask: "Which countries and devices convert best?", does: "Runs a report with country, deviceCategory and your key events." },
+  { ask: "Which of my Google Analytics properties is this site?", does: "Lists them with admin.accountSummaries.list." },
+  { ask: "Which events and custom dimensions does this property track?", does: "Reads data.properties.getMetadata." },
+];
+
+// Search Console names are operationIds from catalog/search_console.
+export const GSC_EXAMPLES: Example[] = [
+  { ask: "Which queries show my site on Google, and where do I rank?", does: "Runs searchanalytics.query with the query dimension: clicks, impressions, click rate and average position." },
+  { ask: "Which pages get impressions but almost no clicks?", does: "Runs searchanalytics.query by page and sorts by impressions against click rate." },
+  { ask: "Is my new blog post indexed? If not, why?", does: "Checks it with urlInspection.index.inspect." },
+  { ask: "I just published five pages. Submit my sitemap.", does: "Sends it with sitemaps.submit, an edit tool, so it runs only if your MCP URL allows edit." },
+  { ask: "Did my sitemap have errors last time Google read it?", does: "Reads sitemaps.list and sitemaps.get." },
+  { ask: "Which sites can you see in my Search Console?", does: "Lists them with sites.list." },
+];

@@ -44,6 +44,9 @@ export function pageFingerprints(): Record<string, string> {
   out["/i/mcp-servers/umami"] = sha(ip("mcp-servers/umami/page.tsx"), ...apps);
   out["/i/mcp-servers/openseo"] = sha(ip("mcp-servers/openseo/page.tsx"), ...apps);
   out["/i/mcp-servers/coolify"] = sha(ip("mcp-servers/coolify/page.tsx"), read("catalog/coolify/kinds.json"), ...apps);
+  out["/i/mcp-servers/github"] = sha(ip("mcp-servers/github/page.tsx"), read("catalog/github/kinds.json"), ...apps);
+  out["/i/mcp-servers/google-analytics"] = sha(ip("mcp-servers/google-analytics/page.tsx"), read("catalog/google_analytics/kinds.json"), ...apps);
+  out["/i/mcp-servers/search-console"] = sha(ip("mcp-servers/search-console/page.tsx"), read("catalog/search_console/kinds.json"), ...apps);
   out["/i/why-zeqqat"] = sha(ip("why-zeqqat/page.tsx"), ...shared);
   out["/i/who-its-for"] = sha(ip("who-its-for/page.tsx"), ...shared);
   for (const a of AI_PAGES) {
