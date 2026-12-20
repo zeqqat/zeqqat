@@ -1,5 +1,13 @@
 [
   {
+    "version": "0.11.39",
+    "date": "2026-12-20",
+    "at": "2026-12-20T19:58:15Z",
+    "changes": [
+      "Author profile now reads like Gaita's GitHub profile, with his X, YouTube and LinkedIn"
+    ]
+  },
+  {
     "version": "0.11.38",
     "date": "2026-12-20",
     "at": "2026-12-20T19:56:29Z",

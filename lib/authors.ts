@@ -4,8 +4,8 @@ import { SOCIAL_LINKS } from "./social-links";
 // Who writes the blog. Every post's byline, author box and BlogPosting
 // schema point at one of these, and each has a profile at
 // /i/blog/authors/<slug>.
-// Gaita asked (Dec 16 2026) for a short bio that says who he is and links
-// his socials, nothing more. Keep it that way: no lines about how the posts
+// Gaita asked (Dec 16 2026, again Dec 20) for a short bio like his GitHub
+// profile: who he is and his socials, nothing more (no years of coding). Keep it that way: no lines about how the posts
 // are written or what connects to what.
 
 export type Author = {
@@ -28,16 +28,19 @@ export const AUTHORS: Author[] = [
   {
     slug: "gaita",
     name: "Gaita",
-    role: "Founder of Zeqqat",
-    short: "Founder of Zeqqat, one connection from your AI to your apps.",
+    role: "Building Zeqqat",
+    short: "Building Zeqqat. One connection from your AI to your apps.",
     bio: [
-      "Gaita is the founder of Zeqqat, one connection from your AI to your apps. He has been writing software for 9 years.",
+      "Hi, I'm Gaita. I'm building Zeqqat: one connection from your AI to your apps.",
+      "Connect your apps once, and Claude, ChatGPT, Cursor or any agent can reach them through one URL. Zeqqat is open source.",
     ],
-    knowsAbout: ["Model Context Protocol", "MCP gateways", "Software development"],
+    knowsAbout: ["Model Context Protocol", "MCP gateways"],
     links: [
       { label: "GitHub", href: "https://github.com/Perminus-Gaita" },
+      { label: "X", href: "https://x.com/PerminusGaita" },
+      { label: "YouTube", href: "https://www.youtube.com/@perminusgaita" },
+      { label: "LinkedIn", href: "https://www.linkedin.com/in/perminus-gaita-4a5589b7/" },
       { label: "Zeqqat on GitHub", href: SOCIAL_LINKS.github },
-      { label: "Zeqqat on X", href: SOCIAL_LINKS.x },
     ],
     image: "https://cdn.zeqqat.com/blog-authors/profile-picture/gaita.jpg",
   },
