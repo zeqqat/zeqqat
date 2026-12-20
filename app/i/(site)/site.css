@@ -532,3 +532,5 @@ a.lp-app:hover { border-color: var(--cobalt); text-decoration: none !important; 
 .dir-ask { padding: 24px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); }
 .dir-req { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; margin-top: 4px; }
 .dir-req-done { margin: 0; font-size: 15.5px; font-weight: 600; }
+.dir-install { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin: 22px 0 0; }
+.dir-install-from { margin: 0; }

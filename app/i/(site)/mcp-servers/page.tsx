@@ -6,22 +6,22 @@ import { BUILT_IN, DIRECTORY_CHECKED, DIRECTORY_PATH, REQUESTABLE } from "@/lib/
 import { pageMeta } from "@/lib/seo";
 
 export const metadata: Metadata = pageMeta({
-  title: "MCP servers: which apps have one, and which you can reach through Zeqqat | Zeqqat",
+  title: "MCP servers: on Zeqqat today, and other MCP servers and where to install them | Zeqqat",
   absolute: true,
-  description: `The apps people most often look for an MCP server for: ${BUILT_IN.length} you can connect through Zeqqat today and ${REQUESTABLE.length} more, each with whether the app runs an official server and a link to its docs.`,
+  description: `${BUILT_IN.length} apps you can connect to your AI through Zeqqat today, and ${REQUESTABLE.length} other MCP servers with where to install each one, official or community.`,
   path: DIRECTORY_PATH,
 });
 
-// The directory: what Zeqqat connects today, then what people search for
-// most, by monthly searches. Data in lib/mcp-directory.ts.
+// The directory: what Zeqqat connects today, then other MCP servers with
+// where to install each one. Data in lib/mcp-directory.ts.
 export default function McpServersPage() {
-  const byDemand = [...REQUESTABLE].sort((a, b) => b.searches - a.searches);
+  const others = [...REQUESTABLE].sort((a, b) => a.name.localeCompare(b.name));
   const list = {
     "@context": "https://schema.org",
     "@type": "ItemList",
     name: "MCP servers",
     numberOfItems: BUILT_IN.length + REQUESTABLE.length,
-    itemListElement: [...BUILT_IN, ...byDemand].map((a, i) => ({
+    itemListElement: [...BUILT_IN, ...others].map((a, i) => ({
       "@type": "ListItem",
       position: i + 1,
       name: `${a.name} MCP server`,
@@ -36,7 +36,7 @@ export default function McpServersPage() {
       <h1 className="bl-h1">MCP servers for the apps people use most</h1>
       <p className="bl-lede">
         An MCP server lets an AI like Claude, ChatGPT or Cursor use an app. Zeqqat is one connection from your AI to your apps. Below are the
-        apps you can reach through it today, then the apps people search for most, with whether each one runs an official server.
+        apps you can reach through it today, then other MCP servers and where to install them.
       </p>
       <p className="bl-meta">
         Checked {formatDate(DIRECTORY_CHECKED)} · <Link href="/i/mcp-gateway">How Zeqqat works</Link>
@@ -66,15 +66,15 @@ export default function McpServersPage() {
 
       <section className="bl-hub" id="requested">
         <div className="bl-hub-head">
-          <h2>Most searched, not on Zeqqat yet</h2>
+          <h2>Other MCP servers</h2>
           <span className="bl-hub-all">{REQUESTABLE.length}</span>
         </div>
         <p className="ip-small">
-          Sorted by how many people search Google for each one in the US each month. Open one to see its official server, if it has one, and
-          to ask for it on Zeqqat.
+          Other MCP servers and where to install them. Where an app has no official server, the link goes to a community one. Open an app
+          to read more or to ask for it on Zeqqat.
         </p>
         <ul className="gw-list">
-          {byDemand.map((a) => (
+          {others.map((a) => (
             <li key={a.slug} className="gw-row dir-row">
               {a.logo ? (
                 // eslint-disable-next-line @next/next/no-img-element
@@ -89,8 +89,11 @@ export default function McpServersPage() {
                   {a.name}
                 </Link>
                 <p>
-                  {a.category} · {a.official ? "Official server" : "No official server"} · {a.searches.toLocaleString("en-US")} searches a month
+                  {a.category} · {a.official ? "Official server" : "No official server yet, community one linked"}
                 </p>
+                <a href={a.install.href} className="gw-cmp" rel="noopener noreferrer" target="_blank">
+                  Install →
+                </a>
               </div>
             </li>
           ))}

@@ -59,7 +59,13 @@ export default async function RequestableAppPage({ params }: Props) {
         )}
         <h1 className="ip-h1">{a.name} MCP server</h1>
       </div>
-      <p className="ip-lede">{a.what} Here is what exists for connecting it to Claude, ChatGPT or Cursor, and where Zeqqat stands.</p>
+      <p className="ip-lede">{a.what} Here is where to install an MCP server for it, so Claude, ChatGPT or Cursor can use it, and where Zeqqat stands.</p>
+      <div className="dir-install">
+        <a className="ip-btn" href={a.install.href} rel="noopener noreferrer" target="_blank">
+          {a.official ? `Install the ${a.name} MCP server` : `Get a community ${a.name} MCP server`}
+        </a>
+        <span className="ip-small dir-install-from">{a.install.label}</span>
+      </div>
       <p className="dir-status">
         <span className="dir-pill">Not on Zeqqat yet</span> You can ask for it below.
       </p>
@@ -86,10 +92,6 @@ export default async function RequestableAppPage({ params }: Props) {
             <li key={u}>{u}</li>
           ))}
         </ul>
-        <p className="ip-small">
-          About {a.searches.toLocaleString("en-US")} people a month in the US search Google for &ldquo;{a.term ?? `${a.name.toLowerCase()} mcp`}
-          &rdquo; (December 2026).
-        </p>
       </section>
 
       <section className="ip-section dir-ask">

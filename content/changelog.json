@@ -1,5 +1,13 @@
 [
   {
+    "version": "0.11.43",
+    "date": "2026-12-20",
+    "at": "2026-12-20T21:09:04Z",
+    "changes": [
+      "MCP server directory: other MCP servers now link to where to install them, and the search numbers are gone"
+    ]
+  },
+  {
     "version": "0.11.42",
     "date": "2026-12-20",
     "at": "2026-12-20T20:54:44Z",

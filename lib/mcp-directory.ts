@@ -1,15 +1,16 @@
 // The MCP server directory (/i/mcp-servers and /i/mcp-servers/<slug>).
 //
 // BUILT_IN is what Zeqqat connects today, each with its own page. REQUESTABLE
-// is what people search for that Zeqqat doesn't have built in yet: each gets
+// is other apps' MCP servers that Zeqqat doesn't have built in yet: each gets
 // a page that says so plainly, cites the app's own MCP docs (or says there
 // is none), and a "Request this integration" button whose clicks land in
 // Umami as `integration_request` (and `integration_request_removed`).
 //
-// `searches` is the average monthly US Google searches for "<app> mcp" (or
-// the term in `term`), from DataForSEO in December 2026. Facts about each
-// app's own server were checked against the linked page on the same date.
-// Never present a REQUESTABLE app as working through Zeqqat.
+// `install` is where a visitor installs the app's MCP server today: the
+// app's own docs or repository, or a well-known community server where the
+// app has none (marked by `official: false`). Facts were checked against the
+// linked pages on DIRECTORY_CHECKED. Never present a REQUESTABLE app as
+// working through Zeqqat. Search demand stays out of this file: it's public.
 
 export const DIRECTORY_PATH = "/i/mcp-servers";
 export const DIRECTORY_CHECKED = "2026-12-20";
@@ -33,9 +34,8 @@ export type RequestableApp = {
   /** Logo in /public/logos, or none (the page shows the first letter). */
   logo?: string;
   category: string;
-  searches: number;
-  /** The search term `searches` counts, when it isn't "<name> mcp". */
-  term?: string;
+  /** Where to install its MCP server: official docs or repo, else a community one. */
+  install: Source;
   /** What the app is, in one line. */
   what: string;
   /** Does the app's maker run an MCP server of its own? */
@@ -54,7 +54,7 @@ export const REQUESTABLE: RequestableApp[] = [
     slug: "figma",
     name: "Figma",
     category: "Design",
-    searches: 9900,
+    install: { label: "Figma: install the Figma MCP server", href: "https://developers.figma.com/docs/figma-mcp-server/remote-server-installation" },
     what: "Figma is where many teams design their apps and websites.",
     official: true,
     server: "Yes. Figma runs its own MCP server, both as a remote server and as a local one inside the Figma desktop app.",
@@ -69,8 +69,7 @@ export const REQUESTABLE: RequestableApp[] = [
     slug: "aws",
     name: "AWS",
     category: "Cloud",
-    searches: 4400,
-    term: "aws mcp server",
+    install: { label: "GitHub: awslabs/mcp", href: "https://github.com/awslabs/mcp" },
     what: "Amazon Web Services runs servers, storage and databases for a large share of the internet.",
     official: true,
     server: "Yes. AWS Labs publishes a set of open source MCP servers, one per area, such as documentation, pricing, CloudWatch and infrastructure as code.",
@@ -85,7 +84,7 @@ export const REQUESTABLE: RequestableApp[] = [
     slug: "slack",
     name: "Slack",
     category: "Chat",
-    searches: 4400,
+    install: { label: "Slack: Slack MCP server", href: "https://docs.slack.dev/ai/slack-mcp-server/" },
     what: "Slack is where many teams talk, share files and get alerts.",
     official: true,
     server: "Yes. Slack runs an MCP server of its own, documented on Slack's developer site.",
@@ -101,7 +100,7 @@ export const REQUESTABLE: RequestableApp[] = [
     name: "Notion",
     logo: "/logos/notion.svg",
     category: "Docs and notes",
-    searches: 3600,
+    install: { label: "Notion: get started with Notion MCP", href: "https://developers.notion.com/docs/get-started-with-mcp" },
     what: "Notion holds many teams' docs, wikis, notes and task lists.",
     official: true,
     server: "Yes. Notion runs a hosted MCP server, and publishes an open source one you can run yourself.",
@@ -120,7 +119,7 @@ export const REQUESTABLE: RequestableApp[] = [
     name: "Linear",
     logo: "/logos/linear.svg",
     category: "Issues and projects",
-    searches: 3600,
+    install: { label: "Linear: MCP server", href: "https://linear.app/docs/mcp" },
     what: "Linear is an issue tracker that many software teams plan their work in.",
     official: true,
     server: "Yes. Linear runs a remote MCP server of its own.",
@@ -135,7 +134,7 @@ export const REQUESTABLE: RequestableApp[] = [
     slug: "jira",
     name: "Jira",
     category: "Issues and projects",
-    searches: 3600,
+    install: { label: "GitHub: atlassian/atlassian-mcp-server", href: "https://github.com/atlassian/atlassian-mcp-server" },
     what: "Jira is Atlassian's issue tracker, and Confluence is its wiki.",
     official: true,
     server: "Yes. Atlassian runs a remote MCP server that covers Jira and Confluence.",
@@ -153,7 +152,7 @@ export const REQUESTABLE: RequestableApp[] = [
     slug: "datadog",
     name: "Datadog",
     category: "Monitoring",
-    searches: 3600,
+    install: { label: "Datadog: set up the MCP server", href: "https://docs.datadoghq.com/mcp_server/setup/" },
     what: "Datadog collects metrics, logs and traces from servers and apps.",
     official: true,
     server: "Yes. Datadog runs an MCP server of its own.",
@@ -169,7 +168,7 @@ export const REQUESTABLE: RequestableApp[] = [
     name: "Supabase",
     logo: "/logos/supabase.svg",
     category: "Databases",
-    searches: 2900,
+    install: { label: "Supabase: Supabase MCP server", href: "https://supabase.com/docs/guides/ai-tools/mcp" },
     what: "Supabase is a hosted Postgres database with auth, storage and functions.",
     official: true,
     server: "Yes. Supabase runs an MCP server of its own.",
@@ -184,7 +183,7 @@ export const REQUESTABLE: RequestableApp[] = [
     slug: "obsidian",
     name: "Obsidian",
     category: "Docs and notes",
-    searches: 2900,
+    install: { label: "GitHub: cyanheads/obsidian-mcp-server (community)", href: "https://github.com/cyanheads/obsidian-mcp-server" },
     what: "Obsidian is a notes app that keeps your notes as Markdown files on your own computer.",
     official: false,
     server:
@@ -201,7 +200,7 @@ export const REQUESTABLE: RequestableApp[] = [
     slug: "salesforce",
     name: "Salesforce",
     category: "CRM",
-    searches: 2400,
+    install: { label: "Salesforce: Hosted MCP servers", href: "https://developer.salesforce.com/docs/platform/hosted-mcp-servers/guide" },
     what: "Salesforce is the CRM many sales and support teams work in.",
     official: true,
     server: "Yes. Salesforce runs hosted MCP servers of its own, generally available since April 2026.",
@@ -216,7 +215,7 @@ export const REQUESTABLE: RequestableApp[] = [
     slug: "grafana",
     name: "Grafana",
     category: "Monitoring",
-    searches: 1900,
+    install: { label: "GitHub: grafana/mcp-grafana", href: "https://github.com/grafana/mcp-grafana" },
     what: "Grafana shows dashboards and alerts for metrics and logs, and many people run it themselves.",
     official: true,
     server: "Yes. Grafana Labs publishes an open source MCP server for Grafana.",
@@ -233,7 +232,7 @@ export const REQUESTABLE: RequestableApp[] = [
     name: "Cloudflare",
     logo: "/logos/cloudflare.svg",
     category: "Cloud",
-    searches: 1900,
+    install: { label: "GitHub: cloudflare/mcp-server-cloudflare", href: "https://github.com/cloudflare/mcp-server-cloudflare" },
     what: "Cloudflare runs DNS, a CDN, Workers and storage for many sites.",
     official: true,
     server: "Yes. Cloudflare runs a set of remote MCP servers, one per product area.",
@@ -248,20 +247,19 @@ export const REQUESTABLE: RequestableApp[] = [
     slug: "linkedin",
     name: "LinkedIn",
     category: "Social",
-    searches: 1900,
+    install: { label: "GitHub: stickerdaniel/linkedin-mcp-server (community)", href: "https://github.com/stickerdaniel/linkedin-mcp-server" },
     what: "LinkedIn is the social network for work.",
     official: false,
     server: "No. LinkedIn has not published an MCP server, and every LinkedIn MCP server today is a community project.",
     sources: [{ label: "MCP Playground: LinkedIn MCP server, no official one (Dec 2026)", href: "https://mcpplaygroundonline.com/blog/linkedin-mcp-server" }],
     uses: ["Draft a post from notes.", "Read how your recent posts did.", "Look up a company page."],
-    note: "Searches for a LinkedIn MCP server grew about eight times in the last year.",
   },
   {
     slug: "sentry",
     name: "Sentry",
     logo: "/logos/sentry.svg",
     category: "Monitoring",
-    searches: 1600,
+    install: { label: "Sentry: Sentry MCP server", href: "https://docs.sentry.io/ai/mcp/" },
     what: "Sentry records the errors and crashes in your apps.",
     official: true,
     server: "Yes. Sentry runs a remote MCP server of its own.",
@@ -276,7 +274,7 @@ export const REQUESTABLE: RequestableApp[] = [
     slug: "n8n",
     name: "n8n",
     category: "Automation",
-    searches: 1600,
+    install: { label: "n8n: Accessing the n8n MCP server", href: "https://docs.n8n.io/advanced-ai/accessing-n8n-mcp-server/" },
     what: "n8n is a workflow automation tool, and many people run it on their own server.",
     official: true,
     server: "Yes. An n8n instance can act as an MCP server, so an AI can find and run the workflows you allow.",
@@ -288,7 +286,7 @@ export const REQUESTABLE: RequestableApp[] = [
     slug: "gitlab",
     name: "GitLab",
     category: "Code",
-    searches: 1600,
+    install: { label: "GitLab: GitLab MCP server", href: "https://docs.gitlab.com/user/gitlab_duo/model_context_protocol/mcp_server/" },
     what: "GitLab hosts code, merge requests and CI pipelines, on gitlab.com or on your own server.",
     official: true,
     server: "Yes. GitLab ships an MCP server of its own, generally available since October 2026.",
@@ -304,7 +302,7 @@ export const REQUESTABLE: RequestableApp[] = [
     slug: "gmail",
     name: "Gmail",
     category: "Email",
-    searches: 1600,
+    install: { label: "Google: Configure the Gmail MCP server", href: "https://developers.google.com/workspace/gmail/api/guides/configure-mcp-server" },
     what: "Gmail is Google's email.",
     official: true,
     server: "Yes. Google runs a Gmail MCP server as part of its Google Workspace MCP servers.",
@@ -316,7 +314,7 @@ export const REQUESTABLE: RequestableApp[] = [
     slug: "home-assistant",
     name: "Home Assistant",
     category: "Self-hosted",
-    searches: 1300,
+    install: { label: "Home Assistant: Model Context Protocol Server", href: "https://www.home-assistant.io/integrations/mcp_server/" },
     what: "Home Assistant runs a smart home on your own hardware.",
     official: true,
     server: "Yes. Home Assistant has a built-in MCP Server integration.",
@@ -328,7 +326,7 @@ export const REQUESTABLE: RequestableApp[] = [
     slug: "vercel",
     name: "Vercel",
     category: "Hosting",
-    searches: 1300,
+    install: { label: "Vercel: Vercel MCP", href: "https://vercel.com/docs/mcp/vercel-mcp" },
     what: "Vercel hosts websites and Next.js apps.",
     official: true,
     server: "Yes. Vercel runs a remote MCP server of its own.",
@@ -340,7 +338,7 @@ export const REQUESTABLE: RequestableApp[] = [
     name: "Stripe",
     logo: "/logos/stripe.svg",
     category: "Payments",
-    searches: 1300,
+    install: { label: "Stripe: Model Context Protocol", href: "https://docs.stripe.com/mcp" },
     what: "Stripe takes payments and runs subscriptions for online businesses.",
     official: true,
     server: "Yes. Stripe runs an MCP server of its own.",
@@ -353,7 +351,7 @@ export const REQUESTABLE: RequestableApp[] = [
     name: "Shopify",
     logo: "/logos/shopify.svg",
     category: "Ecommerce",
-    searches: 1300,
+    install: { label: "Shopify: Dev MCP server", href: "https://shopify.dev/docs/apps/build/devmcp" },
     what: "Shopify runs online stores.",
     official: true,
     server: "Yes. Shopify publishes MCP servers, including one for building on Shopify and one for a store's catalog.",
@@ -365,7 +363,7 @@ export const REQUESTABLE: RequestableApp[] = [
     name: "Discord",
     logo: "/logos/discord.svg",
     category: "Chat",
-    searches: 1000,
+    install: { label: "GitHub: SaseQ/discord-mcp (community)", href: "https://github.com/SaseQ/discord-mcp" },
     what: "Discord is where many communities and open source projects talk.",
     official: false,
     server:
@@ -376,14 +374,13 @@ export const REQUESTABLE: RequestableApp[] = [
       "Find the message where a bug was first reported.",
       "Post a release note to an announcements channel.",
     ],
-    note: "Searches for a Discord MCP server grew about eight times in the last year.",
   },
   {
     slug: "gemini",
     name: "Gemini",
     logo: "/logos/gemini.svg",
     category: "AI models",
-    searches: 1000,
+    install: { label: "GitHub: jamubc/gemini-mcp-tool (community)", href: "https://github.com/jamubc/gemini-mcp-tool" },
     what: "Gemini is Google's family of AI models.",
     official: false,
     server:
@@ -396,7 +393,7 @@ export const REQUESTABLE: RequestableApp[] = [
     slug: "postgres",
     name: "Postgres",
     category: "Databases",
-    searches: 1000,
+    install: { label: "GitHub: crystaldba/postgres-mcp (community)", href: "https://github.com/crystaldba/postgres-mcp" },
     what: "Postgres is the open source database many apps run on.",
     official: false,
     server:
@@ -409,13 +406,13 @@ export const REQUESTABLE: RequestableApp[] = [
     slug: "proxmox",
     name: "Proxmox",
     category: "Self-hosted",
-    searches: 480,
+    install: { label: "Docker Hub: Proxmox MCP server (community)", href: "https://hub.docker.com/mcp/server/proxmox/overview" },
     what: "Proxmox VE runs virtual machines and containers on your own servers, and is a homelab favorite.",
     official: false,
     server: "No. Proxmox doesn't publish an MCP server. Community servers exist, including one in Docker's MCP catalog.",
     sources: [{ label: "Docker Hub: Proxmox MCP server (community)", href: "https://hub.docker.com/mcp/server/proxmox/overview" }],
     uses: ["List your VMs and containers and which are stopped.", "Start or restart a VM.", "Check a node's CPU, memory and storage."],
-    note: "Searches have climbed fast: about 1,000 in November 2026, up from about 110 a year earlier. The people who run Proxmox are often the same people who run Dokploy and Coolify.",
+    note: "The people who run Proxmox are often the same people who run Dokploy and Coolify, and it usually sits on a home or office network. Zeqqat's CLI can reach servers there without opening a port.",
   },
 ];
 
