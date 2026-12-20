@@ -86,6 +86,7 @@ export async function SiteFrame({
               <Link href="/i/mcp-gateway">One connection</Link>
               <Link href="/i/why-zeqqat">Why Zeqqat</Link>
               <Link href="/i/who-its-for">Who it&apos;s for</Link>
+              <Link href="/i/mcp-servers">MCP servers</Link>
               {!home && <Link href="/i/mcp-servers/dokploy">Dokploy MCP</Link>}
               {!home && <Link href="/i/mcp-servers/umami">Umami MCP</Link>}
               {!home && <Link href="/i/mcp-servers/openseo">OpenSEO MCP</Link>}

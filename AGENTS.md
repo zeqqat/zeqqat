@@ -568,16 +568,25 @@ in the app.
 **Public site** (cloud edition only; a self-hosted install's `/` goes to `/signin`, which takes a signed-in person to `/<username>`):
 The landing page (`/`, `app/page.tsx`, in `SiteFrame` with `home`) names no
 single app, and a signed-in visitor gets "Go to dashboard" in place of "Sign
-in" and "Get started". The `/i` pages keep their Dokploy links. There is no
-public integrations page: the list of apps lives only in the dashboard
-(`<ws>/apps`). A link can fill the import form in
+in" and "Get started". The `/i` pages keep their Dokploy links. The list of apps a
+workspace has lives in the dashboard (`<ws>/apps`); the public
+`/i/mcp-servers` directory lists what Zeqqat connects and what people ask for. A link can fill the import form in
 (`<ws>/apps/add?from=link&spec=...`), through `/signup?next=...` when signed
 out (`lib/next-path.ts` keeps `next` on-site).
 
 **Guide pages under `/i`** (cloud only, `app/i/(site)/`, styles in
 `site.css`, data in `lib/ipages.ts`): `/i/mcp-gateway` (pillar: connect
 bar, `GatewayDiagram`, `ReplayDemo`), `/i/mcp-servers/dokploy` and
-`/i/mcp-servers/dokploy/<ai>` (one page per AI). Docs are `/i/docs`, one
+`/i/mcp-servers/dokploy/<ai>` (one page per AI). `/i/mcp-servers` is the
+MCP server directory (`lib/mcp-directory.ts`): the apps Zeqqat connects
+today (`BUILT_IN`, each with its own page) and the most searched apps it
+doesn't (`REQUESTABLE`, one page each at `/i/mcp-servers/<slug>` from the
+`[app]` route). Those pages say plainly the app is not on Zeqqat yet, cite
+the app's own MCP docs, and have a Request button
+(`components/ipages/RequestIntegration.tsx`) that sends
+`integration_request` / `integration_request_removed` to Umami with the
+slug. When an app gets built, move it from `REQUESTABLE` to `BUILT_IN` and
+give it its own page. Docs are `/i/docs`, one
 Markdown file each in `content/docs`, served on self-hosted installs too and
 as Markdown at `/i/docs/<page>.md`; every `AGENT_DOCS` section needs a
 heading with its id there (a unit test checks).

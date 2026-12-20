@@ -4,6 +4,7 @@ import { BUNDLED } from "@/lib/changelog";
 import { DOC_SLUGS, docPath } from "@/lib/docs";
 import { BLOG_PATH, HUBS, hubOf, hubPath, postPath } from "@/lib/blog-hubs";
 import { AI_PAGES } from "@/lib/ipages";
+import { DIRECTORY_PATH, REQUESTABLE } from "@/lib/mcp-directory";
 import { lastmodOf, readLastmod } from "@/lib/lastmod";
 
 // Every public page a search result should land on: the landing page, the
@@ -42,6 +43,13 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${SITE_URL}/i/mcp-servers/github`, lastModified: at("/i/mcp-servers/github"), changeFrequency: "weekly", priority: 0.9 },
     { url: `${SITE_URL}/i/mcp-servers/google-analytics`, lastModified: at("/i/mcp-servers/google-analytics"), changeFrequency: "weekly", priority: 0.9 },
     { url: `${SITE_URL}/i/mcp-servers/search-console`, lastModified: at("/i/mcp-servers/search-console"), changeFrequency: "weekly", priority: 0.9 },
+    { url: `${SITE_URL}${DIRECTORY_PATH}`, lastModified: at(DIRECTORY_PATH), changeFrequency: "weekly", priority: 0.85 },
+    ...REQUESTABLE.map((a) => ({
+      url: `${SITE_URL}${DIRECTORY_PATH}/${a.slug}`,
+      lastModified: at(`${DIRECTORY_PATH}/${a.slug}`),
+      changeFrequency: "monthly" as const,
+      priority: 0.6,
+    })),
     { url: `${SITE_URL}/i/mcp-gateways`, lastModified: at("/i/mcp-gateways"), changeFrequency: "weekly", priority: 0.85 },
     { url: `${SITE_URL}/i/why-zeqqat`, lastModified: at("/i/why-zeqqat"), changeFrequency: "monthly", priority: 0.85 },
     { url: `${SITE_URL}/i/who-its-for`, lastModified: at("/i/who-its-for"), changeFrequency: "monthly", priority: 0.85 },

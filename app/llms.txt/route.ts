@@ -1,5 +1,6 @@
 import { SITE_URL } from "../../lib/blog";
 import { allDocs } from "../../lib/docs";
+import { DIRECTORY_PATH, REQUESTABLE } from "../../lib/mcp-directory";
 
 export const dynamic = "force-static";
 
@@ -20,6 +21,7 @@ export function GET() {
 - [GitHub MCP server](${SITE_URL}/i/mcp-servers/github): GitHub through Zeqqat, CI logs, pull requests, issues and reviews on the repositories you pick, deletes off by default
 - [Google Analytics MCP server](${SITE_URL}/i/mcp-servers/google-analytics): GA4 reports through Zeqqat, sign in with Google, read-only
 - [Search Console MCP server](${SITE_URL}/i/mcp-servers/search-console): Google Search Console through Zeqqat, queries, positions, URL inspection and sitemaps
+- [MCP servers](${SITE_URL}${DIRECTORY_PATH}): the apps Zeqqat connects today and the most searched apps it doesn't yet, with whether each runs an official MCP server
 - [Why Zeqqat](${SITE_URL}/i/why-zeqqat): what Zeqqat does that plain MCP servers and hosted gateways don't
 - [Who Zeqqat is for](${SITE_URL}/i/who-its-for): developers and teams who self-host, and who should use something else
 - [The best MCP gateways compared](${SITE_URL}/i/blog/mcp-gateways/best-mcp-gateways): Zeqqat next to Zapier MCP, Composio, Arcade, Docker, agentgateway, ContextForge, MetaMCP and Mintive
@@ -27,6 +29,10 @@ export function GET() {
 - [Blog](${SITE_URL}/i/blog)
 - [Ask your AI](${SITE_URL}/i/blog/ask-your-ai): real questions asked of Claude through Zeqqat, GitHub CI failures, a GA4 weekly report and Search Console indexing
 - [Blog authors](${SITE_URL}/i/blog/authors)
+
+## Not on Zeqqat yet (request them)
+
+${REQUESTABLE.map((a) => `- [${a.name} MCP server](${SITE_URL}${DIRECTORY_PATH}/${a.slug}): ${a.official ? "official server exists" : "no official server"}; not built into Zeqqat yet`).join("\n")}
 
 ## Docs
 

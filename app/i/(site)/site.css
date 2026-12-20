@@ -511,3 +511,24 @@ a.lp-app:hover { border-color: var(--cobalt); text-decoration: none !important; 
 .gw-name { font-family: var(--font-display), sans-serif; font-weight: 800; font-size: 17px; color: var(--fg) !important; }
 .gw-row p { color: var(--dim); font-size: 15px; line-height: 1.55; margin: 6px 0 0; }
 .gw-cmp { display: inline-block; margin-top: 8px; font-family: var(--font-mono), monospace; font-size: 12px; }
+
+/* MCP server directory (/i/mcp-servers, lib/mcp-directory.ts) */
+.dir-row { display: flex; gap: 14px; align-items: flex-start; }
+.dir-logo { width: 36px; height: 36px; flex: none; padding: 6px; border-radius: 9px; background: #ffffff; border: 1px solid var(--line); object-fit: contain; }
+.dir-letter {
+  display: inline-flex; align-items: center; justify-content: center; background: var(--panel); color: var(--fg);
+  font-family: var(--font-display), sans-serif; font-weight: 800; font-size: 18px;
+}
+.ip-title-logo.dir-letter { font-size: 24px; }
+.dir-status { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; color: var(--dim); font-size: 15px; margin: 18px 0 0; }
+.dir-pill {
+  border: 1px solid var(--line2); border-radius: 99px; padding: 4px 12px; background: var(--panel); color: var(--fg);
+  font-family: var(--font-mono), monospace; font-size: 12px;
+}
+.dir-answer { font-size: 17px; line-height: 1.6; margin: 0; max-width: 740px; }
+.dir-sources { margin: 12px 0 0; padding-left: 20px; display: grid; gap: 6px; font-size: 15px; }
+.dir-uses { margin: 0; padding-left: 20px; display: grid; gap: 8px; font-size: 16px; line-height: 1.55; max-width: 740px; }
+.dir-note { color: var(--fg); font-size: 15.5px; line-height: 1.6; margin: 0 0 16px; max-width: 740px; }
+.dir-ask { padding: 24px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); }
+.dir-req { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; margin-top: 4px; }
+.dir-req-done { margin: 0; font-size: 15.5px; font-weight: 600; }

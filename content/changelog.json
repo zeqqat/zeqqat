@@ -1,5 +1,13 @@
 [
   {
+    "version": "0.11.41",
+    "date": "2026-12-20",
+    "at": "2026-12-20T20:52:25Z",
+    "changes": [
+      "MCP server directory at /i/mcp-servers: the apps on Zeqqat today and 25 more people search for, each with its official server and a Request button (with Remove my request)"
+    ]
+  },
+  {
     "version": "0.11.40",
     "date": "2026-12-20",
     "at": "2026-12-20T20:36:28Z",

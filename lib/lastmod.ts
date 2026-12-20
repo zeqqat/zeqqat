@@ -4,6 +4,7 @@ import path from "node:path";
 import { allDocs, docPath } from "./docs";
 import { REPLAYS } from "./demo-replays";
 import { AI_PAGES, DOKPLOY_EXAMPLES } from "./ipages";
+import { DIRECTORY_PATH, REQUESTABLE } from "./mcp-directory";
 
 // Search engines trust a sitemap's lastmod only while it moves when the
 // page really changed. So each page without a date of its own (a blog post
@@ -47,6 +48,11 @@ export function pageFingerprints(): Record<string, string> {
   out["/i/mcp-servers/github"] = sha(ip("mcp-servers/github/page.tsx"), read("catalog/github/kinds.json"), ...apps);
   out["/i/mcp-servers/google-analytics"] = sha(ip("mcp-servers/google-analytics/page.tsx"), read("catalog/google_analytics/kinds.json"), ...apps);
   out["/i/mcp-servers/search-console"] = sha(ip("mcp-servers/search-console/page.tsx"), read("catalog/search_console/kinds.json"), ...apps);
+  const dir = [read("lib/mcp-directory.ts"), read("components/ipages/RequestIntegration.tsx"), ...shared];
+  out[DIRECTORY_PATH] = sha(ip("mcp-servers/page.tsx"), ...dir);
+  for (const a of REQUESTABLE) {
+    out[`${DIRECTORY_PATH}/${a.slug}`] = sha(ip("mcp-servers/[app]/page.tsx"), read("components/ipages/RequestIntegration.tsx"), JSON.stringify(a), ...shared);
+  }
   out["/i/why-zeqqat"] = sha(ip("why-zeqqat/page.tsx"), ...shared);
   out["/i/who-its-for"] = sha(ip("who-its-for/page.tsx"), ...shared);
   for (const a of AI_PAGES) {
