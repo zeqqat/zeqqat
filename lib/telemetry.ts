@@ -1,11 +1,15 @@
 // Anonymous install telemetry: how many self-hosted installs are running,
-// and on which versions. Nothing else.
+// on which versions, and whether they got anywhere (which kinds of apps are
+// connected, whether an agent is, roughly how many calls). Nothing else.
 //
 // A self-hosted install pings when it begins starting (before the database
-// is touched), again once it is up, and once a day after that. If startup
+// is touched), again once it is up, and once a day after that, plus a
+// "usage" ping 10 minutes, 1 hour and 6 hours after it starts, because many
+// installs are tried and removed the same day. If startup
 // fails (database unreachable, migrations failed) it says so instead, with
 // which step failed, so installs that never come up are counted too.
-// A ping is { installId, version, stage, failedStep? } and nothing else.
+// A ping is { installId, version, stage, failedStep?, usage?, test? } and
+// nothing else. usage is counted in lib/telemetry-usage.ts.
 //
 // installId identifies the install, not a person. A new install derives it
 // from a one-way hash of its own BETTER_AUTH_SECRET (or DATABASE_URL), so
@@ -30,10 +34,22 @@ const PING_TIMEOUT_MS = 5_000;
 
 // Exactly what a ping may contain. The receiver rejects anything else.
 // stage is missing on pings from versions before 0.9.12; those mean "ready".
-export const PING_STAGES = ["starting", "ready", "failed"] as const;
+// "usage" only updates the usage part; it never counts as a day running.
+export const PING_STAGES = ["starting", "ready", "failed", "usage"] as const;
 export const FAILED_STEPS = ["database", "migrations", "startup"] as const;
 export type PingStage = (typeof PING_STAGES)[number];
 export type FailedStep = (typeof FAILED_STEPS)[number];
+
+export const CALL_RANGES = ["0", "1-10", "11-100", "100+"] as const;
+export const usageSchema = z
+  .object({
+    // Zeqqat's own names for apps it knows, e.g. "dokploy"; anything else is "other".
+    apps: z.array(z.string().regex(/^[a-z0-9_]{1,32}$/)).max(20),
+    agent: z.boolean(),
+    calls7d: z.enum(CALL_RANGES),
+  })
+  .strict();
+export type Usage = z.infer<typeof usageSchema>;
 
 export const pingSchema = z
   .object({
@@ -41,11 +57,15 @@ export const pingSchema = z
     version: z.string().regex(/^[0-9A-Za-z.+-]{1,32}$/),
     stage: z.enum(PING_STAGES).optional(),
     failedStep: z.enum(FAILED_STEPS).optional(),
+    usage: usageSchema.optional(),
+    // Set by ZEQQAT_TEST_INSTALL=1: someone's test build, not a real install.
+    test: z.literal(true).optional(),
   })
   .strict()
   .refine((p) => (p.stage === "failed") === (p.failedStep !== undefined), {
     message: "failedStep goes with stage failed, and only then",
-  });
+  })
+  .refine((p) => p.stage !== "usage" || p.usage !== undefined, { message: "a usage ping carries usage" });
 
 export type Ping = z.infer<typeof pingSchema>;
 
@@ -64,6 +84,12 @@ export function telemetryEnabled(env: Env = process.env): boolean {
   if (env.NODE_ENV !== "production") return false;
   if (!idSource(env)) return false;
   return true;
+}
+
+// Marks this install's pings as a test build, so they aren't counted as
+// someone using Zeqqat.
+function testMark(env: Env = process.env): { test?: true } {
+  return env.ZEQQAT_TEST_INSTALL?.trim() === "1" ? { test: true } : {};
 }
 
 export function telemetryUrl(env: Env = process.env): string {
@@ -132,17 +158,30 @@ export async function pingStarting(): Promise<void> {
       new Promise<string | null>((r) => setTimeout(() => r(derivedInstallId()), ID_LOOKUP_TIMEOUT_MS).unref()),
     ]);
     if (!id) return;
-    console.log("[zeqqat] sending an anonymous install ping (id, version and startup stage only). Set ZEQQAT_TELEMETRY=0 to turn it off.");
-    await sendPing(telemetryUrl(), { installId: id, version: APP_VERSION, stage: "starting" });
+    console.log("[zeqqat] sending an anonymous install ping (id, version, startup stage, and which kinds of apps are connected). Set ZEQQAT_TELEMETRY=0 to turn it off.");
+    await sendPing(telemetryUrl(), { installId: id, version: APP_VERSION, stage: "starting", ...testMark() });
   } catch {
     // never the install's problem
   }
 }
 
+// Never lets a failed count hold a ping back.
+async function usagePart(): Promise<{ usage?: Usage }> {
+  try {
+    const { currentUsage } = await import("./telemetry-usage");
+    return { usage: await currentUsage() };
+  } catch {
+    return {};
+  }
+}
+
+const USAGE_PING_DELAYS_MS = [10 * 60 * 1000, 60 * 60 * 1000, 6 * 60 * 60 * 1000];
+
 let started = false;
 
 // Called once on server start (instrumentation.ts), after migrations: says
-// the install is up (or which startup step failed), then repeats daily.
+// the install is up (or which startup step failed), then repeats daily, with
+// the current usage each time.
 // Never throws and never delays startup.
 export async function startTelemetry(failedStep?: FailedStep): Promise<void> {
   if (started || !telemetryEnabled()) return;
@@ -150,12 +189,23 @@ export async function startTelemetry(failedStep?: FailedStep): Promise<void> {
   try {
     const id = await installId();
     if (!id) return;
-    const ping: Ping = failedStep
-      ? { installId: id, version: APP_VERSION, stage: "failed", failedStep }
-      : { installId: id, version: APP_VERSION, stage: "ready" };
     const url = telemetryUrl();
-    await sendPing(url, ping);
-    setInterval(() => void sendPing(url, ping), PING_INTERVAL_MS).unref();
+    const base = { installId: id, version: APP_VERSION, ...testMark() };
+    if (failedStep) {
+      const ping: Ping = { ...base, stage: "failed", failedStep };
+      await sendPing(url, ping);
+      setInterval(() => void sendPing(url, ping), PING_INTERVAL_MS).unref();
+      return;
+    }
+    const ready = async () => sendPing(url, { ...base, stage: "ready", ...(await usagePart()) });
+    await ready();
+    setInterval(() => void ready(), PING_INTERVAL_MS).unref();
+    for (const delay of USAGE_PING_DELAYS_MS) {
+      setTimeout(async () => {
+        const { usage } = await usagePart();
+        if (usage) await sendPing(url, { ...base, stage: "usage", usage });
+      }, delay).unref();
+    }
   } catch (err) {
     console.error("[zeqqat] install telemetry could not start:", err);
   }

@@ -93,17 +93,20 @@ Every option is documented in [`.env.example`](.env.example).
 
 ### Anonymous install ping
 
-So we can tell how many self-hosted installs exist, which versions they run, and whether they fail to start, a self-hosted install sends a small ping to `https://zeqqat.com/api/telemetry` when it begins starting, once it is up (or if startup fails), and once a day after that. The ping is exactly this, and nothing else:
+So we can tell how many self-hosted installs exist, which versions they run, whether they fail to start and whether they get used, a self-hosted install sends a small ping to `https://zeqqat.com/api/telemetry` when it begins starting, once it is up (or if startup fails), and once a day after that, plus 10 minutes, 1 hour and 6 hours after it starts. The ping is exactly this, and nothing else:
 
 ```json
-{ "installId": "a UUID", "version": "0.9.12", "stage": "starting | ready | failed", "failedStep": "database | migrations | startup (only when failed)" }
+{ "installId": "a UUID", "version": "0.9.12", "stage": "starting | ready | failed | usage", "failedStep": "database | migrations | startup (only when failed)",
+  "usage": { "apps": ["dokploy", "github"], "agent": true, "calls7d": "0 | 1-10 | 11-100 | 100+" }, "test": "true (only with ZEQQAT_TEST_INSTALL=1)" }
 ```
+
+`usage` says which kinds of apps are connected (only apps Zeqqat ships; anything you added yourself is just `"other"`), whether any agent is connected, and a rough range of tool calls in the last 7 days.
 
 The install ID is a one-way hash of your install's own `BETTER_AUTH_SECRET`, so it stays the same from the very first start; the secret can't be recovered from it. Installs from before 0.9.12 keep the random ID they already had.
 
-No IP address, hostname, users, emails, instances, API keys, MCP URLs or tool calls are ever sent, and zeqqat.com doesn't store your IP. The code is in [`lib/telemetry.ts`](lib/telemetry.ts).
+No IP address, hostname, names, emails, app addresses, API keys, MCP URLs, or what any tool call was or returned is ever sent, and zeqqat.com doesn't store your IP. The code is in [`lib/telemetry.ts`](lib/telemetry.ts).
 
-To turn it off, set `ZEQQAT_TELEMETRY=0` (`DO_NOT_TRACK=1` works too) and restart.
+To turn it off, set `ZEQQAT_TELEMETRY=0` (`DO_NOT_TRACK=1` works too) and restart. Running a test build? `ZEQQAT_TEST_INSTALL=1` marks its pings so it isn't counted as a real install.
 
 ## ☁️ Cloud vs Self-hosted
 

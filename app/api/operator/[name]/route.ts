@@ -7,6 +7,7 @@ import { APP_VERSION } from "../../../../lib/version";
 // needs ZEQQAT_OPERATOR_KEY as a Bearer token. With no key set, it's all 404.
 
 function clamp(raw: string | null, min: number, max: number, fallback: number) {
+  if (raw === null || raw.trim() === "") return fallback; // Number(null) is 0
   const v = Number(raw);
   return Number.isInteger(v) ? Math.min(max, Math.max(min, v)) : fallback;
 }

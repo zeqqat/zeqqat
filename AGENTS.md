@@ -558,11 +558,16 @@ Rows from before reasons existed show as single-call cards.
 throwaway Postgres and a stand-in Dokploy.
 
 **Install telemetry** (`lib/telemetry.ts`): a self-hosted install sends
-`{ installId, version, stage, failedStep? }` to
+`{ installId, version, stage, failedStep?, usage?, test? }` to
 `https://zeqqat.com/api/telemetry`: `starting` before migrations (not
 awaited, so it never holds startup back), then `ready` or `failed` with the
 step (`database`, `migrations`, `startup`, from `runMigrations` and
-`instrumentation.ts`), then the same daily. A new install's id is a one-way
+`instrumentation.ts`), then the same daily. `usage` (`lib/telemetry-usage.ts`: kinds of apps
+Zeqqat ships, else "other"; whether an agent is connected; a range of calls in
+7 days) goes with every `ready`, and as a `usage` ping 10 minutes, 1 hour and
+6 hours after start, since many installs last less than a day. The receiver
+keeps the first time each step was reached (`first_app_at` ...).
+`ZEQQAT_TEST_INSTALL=1` marks a test build. A new install's id is a one-way
 hash of `BETTER_AUTH_SECRET` (`derivedInstallId`, else `DATABASE_URL`), so
 the first ping has it before the database exists; `install_identity` keeps
 it, and older installs keep their random id. Only the cloud edition

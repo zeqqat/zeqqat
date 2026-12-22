@@ -839,7 +839,10 @@ export const installIdentity = pgTable("install_identity", {
 
 // Received pings, one row per install. Only the hosted zeqqat.com
 // (ZEQQAT_EDITION=cloud) accepts pings, so on a self-hosted install this
-// stays empty. No IP address, hostname or user data is stored.
+// stays empty. No IP address, hostname or user data is stored. `apps`,
+// `agent` and `calls_7d` are the usage part of a ping (lib/telemetry-usage.ts);
+// the first_* times are when this install first reported each step, kept
+// even if the app or agent is removed later.
 export const telemetryInstall = pgTable("telemetry_install", {
   installId: uuid("install_id").primaryKey(),
   version: text("version").notNull(),
@@ -853,6 +856,16 @@ export const telemetryInstall = pgTable("telemetry_install", {
   // With status failed: database, migrations or startup.
   failedStep: text("failed_step"),
   lastFailedAt: timestamp("last_failed_at", { withTimezone: true }),
+  // Null until the install reports usage (versions before 0.11.44 never do).
+  usageAt: timestamp("usage_at", { withTimezone: true }),
+  apps: jsonb("apps").$type<string[]>(),
+  agent: boolean("agent"),
+  calls7d: text("calls_7d"), // '0' | '1-10' | '11-100' | '100+'
+  firstAppAt: timestamp("first_app_at", { withTimezone: true }),
+  firstAgentAt: timestamp("first_agent_at", { withTimezone: true }),
+  firstCallAt: timestamp("first_call_at", { withTimezone: true }),
+  // The install said it is a test build (ZEQQAT_TEST_INSTALL=1).
+  test: boolean("test").notNull().default(false),
 }, (t) => [
   index("telemetry_install_last_seen_idx").on(t.lastSeenAt),
 ]);

@@ -21,7 +21,8 @@ export default function Privacy() {
         </h1>
         <p className="zq-sub">
           This covers the hosted service at zeqqat.com. If you self-host Zeqqat, your data stays on your own server
-          and this page does not apply to it.
+          and this page does not apply to it. The one thing it sends us is an{" "}
+          <a href="/i/docs/self-host#ping">anonymous install ping</a>, which you can turn off.
         </p>
 
         <section className="zq-block">

@@ -111,6 +111,17 @@ async function main() {
     r1 = await row();
     assert(r1.status === "ready" && r1.failedStep === null && r1.pingCount === 1, "ready clears the failure; a late starting doesn't undo it");
     assert((await ping({ installId: other, version: "1", stage: "failed" })) === 400, "a failed ping must say which step");
+    // Usage: replaces the last report, keeps the first time each step was
+    // reached, and never counts as a day running.
+    await ping({ installId: other, version: "0.12.0", stage: "usage", usage: { apps: ["dokploy"], agent: true, calls7d: "1-10" } });
+    r1 = await row();
+    const firstApp = r1.firstAppAt?.getTime();
+    assert(!!firstApp && !!r1.firstAgentAt && !!r1.firstCallAt && r1.pingCount === 1 && !r1.test, "a usage ping records app, agent and call, and no extra day");
+    await ping({ installId: other, version: "0.12.0", stage: "ready", usage: { apps: [], agent: false, calls7d: "0" }, test: true });
+    r1 = await row();
+    assert(r1.apps?.length === 0 && r1.agent === false && r1.firstAppAt?.getTime() === firstApp && r1.test, "removing the app keeps when it was first connected");
+    const own = (await db.select().from(telemetryInstall)).find((r) => r.installId === ids[0].id)!;
+    assert(own.usageAt !== null && own.apps?.length === 0 && own.agent === false && own.calls7d === "0", "a real start sends its usage, empty on a fresh install");
     await db.delete(telemetryInstall).where((await import("drizzle-orm")).eq(telemetryInstall.installId, other));
 
     // The operator stats API's queries run and count this install.

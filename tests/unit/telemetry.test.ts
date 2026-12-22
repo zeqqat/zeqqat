@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { DEFAULT_TELEMETRY_URL, derivedInstallId, pingSchema, telemetryEnabled, telemetryUrl } from "../../lib/telemetry";
+import { callRange, publicAppName } from "../../lib/telemetry-usage";
 
 const prodSelfHosted = { NODE_ENV: "production", DATABASE_URL: "postgres://x" };
 
@@ -80,5 +81,32 @@ describe("ping stages", () => {
     expect(pingSchema.safeParse({ ...ok, stage: "ready", failedStep: "database" }).success).toBe(false);
     expect(pingSchema.safeParse({ ...ok, stage: "crashed" }).success).toBe(false);
     expect(pingSchema.safeParse({ ...ok, stage: "failed", failedStep: "stack trace here" }).success).toBe(false);
+  });
+});
+
+describe("usage in a ping", () => {
+  const ok = { installId: "01a1a70f-9c22-7929-8dc9-fc87cd691514", version: "0.12.0" };
+  const usage = { apps: ["dokploy", "other"], agent: true, calls7d: "1-10" };
+
+  it("accepts kinds of apps, an agent yes or no, and a range of calls", () => {
+    expect(pingSchema.safeParse({ ...ok, stage: "ready", usage }).success).toBe(true);
+    expect(pingSchema.safeParse({ ...ok, stage: "usage", usage, test: true }).success).toBe(true);
+  });
+
+  it("rejects exact counts, addresses and anything extra", () => {
+    expect(pingSchema.safeParse({ ...ok, usage: { ...usage, calls7d: "37" } }).success).toBe(false);
+    expect(pingSchema.safeParse({ ...ok, usage: { ...usage, apps: ["https://dokploy.example.com"] } }).success).toBe(false);
+    expect(pingSchema.safeParse({ ...ok, usage: { ...usage, email: "a@b.c" } }).success).toBe(false);
+    expect(pingSchema.safeParse({ ...ok, stage: "usage" }).success).toBe(false);
+  });
+
+  it("never names an app someone added themselves", () => {
+    expect(publicAppName({ slug: "dokploy", official: true, mcpPath: null })).toBe("dokploy");
+    expect(publicAppName({ slug: "openseo", official: false, mcpPath: "/mcp" })).toBe("openseo");
+    expect(publicAppName({ slug: "acme_internal", official: false, mcpPath: "/mcp" })).toBe("other");
+  });
+
+  it("rounds calls to a range", () => {
+    expect([0, 1, 10, 11, 100, 101].map(callRange)).toEqual(["0", "1-10", "1-10", "11-100", "11-100", "100+"]);
   });
 });

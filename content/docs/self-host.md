@@ -64,4 +64,4 @@ Update by pulling a newer image tag and redeploying. Database changes are applie
 
 ## The install ping {#ping}
 
-A self-hosted install sends zeqqat.com a small ping when it starts and once a day: a random looking install ID, the version and whether it started. No addresses, users, keys or tool calls are sent. Set `ZEQQAT_TELEMETRY=0` to turn it off.
+A self-hosted install sends zeqqat.com a small ping when it starts, a few times on its first day, and once a day after that: a random looking install ID, the version, whether it started, which kinds of apps are connected (such as Dokploy), whether an agent is connected, and a rough range of how many calls were made that week. No names, emails, addresses, keys or the content of any call are sent. Set `ZEQQAT_TELEMETRY=0` to turn it off.
