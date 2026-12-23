@@ -1,5 +1,15 @@
 [
   {
+    "version": "0.12.2",
+    "date": "2026-12-23",
+    "at": "2026-12-23T06:30:04Z",
+    "changes": [
+      "Loops can save into OpenSEO: saving keywords, reports and report templates counts as an edit, not a delete",
+      "Each lap shows what it changed in your apps: what was sent, where, and what came back",
+      "An AI that connected before loops existed can use them without reconnecting, and is told how"
+    ]
+  },
+  {
     "version": "0.12.1",
     "date": "2026-12-23",
     "at": "2026-12-23T06:17:17Z",

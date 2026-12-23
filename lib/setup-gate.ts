@@ -10,8 +10,9 @@
 // `rel` is the path inside the workspace: "" for /<username>/<workspace>,
 // "/releases" for its Releases page (lib/paths.ts).
 // Loops stay open as well: a loop can use any app, and each one says itself
-// which apps are still missing.
-const OPEN_WITHOUT_DOKPLOY = ["/releases", "/loops"];
+// which apps are still missing. A lap links to its calls in Activity, so one
+// call's page opens too.
+const OPEN_WITHOUT_DOKPLOY = ["/releases", "/loops", "/activity/call"];
 
 export function openWithoutDokploy(rel: string): boolean {
   const path = rel.replace(/\/+$/, "");

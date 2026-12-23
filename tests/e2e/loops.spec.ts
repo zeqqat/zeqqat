@@ -86,7 +86,21 @@ test("a loop's page: the circle, laps, lessons and versions", async ({ page }) =
   await expect(page.locator(".zq-lp-box")).toHaveCount(3);
   await expect(page.locator(".zq-lp-box").first()).toContainText("isn't allowed to deploy");
   await expect(page.locator(".zq-lp-box").first()).toContainText("Stopped");
+  // What a lap saved, where, and what came back; never a secret.
+  const changed = page.locator(".zq-lp-changed");
+  await expect(changed).toHaveCount(1);
+  await expect(changed).toContainText("save_report in Demo Reports, demo");
+  await expect(changed).toContainText("title: Top pages this week");
+  await changed.getByText("What was sent and what came back").click();
+  await expect(changed).toContainText("report_1");
+  await expect(changed).not.toContainText("hunter2");
+  await fits(page);
   await shot(page, "laps");
+  await changed.getByRole("link", { name: "Open in Activity" }).click();
+  await expect(page).toHaveURL(/\/production\/activity\/call\//);
+  await expect(page.locator(".zq-act-page")).toContainText("save_report");
+  await page.goBack();
+
 
   await tabs.filter({ hasText: "Lessons" }).click();
   const lesson = page.locator(".zq-lp-lesson");
@@ -190,7 +204,7 @@ test("a private loop is nobody else's to see; a public one can be copied", async
 
   expect((await other.goto(link))!.status()).toBe(200);
   const seen = (await other.content()).replace(/<script[\s\S]*?<\/script>/g, "") + (await other.content());
-  for (const secret of ["demo.example", "Titles with a price", "adding prices", "1,064", "1,107", "isn't allowed to deploy", "3 laps"]) expect(seen, secret).not.toContain(secret);
+  for (const secret of ["demo.example", "Titles with a price", "adding prices", "1,064", "1,107", "Top pages this week", "save_report", "isn't allowed to deploy", "3 laps"]) expect(seen, secret).not.toContain(secret);
   await expect(other.locator("main")).toContainText("Pick up to 5 pages");
   await expect(other.getByRole("link", { name: "Sign in to copy this loop" })).toBeVisible();
   await shot(other, "public");

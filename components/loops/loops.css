@@ -104,6 +104,13 @@
 .zq .zq-lp-calls pre{margin-top:4px}
 .zq .zq-lp-did{margin:8px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px}
 .zq .zq-lp-did li{display:grid;grid-template-columns:86px minmax(0,1fr);gap:8px}
+.zq .zq-lp-changed h4{margin:0;color:var(--dim);font-size:12px;font-weight:500}
+.zq .zq-lp-changed small{display:block;overflow-wrap:anywhere}
+.zq .zq-lp-changed details{margin-top:4px}
+.zq .zq-lp-changed details>b{display:block;margin:10px 0 4px;font-weight:500}
+.zq .zq-lp-changed .zq-json-box{max-height:320px;overflow:auto}
+.zq .zq-lp-changed .zq-json-box pre{margin:0;padding:0;border:0;background:none}
+.zq .zq-lp-changed details>a{display:inline-block;margin-top:10px}
 .zq .zq-lp-state{color:var(--dim)}
 .zq .zq-lp-state.is-done{color:color-mix(in srgb,var(--mint) 80%,var(--fg))}
 .zq .zq-lp-state.is-failed,.zq .zq-lp-state.is-not_undone{color:var(--danger)}

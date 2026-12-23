@@ -135,7 +135,7 @@ export async function saveMcpApp(p: {
         rawSpec: JSON.stringify(doc),
         sourceUrl: `${baseUrl}${mcpPath}`,
         release: serverInfo.version ?? null,
-        kinds: mcpKinds(tools),
+        kinds: { ...mcpKinds(tools), ...MCP_PRESETS.find((x) => x.slug === slug)?.kinds },
         nameFrom: "operationId",
       });
       await tx

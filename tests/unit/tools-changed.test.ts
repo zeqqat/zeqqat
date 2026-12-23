@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { diffTools, onlyWording, toolParts, type ToolsDiff } from "../../lib/tools-changed";
+import { diffTools, onlyReachableAdded, onlyWording, toolParts, type ToolsDiff } from "../../lib/tools-changed";
 
 const diff = (parts: string[]): ToolsDiff => ({ added: [], removed: [], changed: [{ name: "zeqqat_read", parts }] });
 
@@ -30,5 +30,20 @@ describe("toolParts", () => {
   it("counts a new required input as an input change", () => {
     const d = diffTools(toolParts([tool("w", [])]), toolParts([tool("w")]));
     expect(d?.changed).toEqual([{ name: "zeqqat_read", parts: ["inputs"] }]);
+  });
+});
+
+describe("onlyReachableAdded", () => {
+  const d = (added: string[], removed: string[] = [], parts: string[] = []): ToolsDiff => ({ added, removed, changed: parts.length ? [{ name: "zeqqat_read", parts }] : [] });
+  it("spares people a reconnect when the only new tool can be called already", () => {
+    expect(onlyReachableAdded(d(["zeqqat_loop"]))).toBe(true);
+    expect(onlyReachableAdded(d(["zeqqat_loop"], [], ["description"]))).toBe(true);
+  });
+  it("still asks for one when anything else is new, gone or different", () => {
+    expect(onlyReachableAdded(d([]))).toBe(false);
+    expect(onlyReachableAdded(d(["zeqqat_loop", "zeqqat_new"]))).toBe(false);
+    expect(onlyReachableAdded(d(["zeqqat_loop"], ["zeqqat_old"]))).toBe(false);
+    expect(onlyReachableAdded(d(["zeqqat_loop"], [], ["inputs"]))).toBe(false);
+    expect(onlyReachableAdded(null)).toBe(false);
   });
 });

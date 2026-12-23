@@ -1,4 +1,4 @@
-import { and, eq, inArray } from "drizzle-orm";
+import { and, eq, inArray, isNotNull, ne } from "drizzle-orm";
 import { db } from "../db";
 import { apiEndpoint, integration, integrationApiSpecSnapshot, organization } from "../db/schema";
 import { MCP_PRESETS } from "./app-presets";
@@ -79,4 +79,27 @@ export async function adoptOperatorPresetApps(): Promise<string[]> {
     moved.push(i.slug);
   }
   return moved;
+}
+
+// Gives tools already in a catalog the kinds lib/app-presets.ts says, for
+// apps connected before it did. Runs on start; a no-op once done. A kind the
+// publisher set by hand stays.
+export async function applyPresetKinds(): Promise<number> {
+  if (!process.env.DATABASE_URL) return 0;
+  let changed = 0;
+  for (const p of MCP_PRESETS) {
+    if (!p.kinds) continue;
+    const apps = await db.select({ id: integration.id }).from(integration).where(and(eq(integration.slug, p.slug), isNotNull(integration.mcpPath)));
+    if (!apps.length) continue;
+    for (const [name, kind] of Object.entries(p.kinds)) {
+      const rows = await db
+        .update(apiEndpoint)
+        .set({ kind })
+        .where(and(inArray(apiEndpoint.integrationId, apps.map((a) => a.id)), eq(apiEndpoint.name, name), eq(apiEndpoint.kindSource, "spec"), ne(apiEndpoint.kind, kind)))
+        .returning({ id: apiEndpoint.id });
+      changed += rows.length;
+    }
+  }
+  if (changed) console.log(`[zeqqat] corrected what ${changed} app tools count as`);
+  return changed;
 }

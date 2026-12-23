@@ -79,6 +79,7 @@ A workflow's steps, up to 20: { id, calls, inputs, outputs, ... }
 - poll: { until: "result.status == \\"done\\"", every_s: 10, for_s: 600 }, read tools only: asks again until true.
 - compensate: { calls, inputs }: how to undo this step if a later one fails. on_failure: "silent" next to steps leaves things as they are.
 - continue_on_error: true goes on when it fails. requires_approval: true asks the user every lap.
+- Saving something every lap: list what is there first, then save new with one step and replace by id with another, each with an if, so a lap never leaves a second copy. An id out of a list: { "$each": "{{steps.a.find.reports}}", "$as": "{{item.id}}", "$where": "item.title == \\"Weekly pages\\"", "$max": 1, "$join": "" }.
 - instance: a short name when the workflow uses one app twice (staging, prod).
 
 Templates in inputs:

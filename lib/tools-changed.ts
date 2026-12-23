@@ -96,6 +96,15 @@ export function onlyWording(d: ToolsDiff | null): boolean {
   return !!d && d.added.length === 0 && d.removed.length === 0 && d.changed.length > 0 && d.changed.every((c) => c.parts.every((p) => p === "description" || p === "title" || p === "outputs"));
 }
 
+// New tools an agent with an old list can already call through the run tools
+// it has (lib/mcp-tools.ts toolLoopsViaRun). When these are all that is new,
+// nobody has to reconnect.
+const REACHABLE_ANYWAY = ["zeqqat_loop"];
+
+export function onlyReachableAdded(d: ToolsDiff | null): boolean {
+  return !!d && d.added.length > 0 && d.added.every((n) => REACHABLE_ANYWAY.includes(n)) && d.removed.length === 0 && (d.changed.length === 0 || onlyWording({ ...d, added: [] }));
+}
+
 // Remember the list this agent just fetched. Returns whether it differs
 // from the one it had before (for the agent's history).
 export async function rememberToolsSeen(key: string, fingerprint: string, parts: ToolParts, version: string): Promise<boolean> {
@@ -260,7 +269,9 @@ export async function behindNotice(key: string, current: { fingerprint: string; 
   const what = parts.length ? ` What changed: ${parts.join(". ")}.` : "";
   const advice = onlyWording(d)
     ? ` Only descriptions, titles or result shapes changed, so every tool you have still works: reconnecting can wait, mention it to the user only if it comes up.`
-    : ` Tell the user to reconnect Zeqqat in ${agent} to get the new tools; until then some tools may be missing or work differently.`;
+    : onlyReachableAdded(d)
+      ? ` Nobody has to reconnect: every tool you have still works, and you can use ${d!.added.join(", ")} now. Call zeqqat_read with name "zeqqat_loop", any instance name and inputs { "action": "list" } or { "action": "guide" }, and zeqqat_create the same way for the other actions.`
+      : ` Tell the user to reconnect Zeqqat in ${agent} to get the new tools; until then some tools may be missing or work differently.`;
   const link = changesUrl ? ` The user can see the changes at ${changesUrl}.` : "";
   return `Your Zeqqat tool list is out of date: ${versions}.${what}${advice}${link}`;
 }

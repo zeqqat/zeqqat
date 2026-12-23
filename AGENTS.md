@@ -716,6 +716,9 @@ A loop is a job the user's own agent repeats to move one KPI. One run is a
 - **A write is never sent twice.** It is marked as sent before the request
   leaves. If the answer doesn't say whether it went through, the step is
   `unsure` and the person decides. Executor errors carry `sent` for this.
+- `changes.ts` lists what a lap changed (every call that wasn't a read), from
+  `call_log`, for the Laps tab, `finish` and `view`. Only for workspaces the
+  reader can open, and always through `scrubSecrets`.
 - The public page and a copy hold the definition with `vars` emptied. Never
   add instances, laps, lessons or values to either.
 - Tests: `tests/unit/workflows.test.ts`, `tests/e2e/loops.spec.ts` (pages) and

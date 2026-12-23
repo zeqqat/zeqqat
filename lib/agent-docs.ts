@@ -38,7 +38,7 @@ export const AGENT_DOCS: DocSection[] = [
     title: "Workflow steps in a loop",
     text:
       "A workflow step is a fixed list of tool calls that Zeqqat makes itself, in order, with no AI in between, passing one app's answer to the next, for example Umami's top pages into another app. Every call goes through the same policy as a call the agent makes, and shows in Activity. " +
-      "Reads are tried again when they fail for a moment. A call that may have changed something is never sent twice: if Zeqqat can't tell whether it went through, the run stops, says so and asks. When a step fails, the answer lists what was done, what wasn't and what is unsure. A run is saved, so it goes on after a restart. " +
+      "Reads are tried again when they fail for a moment. A call that may have changed something is never sent twice: if Zeqqat can't tell whether it went through, the run stops, says so and asks. When a step fails, the answer lists what was done, what wasn't and what is unsure. A run is saved, so it goes on after a restart. Everything a lap changed is on its Laps tab and in action view: the tool, the app, what was sent and what came back. " +
       "The first time a loop is about to change something, Zeqqat asks the person once.",
   },
   {
