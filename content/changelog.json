@@ -1,5 +1,13 @@
 [
   {
+    "version": "0.12.6",
+    "date": "2026-12-23",
+    "at": "2026-12-23T09:15:29Z",
+    "changes": [
+      "An app that needs a new sign-in shows Sign in again first on its Manage tab"
+    ]
+  },
+  {
     "version": "0.12.5",
     "date": "2026-12-23",
     "at": "2026-12-23T09:07:28Z",

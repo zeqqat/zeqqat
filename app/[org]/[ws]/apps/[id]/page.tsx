@@ -138,11 +138,17 @@ export default async function InstanceDetailPage({
     usage: usage.get(inst.id) ?? { days: Array(30).fill(0), hours: Array(24).fill(0) },
   };
 
+  const text = (x: string | string[] | undefined) => (typeof x === "string" ? x : undefined);
   const now = requestTime();
   const signIn = signInView(inst.credential, inst.appSlug, inst.appName);
+  const signInResult = text(query.signin);
+  // On top while there is something to do or say about it.
+  const signInFirst = status === "signed_out" || (!!signInResult && signInResult !== "again");
+  const signInRow = signIn && (
+    <SignInRow instanceId={inst.id} label={signIn.with} ended={status === "signed_out"} canEdit={isOwner} result={signInResult} />
+  );
   const asked = typeof query.tab === "string" ? query.tab : "";
   const initialTab: Tab = (TABS as string[]).includes(asked) ? (asked as Tab) : "urls";
-  const text = (x: string | string[] | undefined) => (typeof x === "string" ? x : undefined);
   const err = text(query.error) ?? "";
   const v = (s: string) => (s.startsWith("v") ? s : `v${s}`);
   const behind = !!version && !!latest && changedPart(version, latest) !== null;
@@ -163,6 +169,7 @@ export default async function InstanceDetailPage({
         </Ok>
       )}
       <div className="zq-mu-panel">
+        {signInFirst && signInRow}
         <div className="zq-mu-mrow">
           <div className="zq-ip-added">
             <span className="zq-ip-added-l">Added by</span>
@@ -261,9 +268,7 @@ export default async function InstanceDetailPage({
           </div>
         )}
 
-        {signIn && (
-          <SignInRow instanceId={inst.id} label={signIn.with} ended={status === "signed_out"} canEdit={isOwner} result={text(query.signin)} />
-        )}
+        {!signInFirst && signInRow}
         {(!signIn || signIn.takesKey) && <KeyRow instanceId={inst.id} appName={inst.appName} canEdit={isOwner} signedIn={!!signIn} />}
 
         <div className="zq-mu-mrow">

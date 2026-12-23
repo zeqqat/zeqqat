@@ -3,7 +3,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { APPS_STATE } from "./constants";
 
 // Signing in again on an app connected by signing in, in the browser, with
-// a stand-in app that has its own sign-in (like OpenSEO). The Google and
+// a stand-in for a self-hosted OpenSEO, which has its own sign-in. The Google and
 // GitHub side is tests/e2e/sign-in-again-flow.ts.
 
 const PORT = 4571;
@@ -78,13 +78,12 @@ test("a sign-in that ended is signed in again on the same instance", async ({ pa
   const account = `/${new URL(page.url()).pathname.split("/")[1]}`;
 
   // Connect it by signing in, then let the workspace use it.
-  await page.goto(`${account}/apps/add?from=mcp`);
-  await page.locator("#name").fill("Demo App");
+  await page.goto(`${account}/apps/add?app=openseo`);
   await page.locator("#alias").fill("main");
   await page.locator('input[name="mcp_url"]').fill(`${APP}/mcp`);
-  await page.getByRole("button", { name: /^Sign in/ }).click();
+  await page.getByRole("button", { name: "Sign in with OpenSEO" }).click();
   await page.waitForURL(/connected=main/);
-  await page.goto(`${account}/apps?app=demo_app`);
+  await page.goto(`${account}/apps?app=openseo`);
   await page.locator(".zq-di-card").first().click();
   await page.waitForURL(/\/apps\/[0-9a-f-]{36}/);
   const onAccount = new URL(page.url()).pathname;
@@ -94,13 +93,14 @@ test("a sign-in that ended is signed in again on the same instance", async ({ pa
   const manage = `${instance}?tab=manage`;
 
   await page.goto(manage);
-  await expect(page.getByText("Signed in with Demo App")).toBeVisible();
+  await expect(page.getByText("Signed in with OpenSEO")).toBeVisible();
 
   // The person removes Zeqqat's access in the app.
   app.alive.clear();
   await page.getByRole("button", { name: "Check now" }).click();
-  await expect(page.getByText("Demo App stopped accepting this sign-in.")).toBeVisible();
+  await expect(page.getByText("OpenSEO stopped accepting this sign-in.")).toBeVisible();
   await expect(page.locator(".zq-mu-tab .zq-pl-dot")).toBeVisible();
+  await expect(page.locator(".zq-mu-panel .zq-mu-mrow").first()).toContainText("Sign in again");
   await expect(page.locator(".zq-di-ring.is-bad")).toBeVisible();
   await shot(page, "ended");
   await page.setViewportSize({ width: 390, height: 844 });
@@ -112,7 +112,7 @@ test("a sign-in that ended is signed in again on the same instance", async ({ pa
   app.deny = true;
   await page.getByRole("button", { name: "Sign in again" }).click();
   await expect(page.getByText("The sign-in was cancelled, so nothing changed.")).toBeVisible();
-  await expect(page.getByText("Demo App stopped accepting this sign-in.")).toBeVisible();
+  await expect(page.getByText("OpenSEO stopped accepting this sign-in.")).toBeVisible();
 
   // Signed in again: the same instance, under the same name, works.
   app.deny = false;
