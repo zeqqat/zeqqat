@@ -1,5 +1,13 @@
 [
   {
+    "version": "0.11.47",
+    "date": "2026-12-23",
+    "at": "2026-12-23T05:22:51Z",
+    "changes": [
+      "Security update: Next.js, Better Auth, Nodemailer and the packages they use are on patched versions"
+    ]
+  },
+  {
     "version": "0.11.46",
     "date": "2026-12-23",
     "at": "2026-12-23T05:10:46Z",

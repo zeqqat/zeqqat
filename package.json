@@ -1,6 +1,6 @@
 {
   "name": "zeqqat",
-  "version": "0.11.46",
+  "version": "0.11.47",
   "private": true,
   "packageManager": "pnpm@9.15.4",
   "scripts": {
@@ -21,17 +21,17 @@
     "lastmod": "tsx scripts/lastmod.ts"
   },
   "dependencies": {
-    "better-auth": "^1.2.7",
-    "drizzle-orm": "^0.45.2",
+    "better-auth": "^1.7.31",
+    "drizzle-orm": "^0.45.4",
     "marked": "^15",
-    "next": "16.3.5",
-    "nodemailer": "^7",
+    "next": "16.5.3",
+    "nodemailer": "^11.1.0",
     "pg": "^8.13.1",
     "react": "19.2.8",
     "react-dom": "19.2.8",
     "uuidv7": "^1.0.2",
     "yaml": "^2.9.1",
-    "zod": "^4.0.0"
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@playwright/test": "^1.63.0",
@@ -43,11 +43,12 @@
     "drizzle-kit": "^0.31.4",
     "embedded-postgres": "18.4.0-beta.17",
     "eslint": "^9",
-    "eslint-config-next": "16.3.5",
+    "eslint-config-next": "16.5.3",
     "husky": "^9.1.7",
     "tsx": "^4.19.2",
     "typescript": "^5",
-    "vitest": "^5.0.2"
+    "vite": "^8.3.7",
+    "vitest": "^5.1.2"
   },
   "license": "Apache-2.0"
 }
