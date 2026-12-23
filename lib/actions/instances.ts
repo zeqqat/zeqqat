@@ -8,6 +8,7 @@ import { db } from "../../db";
 import { instance, integration, workspace } from "../../db/schema";
 import { decryptCredential, encryptCredential } from "../crypto";
 import { keyHint } from "../key-hint";
+import { keyRefusal } from "../key-refusal";
 import { CONNECTION_MESSAGES, normalizeBaseUrl, testDokployConnection } from "../dokploy-check";
 import { primaryConnection } from "../connections";
 import { catalogOrgIds } from "../catalog-owner";
@@ -138,7 +139,7 @@ export async function connectAppAction(_prev: ConnectState, formData: FormData):
   if (hints?.checkPath) {
     if (!apiKey) return { error: `Paste the ${integ.name} API key.`, values };
     const checked = await checkAppKey(result.baseUrl!, hints.checkPath, apiKey);
-    if (checked) return { error: checked.replace("{app}", integ.name), values };
+    if (checked) return { error: checked.replaceAll("{app}", () => integ.name), values };
   }
 
   const instanceId = newId();
@@ -181,7 +182,7 @@ async function checkAppKey(baseUrl: string, path: string, apiKey: string): Promi
       headers: { "user-agent": "Zeqqat", authorization: `Bearer ${apiKey}`, accept: "application/json" },
     });
     if (res.ok) return null;
-    if (res.status === 401 || res.status === 403) return "{app} didn't accept that key. Check it, or create a new one.";
+    if (res.status === 401 || res.status === 403) return keyRefusal(res.status, await res.text());
     if (res.status === 404) return "Couldn't find {app}'s API at that address. Use the address you open {app} at.";
     return `{app} answered HTTP ${res.status} when the key was checked. Check the address.`;
   } catch {

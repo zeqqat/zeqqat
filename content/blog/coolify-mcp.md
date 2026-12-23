@@ -23,7 +23,7 @@ Things that work once Coolify is connected:
 
 ## First, make a token
 
-Every route below talks to Coolify's API with a token. In Coolify, open **Keys & Tokens**, then **API tokens**, and create one.
+Every route below talks to Coolify's API with a token. In Coolify, open **Keys & Tokens**, then **API Tokens**. A self-hosted Coolify starts with its API switched off, so press **Enable API Access** if it shows, then create a token.
 
 Pick its permissions with care, because an agent can do whatever the token can. Coolify splits them into `read`, `read:sensitive`, `deploy`, `write` and `delete`, and says not to give `root` to an MCP client. A token with `read` and `deploy` can look around and redeploy but can't create or remove anything.
 

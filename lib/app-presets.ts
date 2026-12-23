@@ -57,7 +57,7 @@ export const CONNECT_HINTS: Record<string, ConnectHints> = {
     urlHelp: "The address you open your Coolify at, without /api/v1. Self-hosted or Coolify Cloud (https://app.coolify.io).",
     keyLabel: "API token",
     keyPlaceholder: "Paste a Coolify API token",
-    keyHelp: "In Coolify: Keys & Tokens, API tokens, Create. Give it the permissions you want agents to have. Sent as a Bearer token. Encrypted, never shown again.",
+    keyHelp: "In Coolify: Keys & Tokens, API Tokens. Press Enable API Access if it shows, then New Token. Give it the permissions you want agents to have (logs need Read sensitive data). Sent as a Bearer token. Encrypted, never shown again.",
     row: "Its address and an API token",
     checkPath: "/api/v1/version",
   },

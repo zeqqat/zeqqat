@@ -1,5 +1,13 @@
 [
   {
+    "version": "0.14.1",
+    "date": "2026-12-23",
+    "at": "2026-12-23T21:33:16Z",
+    "changes": [
+      "Adding an app says why it was refused. When Coolify's API is switched off, Zeqqat says so and where to turn it on, instead of blaming the key."
+    ]
+  },
+  {
     "version": "0.14.0",
     "date": "2026-12-23",
     "at": "2026-12-23T12:57:50Z",
