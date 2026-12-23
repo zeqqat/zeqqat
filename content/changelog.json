@@ -1,5 +1,13 @@
 [
   {
+    "version": "0.11.46",
+    "date": "2026-12-23",
+    "at": "2026-12-23T05:10:46Z",
+    "changes": [
+      "/terms-of-service goes to the terms page"
+    ]
+  },
+  {
     "version": "0.11.45",
     "date": "2026-12-23",
     "at": "2026-12-23T04:58:18Z",
