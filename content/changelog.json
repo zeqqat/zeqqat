@@ -1,5 +1,14 @@
 [
   {
+    "version": "0.12.4",
+    "date": "2026-12-23",
+    "at": "2026-12-23T08:05:22Z",
+    "changes": [
+      "Coolify: updated to Coolify 4.7.13, from 135 tools to 334, with previews, rollbacks, backups and DNS",
+      "Coolify: deploy, start, stop and restart now use the calls that current Coolify accepts"
+    ]
+  },
+  {
     "version": "0.12.3",
     "date": "2026-12-23",
     "at": "2026-12-23T06:58:03Z",

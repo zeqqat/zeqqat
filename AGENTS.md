@@ -139,11 +139,15 @@ need an org on zeqqat.com, not a local one (planned, not built).
   (`catalog/umami/rules.ts` says so on a 403). Connecting checks the key
   against `/api/me`. The manifest's `logo` and `docsUrl` set the
   integration's logo and docs link.
-- **Coolify** (`catalog/coolify/`, 135 endpoints) is Coolify's committed
-  `openapi.json` at its latest release tag. Tools live under `/api/v1` of
-  the user's own Coolify; the API token goes as Bearer and is checked on
-  `/api/v1/version`. Start, stop, restart and deploy are GET in Coolify's
-  API but count as edits.
+- **Coolify** (`catalog/coolify/`, 334 endpoints) is Coolify's committed
+  `openapi.json` at its latest stable release tag (v4.7.13). Read that
+  version from `release.json` (`stable`) on Coolify's main branch, not from
+  a sorted tag list: the old `v4.0.0-beta.*` tags are easy to pick by
+  mistake. Tools live under `/api/v1` of the user's own Coolify; the API
+  token goes as Bearer and is checked on `/api/v1/version`. Start, stop,
+  restart and deploy are POST and count as edits; current Coolify answers
+  405 to the GET they used to be. Restoring a backup and handing a server
+  to another Coolify count as deletes.
 - **GitHub** (`catalog/github/`, 1307 endpoints) is GitHub's REST
   description (github/rest-api-description), slimmed: examples, long
   descriptions and unused schemas dropped, tags set to GitHub's category.

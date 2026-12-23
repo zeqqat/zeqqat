@@ -3,6 +3,7 @@ title: "Coolify MCP: Connect Coolify to Claude, Cursor and ChatGPT"
 seoTitle: "Coolify MCP: Setup for Claude, Cursor and ChatGPT"
 description: "Three ways to give an AI agent your Coolify: Coolify's own MCP server, a community server, or Zeqqat. What each needs, and how to keep deletes off."
 date: "2026-12-17"
+updated: "2026-12-23"
 keywords: "coolify mcp, coolify mcp server, coolify claude, coolify claude code, coolify cursor, coolify chatgpt, coolify ai"
 ---
 
@@ -38,7 +39,7 @@ Before Coolify had its own, people wrote MCP servers for it. The most complete o
 
 ## Option 3: through Zeqqat
 
-Zeqqat calls Coolify's API with your token, so your AI gets all 135 endpoints Coolify documents, found by search, behind the same address as your other apps.
+Zeqqat calls Coolify's API with your token, so your AI gets all 334 endpoints Coolify documents, found by search, behind the same address as your other apps.
 
 1. Connect your AI to `https://zeqqat.com/mcp` once.
 2. In Zeqqat, open **Apps**, click **Add**, pick **Coolify**, and paste your Coolify's address and the token. Zeqqat checks it before saving.
@@ -58,5 +59,5 @@ One label worth knowing: deploy, start, stop and restart are **edit** in Zeqqat,
 
 - [Coolify: set up MCP](https://coolify.io/docs/mcp/setup)
 - [Coolify API authorization and tokens](https://coolify.io/docs/api-reference/authorization)
-- [Coolify's OpenAPI description on GitHub](https://github.com/coollabsio/coolify/blob/v4.0.0-beta.474/openapi.json)
+- [Coolify's OpenAPI description on GitHub](https://github.com/coollabsio/coolify/blob/v4.7.13/openapi.json)
 - [coolify-mcp by Stu Mason](https://github.com/stumason/coolify-mcp)

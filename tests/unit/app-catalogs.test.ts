@@ -59,10 +59,18 @@ describe("Coolify", () => {
     expect(buildRequest("https://coolify.example.com", list, {}).url.toString()).toBe("https://coolify.example.com/api/v1/applications");
   });
 
-  it("counts start, stop, restart and deploy as edits though Coolify serves them on GET", () => {
+  // Coolify refuses these on GET since it moved them to POST (405).
+  it("sends start, stop, restart and deploy as POST, counted as edits", () => {
     for (const n of ["start-application-by-uuid", "stop-application-by-uuid", "restart-service-by-uuid", "deploy-by-tag-or-uuid", "disable-api"]) {
       expect(byName.get(n)?.kind).toBe("edit");
+      expect(byName.get(n)?.method).toBe("POST");
     }
+    const deploy = buildRequest("https://coolify.example.com", byName.get("deploy-by-tag-or-uuid")!, { uuid: "abc" });
+    expect(deploy.url.toString()).toBe("https://coolify.example.com/api/v1/deploy?uuid=abc");
+    expect(byName.get("rollback-application-by-uuid")?.kind).toBe("edit");
+    expect(byName.get("create-preview-deployment-by-application-uuid")?.kind).toBe("create");
+    expect(byName.get("create-database-import")?.kind).toBe("delete");
+    expect(byName.get("migrate-server-between-instances")?.kind).toBe("delete");
     expect(byName.get("delete-application-by-uuid")?.kind).toBe("delete");
     expect(byName.get("create-hetzner-server")?.kind).toBe("create");
   });
