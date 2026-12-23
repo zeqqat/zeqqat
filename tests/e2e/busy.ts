@@ -74,6 +74,21 @@ export async function seedBusy(userId: string) {
     await db.update(s.loop).set({ lapCount: l.laps }).where(eq(s.loop.id, row.id));
   }
 
+  // A workspace moved into an organization takes its loops along, here one
+  // whose slug the organization already has.
+  const team = newId();
+  await db.insert(s.organization).values({ id: team, slug: "busy_team", displayName: "Busy Team", kind: "organization", ownerUserId: userId });
+  await db.insert(s.membership).values({ id: newId(), userId, organizationId: team, role: "owner" });
+  const moving = newId();
+  await db.insert(s.workspace).values({ id: moving, organizationId: org.id, slug: "moving", name: "Moving" });
+  const def = parseDefinition({ trigger: { type: "manual" }, steps: [{ id: "a", title: "A", type: "ai", instructions: "A." }], kpi: { name: "Moved", aim: "up" } }, "growth");
+  if (!def.ok) throw new Error(def.errors.join("\n"));
+  const plain = { userId, name: "Moving loop", description: "", kind: "growth" as const, definition: def.def, whatChanged: "First version." };
+  await createLoop({ ...plain, organizationId: team, workspaceId: null });
+  await createLoop({ ...plain, organizationId: org.id, workspaceId: moving });
+  const { transferWorkspace } = await import("../../lib/transfer");
+  await transferWorkspace({ workspaceId: moving, toOrganizationId: team, userId });
+
   // Today's calls: most fine, one blocked, one with a secret taken out.
   for (const [i, c] of [{ outcome: "ok" }, { outcome: "ok" }, { outcome: "ok" }, { outcome: "ok", responseBody: { key: "[redacted by zeqqat]" } }, { outcome: "blocked", errorMessage: "Not allowed." }].entries()) {
     const at = new Date(now - 90_000 - i * 1000);

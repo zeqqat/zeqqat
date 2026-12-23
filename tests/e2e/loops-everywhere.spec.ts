@@ -155,6 +155,10 @@ test("the account's overview: loops, laps, blocked and hidden calls, many worksp
   await expect(uses.locator("li", { hasText: "Demo Mail" })).toContainText("All 8 workspaces");
   await expect(uses.locator("li", { hasText: "Demo Tickets" })).toContainText("Support");
   await looks(page, "org-overview");
+  await uses.scrollIntoViewIfNeeded();
+  await page.locator(".zq-ov-cols").scrollIntoViewIfNeeded();
+  await uses.evaluate((e) => e.scrollIntoView({ block: "start" }));
+  await looks(page, "org-overview-below");
   const lap = page.locator(".zq-rc.is-lap").first();
   await expect(lap).toContainText("Inbox under control");
   await expect(lap).toContainText("Lap 2");
@@ -182,6 +186,13 @@ test("a workspace's overview and Activity show laps beside the requests", async 
   // What a tile opens is exactly what it counted.
   await page.goto(`${base}/growth/activity?when=today&show=blocked`);
   await expect(page.locator(".zq-rc")).toHaveCount(1);
+});
+
+test("a workspace moved into an organization takes its loops along", async ({ page }) => {
+  await page.goto("/busy_team/loops");
+  await expect(page.locator(".zq-lp-card")).toHaveCount(2);
+  await page.goto("/busy_team/loops/moving_loop_2");
+  await expect(page.locator(".zq-lp-tag.is-ws")).toContainText("Moving");
 });
 
 test("a loop can move to another workspace", async ({ page }) => {
