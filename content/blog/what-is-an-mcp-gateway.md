@@ -70,6 +70,8 @@ If you run your own infrastructure, the stakes are a little different from a Saa
 - **You already self-host for control.** Handing an agent an unrestricted key gives some of that control back.
 - **A gateway can itself be self-hosted.** You can run it on the same Dokploy server it protects, so keys never leave your infrastructure.
 
+If you want the agent itself on your own server too, see [how to host OpenClaw on a VPS securely](/i/blog/self-hosting/how-to-host-openclaw-on-a-vps), which covers the login, HTTPS and firewall settings to get right first.
+
 ## Do you need an MCP gateway?
 
 You probably don't yet if:
