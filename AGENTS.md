@@ -724,6 +724,18 @@ A loop is a job the user's own agent repeats to move one KPI. One run is a
   loops, versions, laps and lessons; `runtime.ts` is `zeqqat_loop`'s actions;
   `guide.ts` is how to write one (action `guide`, its example is unit tested);
   `pages.ts` feeds the pages (`components/loops`).
+- A loop belongs to one workspace of its account (`loop.workspace_id`, null
+  once that workspace is deleted): whose Loops page lists it, and whose
+  counts it is in. The account's Loops page lists all of them, each with a
+  workspace pill (`inWorkspaces`; never in public). It still runs through any
+  of the account's MCP URLs. The edit form moves it.
+- Lists (`LoopBrowser.tsx`, rules in `lib/loops/find.ts`) search and filter in
+  the browser and keep both in the address. The whole card opens the loop
+  (`.zq-lp-go` lies under the parts with a click of their own). `/loops` is the
+  Loops directory: public loops, never called "shared".
+- Both overviews show loops and laps (`loopStats`), and Activity lists laps
+  among the requests (`recentLaps`, `ActivityFeed.tsx`), except under a
+  filter that only fits calls.
 - Steps are `workflow` (Zeqqat runs it, no AI), `ai` (the agent does it) or
   `check` (ask the person when the rule is true).
 - `lib/workflows` is the engine for workflow steps. Runs live in
@@ -740,7 +752,9 @@ A loop is a job the user's own agent repeats to move one KPI. One run is a
   reader can open, and always through `scrubSecrets`.
 - The public page and a copy hold the definition with `vars` emptied. Never
   add instances, laps, lessons or values to either.
-- Tests: `tests/unit/workflows.test.ts`, `tests/e2e/loops.spec.ts` (pages) and
+- Tests: `tests/unit/workflows.test.ts`, `tests/e2e/loops.spec.ts` (a
+  loop's pages), `tests/e2e/loops-everywhere.spec.ts` (lists, directory,
+  overviews, Activity) and
   `pnpm exec tsx tests/e2e/loops-flow.ts` (two laps over real OAuth and MCP
   with stand-in apps, failures, restarts, a second account copying).
 

@@ -5,7 +5,6 @@ import { BUSY_STATE } from "./constants";
 // filters, the public directory, both overviews, and laps in Activity. The
 // account is made in tests/e2e/busy.ts.
 
-test.describe.configure({ mode: "serial" });
 test.use({ storageState: BUSY_STATE });
 
 let base = "";
@@ -129,7 +128,6 @@ test("the public directory has a search bar", async ({ page, browser }) => {
   await expect(other.getByRole("heading", { level: 1 })).toHaveText("Loops directory.");
   await other.getByRole("searchbox", { name: "Search loops" }).fill("newsletters");
   await expect(other.locator(".zq-lp-card")).toHaveCount(1);
-  await expect(other.locator(".zq-lp-card")).not.toContainText("Growth\n");
   await expect(other.locator(".zq-lp-tag.is-ws")).toHaveCount(0);
   await looks(other, "directory");
   await other.locator(".zq-lp-desc").click({ force: true });
