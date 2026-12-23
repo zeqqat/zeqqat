@@ -234,7 +234,7 @@ function howTo(def: LoopDefinition, step: LoopStep, i: number, scope: TemplateSc
   }
   if (step.type === "check") {
     return (
-      `${n} [human check, id ${step.id}]: only if this is true: ${readable(step.rule ?? "", scope)} ` +
+      `${n} [human check, id ${step.id}]: only if this is true: "${readable(step.rule ?? "", scope)}". ` +
       `If it is, call action "step" with step "${step.id}" and your question, ask the user, wait, then call it again with their answer before you go on. If it isn't true, go on without asking.`
     );
   }
