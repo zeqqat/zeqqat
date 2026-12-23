@@ -19,7 +19,7 @@ export const RESERVED_USERNAMES = new Set([
   "v1", "search", "new", "about", "help", "support", "official", "verified",
   "status", "blog", "pricing", "terms", "privacy", "security", "static", "assets",
   "public", "favicon", "robots", "sitemap", "well_known", "integrations", "apps",
-  "demo", "releases", "account", "feedback", "claim", "loops",
+  "demo", "releases", "account", "feedback", "claim", "loops", "agent", "agents",
 ]);
 
 export function normalizeSlug(raw: string): string {

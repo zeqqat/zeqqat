@@ -50,9 +50,12 @@ export function SignInButtons({
   claimName,
   claimToken,
   claimFrom,
+  email,
 }: {
   providers: SignInProvider[];
   callbackURL: string;
+  // Filled in, and still editable: the email an AI gave for its person.
+  email?: string;
   errorCallbackURL?: string;
   error?: string | null;
   passwordMode?: PasswordMode;
@@ -108,7 +111,7 @@ export function SignInButtons({
               <span>or</span>
             </div>
           )}
-          <EmailCode callbackURL={callbackURL} locked={busy !== null && busy !== "email"} onBusy={(b) => setBusy(b ? "email" : null)} />
+          <EmailCode callbackURL={callbackURL} initialEmail={email} locked={busy !== null && busy !== "email"} onBusy={(b) => setBusy(b ? "email" : null)} />
         </>
       )}
       {withPassword && (
@@ -122,6 +125,7 @@ export function SignInButtons({
             mode={passwordMode}
             callbackURL={callbackURL}
             inviteEmail={inviteEmail}
+            initialEmail={email}
             inviteToken={inviteToken}
             claimName={claimName}
             claimToken={claimToken}
@@ -151,9 +155,9 @@ function codeError(e: { code?: string; status?: number; message?: string } | nul
 
 // Email sign-in: type your email, get a 6-digit code, type the code. A new
 // email creates the account, an existing one signs in.
-function EmailCode({ callbackURL, locked, onBusy }: { callbackURL: string; locked: boolean; onBusy: (b: boolean) => void }) {
+function EmailCode({ callbackURL, initialEmail = "", locked, onBusy }: { callbackURL: string; initialEmail?: string; locked: boolean; onBusy: (b: boolean) => void }) {
   const [step, setStep] = useState<"email" | "code">("email");
-  const [email, setEmail] = useState("");
+  const [email, setEmail] = useState(initialEmail);
   const [code, setCode] = useState("");
   const [pending, setPending] = useState(false);
   const [err, setErr] = useState<string | null>(null);
@@ -293,6 +297,7 @@ function PasswordForm({
   mode,
   callbackURL,
   inviteEmail,
+  initialEmail,
   inviteToken,
   claimName,
   claimToken,
@@ -303,6 +308,7 @@ function PasswordForm({
   mode: PasswordMode;
   callbackURL: string;
   inviteEmail?: string;
+  initialEmail?: string;
   inviteToken?: string;
   claimName?: string;
   claimToken?: string;
@@ -312,7 +318,7 @@ function PasswordForm({
 }) {
   const [creating, setCreating] = useState(mode !== "signin");
   const [name, setName] = useState(claimName ?? "");
-  const [email, setEmail] = useState(inviteEmail ?? "");
+  const [email, setEmail] = useState(inviteEmail ?? initialEmail ?? "");
   const [password, setPassword] = useState("");
   const [pending, setPending] = useState(false);
   const [err, setErr] = useState<string | null>(null);
@@ -491,6 +497,40 @@ export function ConsentButtons({ denyAction }: { denyAction: (formData: FormData
       >
         Allow
         {pending && clicked === "allow" && <Spinner />}
+      </button>
+    </div>
+  );
+}
+
+// Under a code the person types (/oauth/agent). Allow comes first in the
+// form so Enter in the code field allows; it still shows on the right.
+export function CodeConsentButtons({ denyAction }: { denyAction: (formData: FormData) => void | Promise<void> }) {
+  const { pending } = useFormStatus();
+  const [clicked, setClicked] = useState<"allow" | "cancel">("allow");
+  return (
+    <div className="zq-row-btns">
+      <button
+        type="submit"
+        className="zq-action zq-action-primary"
+        style={{ flex: "2 1 200px", order: 2 }}
+        disabled={pending}
+        aria-busy={pending && clicked === "allow"}
+        onClick={() => setClicked("allow")}
+      >
+        Allow
+        {pending && clicked === "allow" && <Spinner />}
+      </button>
+      <button
+        type="submit"
+        formAction={denyAction}
+        formNoValidate
+        className="zq-action"
+        style={{ flex: "1 1 120px", order: 1 }}
+        disabled={pending}
+        onClick={() => setClicked("cancel")}
+      >
+        Cancel
+        {pending && clicked === "cancel" && <Spinner />}
       </button>
     </div>
   );

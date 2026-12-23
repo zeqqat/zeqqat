@@ -1,4 +1,4 @@
-import { and, eq, isNull } from "drizzle-orm";
+import { and, eq, inArray, isNull } from "drizzle-orm";
 import { db } from "../db";
 import { oauthGrant, oauthToken, organization, workspace } from "../db/schema";
 import type { CallerRole } from "./connections";
@@ -49,6 +49,24 @@ export type McpContext = {
   loopLapId?: string | null;
 };
 
+// Tokens that work as a bearer: the hourly 'access' token, and the 'agent'
+// token of an AI that signed its person up from a prompt.
+export const BEARER_KINDS = ["access", "agent"];
+export const AGENT_TOKEN_TTL_MS = 30 * 24 * 60 * 60 * 1000;
+
+// An 'agent' token sits in the AI's own settings, where nothing refreshes
+// it, so using it keeps it alive: 30 days from the last use, like a refresh
+// token that is renewed on every refresh. Written at most once a day.
+async function keepAgentToken(row: { id: string; kind: string; expiresAt: Date }) {
+  if (row.kind !== "agent") return;
+  const next = Date.now() + AGENT_TOKEN_TTL_MS;
+  if (next - row.expiresAt.getTime() < 24 * 60 * 60 * 1000) return;
+  await db
+    .update(oauthToken)
+    .set({ expiresAt: new Date(next) })
+    .where(and(eq(oauthToken.id, row.id), isNull(oauthToken.revokedAt)));
+}
+
 // `expect` is the connection the URL named. A token is only valid on the
 // URL it was issued for: a token from a "deployment" connection can't be
 // replayed against a "social" one (naming doc v2, section 9).
@@ -63,7 +81,7 @@ export async function resolveBearerToken(
 
   const tokenHash = sha256Hex(raw);
   const tokenRow = await db.query.oauthToken.findFirst({
-    where: and(eq(oauthToken.tokenHash, tokenHash), eq(oauthToken.kind, "access"), isNull(oauthToken.revokedAt)),
+    where: and(eq(oauthToken.tokenHash, tokenHash), inArray(oauthToken.kind, BEARER_KINDS), isNull(oauthToken.revokedAt)),
   });
   if (!tokenRow || tokenRow.expiresAt.getTime() < Date.now()) return null;
 
@@ -88,6 +106,7 @@ export async function resolveBearerToken(
   // Taken off the MCP URL's people list: the token stops working too.
   if (!(await mayUseConnection(grant.userId, wanted, grant.workspaceId))) return null;
   await touchGrant(grant.id).catch(() => {});
+  await keepAgentToken(tokenRow).catch(() => {});
 
   return {
     organizationId: grant.organizationId,

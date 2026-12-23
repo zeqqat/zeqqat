@@ -246,13 +246,16 @@ export const oauthToken = pgTable("oauth_token", {
   grantId: uuid("grant_id")
     .notNull()
     .references(() => oauthGrant.id, { onDelete: "cascade" }),
-  kind: text("kind").notNull(), // 'access' | 'refresh'
+  // 'access' | 'refresh', or for an agent that signed a person up from a
+  // prompt (lib/agent-signup.ts): 'agent' (its access token, 30 days from
+  // last use) | 'assertion' (what it trades for a new one)
+  kind: text("kind").notNull(),
   tokenHash: text("token_hash").notNull().unique(),
   expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   revokedAt: timestamp("revoked_at", { withTimezone: true }),
 }, (t) => [
-  check("oauth_token_kind_check", sql`${t.kind} in ('access','refresh')`),
+  check("oauth_token_kind_check", sql`${t.kind} in ('access','refresh','agent','assertion')`),
 ]);
 
 // Authorization codes: short lived, PKCE challenge stored, single use.
@@ -1052,6 +1055,36 @@ export const cliLogin = pgTable("cli_login", {
   expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
+
+// An AI asking to connect for the person who pasted it a prompt
+// (lib/agent-signup.ts, the auth.md standard's `service_auth`). The AI holds
+// the claim token, the person's link holds the attempt token, and the code
+// goes from the AI to the page through the person. Only hashes are kept.
+export const agentRegistration = pgTable("agent_registration", {
+  id: uuid("id").primaryKey(),
+  claimTokenHash: text("claim_token_hash").notNull().unique(),
+  attemptTokenHash: text("attempt_token_hash").notNull().unique(),
+  // Hashed together with the row's id, so equal codes don't look equal.
+  userCodeHash: text("user_code_hash").notNull(),
+  // The email the AI gave (lowercase). Only that account can approve.
+  email: text("email").notNull(),
+  // What the AI calls itself: its own claim, always shown as one.
+  clientName: text("client_name").notNull(),
+  // 'pending' | 'approved' | 'denied' | 'claimed' (its token was collected)
+  status: text("status").notNull().default("pending"),
+  // Codes typed for the current code, right or wrong.
+  attempts: integer("attempts").notNull().default(0),
+  codeExpiresAt: timestamp("code_expires_at", { withTimezone: true }).notNull(),
+  expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+  lastPolledAt: timestamp("last_polled_at", { withTimezone: true }),
+  // Set by the person's approval.
+  userId: uuid("user_id").references(() => user.id, { onDelete: "cascade" }),
+  connectionId: uuid("connection_id").references(() => connection.id, { onDelete: "cascade" }),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+}, (t) => [
+  check("agent_registration_status_check", sql`${t.status} in ('pending','approved','denied','claimed')`),
+  index("agent_registration_expires_idx").on(t.expiresAt),
+]);
 
 // A tool call on its way to a computer and back (lib/local-relay.ts). The
 // executor inserts it after the policy check, the computer's CLI claims it

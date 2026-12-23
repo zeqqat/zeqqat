@@ -10,7 +10,7 @@ const cursorConfig = (mcpUrl: string) => `{
 }`;
 
 // A copyable block of several lines, e.g. a chat message to send an agent.
-function TextBox({ label, text }: { label: string; text: string }) {
+export function TextBox({ label, text }: { label: string; text: string }) {
   return (
     <div className="zq-cbox">
       <div className="zq-cbox-top">

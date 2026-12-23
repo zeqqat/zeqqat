@@ -10,7 +10,8 @@ import { workspace } from "../../../db/schema";
 import { authorizeAction, denyAction } from "../../../lib/actions/authorize";
 import { signInProviders } from "../../../lib/auth";
 import { publicUrl } from "../../../lib/env";
-import { getConnectionPolicy, intersect, NONE, ROLE_CAP, sunsetState, type Perm } from "../../../lib/connections";
+import { accessLine } from "../../../lib/access-line";
+import { sunsetState } from "../../../lib/connections";
 import { connectionFromResource, getClientByClientId, validateRedirectUri } from "../../../lib/oauth";
 import { isFixedResource, usableConnections } from "../../../lib/fixed-mcp";
 import { makeFirstMcpUrlAction } from "../../../lib/actions/fixed-mcp";
@@ -26,21 +27,6 @@ function clientHost(name: string | undefined): string {
   if (!name) return fallback;
   const trimmed = name.trim().slice(0, 40);
   return trimmed || fallback;
-}
-
-// Short line for a permission set, e.g. "View, create, edit. No delete."
-function describe(p: Perm): string {
-  const can = [p.read && "view", p.create && "create", p.edit && "edit", p.delete && "delete"].filter(Boolean) as string[];
-  if (can.length === 0) return "None yet.";
-  const list = can.join(", ");
-  return `${list.charAt(0).toUpperCase()}${list.slice(1)}.${p.delete ? "" : " No delete."}`;
-}
-
-function union(perms: Perm[]): Perm {
-  return perms.reduce(
-    (a, b) => ({ read: a.read || b.read, create: a.create || b.create, edit: a.edit || b.edit, delete: a.delete || b.delete }),
-    NONE,
-  );
 }
 
 function errorPage(title: string, detail: string) {
@@ -296,11 +282,7 @@ export default async function AuthorizePage({
       );
     }
 
-    // One line for the whole connection: the most it allows on any of its
-    // instances, narrowed by this person's role.
-    const policy = (await getConnectionPolicy(conn.id, conn.workspaceId)).filter((p) => p.enabled);
-    const perm = union(policy.map((p) => intersect(p.perm, ROLE_CAP[role])));
-    const access = policy.length === 0 ? "Nothing yet. An admin adds instances to this MCP URL." : describe(perm);
+    const access = (await accessLine(conn.id, conn.workspaceId, role)) ?? "Nothing yet. An admin adds instances to this MCP URL.";
 
     return (
       <Shell host={host}>

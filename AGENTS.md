@@ -340,8 +340,8 @@ older Dokploy doesn't get an "Update Dokploy" link. Nothing here makes a
 tool callable: activating one still means adding it to the catalog.
 
 **Connect Dokploy first.** Until a workspace has its first instance,
-everyone in it can open only the overview and Releases
-(`lib/setup-gate.ts`). `components/AppFrame.tsx` decides, `components/AppShell.tsx`
+everyone in it can open only the overview, Loops, Agents, the page that adds
+an app and Releases (`lib/setup-gate.ts`). `components/AppFrame.tsx` decides, `components/AppShell.tsx`
 applies it: a menu click opens a modal instead of navigating, and a
 held-back page opened by its address goes to the workspace overview with the same modal.
 An admin is told to connect Dokploy; anyone else can't, so the modal names
@@ -838,6 +838,37 @@ maps to Gemini, like `google.com`); only a native
 - Native clients (Claude Code) use loopback redirect URIs with no fixed
   port (RFC 8252 §7.3) — `validateRedirectUri` matches loopback host+path
   with the port ignored, in addition to exact match.
+
+## Signing up from a prompt (`/auth.md`)
+
+An AI that can run commands signs its person up, or in, and connects itself
+(`lib/agent-signup.ts`, the auth.md standard's `service_auth`,
+github.com/workos/auth.md v0.6.0). The prompt is `connectPrompt()`
+(`lib/connect-prompt.ts`: the site, Agents > Connect, Setup), the page the AI
+follows is `/auth.md` (`lib/auth-md.ts`), always with this install's address.
+
+1. `POST /agent/identity` with the email: a claim token for the AI, a code
+   like ABCD-EFGH and a link (`agent_registration`, only hashes).
+2. The person opens the link (`/oauth/agent`), signs in or up, types the code,
+   allows. Someone with no MCP URL gets their first one then. The code only
+   ever goes from the AI to the page; never build the other direction.
+3. The AI polls `/oauth/token` (claim grant). The poll that finds the approval
+   makes the grant and tokens, once. An approval waits an hour, so an AI that
+   stopped waiting can come back.
+
+- Only the account with the email the AI gave can approve. The endpoints and
+  the signed-out page say the same whether or not that email has an account.
+- The code is 8 letters and numbers, not the standard's 6 digits: zeqqat.com
+  emails 6-digit sign-in codes, and nobody should mix the two up. 10 minutes,
+  5 tries; `POST /agent/identity/claim` gives a new code and link.
+- The AI's name is its own claim: no logo on the page, "It calls itself", and
+  `cleanAgentName` takes out dots so it can't look like a checked host.
+- What comes out is an ordinary grant. Its access token (`oauth_token.kind`
+  `agent`) sits in the AI's own settings, where nothing refreshes it, so it
+  lasts 30 days from its last use. The `assertion` trades for a new one.
+- Closed self-hosted installs stay closed: the page only signs in.
+- `pnpm exec tsx tests/e2e/agent-signup-flow.ts` (endpoints, codes, limits,
+  revocation) and `tests/e2e/agent-signup.spec.ts` (browser).
 
 ## Agents pages
 

@@ -210,7 +210,7 @@ async function getOrCreateGrant(params: {
 // Connected or reconnected: reconnected when this person had this agent on
 // this MCP URL before (same grant, or an earlier grant from the same agent,
 // which a re-registering agent like ChatGPT can leave behind).
-async function noteConnect(grant: { id: string; created: boolean }, client: { id: string; clientId: string; clientName: string }, userId: string, connectionId: string | null) {
+export async function noteConnect(grant: { id: string; created: boolean }, client: { id: string; clientId: string; clientName: string }, userId: string, connectionId: string | null) {
   let kind: "connected" | "reconnected" = grant.created ? "connected" : "reconnected";
   if (grant.created && connectionId) {
     const host = agentHost(client.clientId, client.clientName);

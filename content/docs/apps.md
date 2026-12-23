@@ -6,6 +6,12 @@ description: Add your Dokploy servers as instances, what Zeqqat does extra for D
 
 An app's tools and your server are two different things in Zeqqat. The tool set is called an **integration**, for example `@zeqqat/dokploy`. Your server is an **instance** of it.
 
+## Add an app {#add}
+
+Open **Apps** in your workspace and press **Add**. Pick the app, then give its address and a key, or sign in, depending on the app. Paste keys there, never in a chat with your AI.
+
+An app that isn't listed can be added from its OpenAPI spec (below) or from the link to its MCP server.
+
 ## Instances {#instances}
 
 An integration is a tool set imported from an API spec, owned by an account. An instance is one server of that integration with its own credentials, named by you. Staging and production are two instances of the same Dokploy integration, so you can let an agent change staging while it can only read production.

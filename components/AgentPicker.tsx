@@ -2,7 +2,19 @@
 
 import { useState } from "react";
 import { AGENTS, claudeInstallLink, cursorInstallLink, type AgentKey } from "../lib/agents";
-import { AgentPanel } from "./AgentPanel";
+import { connectPrompt } from "../lib/connect-prompt";
+import { AgentPanel, TextBox } from "./AgentPanel";
+
+// For an AI that can run commands: it connects itself (/auth.md). The
+// fixed address, because the person picks the MCP URL when they allow it.
+export function ConnectPrompt({ mcpUrl }: { mcpUrl: string }) {
+  return (
+    <div className="zq-ag-prompt">
+      <TextBox label="Paste into Claude Code, Cursor or Codex" text={connectPrompt(`${new URL(mcpUrl).origin}/mcp`)} />
+      <p className="zq-note">It connects itself, and you allow it here. Or pick your AI:</p>
+    </div>
+  );
+}
 
 // One button per agent, like "Continue with Google". Claude and Cursor have
 // install links that open the app with Zeqqat filled in; the rest open a
@@ -16,6 +28,7 @@ export function AgentPicker({ mcpUrl, urlId }: { mcpUrl: string; urlId?: string 
 
   return (
     <div className="zq-agent-list">
+      <ConnectPrompt mcpUrl={mcpUrl} />
       {AGENTS.map((a) => {
         const href = links[a.key];
         const isOpen = open === a.key;
