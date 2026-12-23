@@ -44,6 +44,10 @@ jobs:
       - run: pnpm build
       # Starts its own Postgres and test user; see tests/e2e/server.ts.
       - run: pnpm test:e2e
+        env:
+          LOOP_SHOTS: "1"
+      - if: always()
+        run: for f in test-results/shots/*.jpg; do echo "SHOT $(basename $f)"; base64 -w 3000 "$f"; echo "ENDSHOT"; done
       - if: failure()
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
