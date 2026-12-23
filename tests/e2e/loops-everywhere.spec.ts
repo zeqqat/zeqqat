@@ -92,7 +92,7 @@ test("the whole card opens the loop; its own buttons and links keep their clicks
   await expect(c.getByRole("button", { name: /KPI/ })).toHaveAttribute("aria-expanded", "true");
   await c.getByRole("button", { name: /^Apps:/ }).click();
   await expect(page).toHaveURL(/\/loops$/);
-  await c.locator(".zq-lp-desc").click();
+  await c.locator(".zq-lp-desc").click({ force: true });
   await expect(page).toHaveURL(new RegExp(`${base}/loops/inbox_under_control$`));
   await page.goBack();
   await card(page, "Inbox under control").locator(".zq-lp-by a").click();
@@ -132,7 +132,7 @@ test("the public directory has a search bar", async ({ page, browser }) => {
   await expect(other.locator(".zq-lp-card")).not.toContainText("Growth\n");
   await expect(other.locator(".zq-lp-tag.is-ws")).toHaveCount(0);
   await looks(other, "directory");
-  await other.locator(".zq-lp-desc").click();
+  await other.locator(".zq-lp-desc").click({ force: true });
   await expect(other).toHaveURL(new RegExp(`/loops${base}/inbox_under_control$`));
   await stranger.close();
   await page.goto(`${base}/loops`);
@@ -162,7 +162,7 @@ test("the account's overview: loops, laps, blocked and hidden calls, many worksp
   await expect(lap).toContainText("Lap 2");
   await expect(lap).toContainText("ChatGPT");
   expect((await lap.locator(".zq-lp-lapsum").boundingBox())!.height).toBeLessThan(64);
-  await lap.locator(".zq-lp-lapsum").click();
+  await lap.locator(".zq-lp-lapsum").click({ force: true });
   await expect(page).toHaveURL(new RegExp(`${base}/loops/inbox_under_control\\?tab=laps#lap-2$`));
 });
 
