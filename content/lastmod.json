@@ -216,8 +216,12 @@
     "date": "2026-12-13"
   },
   "/i/docs/tools": {
-    "hash": "424435911987d027",
-    "date": "2026-12-13"
+    "hash": "a22f18d57ca6266a",
+    "date": "2026-12-23"
+  },
+  "/i/docs/loops": {
+    "hash": "33bce8888cd0b0bc",
+    "date": "2026-12-23"
   },
   "/i/docs/permissions": {
     "hash": "5a8d64268720a680",

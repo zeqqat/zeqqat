@@ -15,7 +15,7 @@ import { PathSwitch } from "./PathSwitch";
 import { ThemeToggle } from "./ThemeToggle";
 import { VersionPill } from "./VersionPill";
 
-type Pane = "overview" | "mcp-urls" | "agents" | "apps" | "dokploy-integrations" | "policies" | "activity" | "members" | "settings";
+type Pane = "overview" | "loops" | "mcp-urls" | "agents" | "apps" | "dokploy-integrations" | "policies" | "activity" | "members" | "settings";
 
 // Paths are relative to the workspace (/<username>/<workspace>, see
 // lib/paths.ts). `also` lists other paths that belong to the same pane.
@@ -23,6 +23,7 @@ type Pane = "overview" | "mcp-urls" | "agents" | "apps" | "dokploy-integrations"
 // highlights Apps.
 const ITEMS: { pane: Pane; label: string; href: string; also?: string[]; icon?: React.ReactNode }[] = [
   { pane: "overview", label: "Overview", href: "" },
+  { pane: "loops", label: "Loops", href: "/loops" },
   { pane: "mcp-urls", label: "MCP URLs", href: "/mcp-urls" },
   { pane: "agents", label: "Agents", href: "/agents" },
   { pane: "apps", label: "Apps", href: "/apps" },
@@ -37,6 +38,7 @@ const ITEMS: { pane: Pane; label: string; href: string; also?: string[]; icon?: 
 // to the account.
 const ACCOUNT_ITEMS: { label: string; href: string; icon?: React.ReactNode }[] = [
   { label: "Overview", href: "" },
+  { label: "Loops", href: "/loops" },
   { label: "Workspaces", href: "/workspaces" },
   { label: "Apps", href: "/apps" },
   { label: "Agents", href: "/agents" },
@@ -508,7 +510,7 @@ export function AppShell({
                     Setup
                   </a>
                 )}
-                {(selfHost ? [...ACCOUNT_ITEMS.slice(0, 3), { label: "Self-host", href: "/self-host" }, ...ACCOUNT_ITEMS.slice(3)] : ACCOUNT_ITEMS).map((item) => {
+                {(selfHost ? [...ACCOUNT_ITEMS.slice(0, 4), { label: "Self-host", href: "/self-host" }, ...ACCOUNT_ITEMS.slice(4)] : ACCOUNT_ITEMS).map((item) => {
                   const isActive = pathname !== setup?.href && accountPage?.href === item.href;
                   const locked = gate === "setup";
                   return (

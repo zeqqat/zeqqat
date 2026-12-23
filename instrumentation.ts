@@ -19,6 +19,9 @@ export async function register() {
       await adoptOperatorPresetApps().catch((err) => console.error("[zeqqat] moving the operator's apps to @zeqqat failed:", err));
       const { backfillKeyHints } = await import("./lib/key-hint-backfill");
       await backfillKeyHints().catch((err) => console.error("[zeqqat] key hint backfill failed:", err));
+      // Goes on with workflow runs a restart cut off, and polls that are due.
+      const { startWorkflowPoller } = await import("./lib/workflows/engine");
+      startWorkflowPoller();
     } catch (err) {
       await telemetry.startTelemetry("startup");
       throw err;

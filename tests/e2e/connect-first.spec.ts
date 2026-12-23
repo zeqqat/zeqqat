@@ -39,6 +39,12 @@ test("a held-back page opened by its address goes to the overview and says why",
   await expect(page.getByRole("dialog", { name: /Connect your\s+Dokploy first/ })).toBeVisible();
 });
 
+test("Loops stays open: a loop can use any app", async ({ page }) => {
+  await page.goto(`${await openFirstWorkspace(page)}/loops`);
+  await expect(page).toHaveURL(/\/[a-z0-9-]+\/loops$/);
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+});
+
 test("Releases stays open", async ({ page }) => {
   await page.goto(`${await openFirstWorkspace(page)}/releases`);
   await expect(page).toHaveURL(/\/[a-z0-9-]+\/releases$/);

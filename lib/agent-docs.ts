@@ -19,9 +19,34 @@ export const AGENT_DOCS: DocSection[] = [
     title: "How Zeqqat works",
     text:
       "Zeqqat is an MCP gateway. One MCP URL gives an agent access to the integrations (tool sets such as Dokploy) a person connected, on the instances (servers) they added. " +
-      "The agent sees up to fourteen built-in tools: zeqqat_import adds an app from a link to its OpenAPI spec, zeqqat_search finds tools, zeqqat_describe shows one tool's inputs and outputs, zeqqat_read, zeqqat_create, zeqqat_edit and zeqqat_delete call a tool of that kind on one instance (read, create and edit only where this MCP URL allows them; zeqqat_delete always, so a delete that isn't allowed is refused and shows as blocked in Activity), zeqqat_whoami returns the context, zeqqat_policy shows what is allowed on each instance, zeqqat_secret creates a random secret you never see, zeqqat_docs answers questions about Zeqqat, zeqqat_feedback suggests a better summary for a tool, zeqqat_check tests from the internet whether an address loads or a Dokploy server's port (22, 80, 443, 3000) is open, zeqqat_activity reads the activity log (what agents did, what was blocked). " +
+      "The agent sees up to fifteen built-in tools: zeqqat_import adds an app from a link to its OpenAPI spec, zeqqat_search finds tools, zeqqat_describe shows one tool's inputs and outputs, zeqqat_read, zeqqat_create, zeqqat_edit and zeqqat_delete call a tool of that kind on one instance (read, create and edit only where this MCP URL allows them; zeqqat_delete always, so a delete that isn't allowed is refused and shows as blocked in Activity), zeqqat_whoami returns the context, zeqqat_policy shows what is allowed on each instance, zeqqat_loop runs and saves loops (jobs that repeat), zeqqat_secret creates a random secret you never see, zeqqat_docs answers questions about Zeqqat, zeqqat_feedback suggests a better summary for a tool, zeqqat_check tests from the internet whether an address loads or a Dokploy server's port (22, 80, 443, 3000) is open, zeqqat_activity reads the activity log (what agents did, what was blocked). " +
       "Normal flow: search for a task (for example deploy), describe the tool you picked, then run it with the run tool for its kind (search says which) with the operationId, the instance name from the context, and inputs matching the tool's input schema. " +
       "Search, describe and run each need a reason: one line saying what the user asked you to do. Use exactly the same wording on every call you make for one request; Zeqqat groups those calls together in the activity log people use to audit the MCP URL. A call without a reason is refused.",
+  },
+  {
+    id: "loops",
+    page: "loops",
+    title: "Loops",
+    text:
+      "A loop is a job that repeats and moves one number, its KPI. It has steps, laps (one run is a lap), lessons and versions. The person's own AI runs a lap by calling zeqqat_loop with action open and the loop's link or name; Zeqqat answers with the instructions for that lap, the lessons of earlier laps and any app that still has to be connected. " +
+      "Zeqqat doesn't start laps by itself: the person pastes the loop's prompt into their AI, or puts it in that AI's own schedule. Kinds: growth keeps moving the KPI, goal stops at a target, guard holds the KPI and acts when it slips. " +
+      "Read action guide before writing a loop, then save it with action save.",
+  },
+  {
+    id: "workflow-steps",
+    page: "loops",
+    title: "Workflow steps in a loop",
+    text:
+      "A workflow step is a fixed list of tool calls that Zeqqat makes itself, in order, with no AI in between, passing one app's answer to the next, for example Umami's top pages into another app. Every call goes through the same policy as a call the agent makes, and shows in Activity. " +
+      "Reads are tried again when they fail for a moment. A call that may have changed something is never sent twice: if Zeqqat can't tell whether it went through, the run stops, says so and asks. When a step fails, the answer lists what was done, what wasn't and what is unsure. A run is saved, so it goes on after a restart. " +
+      "The first time a loop is about to change something, Zeqqat asks the person once.",
+  },
+  {
+    id: "sharing-loops",
+    page: "loops",
+    title: "Sharing and copying a loop",
+    text:
+      "A loop is private until its owner makes it public. The public page shows its steps, KPI and instructions, never the owner's values, instances, laps or lessons. Copying makes a private loop in the copier's account that runs only on their own apps under their own policies.",
   },
   {
     id: "feedback",

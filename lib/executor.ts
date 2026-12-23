@@ -12,7 +12,7 @@ import { accessFor, toolAllowed, type InstanceAccess } from "./policies";
 import { instanceSecret, McpOAuthError } from "./mcp-oauth";
 import { allowedExtraOrigin } from "./oauth-apps";
 import { newId } from "./id";
-import { callMcpTool } from "./mcp-proxy";
+import { callMcpTool, McpError, McpNotSent } from "./mcp-proxy";
 import { RelayError, relayToolCall } from "./local-relay";
 import { REDACTED, scrubSecrets } from "./scrub";
 import { HandleMinter, resolveHandles } from "./secret-handles";
@@ -40,19 +40,43 @@ type Ctx = Pick<
   | "callerRole"
   | "reason"
   | "requestId"
+  | "loopLapId"
 >;
 
 // What every built-in tool returns. lib/mcp-server.ts turns it into an
 // MCP result: the context first, then `text`, with `data` as
 // structuredContent.result on success. Errors are text only.
-export type ToolResult = { ok: true; text: string; data: unknown } | { ok: false; text: string };
+//
+// `sent` says what became of a failed call, for a workflow deciding whether
+// it may try again (lib/workflows): not set = nothing was sent to the app;
+// "refused" = the app answered that it didn't do it; "maybe" = no clear
+// answer, so a call that changes something may have gone through.
+export type ToolResult =
+  | { ok: true; text: string; data: unknown }
+  | { ok: false; text: string; sent?: "refused" | "maybe"; httpStatus?: number };
 
 export function toolOk(data: unknown, text?: string): ToolResult {
   return { ok: true, data, text: text ?? JSON.stringify(data, null, 2) };
 }
 
-export function toolError(text: string): ToolResult {
-  return { ok: false, text };
+export function toolError(text: string, more: { sent?: "refused" | "maybe"; httpStatus?: number } = {}): ToolResult {
+  return { ok: false, text, ...more };
+}
+
+// What an HTTP error says about whether the app did it. A 4xx (and a tool
+// error from an MCP server, logged as 422) is a no. A 5xx or a 408 can come
+// after the work was done.
+export function sentByStatus(status: number): "refused" | "maybe" {
+  return status >= 500 || status === 408 ? "maybe" : "refused";
+}
+
+// A request that never left: no such host, nothing listening, a bad
+// certificate. Anything else (a timeout, a dropped connection) may have
+// arrived.
+export function neverLeft(err: unknown): boolean {
+  if (err instanceof McpNotSent) return true;
+  const code = String((err as { cause?: { code?: string }; code?: string })?.cause?.code ?? (err as { code?: string })?.code ?? "");
+  return /^(ENOTFOUND|EAI_AGAIN|ECONNREFUSED|EHOSTUNREACH|ENETUNREACH|UND_ERR_CONNECT_TIMEOUT|CERT_|DEPTH_ZERO|SELF_SIGNED|UNABLE_TO|ERR_TLS)/.test(code);
 }
 
 // A very small number of addresses that stay blocked even for an instance
@@ -96,6 +120,7 @@ async function logCall(
     userId: ctx.userId,
     connectionId: ctx.connectionId,
     requestId: ctx.requestId ?? null,
+    loopLapId: ctx.loopLapId ?? null,
     reason: ctx.reason ?? null,
     callerRole: ctx.callerRole,
     toolName: fields.toolName,
@@ -504,7 +529,7 @@ export async function runEndpoint(
       // The integration's rules may say what the error means in plain words
       // (lib/integration-rules.ts); the app's own answer still follows.
       const plain = explainError(ref, endpoint.name, res.status, scrubbedParsed ?? scrubbedText);
-      return toolError(`${handleNote}${plain ? `${plain}\n` : ""}${inst.alias} returned HTTP ${res.status}: ${errBody.slice(0, 500)}`);
+      return toolError(`${handleNote}${plain ? `${plain}\n` : ""}${inst.alias} returned HTTP ${res.status}: ${errBody.slice(0, 500)}`, { sent: sentByStatus(res.status), httpStatus: res.status });
     }
 
     // The person's first call that worked goes to zeqqat.com's Umami, once
@@ -526,7 +551,13 @@ export async function runEndpoint(
     const durationMs = Date.now() - start;
     const message = scrubSecrets(err instanceof Error ? err.message : String(err));
     await finishCall(callId, { outcome: "error", durationMs, errorMessage: message });
-    return toolError(`Could not reach ${inst.alias}: ${message}`);
+    // An MCP server that answered with an error said no; anything else that
+    // wasn't stopped on the way out may have arrived.
+    const said =
+      err instanceof McpError && (err.answered || (err.status ?? 0) >= 300)
+        ? { sent: err.answered ? ("refused" as const) : sentByStatus(err.status!), httpStatus: err.status }
+        : { sent: "maybe" as const };
+    return toolError(`Could not reach ${inst.alias}: ${message}`, neverLeft(err) ? {} : said);
   } finally {
     clearTimeout(timeout);
   }
@@ -581,7 +612,7 @@ async function runLocal(
     await finishCall(callId, { outcome: r.ok ? "ok" : "error", httpStatus: r.ok ? 200 : 422, durationMs, responseBody: scrubbedParsed ?? scrubbedText });
     if (!r.ok) {
       const errBody = scrubbedParsed !== undefined ? JSON.stringify(scrubbedParsed) : scrubbedText;
-      return toolError(`${handleNote}${inst.alias} reported an error: ${errBody.slice(0, 1500)}`);
+      return toolError(`${handleNote}${inst.alias} reported an error: ${errBody.slice(0, 1500)}`, { sent: "refused" });
     }
     const ref = integrationRef(endpoint.orgSlug, endpoint.integrationSlug);
     void reportFirstToolCall({ userId: ctx.userId, oauthClientId: ctx.oauthClientId, integration: ref, kind: endpoint.kind });
@@ -595,7 +626,8 @@ async function runLocal(
       durationMs: Date.now() - start,
       errorMessage: err instanceof RelayError ? message : `relay failed: ${message}`,
     });
-    return toolError(err instanceof RelayError ? `Not run: ${message}` : `Could not reach ${inst.alias}: ${message}`);
+    const sent = err instanceof RelayError && !err.maybeRan ? {} : { sent: "maybe" as const };
+    return toolError(err instanceof RelayError ? `Not run: ${message}` : `Could not reach ${inst.alias}: ${message}`, sent);
   }
 }
 

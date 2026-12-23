@@ -38,6 +38,10 @@ Each instance either has a policy (an explicit allow list of tools) or allows wh
 - Handles only work in env blocks and secret-named fields (password, token, key, secret), on the MCP URL and instance they came from, and expire after 30 minutes.
 - Never ask the user to paste a secret into the chat.
 
+## Loops
+
+A loop is a job that repeats and moves one number: steps, a KPI and the lessons of earlier laps. When the user says "run the Zeqqat loop ..." or pastes a link with `/loops/` in it, call `zeqqat_loop` with action `open`. It returns the full instructions for this lap, including which apps are missing. Follow what each answer says to do next, and finish the lap with a summary and the lessons. To write a new loop, start with action `guide`. If `zeqqat_loop` isn't in your tool list, call `zeqqat_read` with name `zeqqat_loop` and the same inputs.
+
 ## More
 
 - `zeqqat_docs` answers questions about Zeqqat.

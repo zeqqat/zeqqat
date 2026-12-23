@@ -651,7 +651,7 @@ building and parsing names. Two kinds of names exist:
 
 **Built-in tools** are the only tools in `tools/list`: `zeqqat_search`,
 `zeqqat_describe`, `zeqqat_read`, `zeqqat_create`, `zeqqat_edit`,
-`zeqqat_delete`, `zeqqat_whoami`, `zeqqat_docs`. **One run tool per kind**
+`zeqqat_delete`, `zeqqat_whoami`, `zeqqat_loop`, `zeqqat_docs`. **One run tool per kind**
 (`RUN_KINDS` in `lib/mcp-tools.ts`), so an agent's own per-tool settings
 ("always allow" reads, "ask" for edits) line up with Zeqqat's kinds and each
 tool's annotations are true (read is read only, delete destructive).
@@ -694,6 +694,33 @@ will run by canonical name, since they have no instance).
 **Security:** each instance is tied to exactly one integration (tool set),
 chosen by a person when the instance is added. The agent never picks whose
 tool definitions run against a server.
+
+## Loops and workflows
+
+A loop is a job the user's own agent repeats to move one KPI. One run is a
+**lap**. Zeqqat has no scheduler for laps: the agent opens the loop with
+`zeqqat_loop` and Zeqqat serves the instructions for that lap.
+
+- `lib/loops/definition.ts` parses and checks a definition; `store.ts` saves
+  loops, versions, laps and lessons; `runtime.ts` is `zeqqat_loop`'s actions;
+  `guide.ts` is how to write one (action `guide`, its example is unit tested);
+  `pages.ts` feeds the pages (`components/loops`).
+- Steps are `workflow` (Zeqqat runs it, no AI), `ai` (the agent does it) or
+  `check` (ask the person when the rule is true).
+- `lib/workflows` is the engine for workflow steps. Runs live in
+  `workflow_run` and `workflow_step_run`; a poller started in
+  `instrumentation.ts` picks up runs whose process died.
+- **Every call goes through `lib/executor.ts`** with the caller rebuilt by
+  `caller.ts` right before it, so a revoked grant or changed policy counts at
+  once. Never call an app from the engine any other way.
+- **A write is never sent twice.** It is marked as sent before the request
+  leaves. If the answer doesn't say whether it went through, the step is
+  `unsure` and the person decides. Executor errors carry `sent` for this.
+- The public page and a copy hold the definition with `vars` emptied. Never
+  add instances, laps, lessons or values to either.
+- Tests: `tests/unit/workflows.test.ts`, `tests/e2e/loops.spec.ts` (pages) and
+  `pnpm exec tsx tests/e2e/loops-flow.ts` (two laps over real OAuth and MCP
+  with stand-in apps, failures, restarts, a second account copying).
 
 ## What the model sees (context delivery)
 

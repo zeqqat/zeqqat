@@ -106,7 +106,15 @@ async function touch(deviceId: string) {
 
 // ---------- the executor's side ----------
 
-export class RelayError extends Error {}
+export class RelayError extends Error {
+  // The computer had picked the call up, so it may have run anyway.
+  constructor(
+    message: string,
+    readonly maybeRan = false,
+  ) {
+    super(message);
+  }
+}
 
 // Sends one tools/call to a server on the computer and waits for its answer.
 // Throws RelayError when the computer is offline or doesn't answer in time.
@@ -142,9 +150,9 @@ export async function relayToolCall(p: {
   const deadline = Date.now() + (p.timeoutMs ?? CALL_TIMEOUT_MS);
   try {
     for (;;) {
-      if (p.signal?.aborted) throw new RelayError("The call was cancelled.");
+      if (p.signal?.aborted) throw new RelayError("The call was cancelled.", true);
       const row = await db.query.relayCall.findFirst({ where: eq(relayCall.id, id) });
-      if (!row) throw new RelayError("The call was lost on its way to the computer. Try again.");
+      if (!row) throw new RelayError("The call was lost on its way to the computer. Try again.", true);
       if (row.status === "done" && row.result) return row.result;
       if (row.status === "pending" && Date.now() - row.createdAt.getTime() > UNCLAIMED_MS) {
         throw new RelayError(`${device.name} didn't pick the call up. Its Zeqqat CLI may have stopped; tell the user to run \`zeqqat start\`.`);
@@ -154,6 +162,7 @@ export async function relayToolCall(p: {
           row.status === "claimed"
             ? `${p.server} on ${device.name} took longer than ${Math.round((p.timeoutMs ?? CALL_TIMEOUT_MS) / 1000)} seconds to answer. It may still be running there.`
             : `${device.name} didn't answer in time.`,
+          true,
         );
       }
       await waitFor(`call:${id}`, Math.min(1_000, deadline - Date.now()), p.signal);

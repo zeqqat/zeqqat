@@ -6,6 +6,9 @@ import { PublicHeader } from "../../components/PublicHeader";
 import AccountWorkspacesPage from "./account-home";
 import { db } from "../../db";
 import { apiEndpoint, integration, organization } from "../../db/schema";
+import { LoopCard } from "../../components/loops/LoopCard";
+import { asPublic, cardsOf } from "../../lib/loops/pages";
+import { listPublicLoopsOf } from "../../lib/loops/store";
 import { listPublicPolicies } from "../../lib/policies";
 import { HIDDEN_FROM_PUBLIC } from "../../lib/public-hidden";
 import { getServerSession } from "../../lib/session";
@@ -87,7 +90,7 @@ export default async function OrgPage({ params, searchParams }: Props) {
     getServerSession(),
   ]);
   const publicPolicies = await listPublicPolicies(org.id);
-
+  const loops = (await cardsOf(await listPublicLoopsOf(org.id), org.id)).map(asPublic);
 
   return (
     <div className="zq">
@@ -101,6 +104,19 @@ export default async function OrgPage({ params, searchParams }: Props) {
         <p className="zq-sub">
           <code>@{org.slug}</code> · {integrations.length === 0 ? "Publishes no tools yet." : `Publishes ${integrations.reduce((n, i) => n + i.count, 0)} tools.`}
         </p>
+
+        {loops.length > 0 && (
+          <section className="zq-block">
+            <h2 className="zq-block-t" style={{ marginBottom: 12 }}>
+              Loops
+            </h2>
+            <div className="zq-lp-list">
+              {loops.map((l) => (
+                <LoopCard key={l.id} l={l} href={l.publicPath} shared />
+              ))}
+            </div>
+          </section>
+        )}
 
         {publicPolicies.length > 0 && (
           <section className="zq-block">

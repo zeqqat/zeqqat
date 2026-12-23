@@ -24,10 +24,15 @@ export class McpError extends Error {
   constructor(
     message: string,
     readonly status?: number,
+    // The server itself answered with a JSON-RPC error, so it didn't do it.
+    readonly answered = false,
   ) {
     super(message);
   }
 }
+
+// The MCP session never opened, so the tool call wasn't sent.
+export class McpNotSent extends McpError {}
 
 export type McpTool = {
   name: string;
@@ -141,7 +146,7 @@ async function rpc(s: McpSession, method: string, params: Obj, signal?: AbortSig
   }
   if (msg.error) {
     const e = obj(msg.error);
-    throw new McpError(`MCP error${typeof e.code === "number" ? ` ${e.code}` : ""}: ${typeof e.message === "string" ? e.message : JSON.stringify(e)}`, res.status);
+    throw new McpError(`MCP error${typeof e.code === "number" ? ` ${e.code}` : ""}: ${typeof e.message === "string" ? e.message : JSON.stringify(e)}`, res.status, true);
   }
   return { result: obj(msg.result), status: res.status, raw: msg };
 }
@@ -239,7 +244,12 @@ export async function callMcpTool(
   args: Obj,
   signal?: AbortSignal,
 ): Promise<{ ok: boolean; status: number; text: string }> {
-  const s = await openMcpSession(url, headers, signal);
+  let s: McpSession;
+  try {
+    s = await openMcpSession(url, headers, signal);
+  } catch (err) {
+    throw new McpNotSent(err instanceof Error ? err.message : String(err), err instanceof McpError ? err.status : undefined);
+  }
   const { result, status } = await rpc(s, "tools/call", { name: tool, arguments: args }, signal);
   const out = toolCallOutput(result);
   return { ok: out.ok, status, text: out.text };

@@ -267,6 +267,13 @@
       "when": 1797977939949,
       "tag": "0037_stale_lord_hawal",
       "breakpoints": true
+    },
+    {
+      "idx": 38,
+      "version": "7",
+      "when": 1798004938255,
+      "tag": "0038_loops",
+      "breakpoints": true
     }
   ]
 }

@@ -21,11 +21,15 @@ import {
   toolImport,
   toolPolicy,
   toolRun,
+  toolLoops,
+  toolLoopsViaRun,
   toolSearch,
   toolSecret,
   toolWhoami,
 } from "./mcp-tools";
 import { toolError, type ToolResult } from "./executor";
+import { loopReason, openLapFor } from "./loops/runtime";
+import { LOOP_INPUT_SCHEMA, LOOP_TOOL_TEXT } from "./loops/tool";
 import { noteClientInfo, recordAgentEvent } from "./agent-live";
 import { acceptsEventStream, agentLabel, behindNotice, noteCurrentTools, rememberToolsSeen, seenKeyFor, shouldAnnounce, toolParts, toolsFingerprint, withListChanged } from "./tools-changed";
 import { publicUrl } from "./env";
@@ -286,6 +290,16 @@ export const TOOLS = [
   },
   ...RUN_TOOLS,
   {
+    name: TOOL_NAMES.loop,
+    title: "Run a loop",
+    // A loop's workflows can change the user's apps, deletes included where
+    // the policy allows them, so the agent app is told the most they may do.
+    annotations: { title: "Run a loop", ...{ readOnlyHint: false, destructiveHint: true, idempotentHint: false, openWorldHint: true } },
+    description: LOOP_TOOL_TEXT + CONTEXT_HINT,
+    inputSchema: LOOP_INPUT_SCHEMA,
+    outputSchema: outputSchema({ type: "object" }),
+  },
+  {
     name: TOOL_NAMES.whoami,
     title: "Show context",
     annotations: { title: "Show context", readOnlyHint: true, openWorldHint: false },
@@ -514,7 +528,7 @@ function instructionsText(context: ZeqqatContext, callerRole: McpContext["caller
   const who = callerRole === "public" ? " Public MCP URL: read only." : "";
   const text =
     `${context.notice ? `${context.notice} ` : ""}Zeqqat MCP gateway. MCP URL "${context.currentAccount.workspace.mcpUrl?.name ?? ""}" in workspace "${context.currentAccount.workspace.name}", owned by the ${context.currentAccount.type} account @${context.currentAccount.username}. Reaches: ${reach}.${who} ` +
-    `Flow: zeqqat_search, zeqqat_describe, then zeqqat_read/create/edit/delete (the tool's kind) with an operationId and an instance. Search, describe and run need a one-line reason saying what the user asked for, worded the same on every call for one request. Results start with a short version of it. Secrets never reach you: results show handles like {{zq_secret_...}}, which you pass back in run tool inputs, and zeqqat_secret creates new ones. ` +
+    `Flow: zeqqat_search, zeqqat_describe, then zeqqat_read/create/edit/delete (the tool's kind) with an operationId and an instance. Search, describe and run need a one-line reason saying what the user asked for, worded the same on every call for one request. Secrets never reach you: results show handles like {{zq_secret_...}}, which you pass back in run tool inputs, and zeqqat_secret creates new ones. Loops and /loops/ links: zeqqat_loop. ` +
     `Context: ${JSON.stringify({ context })}`;
   return text;
 }
@@ -591,7 +605,12 @@ async function handleToolsCall(base: McpContext, id: unknown, params: any) {
   // describe and run refuse to run without one; nothing is logged, since
   // nothing happened, and the agent calls again with it set.
   const action = typeof name === "string" ? builtinAction(name) : null;
-  const reason = normalizeReason(args.reason);
+  // A loop's calls share the lap's reason when the agent gives none. A run
+  // tool called with the name zeqqat_loop is the same call from an agent
+  // whose tool list is older than zeqqat_loop (lib/mcp-tools.ts).
+  const viaRun = action && (RUN_KINDS as readonly string[]).includes(action) && args.name === TOOL_NAMES.loop;
+  const loopArgs = name === TOOL_NAMES.loop ? args : viaRun ? (args.inputs ?? {}) : null;
+  const reason = normalizeReason(args.reason) ?? (loopArgs ? normalizeReason(await loopReason(base, loopArgs)) : null);
   if (!reason && action && REASON_REQUIRED.has(action)) {
     return jsonRpcResult(id, shapeResult(await buildContext(base), { ok: false, text: REASON_MISSING }));
   }
@@ -606,10 +625,19 @@ async function handleToolsCall(base: McpContext, id: unknown, params: any) {
           chatId: base.chatId,
         })
       : null;
-  const ctx: McpContext = { ...base, reason, requestId };
+  // What the agent runs while it has a lap open belongs to that lap.
+  const loopLapId = known && base.userId ? await openLapFor(base).catch(() => null) : null;
+  const ctx: McpContext = { ...base, reason, requestId, loopLapId };
 
   let result: ToolResult;
+  if (viaRun) {
+    result = await toolLoopsViaRun(ctx, action as RunKind, args);
+    return jsonRpcResult(id, shapeResult(await buildContext(ctx), result));
+  }
   switch (name) {
+    case TOOL_NAMES.loop:
+      result = await toolLoops(ctx, args);
+      break;
     case TOOL_NAMES.search:
       result = await toolSearch(ctx, args);
       break;

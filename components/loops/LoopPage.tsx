@@ -1,0 +1,327 @@
+import { notFound } from "next/navigation";
+import { AgentMark, agentName } from "../Marks";
+import { CrumbLast } from "../AppShell";
+import { RelTime } from "../activity/Time";
+import { accountHref, hrefIn, requireAccount, requireWorkspace } from "../../lib/guard";
+import { fmtNum, kpiVerdict, slotKey, slotsOf, runsText, varsToSet, type LoopDefinition } from "../../lib/loops/definition";
+import { cardsOf, kpiView, lapRuns, loopRights } from "../../lib/loops/pages";
+import { getLoopBySlug, lapsOf, lessonsOf, versionsOf, type LoopWithOwner } from "../../lib/loops/store";
+import { updateCopyAction } from "../../lib/actions/loops";
+import { LessonCard } from "./LessonCard";
+import { LoopCard, OwnerAvatar } from "./LoopCard";
+import { LoopMap } from "./LoopMap";
+import "./loops.css";
+
+const TABS = [
+  ["loop", "Loop"],
+  ["laps", "Laps"],
+  ["lessons", "Lessons"],
+  ["versions", "Versions"],
+] as const;
+
+const ERRORS: Record<string, string> = {
+  owner_only: "Only an owner of this account can do that.",
+  no_access: "You can look at this loop but not change it.",
+};
+
+type Scope = "account" | "workspace";
+
+export async function loopScope(scope: Scope) {
+  const w = scope === "workspace" ? await requireWorkspace() : null;
+  const { user, acct } = w ? { user: w.user, acct: w.ws } : await requireAccount();
+  return { user, acct, base: w ? hrefIn(w.ws, "/loops") : accountHref(acct, "/loops") };
+}
+
+// One loop's page: its card, then Loop, Laps, Lessons and Versions.
+export async function LoopPage({ slug, query, scope }: { slug: string; query: Record<string, string | string[] | undefined>; scope: Scope }) {
+  const { user, acct, base } = await loopScope(scope);
+  const l = await getLoopBySlug(acct.organizationSlug, slug);
+  if (!l || l.organizationId !== acct.organizationId) notFound();
+  const rights = await loopRights(user.id, acct);
+  const [card] = await cardsOf([l], acct.organizationId);
+  const tab = TABS.some(([t]) => t === query.tab) ? (query.tab as string) : "loop";
+  const error = typeof query.error === "string" ? ERRORS[query.error] : undefined;
+  return (
+    <div className="zq-lp-col">
+      <CrumbLast text={l.name} />
+      {error && <p className="zq-form-err">{error}</p>}
+      <LoopCard l={card} base={base} rights={rights} heading shareOpen={query.share === "1"} />
+      {l.updateAvailable && (
+        <div className="zq-lp-box is-row">
+          <span>
+            {l.copiedFromName} has a newer version, v{l.updateAvailable}. Taking it replaces your changes to the steps and keeps your values, laps and lessons.
+          </span>
+          {rights.edit && (
+            <form action={updateCopyAction}>
+              <input type="hidden" name="loop_id" value={l.id} />
+              <input type="hidden" name="base" value={base} />
+              <button type="submit" className="zq-action zq-action-sm">
+                Update
+              </button>
+            </form>
+          )}
+        </div>
+      )}
+      <nav className="zq-lp-tabs" aria-label="Loop">
+        {TABS.map(([t, label]) => (
+          <a key={t} href={t === "loop" ? `${base}/${l.slug}` : `?tab=${t}`} className={tab === t ? "is-on" : undefined} aria-current={tab === t ? "page" : undefined}>
+            {label}
+          </a>
+        ))}
+      </nav>
+      {tab === "loop" && <LoopTab l={l} editHref={rights.edit ? `${base}/${l.slug}/edit` : null} />}
+      {tab === "laps" && <LapsTab l={l} />}
+      {tab === "lessons" && <LessonsTab l={l} />}
+      {tab === "versions" && <VersionsTab l={l} />}
+    </div>
+  );
+}
+
+function Box({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <section className="zq-lp-box">
+      <h3>{label}</h3>
+      {children}
+    </section>
+  );
+}
+
+const TYPE_TEXT = { workflow: "Workflow", ai: "AI step", check: "Human check" } as const;
+
+// A loop's steps in words, each opening to exactly what Zeqqat runs or the
+// AI is told.
+export function StepList({ def }: { def: LoopDefinition }) {
+  return (
+    <ol className="zq-lp-steps">
+      {def.steps.map((s) => (
+        <li key={s.id}>
+          <div>
+            <b>{s.title}</b> <span className={`zq-lp-type is-${s.type}`}>{TYPE_TEXT[s.type]}</span>
+          </div>
+          {s.about && <p>{s.about}</p>}
+          {s.type === "check" && <p>Asks only if this is true: {s.rule}</p>}
+          {s.type === "ai" && s.instructions && s.instructions !== s.about && (
+            <details>
+              <summary>What the AI is told</summary>
+              <p className="zq-lp-pre">{s.instructions}</p>
+            </details>
+          )}
+          {s.type === "workflow" && (
+            <details>
+              <summary>What Zeqqat runs</summary>
+              <ol className="zq-lp-calls">
+                {(s.steps ?? []).map((w) => (
+                  <li key={w.id}>
+                    <code>{w.calls}</code>
+                    {w.about ? ` ${w.about}` : ""}
+                    {w.if ? <small> Only if {w.if}</small> : null}
+                    {w.requires_approval ? <small> Asks first</small> : null}
+                    {w.inputs && Object.keys(w.inputs).length > 0 && <pre>{JSON.stringify(w.inputs, null, 2)}</pre>}
+                  </li>
+                ))}
+              </ol>
+            </details>
+          )}
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+export function LoopFacts({ def, kind }: { def: LoopDefinition; kind: string }) {
+  const checks = def.steps.filter((s) => s.type === "check");
+  const pause = def.pauseAfterBadLaps ?? 2;
+  return (
+    <>
+      <Box label="Runs">
+        <p>
+          {runsText(def)}.{def.runsNote ? ` ${def.runsNote}` : ""}
+        </p>
+      </Box>
+      <Box label="Steps">
+        <StepList def={def} />
+      </Box>
+      {checks.length > 0 && (
+        <Box label="Human check">
+          <p>Asks you only when its rule is true. Otherwise the lap goes on without you.</p>
+        </Box>
+      )}
+      <Box label="KPI">
+        <p>
+          {def.kpi.name}. {def.kpi.read ? "Zeqqat reads it itself after every lap, so the AI isn’t grading its own work." : "The AI reports it after every lap."}
+        </p>
+      </Box>
+      <Box label="Safety">
+        <p>
+          Pauses after {pause === 1 ? "a lap that goes" : `${pause} laps in a row that go`} the wrong way or fail{pause === 1 ? "s" : ""}. Every call follows your policies
+          {kind === "goal" && def.kpi.target !== undefined ? `, and the loop stops at ${fmtNum(def.kpi.target)}` : ""}.
+        </p>
+      </Box>
+    </>
+  );
+}
+
+function LoopTab({ l, editHref }: { l: LoopWithOwner; editHref: string | null }) {
+  const vars = Object.entries(l.def.vars ?? {});
+  const blanks = varsToSet(l.def);
+  const picks = slotsOf(l.def)
+    .map((s) => slotKey(s.app, s.instance))
+    .filter((k) => l.def.instances?.[k]);
+  return (
+    <div className="zq-lp-parts">
+      <LoopMap def={l.def} kind={l.kind as "growth"} lap={l.lastLap?.number ?? null} kpi={kpiView(l)} />
+      {(vars.length > 0 || picks.length > 0) && (
+        <Box label="Your values">
+          <dl className="zq-lp-vals">
+            {vars.map(([k, v]) => (
+              <div key={k}>
+                <dt>{l.def.varsAbout?.[k] ?? k}</dt>
+                <dd className={v ? undefined : "is-off"}>{v || "Not set yet"}</dd>
+              </div>
+            ))}
+            {picks.map((k) => (
+              <div key={k}>
+                <dt>{k} runs on</dt>
+                <dd>{l.def.instances![k]}</dd>
+              </div>
+            ))}
+          </dl>
+          {blanks.length > 0 && <p>{editHref ? <a className="zq-textlink" href={editHref}>Set them</a> : "Someone has to set them"} or let your AI ask you on the first lap.</p>}
+        </Box>
+      )}
+      <LoopFacts def={l.def} kind={l.kind} />
+    </div>
+  );
+}
+
+function By({ agent, model }: { agent: string | null; model: string | null }) {
+  const host = agent ?? model ?? "";
+  if (!host) return null;
+  return (
+    <span className="zq-lp-ai" title={model ?? undefined}>
+      <AgentMark host={host} size={16} />
+      {agentName(host)}
+    </span>
+  );
+}
+
+const LAP_STATE: Record<string, string> = { running: "Running now", failed: "Failed", stopped: "Stopped" };
+const DID: Record<string, string> = { done: "Done", skipped: "Skipped", failed: "Failed", unclear: "Unclear", undone: "Undone", not_undone: "Not undone", working: "Running", not_run: "Not run" };
+
+async function LapsTab({ l }: { l: LoopWithOwner }) {
+  const laps = await lapsOf(l.id, 50);
+  const runs = await lapRuns(laps.map((x) => x.id));
+  if (laps.length === 0) return <p className="zq-lp-none">No laps yet. Press play on the card and paste the prompt into your AI.</p>;
+  return (
+    <div className="zq-lp-parts">
+      {laps.map((lap, i) => {
+        const before = laps.slice(i + 1).find((x) => x.kpiValue !== null);
+        const value = lap.kpiValue === null ? null : Number(lap.kpiValue);
+        const v = kpiVerdict(l.def.kpi, value, before ? Number(before.kpiValue) : null);
+        const did = runs.get(lap.id) ?? [];
+        return (
+          <article className="zq-lp-box" key={lap.id}>
+            <div className="zq-lp-laphead">
+              <b>Lap {lap.number}</b>
+              <RelTime iso={lap.startedAt.toISOString()} />
+              <By agent={lap.agent} model={lap.model} />
+              {LAP_STATE[lap.status] && <span className={`zq-lp-tag ${lap.status === "running" ? "is-goal" : "is-warn"}`}>{LAP_STATE[lap.status]}</span>}
+              {value !== null && (
+                <b className={`zq-lp-lapkpi${v === "worse" ? " is-bad" : v === "better" ? " is-good" : ""}`}>
+                  {fmtNum(value)}
+                  {l.def.kpi.unit ? ` ${l.def.kpi.unit}` : ""}
+                </b>
+              )}
+            </div>
+            {lap.summary && <p>{lap.summary}</p>}
+            {lap.humanCheck?.question && (
+              <p>
+                Asked: {lap.humanCheck.question} {lap.humanCheck.answer ? <>You said: {lap.humanCheck.answer}</> : <b>Waiting for an answer.</b>}
+              </p>
+            )}
+            {value === null && lap.kpiNote && <p className="zq-lp-dim">{lap.kpiNote}</p>}
+            {did.length > 0 && (
+              <details>
+                <summary>What Zeqqat ran</summary>
+                <ul className="zq-lp-did">
+                  {did.flatMap((r) =>
+                    r.steps.map((s) => (
+                      <li key={`${r.stepId}.${s.id}`}>
+                        <span className={`zq-lp-state is-${s.state}`}>{DID[s.state]}</span>
+                        <span>
+                          <code>{s.tool}</code>
+                          {s.instance ? ` on ${s.instance}` : ""}
+                          {s.state !== "done" && s.state !== "not_run" ? <small>{s.text}</small> : null}
+                        </span>
+                      </li>
+                    )),
+                  )}
+                </ul>
+              </details>
+            )}
+          </article>
+        );
+      })}
+    </div>
+  );
+}
+
+async function LessonsTab({ l }: { l: LoopWithOwner }) {
+  const lessons = await lessonsOf(l.id, { limit: 100 });
+  if (lessons.length === 0) return <p className="zq-lp-none">No lessons yet. After a lap, the AI writes down what the next one should know.</p>;
+  return (
+    <div className="zq-lp-parts">
+      {lessons.map((x) => (
+        <LessonCard
+          key={x.id}
+          title={x.title}
+          note={x.note}
+          by={
+            <>
+              <By agent={x.agent} model={x.model} />
+              {x.lapNumber ? <span>after lap {x.lapNumber}</span> : null}
+              <RelTime iso={x.createdAt.toISOString()} />
+            </>
+          }
+        />
+      ))}
+    </div>
+  );
+}
+
+async function VersionsTab({ l }: { l: LoopWithOwner }) {
+  const versions = await versionsOf(l.id);
+  return (
+    <div className="zq-lp-parts">
+      {versions.map((v) => (
+        <article className="zq-lp-box" key={v.id}>
+          <div className="zq-lp-laphead">
+            <span className="zq-lp-tag is-v">v{v.version}</span>
+            <span className="zq-lp-dim">Made</span>
+            <RelTime iso={v.createdAt.toISOString()} />
+            <span className="zq-lp-dim">by</span>
+            {v.madeByModel ? (
+              <>
+                <By agent={null} model={v.madeByModel} />
+                {v.afterLap ? <span className="zq-lp-dim">after lap {v.afterLap}</span> : null}
+              </>
+            ) : (
+              <span className="zq-lp-ai">
+                <OwnerAvatar owner={{ name: v.makerName ?? "Someone", slug: v.makerName ?? "someone", image: v.makerImage, person: true }} size={20} />
+                {v.makerName ?? "Someone who left"}
+              </span>
+            )}
+          </div>
+          <p>
+            <span className="zq-lp-dim">What changed:</span> {v.whatChanged}
+          </p>
+          {v.why && (
+            <p>
+              <span className="zq-lp-dim">Why:</span> {v.why}
+            </p>
+          )}
+        </article>
+      ))}
+    </div>
+  );
+}

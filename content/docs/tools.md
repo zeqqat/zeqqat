@@ -18,6 +18,7 @@ Dokploy's API has hundreds of endpoints. Loading them all into an agent would fi
 | `zeqqat_secret` | Creates a random secret the agent never sees |
 | `zeqqat_check` | Tests whether an address loads or a port is open |
 | `zeqqat_activity` | Reads the activity log |
+| `zeqqat_loop` | Runs a [loop](/i/docs/loops), or helps you make one |
 | `zeqqat_docs` | Answers questions about Zeqqat from these docs |
 | `zeqqat_import` | Adds an app from its OpenAPI spec |
 | `zeqqat_feedback` | Suggests a better summary for a tool |

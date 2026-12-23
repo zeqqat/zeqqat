@@ -1,5 +1,15 @@
 [
   {
+    "version": "0.12.0",
+    "date": "2026-12-23",
+    "at": "2026-12-23T06:11:33Z",
+    "changes": [
+      "Loops: a job your AI repeats to move one number, with laps, lessons and versions",
+      "Workflow steps: Zeqqat passes data from one app to another itself, with no AI in between",
+      "Share a loop with a link, and copy anyone's shared loop into your own account"
+    ]
+  },
+  {
     "version": "0.11.47",
     "date": "2026-12-23",
     "at": "2026-12-23T05:22:51Z",

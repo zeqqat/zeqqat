@@ -96,7 +96,52 @@ async function signInTestUser() {
   const main = await writeSession("E2E User", "e2e@example.com", STORAGE_STATE);
   const [own] = await db.update(organization).set({ setupCompletedAt: new Date() }).where(eq(organization.ownerUserId, main)).returning({ id: organization.id });
   await db.insert(workspace).values({ id: newId(), organizationId: own.id, slug: "production", name: "production", setupCompletedAt: new Date() });
+  await seedLoop(own.id, main);
   await writeSession("Fresh User", "fresh@example.com", FRESH_STATE);
+}
+
+// A loop with a few laps behind it, for tests/e2e/loops.spec.ts.
+async function seedLoop(organizationId: string, userId: string) {
+  const { db } = await import("../../db");
+  const { loop, loopLap, loopLesson } = await import("../../db/schema");
+  const { newId } = await import("../../lib/id");
+  const { createLoop, saveVersion } = await import("../../lib/loops/store");
+  const { parseDefinition } = await import("../../lib/loops/definition");
+  const { eq } = await import("drizzle-orm");
+  const definition = (outputs: object) => {
+    const r = parseDefinition(
+      {
+        trigger: { type: "interval", every: "Every Monday 9:00" },
+        runsNote: "Google clicks take days to change; daily would judge pages too early.",
+        vars: { site: { value: "https://demo.example", about: "Your site in Search Console" } },
+        steps: [
+          { id: "find", title: "Find weak pages", type: "workflow", about: "Reads the pages Google shows but nobody clicks.", steps: [{ id: "pages", calls: "search_console.searchanalytics.query", inputs: { siteUrl: "{{vars.site}}", startDate: "{{daysAgo 28}}", endDate: "{{today}}" }, outputs }] },
+          { id: "rewrite", title: "Rewrite titles", type: "ai", about: "Your AI picks pages and writes new titles.", instructions: "Pick up to 5 pages. Write a title for each that says what the reader gets." },
+          { id: "ask", title: "Human check", type: "check", rule: "more than 5 pages would change" },
+          { id: "ship", title: "Ship", type: "workflow", about: "Commits the titles and deploys.", steps: [{ id: "deploy", calls: "dokploy.application.deploy", inputs: { applicationId: "demo" } }] },
+        ],
+        kpi: { name: "Clicks from Google, last 28 days", unit: "clicks", aim: "up", read: { calls: "search_console.searchanalytics.query", inputs: { siteUrl: "{{vars.site}}" }, value: "rows.*.clicks" } },
+        apps: ["github", "umami", "google_analytics", "openseo"],
+      },
+      "growth",
+    );
+    if (!r.ok) throw new Error(r.errors.join("\n"));
+    return r.def;
+  };
+  const base = { userId, name: "Weekly SEO loop", description: "Find pages Google shows but nobody clicks, rewrite their titles, ship them.", kind: "growth" as const };
+  const row = await createLoop({ ...base, organizationId, definition: definition({ rows: "rows" }), whatChanged: "First version: find weak pages, rewrite titles, ship.", why: "Started the loop." });
+  const laps = [
+    { n: 1, kpi: "998", agent: "claude.ai", status: "done", summary: "Rewrote the titles of 3 pages and shipped them." },
+    { n: 2, kpi: "1107", agent: "chatgpt.com", status: "done", summary: "Rewrote 4 titles, adding prices as the lessons suggested." },
+    { n: 3, kpi: "1064", agent: "claude.ai", status: "stopped", summary: "Wrote 3 titles but could not ship them: this MCP URL isn't allowed to deploy." },
+  ];
+  for (const l of laps) {
+    const at = new Date(Date.UTC(2026, 10, 23 + l.n * 7, 9, 4));
+    await db.insert(loopLap).values({ id: newId(), loopId: row.id, number: l.n, version: 1, userId, agent: l.agent, model: "Test AI", status: l.status, summary: l.summary, kpiValue: l.kpi, kpiSource: "zeqqat", startedAt: at, finishedAt: at });
+  }
+  await db.insert(loopLesson).values({ id: newId(), loopId: row.id, lapNumber: 2, title: "Titles with a price in them get more clicks", note: "The 4 pages whose new titles named a price gained about a third more clicks than pages without one. Next lap, add the price to the title wherever the page shows one, then check two laps later whether it still holds.", agent: "claude.ai", model: "Test AI" });
+  await saveVersion(row.id, { ...base, definition: definition({ rows: "rows", count: "rows.length" }), whatChanged: "Find weak pages now counts them too.", why: "Lap 2 had to count by hand.", model: "Claude", afterLap: 2 });
+  await db.update(loop).set({ lapCount: 3, lastLapAt: new Date() }).where(eq(loop.id, row.id));
 }
 
 async function writeSession(name: string, email: string, file: string) {

@@ -1,5 +1,5 @@
 // Until a workspace has its first Dokploy, its admin can open only the
-// overview (which is the connect screen then) and Releases. Their own
+// overview (which is the connect screen then), Loops and Releases. Their own
 // profile (/account) and the account level (/<username>/...) aren't about
 // one workspace's Dokploy, so they stay open too (components/AppShell.tsx
 // only gates workspace pages). Everything else in a workspace is about a
@@ -9,7 +9,9 @@
 //
 // `rel` is the path inside the workspace: "" for /<username>/<workspace>,
 // "/releases" for its Releases page (lib/paths.ts).
-const OPEN_WITHOUT_DOKPLOY = ["/releases"];
+// Loops stay open as well: a loop can use any app, and each one says itself
+// which apps are still missing.
+const OPEN_WITHOUT_DOKPLOY = ["/releases", "/loops"];
 
 export function openWithoutDokploy(rel: string): boolean {
   const path = rel.replace(/\/+$/, "");

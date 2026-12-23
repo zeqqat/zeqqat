@@ -23,6 +23,7 @@ import { edition } from "./edition";
 import { getRequest, listRequests, type ActivityCall, type RequestCard } from "./activity";
 import { listUserWorkspaces } from "./workspace";
 import { publicUrl } from "./env";
+import { LOOP_READS, toolLoop, type LoopAction } from "./loops/runtime";
 
 // The built-in tools, the only ones in tools/list. Built via
 // builtinToolName so they always pass Claude's client-side name check
@@ -45,6 +46,7 @@ export const TOOL_NAMES = {
   feedback: builtinToolName("feedback"),
   check: builtinToolName("check"),
   activity: builtinToolName("activity"),
+  loop: builtinToolName("loop"),
 } as const;
 
 type Ctx = McpContext;
@@ -84,6 +86,7 @@ async function logCall(
     userId: ctx.userId,
     connectionId: ctx.connectionId,
     requestId: ctx.requestId ?? null,
+    loopLapId: ctx.loopLapId ?? null,
     reason: ctx.reason ?? null,
     callerRole: ctx.callerRole,
     toolName: fields.toolName,
@@ -125,6 +128,34 @@ function blockedHint(kind: string, allowed: string[]) {
 function instanceNames(instances: ReachableInstance[]): string {
   return instances.length ? [...new Set(instances.map((i) => i.alias))].join(", ") : "none yet (the user adds instances in the Zeqqat dashboard)";
 }
+
+// Running and making loops (lib/loops/runtime.ts), logged like every other
+// built-in. `args.reason` stays out of the logged inputs; the row has it.
+export async function toolLoops(ctx: Ctx, args: Record<string, unknown>): Promise<ToolResult> {
+  const { reason: _reason, ...shown } = args;
+  void _reason;
+  const result = await toolLoop(ctx, args);
+  // Opening a lap ties its own row to the lap too.
+  const opened = result.ok ? (result.data as { lap?: { id?: string } } | null)?.lap?.id : undefined;
+  const lap = opened ?? (typeof args.lap === "string" && result.ok ? args.lap : ctx.loopLapId);
+  return logged({ ...ctx, loopLapId: lap ?? null }, TOOL_NAMES.loop, shown, result);
+}
+
+// An agent that connected before zeqqat_loop existed has an old tool list,
+// and only the person can refresh it by reconnecting. Until then it reaches
+// loops through the run tools it already has: name "zeqqat_loop", inputs as
+// zeqqat_loop takes them. Reading goes through zeqqat_read; anything that
+// adds a lap or a version through zeqqat_create.
+export async function toolLoopsViaRun(ctx: Ctx, kind: RunKind, args: { inputs?: Record<string, unknown> }): Promise<ToolResult> {
+  const inputs = args.inputs ?? {};
+  const right: RunKind = LOOP_READS.includes(inputs.action as LoopAction) ? "read" : "create";
+  if (kind !== right) return toolError(`Not run: zeqqat_loop action "${String(inputs.action ?? "")}" goes through ${RUN_TOOL[right]}.`);
+  return toolLoops(ctx, inputs);
+}
+
+const LOOP_WORDS = /\b(loops?|laps?)\b/i;
+const LOOP_SUMMARY =
+  "Run, make or change a Zeqqat loop: steps the user's AI goes round again and again to move one number. To run one, action \"open\" with the loop's link. If zeqqat_loop is in your tool list call it directly; if not, send the same inputs through the tool named in runWith, with name \"zeqqat_loop\" and any instance name.";
 
 export async function toolSearch(ctx: Ctx, args: { query?: string; limit?: number }): Promise<ToolResult> {
   const query = (args.query ?? "").trim();
@@ -185,6 +216,13 @@ export async function toolSearch(ctx: Ctx, args: { query?: string; limit?: numbe
   // the agent doesn't take the list as complete.
   const tied = tiedPastLimit(ranked, limit).map((r) => r.item.operationId);
 
+  const loops = LOOP_WORDS.test(query)
+    ? [{ operationId: TOOL_NAMES.loop, integration: "zeqqat", kind: "create", runWith: TOOL_NAMES.runCreate, summary: LOOP_SUMMARY, allowedOn: ["any instance name"] }]
+    : [];
+
+  if (rows.length === 0 && loops.length) {
+    return logged(ctx, TOOL_NAMES.search, requestArgs, toolOk({ matches: loops }, `${TOOL_NAMES.loop}: ${LOOP_SUMMARY}`));
+  }
   if (rows.length === 0) {
     // Never return a flat empty result: say what is connected so the
     // model learns the vocabulary, or knows the integration is missing.
@@ -213,7 +251,7 @@ export async function toolSearch(ctx: Ctx, args: { query?: string; limit?: numbe
   const tieNote = tied.length
     ? `\n${tied.length} more matched just as well: ${tied.slice(0, 15).join(", ")}${tied.length > 15 ? ", ..." : ""}. Search again with a more specific word, or a higher limit.`
     : "";
-  return logged(ctx, TOOL_NAMES.search, requestArgs, toolOk({ matches, ...(tied.length ? { tiedPastLimit: tied } : {}) }, text + tieNote));
+  return logged(ctx, TOOL_NAMES.search, requestArgs, toolOk({ matches: [...loops, ...matches], ...(tied.length ? { tiedPastLimit: tied } : {}) }, (loops.length ? `${TOOL_NAMES.loop}: ${LOOP_SUMMARY}\n` : "") + text + tieNote));
 }
 
 function describeEndpoint(e: FoundEndpoint, instances: ReachableInstance[]) {
