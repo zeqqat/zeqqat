@@ -795,6 +795,10 @@ export const callLog = pgTable("call_log", {
   // to its final outcome when the call returns.
   outcome: text("outcome").notNull(), // 'running' | 'ok' | 'error' | 'blocked'
   requestId: uuid("request_id").references(() => agentRequest.id),
+  // The loop lap this call was part of (lib/loops), when an agent was
+  // running one: Zeqqat's own workflow calls, and the agent's calls while
+  // its lap is open.
+  loopLapId: uuid("loop_lap_id").references((): AnyPgColumn => loopLap.id, { onDelete: "set null" }),
   // The agent's one-line reason, scrubbed. Required on search, describe
   // and run; null on rows from before it was.
   reason: text("reason"),
@@ -1071,3 +1075,124 @@ export const relayCall = pgTable("relay_call", {
 }, (t) => [
   index("relay_call_device_status_idx").on(t.deviceId, t.status),
 ]);
+
+// ---------- Loops (lib/loops) ----------
+// A loop is a goal the user's AI agent works on again and again: a trigger,
+// steps (workflows Zeqqat runs itself, AI steps the agent does, human
+// checks that ask only when their rule fires), a KPI it tries to move, and
+// lessons it keeps between runs. One run is a lap. Zeqqat has no scheduler
+// or model of its own: the agent drives each lap through zeqqat_loop and
+// Zeqqat records it. Owned by an account, like policies; public loops can
+// be copied by anyone (the copy is theirs, and only gets "update
+// available"). A loop names app types (integration slugs), never anyone's
+// instances or keys, so a copy runs on the copier's own apps.
+export const loop = pgTable("loop", {
+  id: uuid("id").primaryKey(),
+  organizationId: uuid("organization_id")
+    .notNull()
+    .references(() => organization.id, { onDelete: "cascade" }),
+  slug: text("slug").notNull(),
+  name: text("name").notNull(),
+  description: text("description").notNull().default(""),
+  kind: text("kind").notNull(), // 'growth' | 'goal' | 'guard'
+  visibility: text("visibility").notNull().default("private"),
+  // 'active' | 'paused' | 'done' (a goal loop that reached its target)
+  status: text("status").notNull().default("active"),
+  pausedReason: text("paused_reason"),
+  // The current definition (lib/loops/definition.ts). Every save bumps
+  // version and writes a loop_version row.
+  definition: jsonb("definition").notNull(),
+  // Integration slugs the loop needs, from the definition, for listing.
+  apps: jsonb("apps").notNull().default(sql`'[]'::jsonb`).$type<string[]>(),
+  version: integer("version").notNull().default(1),
+  lapCount: integer("lap_count").notNull().default(0),
+  lastLapAt: timestamp("last_lap_at", { withTimezone: true }),
+  copyCount: integer("copy_count").notNull().default(0),
+  copiedFromLoopId: uuid("copied_from_loop_id").references((): AnyPgColumn => loop.id, { onDelete: "set null" }),
+  copiedFromName: text("copied_from_name"), // @ns/slug at copy time
+  copiedFromVersion: integer("copied_from_version"),
+  createdByUserId: uuid("created_by_user_id").references(() => user.id, { onDelete: "set null" }),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+}, (t) => [
+  unique("loop_org_slug_unique").on(t.organizationId, t.slug),
+  check("loop_slug_check", sql`${t.slug} ~ '^[a-z0-9]+(_[a-z0-9]+)*$'`),
+  check("loop_kind_check", sql`${t.kind} in ('growth','goal','guard')`),
+  check("loop_visibility_check", sql`${t.visibility} in ('public','private')`),
+  check("loop_status_check", sql`${t.status} in ('active','paused','done')`),
+]);
+
+// A version is a change to the loop itself (laps are runs). Made by a
+// person, or by the AI after a lap, with what changed and why.
+export const loopVersion = pgTable("loop_version", {
+  id: uuid("id").primaryKey(),
+  loopId: uuid("loop_id")
+    .notNull()
+    .references(() => loop.id, { onDelete: "cascade" }),
+  version: integer("version").notNull(),
+  name: text("name").notNull(),
+  description: text("description").notNull(),
+  kind: text("kind").notNull(),
+  definition: jsonb("definition").notNull(),
+  whatChanged: text("what_changed").notNull(),
+  why: text("why").notNull().default(""),
+  madeByUserId: uuid("made_by_user_id").references(() => user.id, { onDelete: "set null" }),
+  // Set when an AI agent made the change through zeqqat_loop: the model it
+  // says it is, and the lap it changed the loop after.
+  madeByModel: text("made_by_model"),
+  afterLap: integer("after_lap"),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+}, (t) => [
+  unique("loop_version_loop_version_unique").on(t.loopId, t.version),
+]);
+
+// One trip round a loop. Opened by zeqqat_loop (action open), closed by
+// action finish. steps holds what each step did (Zeqqat's workflow results,
+// capped; the agent's notes).
+export const loopLap = pgTable("loop_lap", {
+  id: uuid("id").primaryKey(),
+  loopId: uuid("loop_id")
+    .notNull()
+    .references(() => loop.id, { onDelete: "cascade" }),
+  number: integer("number").notNull(),
+  version: integer("version").notNull(),
+  // 'running' | 'done' | 'failed' | 'stopped' | 'abandoned'
+  status: text("status").notNull().default("running"),
+  workspaceId: uuid("workspace_id").references(() => workspace.id, { onDelete: "set null" }),
+  connectionId: uuid("connection_id").references(() => connection.id, { onDelete: "set null" }),
+  userId: uuid("user_id").references(() => user.id, { onDelete: "set null" }),
+  oauthClientId: uuid("oauth_client_id").references(() => oauthClient.id, { onDelete: "set null" }),
+  // The agent app (its OAuth client's name or host) and the model the agent
+  // said it is.
+  agent: text("agent"),
+  model: text("model"),
+  steps: jsonb("steps").notNull().default(sql`'{}'::jsonb`).$type<Record<string, unknown>>(),
+  kpiValue: text("kpi_value"), // numeric text, so no float rounding
+  kpiSource: text("kpi_source"), // 'zeqqat' (read by a workflow) | 'agent'
+  kpiNote: text("kpi_note"),
+  summary: text("summary"),
+  humanCheck: jsonb("human_check").$type<{ fired: boolean; question?: string; answer?: string }>(),
+  startedAt: timestamp("started_at", { withTimezone: true }).notNull().defaultNow(),
+  finishedAt: timestamp("finished_at", { withTimezone: true }),
+}, (t) => [
+  unique("loop_lap_loop_number_unique").on(t.loopId, t.number),
+  check("loop_lap_status_check", sql`${t.status} in ('running','done','failed','stopped','abandoned')`),
+  index("loop_lap_running_idx").on(t.userId, t.status),
+]);
+
+// What the AI learned, kept for the next lap: a title, and the full note.
+export const loopLesson = pgTable("loop_lesson", {
+  id: uuid("id").primaryKey(),
+  loopId: uuid("loop_id")
+    .notNull()
+    .references(() => loop.id, { onDelete: "cascade" }),
+  lapId: uuid("lap_id").references(() => loopLap.id, { onDelete: "set null" }),
+  lapNumber: integer("lap_number"),
+  title: text("title").notNull(),
+  note: text("note").notNull(),
+  model: text("model"),
+  agent: text("agent"),
+  // Set when a later lesson replaces it; retired lessons aren't sent to the agent.
+  retiredAt: timestamp("retired_at", { withTimezone: true }),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});

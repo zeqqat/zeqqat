@@ -40,6 +40,7 @@ type Ctx = Pick<
   | "callerRole"
   | "reason"
   | "requestId"
+  | "loopLapId"
 >;
 
 // What every built-in tool returns. lib/mcp-server.ts turns it into an
@@ -96,6 +97,7 @@ async function logCall(
     userId: ctx.userId,
     connectionId: ctx.connectionId,
     requestId: ctx.requestId ?? null,
+    loopLapId: ctx.loopLapId ?? null,
     reason: ctx.reason ?? null,
     callerRole: ctx.callerRole,
     toolName: fields.toolName,
