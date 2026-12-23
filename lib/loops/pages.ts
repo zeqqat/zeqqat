@@ -1,8 +1,11 @@
-import { and, desc, eq, inArray, or } from "drizzle-orm";
+import { and, desc, eq, gte, inArray, ne, or, sql } from "drizzle-orm";
 import { db } from "../../db";
-import { integration, organization, workflowRun, workflowStepRun } from "../../db/schema";
+import { integration, loop, loopLap, oauthClient, organization, workflowRun, workflowStepRun } from "../../db/schema";
+import { startOfToday } from "../overview";
+import { agentHost } from "../permissions";
 import { stepReports, type StepReport } from "../workflows/report";
-import { listUserWorkspaces } from "../workspace";
+import { listUserWorkspaces, type UserWorkspace } from "../workspace";
+import { wsBase } from "../paths";
 import { fmtNum, KIND_TEXT, kpiVerdict, loopApps, runsText, type LoopDefinition, type LoopKind } from "./definition";
 import { publicLoopUrl, runPrompt } from "./runtime";
 import { loopRef, publicLoopPath, type LoopWithOwner } from "./store";
@@ -28,6 +31,11 @@ export type LoopCardData = {
   // What needs a person: a pause, or a question the AI is waiting on.
   needs: string | null;
   owner: { name: string; slug: string; image: string | null; person: boolean };
+  // Which workspace it belongs to. Only set on the account's own pages
+  // (inWorkspaces below), never on a workspace's or in public.
+  workspace: { id: string; name: string; href: string } | null;
+  // Waiting for a person: paused, stopped, or asking something.
+  needsYou: boolean;
   kpi: KpiView;
   apps: AppInfo[];
   laps: number;
@@ -95,6 +103,8 @@ export function cardOf(l: LoopWithOwner, apps: Map<string, AppInfo>): LoopCardDa
     status: l.status,
     needs: l.status === "paused" ? `Paused. ${l.pausedReason ?? ""}`.trim() : l.asking ? `Your AI is asking: ${l.asking}` : null,
     owner: { name: l.owner.name, slug: l.owner.slug, image: l.owner.image, person: l.owner.kind === "personal" },
+    workspace: null,
+    needsYou: l.needsYou,
     kpi: kpiView(l),
     apps: loopApps(l.def).map((s) => apps.get(s) ?? { slug: s, name: words(s), logo: null }),
     laps: l.lapCount,
@@ -114,10 +124,99 @@ export async function cardsOf(loops: LoopWithOwner[], organizationId?: string): 
   return loops.map((l) => cardOf(l, apps));
 }
 
-// A shared loop as a stranger may see it: never its owner's laps, pauses or
+// The cards with the workspace each loop belongs to, for the account's
+// pages. One the reader can't open isn't named.
+export function inWorkspaces(cards: LoopCardData[], loops: LoopWithOwner[], mine: UserWorkspace[]): LoopCardData[] {
+  return cards.map((c) => {
+    const id = loops.find((l) => l.id === c.id)?.workspaceId;
+    const w = id ? mine.find((x) => x.workspaceId === id) : undefined;
+    return w ? { ...c, workspace: { id: w.workspaceId, name: w.workspaceName, href: `${wsBase(w.organizationSlug, w.workspaceSlug)}/loops` } } : c;
+  });
+}
+
+export type LoopStats = { loops: number; laps: number; lapsToday: number };
+const NO_LOOPS: LoopStats = { loops: 0, laps: 0, lapsToday: 0 };
+
+// How many loops and laps an account has, in all and per workspace. Laps are
+// the loops' own totals, so a tile and the cards on its page add up.
+export async function loopStats(organizationId: string): Promise<{ all: LoopStats; of: (workspaceId: string) => LoopStats }> {
+  const [rows, today] = await Promise.all([
+    db
+      .select({ ws: loop.workspaceId, loops: sql<number>`count(*)::int`, laps: sql<number>`coalesce(sum(${loop.lapCount}), 0)::int` })
+      .from(loop)
+      .where(eq(loop.organizationId, organizationId))
+      .groupBy(loop.workspaceId),
+    db
+      .select({ ws: loop.workspaceId, n: sql<number>`count(*)::int` })
+      .from(loopLap)
+      .innerJoin(loop, eq(loop.id, loopLap.loopId))
+      .where(and(eq(loop.organizationId, organizationId), ne(loopLap.status, "abandoned"), gte(loopLap.startedAt, startOfToday())))
+      .groupBy(loop.workspaceId),
+  ]);
+  const of = (ws: string | null): LoopStats => {
+    const r = rows.find((x) => x.ws === ws);
+    return r ? { loops: r.loops, laps: r.laps, lapsToday: today.find((x) => x.ws === ws)?.n ?? 0 } : NO_LOOPS;
+  };
+  const all = rows.reduce((a, r) => ({ loops: a.loops + r.loops, laps: a.laps + r.laps, lapsToday: a.lapsToday + of(r.ws).lapsToday }), NO_LOOPS);
+  return { all, of };
+}
+
+// One lap as Activity shows it, beside the requests.
+export type LapCard = { id: string; loop: string; slug: string; number: number; status: string; host: string | null; summary: string; at: string };
+
+export type LapFilter = { limit: number; userIds?: string[]; agentClientIds?: string[]; connectionIds?: string[]; since?: Date };
+
+// The newest laps that ran in these workspaces, the ones whose calls the
+// reader sees in Activity.
+export async function recentLaps(workspaceIds: string[], f: LapFilter): Promise<LapCard[]> {
+  if (!workspaceIds.length || f.userIds?.length === 0) return [];
+  const at = sql<Date>`coalesce(${loopLap.finishedAt}, ${loopLap.startedAt})`.mapWith(loopLap.startedAt);
+  const rows = await db
+    .select({
+      id: loopLap.id,
+      loop: loop.name,
+      slug: loop.slug,
+      number: loopLap.number,
+      status: loopLap.status,
+      agent: loopLap.agent,
+      model: loopLap.model,
+      clientId: oauthClient.clientId,
+      clientName: oauthClient.clientName,
+      summary: loopLap.summary,
+      at,
+    })
+    .from(loopLap)
+    .innerJoin(loop, eq(loop.id, loopLap.loopId))
+    .leftJoin(oauthClient, eq(oauthClient.id, loopLap.oauthClientId))
+    .where(
+      and(
+        inArray(loopLap.workspaceId, workspaceIds),
+        ne(loopLap.status, "abandoned"),
+        f.userIds ? inArray(loopLap.userId, f.userIds) : undefined,
+        f.agentClientIds?.length ? inArray(loopLap.oauthClientId, f.agentClientIds) : undefined,
+        f.connectionIds?.length ? inArray(loopLap.connectionId, f.connectionIds) : undefined,
+        f.since ? gte(loopLap.startedAt, f.since) : undefined,
+      ),
+    )
+    .orderBy(desc(at))
+    .limit(f.limit);
+  return rows.map((r) => ({
+    id: r.id,
+    loop: r.loop,
+    slug: r.slug,
+    number: r.number,
+    status: r.status,
+    host: r.agent ?? (r.clientId ? agentHost(r.clientId, r.clientName ?? "") : r.model),
+    // The card shows three lines of it; the loop's Laps tab has it whole.
+    summary: (r.summary ?? "").slice(0, 400),
+    at: r.at.toISOString(),
+  }));
+}
+
+// A public loop as a stranger may see it: never its owner's laps, pauses or
 // questions, and never the KPI's number, which is the owner's own data.
 export function asPublic(c: LoopCardData): LoopCardData {
-  return { ...c, kpi: { name: c.kpi.name, value: null, change: null }, laps: 0, needs: null, status: "active", copiedFrom: null, updateAvailable: null };
+  return { ...c, kpi: { name: c.kpi.name, value: null, change: null }, laps: 0, needs: null, needsYou: false, workspace: null, status: "active", copiedFrom: null, updateAvailable: null };
 }
 
 // Owners do everything. Members and admins of any of the account's
@@ -128,6 +227,11 @@ export async function loopRights(userId: string, acct: { organizationId: string;
   if (own) return { edit: true, own };
   const all = await listUserWorkspaces(userId);
   return { edit: all.some((w) => w.organizationId === acct.organizationId && w.wsRole !== "viewer"), own };
+}
+
+// The account's workspaces this person may put a loop in.
+export async function loopWorkspaces(userId: string, organizationId: string): Promise<{ id: string; name: string }[]> {
+  return (await listUserWorkspaces(userId)).filter((w) => w.organizationId === organizationId && w.wsRole !== "viewer").map((w) => ({ id: w.workspaceId, name: w.workspaceName }));
 }
 
 // What Zeqqat ran in these laps, for the Laps tab.

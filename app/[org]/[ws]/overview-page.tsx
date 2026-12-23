@@ -1,16 +1,17 @@
 import { eq } from "drizzle-orm";
-import { RequestCard } from "../../../components/activity/RequestCard";
+import { ActivityFeed } from "../../../components/activity/ActivityFeed";
 import { OverviewTiles } from "../../../components/OverviewTiles";
 import { MemberStart, OnboardConnectAgent, OnboardConnectDokploy, SetupChoice } from "../../../components/Onboarding";
 import { db } from "../../../db";
 import { instance } from "../../../db/schema";
-import { listRequests } from "../../../lib/activity";
+import { listRequests, visibleWorkspaceIds } from "../../../lib/activity";
 import { edition, siteHost } from "../../../lib/edition";
 import { getConnection, primaryConnection } from "../../../lib/connections";
 import { connectionMember, connection } from "../../../db/schema";
 import { and, asc, isNull } from "drizzle-orm";
 import { here, requireWorkspace } from "../../../lib/guard";
-import { getOverviewStats, listWorkspacePeople } from "../../../lib/overview";
+import { loopStats, recentLaps } from "../../../lib/loops/pages";
+import { getTodayStats, listWorkspacePeople } from "../../../lib/overview";
 import { listConnectedAgents } from "../../../lib/permissions";
 import { hasOwnAgent } from "../../../lib/workspace";
 
@@ -67,9 +68,12 @@ export default async function OverviewPage() {
     return <SetupChoice siteHost={siteHost()} agentHost={agents[0]?.host ?? null} />;
   }
 
-  const [stats, recent, people] = await Promise.all([
-    getOverviewStats(ws.workspaceId),
-    listRequests({ userId: user.id, ws }, { limit: 5 }),
+  const viewer = { userId: user.id, ws };
+  const [stats, loops, recent, laps, people] = await Promise.all([
+    getTodayStats([ws.workspaceId]),
+    loopStats(ws.organizationId),
+    listRequests(viewer, { limit: 5 }),
+    visibleWorkspaceIds(viewer).then((ids) => recentLaps(ids, { limit: 5 })),
     listWorkspacePeople(ws.organizationId, ws.workspaceId),
   ]);
   const agentHosts = [...new Set(agents.map((a) => a.host))];
@@ -77,10 +81,8 @@ export default async function OverviewPage() {
   return (
     <div>
       <OverviewTiles
-        callsToday={stats.callsToday}
-        hourly={stats.hourly}
-        blockedToday={stats.blockedToday}
-        redactedToday={stats.redactedToday}
+        stats={stats}
+        loops={loops.of(ws.workspaceId)}
         agentHosts={agentHosts}
         instances={instances}
         people={people}
@@ -94,15 +96,7 @@ export default async function OverviewPage() {
             See all
           </a>
         </div>
-        {recent.length === 0 ? (
-          <p className="zq-empty">No calls yet.</p>
-        ) : (
-          <div className="zq-act-list">
-            {recent.map((c) => (
-              <RequestCard key={c.id} card={c} linked base={base} />
-            ))}
-          </div>
-        )}
+        {recent.length + laps.length === 0 ? <p className="zq-empty">No calls yet.</p> : <ActivityFeed requests={recent} laps={laps} limit={5} base={base} />}
       </div>
     </div>
   );

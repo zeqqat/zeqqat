@@ -30,7 +30,7 @@ const NO_ID = "00000000-0000-0000-0000-000000000000";
 
 export type Viewer = { userId: string; ws: UserWorkspace };
 
-async function visibleWorkspaceIds(v: Viewer): Promise<string[]> {
+export async function visibleWorkspaceIds(v: Viewer): Promise<string[]> {
   const all = await listUserWorkspaces(v.userId);
   const ids = all.filter((w) => w.organizationId === v.ws.organizationId).map((w) => w.workspaceId);
   return ids.length ? ids : [NO_ID];
@@ -362,6 +362,14 @@ export type RequestFilter = {
   chat?: string | null;
 };
 
+export async function userIdsOf(usernames: string[]): Promise<string[]> {
+  const ps = await db
+    .select({ id: organization.ownerUserId })
+    .from(organization)
+    .where(and(inArray(organization.slug, usernames), eq(organization.kind, "personal")));
+  return ps.map((p) => p.id).filter((x): x is string => !!x);
+}
+
 export async function listRequests(v: Viewer, opts: RequestFilter = {}): Promise<RequestCard[]> {
   const limit = opts.limit ?? 50;
   const narrowed = Boolean(opts.since || opts.show);
@@ -387,11 +395,7 @@ export async function listRequests(v: Viewer, opts: RequestFilter = {}): Promise
   let personFilter: SQL | undefined = opts.userId ? eq(callLog.userId, opts.userId) : undefined;
   const usernames = [...(opts.personUsername ? [opts.personUsername] : []), ...(opts.people ?? [])];
   if (usernames.length) {
-    const ps = await db
-      .select({ id: organization.ownerUserId })
-      .from(organization)
-      .where(and(inArray(organization.slug, usernames), eq(organization.kind, "personal")));
-    const ids = ps.map((p) => p.id).filter((x): x is string => !!x);
+    const ids = await userIdsOf(usernames);
     personFilter = and(personFilter, inArray(callLog.userId, ids.length ? ids : [NO_ID]));
   }
   const onlyLookups = opts.type === "lookups";

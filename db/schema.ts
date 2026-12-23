@@ -1127,6 +1127,10 @@ export const loop = pgTable("loop", {
   organizationId: uuid("organization_id")
     .notNull()
     .references(() => organization.id, { onDelete: "cascade" }),
+  // The workspace it belongs to: whose Loops page lists it. Null once that
+  // workspace is deleted, or while the account has none. It still runs
+  // through whichever of the account's MCP URLs the AI is on.
+  workspaceId: uuid("workspace_id").references(() => workspace.id, { onDelete: "set null" }),
   slug: text("slug").notNull(),
   name: text("name").notNull(),
   description: text("description").notNull().default(""),

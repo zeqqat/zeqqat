@@ -34,7 +34,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return l.copiedFromName ? { ...meta, robots: NOINDEX } : meta;
 }
 
-// A shared loop. Anyone can read all of it, copy it and run it. The same
+// A public loop. Anyone can read all of it, copy it and run it. The same
 // address is in the prompt people paste, so someone from the loop's own
 // account who opens it while it is private goes to their page instead.
 export default async function PublicLoopPage({ params, searchParams }: Props) {

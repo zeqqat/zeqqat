@@ -51,8 +51,10 @@ A workflow step passes data from one app to another. For example, it takes last 
 
 Tell your AI what you want to repeat and which number should move. It asks Zeqqat how a loop is written, agrees on the steps with you and saves it. You can also write one yourself under Loops, New loop. Changing a loop saves a new version.
 
+A loop belongs to one workspace, whose Loops page lists it. Your account's Loops page lists every loop with its workspace. Search looks in a loop's name, its description and its apps, and the filter next to it narrows by workspace, type, and private or public. To move a loop, edit it and pick another workspace.
+
 ## Share a loop {#sharing-loops}
 
 A loop is private until you make it public. The public page shows the steps, the KPI and the instructions. It never shows your values, your instances, your laps or your lessons. Text you wrote into a step is shown as you wrote it, so read it before you share.
 
-Anyone can copy a public loop. Their copy is private, runs only on their own apps and follows their own permissions.
+Public loops are listed in the [Loops directory](/loops), which anyone can search. Anyone can copy a public loop. Their copy is private, runs only on their own apps and follows their own permissions.

@@ -2,6 +2,7 @@ import { and, eq, gte, inArray, isNull, sql } from "drizzle-orm";
 import { db } from "../db";
 import { callLog, connection, instance, integration, membership, organization, workspaceInstance, workspaceMember } from "../db/schema";
 import { appCallsOnly } from "./overview";
+import { loopStats } from "./loops/pages";
 import type { UserAccount, UserWorkspace } from "./workspace";
 
 // The account level of the dashboard (/<username>): one account's
@@ -39,6 +40,8 @@ export type WorkspaceCard = {
   apps: { slug: string; name: string; logo: string | null }[];
   urls: number;
   people: number;
+  loops: number;
+  laps: number;
   week: number[]; // calls to apps per UTC day, oldest first, today last
 };
 
@@ -47,7 +50,7 @@ export async function workspaceCards(orgId: string, mine: UserWorkspace[]): Prom
   const ids = mine.filter((w) => w.organizationId === orgId).map((w) => w.workspaceId);
   if (ids.length === 0) return [];
   const from = new Date(dayStart().getTime() - 6 * 86_400_000);
-  const [inst, appRows, urls, members, owners, calls] = await Promise.all([
+  const [inst, appRows, urls, members, owners, calls, loops] = await Promise.all([
     db.select({ ws: workspaceInstance.workspaceId, n: sql<number>`count(*)::int` }).from(workspaceInstance).where(inArray(workspaceInstance.workspaceId, ids)).groupBy(workspaceInstance.workspaceId),
     db
       .selectDistinct({ ws: workspaceInstance.workspaceId, slug: integration.slug, name: integration.name, logo: integration.logoUrl })
@@ -75,6 +78,7 @@ export async function workspaceCards(orgId: string, mine: UserWorkspace[]): Prom
       .from(callLog)
       .where(and(inArray(callLog.workspaceId, ids), appCallsOnly, gte(callLog.createdAt, from)))
       .groupBy(callLog.workspaceId, sql`2`),
+    loopStats(orgId),
   ]);
   const today = dayStart().getTime();
   const ownerIds = new Set(owners.map((o) => o.userId));
@@ -96,6 +100,8 @@ export async function workspaceCards(orgId: string, mine: UserWorkspace[]): Prom
         apps: appRows.filter((r) => r.ws === w.workspaceId).map(({ slug, name, logo }) => ({ slug, name, logo })),
         urls: urls.find((r) => r.ws === w.workspaceId)?.n ?? 0,
         people: people.size,
+        loops: loops.of(w.workspaceId).loops,
+        laps: loops.of(w.workspaceId).laps,
         week,
       };
     });

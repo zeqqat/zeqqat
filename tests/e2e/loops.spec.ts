@@ -212,7 +212,7 @@ test("a private loop is nobody else's to see; a public one can be copied", async
   await fits(other);
   await shot(other, "phone-public");
   await other.goto("/loops");
-  await expect(other.locator(".zq-lp-card")).toHaveCount(1);
+  await expect(other.locator(".zq-lp-card", { hasText: "Weekly search loop" })).toHaveCount(1);
   await stranger.close();
 
   const fresh = await browser.newContext({ storageState: FRESH_STATE });

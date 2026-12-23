@@ -1,7 +1,7 @@
 import { notFound, redirect } from "next/navigation";
 import { CrumbLast, CrumbTrail } from "../AppShell";
 import { CopyButton } from "../CopyButton";
-import { loopRights } from "../../lib/loops/pages";
+import { loopRights, loopWorkspaces } from "../../lib/loops/pages";
 import { getLoopBySlug } from "../../lib/loops/store";
 import { LoopEditor } from "./LoopEditor";
 import { loopScope } from "./LoopPage";
@@ -11,8 +11,9 @@ import { loopScope } from "./LoopPage";
 export const NEW_LOOP_PROMPT = "Make a Zeqqat loop with me. Ask me what number I want to move, suggest the steps, and save it when I agree.";
 
 export async function NewLoopPage({ scope }: { scope: "account" | "workspace" }) {
-  const { user, acct, base } = await loopScope(scope);
+  const { user, acct, ws, base } = await loopScope(scope);
   if (!(await loopRights(user.id, acct)).edit) redirect(base);
+  const workspaces = await loopWorkspaces(user.id, acct.organizationId);
   return (
     <div className="zq-lp-col">
       <CrumbLast text="New loop" />
@@ -26,7 +27,7 @@ export async function NewLoopPage({ scope }: { scope: "account" | "workspace" })
       </section>
       <details className="zq-lp-box">
         <summary className="zq-lp-h">Write it yourself</summary>
-        <LoopEditor base={base} />
+        <LoopEditor base={base} workspaces={workspaces} workspaceId={ws?.workspaceId ?? null} />
       </details>
     </div>
   );
@@ -41,7 +42,12 @@ export async function EditLoopPage({ slug, scope }: { slug: string; scope: "acco
     <div className="zq-lp-col">
       <CrumbTrail items={[{ text: l.name, href: `${base}/${l.slug}` }, { text: "Edit" }]} />
       <section className="zq-lp-box">
-        <LoopEditor base={base} loop={{ id: l.id, slug: l.slug, name: l.name, description: l.description, kind: l.kind as "growth", def: l.def }} />
+        <LoopEditor
+          base={base}
+          loop={{ id: l.id, slug: l.slug, name: l.name, description: l.description, kind: l.kind as "growth", def: l.def }}
+          workspaces={await loopWorkspaces(user.id, acct.organizationId)}
+          workspaceId={l.workspaceId}
+        />
       </section>
     </div>
   );

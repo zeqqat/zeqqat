@@ -5,6 +5,7 @@ import type { WorkspaceCard } from "../lib/accounts";
 import { switchWorkspaceAction } from "../lib/actions/workspace";
 import { WorkspaceForm, type InstanceChoice } from "./WorkspaceForm";
 import { InviteForm } from "./InviteForm";
+import { LapIcon } from "./loops/LapCard";
 import { IntegrationMark } from "./Marks";
 import { Icon, Spark } from "./McpUrls";
 import { WorkspaceAvatar } from "./PathSwitch";
@@ -37,12 +38,13 @@ export function Modal({ title, onClose, children }: { title: string; onClose: ()
   );
 }
 
-export function CountHead({ n, one, many, children }: { n: number; one: string; many: string; children?: React.ReactNode }) {
+export function CountHead({ n, one, many, info, children }: { n: number; one: string; many: string; info?: React.ReactNode; children?: React.ReactNode }) {
   return (
     <div className="zq-acc-head">
       <div className="zq-acc-count">
         <span className="zq-acc-count-n">{n}</span>
         <span className="zq-acc-count-l">{n === 1 ? one : many}</span>
+        {info}
       </div>
       {children}
     </div>
@@ -86,6 +88,18 @@ function apps(c: WorkspaceCard) {
   return c.apps.filter((a, i) => c.apps.findIndex((b) => b.slug === a.slug) === i);
 }
 
+// Steps round a ring: a loop, beside the arrow that means one lap of it.
+function LoopIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <circle cx="12" cy="12" r="8" />
+      <circle cx="12" cy="4" r="2" fill="currentColor" />
+      <circle cx="5" cy="16" r="2" fill="currentColor" />
+      <circle cx="19" cy="16" r="2" fill="currentColor" />
+    </svg>
+  );
+}
+
 export function WorkspaceGrid({ cards }: { cards: WorkspaceCard[] }) {
   return (
     <div className="zq-acc-grid">
@@ -120,6 +134,16 @@ export function WorkspaceGrid({ cards }: { cards: WorkspaceCard[] }) {
                 <span className="zq-acc-num">
                   <Spark values={c.week} label={`${calls} calls this week`} w={56} h={16} />
                   {calls} this week
+                </span>
+              </span>
+              <span className="r3">
+                <span className="zq-acc-num">
+                  <LoopIcon />
+                  <b>{c.loops}</b> {c.loops === 1 ? "loop" : "loops"}
+                </span>
+                <span className="zq-acc-num">
+                  <LapIcon size={13} />
+                  <b>{c.laps}</b> {c.laps === 1 ? "lap" : "laps"}
                 </span>
               </span>
             </button>

@@ -3,10 +3,12 @@ import { OrgOverview } from "../../components/OrgOverview";
 import { db } from "../../db";
 import { instance, integration, workspace } from "../../db/schema";
 import { workspaceCards } from "../../lib/accounts";
-import { listRequests } from "../../lib/activity";
+import { listRequests, visibleWorkspaceIds } from "../../lib/activity";
 import { accountHref, hrefIn, requireAccount } from "../../lib/guard";
 import { accountPeople } from "../../lib/members";
-import { accountApps, accountTodayStats } from "../../lib/org-overview";
+import { loopStats, recentLaps } from "../../lib/loops/pages";
+import { accountApps } from "../../lib/org-overview";
+import { getTodayStats } from "../../lib/overview";
 import { listUserWorkspaces } from "../../lib/workspace";
 
 // What "+ New workspace" offers: the account's instances to start with,
@@ -35,12 +37,15 @@ export default async function AccountOverviewPage() {
   const mine = (await listUserWorkspaces(user.id)).filter((w) => w.organizationId === acct.organizationId);
   const wsIds = mine.map((w) => w.workspaceId);
   const first = mine[0] ?? null;
-  const [cards, stats, apps, people, recent, choices] = await Promise.all([
+  const viewer = first ? { userId: user.id, ws: first } : null;
+  const [cards, stats, loops, apps, people, recent, laps, choices] = await Promise.all([
     workspaceCards(acct.organizationId, mine),
-    accountTodayStats(wsIds),
+    getTodayStats(wsIds),
+    loopStats(acct.organizationId),
     accountApps(acct.organizationId, wsIds, isOwner),
     accountPeople(acct.organizationId, user.id),
-    first ? listRequests({ userId: user.id, ws: first }, { limit: 5 }) : Promise.resolve([]),
+    viewer ? listRequests(viewer, { limit: 5 }) : [],
+    viewer ? visibleWorkspaceIds(viewer).then((ids) => recentLaps(ids, { limit: 5 })) : [],
     isOwner ? newWorkspaceChoices(acct.organizationId) : Promise.resolve(null),
   ]);
   return (
@@ -54,7 +59,9 @@ export default async function AccountOverviewPage() {
       apps={apps}
       cards={cards}
       people={people}
+      loops={loops.all}
       recent={recent}
+      laps={laps}
       newWorkspace={choices}
     />
   );

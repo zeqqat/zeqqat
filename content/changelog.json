@@ -1,5 +1,18 @@
 [
   {
+    "version": "0.14.0",
+    "date": "2026-12-23",
+    "at": "2026-12-23T12:57:50Z",
+    "changes": [
+      "Loops belong to a workspace. Your account's Loops page shows which one, and a workspace lists its own.",
+      "Search your loops, and filter them by workspace, type, and private or public. The whole card opens the loop.",
+      "Shared loops is now the Loops directory, with a search bar.",
+      "Overviews show loops and laps, on every workspace card too, and blocked calls and hidden secrets inside Calls today.",
+      "Laps show in recent activity and in Activity, beside what you asked your AI.",
+      "The overview stays readable with many workspaces."
+    ]
+  },
+  {
     "version": "0.13.0",
     "date": "2026-12-23",
     "at": "2026-12-23T12:27:51Z",
