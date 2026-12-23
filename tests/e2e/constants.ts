@@ -8,3 +8,7 @@ export const STORAGE_STATE = join(__dirname, ".auth", "state.json");
 export const FRESH_STATE = join(__dirname, ".auth", "fresh.json");
 // Set up like the main one, for tests that connect apps (the main one has none).
 export const APPS_STATE = join(__dirname, ".auth", "apps.json");
+// The second install, zeqqat.com's edition with open sign-ups (tests/e2e/cloud-server.ts).
+export const CLOUD_PORT = 3101;
+export const CLOUD_BASE_URL = `http://localhost:${CLOUD_PORT}`;
+export const INBOX_PORT = 4611;

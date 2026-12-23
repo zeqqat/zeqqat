@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { and, eq, inArray, isNull, sql } from "drizzle-orm";
 import { db } from "../db";
 import { connection, oauthClient, oauthGrant, organization, toolsSeen, workspace } from "../db/schema";
-import { liveGrant } from "./agent-live";
+import { AGENT_CLIENT_PREFIX, liveGrant } from "./agent-live";
 import { agentBrand } from "./mcp-urls";
 import { agentHost } from "./permissions";
 import { APP_VERSION } from "./version";
@@ -124,6 +124,22 @@ export async function noteCurrentTools(key: string, current: string, parts: Tool
     .insert(toolsSeen)
     .values({ key, fingerprint: "", current, currentVersion: version, currentTools: parts })
     .onConflictDoUpdate({ target: toolsSeen.key, set: { current, currentVersion: version, currentTools: parts, updatedAt: sql`now()` } });
+}
+
+// An AI that signed its person up from a prompt (lib/agent-signup.ts) calls
+// Zeqqat with curl before its own app has ever fetched the list. It has no
+// old list, so its first call counts as having today's, or a brand-new
+// person would be told to reconnect.
+export async function startOnCurrentTools(key: string, oauthClientId: string | null, current: string, parts: ToolParts, version: string): Promise<void> {
+  if (!oauthClientId) return;
+  const [row] = await db.select({ key: toolsSeen.key }).from(toolsSeen).where(eq(toolsSeen.key, key));
+  if (row) return;
+  const [client] = await db.select({ clientId: oauthClient.clientId }).from(oauthClient).where(eq(oauthClient.id, oauthClientId));
+  if (!client?.clientId.startsWith(AGENT_CLIENT_PREFIX)) return;
+  await db
+    .insert(toolsSeen)
+    .values({ key, fingerprint: current, seenVersion: version, seenTools: parts, current, currentVersion: version, currentTools: parts })
+    .onConflictDoNothing();
 }
 
 // The key for a signed-in caller: MCP URL, person, agent (oauth_client id).

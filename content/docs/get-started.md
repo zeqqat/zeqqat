@@ -24,7 +24,17 @@ Zeqqat encrypts the key before storing it and never shows it to an agent. Adding
 
 ## 3. Connect your AI {#connect}
 
-The simplest way is to add `https://zeqqat.com/mcp` as a remote MCP server (on your own install, your address followed by `/mcp`). Your AI opens a sign-in page. Sign in, and if you have more than one MCP URL, choose which one this agent should use.
+If your AI can run commands (Claude Code, Cursor, Codex), paste this into it:
+
+```
+Connect to Zeqqat at https://zeqqat.com/mcp. Follow https://zeqqat.com/auth.md to sign me in.
+```
+
+It asks for your email and gives you a link and a short code. Open the link, sign in, type the code and press **Allow**. Your AI connects itself. On your own install, use your own address in both places. You can skip step 1: if you have no account yet, that page makes it.
+
+Zeqqat never asks you to give your AI a password or a code from your email. If an AI asks for one, don't.
+
+For any other AI, add `https://zeqqat.com/mcp` as a remote MCP server (on your own install, your address followed by `/mcp`). Your AI opens a sign-in page. Sign in, and if you have more than one MCP URL, choose which one this agent should use.
 
 In Claude Code:
 

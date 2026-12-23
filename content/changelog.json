@@ -1,5 +1,14 @@
 [
   {
+    "version": "0.13.0",
+    "date": "2026-12-23",
+    "at": "2026-12-23T12:27:51Z",
+    "changes": [
+      "Any AI that can run commands signs you up from one pasted prompt: it gives you a link and a code, you allow it on Zeqqat, and it connects itself (/auth.md).",
+      "Adding any app, and disconnecting an agent, work before you connect a Dokploy."
+    ]
+  },
+  {
     "version": "0.12.6",
     "date": "2026-12-23",
     "at": "2026-12-23T09:15:29Z",

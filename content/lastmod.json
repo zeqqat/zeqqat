@@ -12,208 +12,208 @@
     "date": "2026-12-16"
   },
   "/privacy": {
-    "hash": "4602eb6f87fa0dfb",
-    "date": "2026-12-22"
+    "hash": "2df7ab65b6a8de66",
+    "date": "2026-12-23"
   },
   "/i/logo": {
     "hash": "daa7dd9babfad53a",
     "date": "2026-12-16"
   },
   "/i/mcp-gateway": {
-    "hash": "99a371dbbc400077",
-    "date": "2026-12-20"
+    "hash": "63a7e7d48ed3be96",
+    "date": "2026-12-23"
   },
   "/i/mcp-servers/dokploy": {
-    "hash": "4c8b0e29f71fb5f7",
-    "date": "2026-12-16"
+    "hash": "e859b7b9414e050a",
+    "date": "2026-12-23"
   },
   "/i/mcp-servers/umami": {
-    "hash": "b91f31adc9152fcd",
-    "date": "2026-12-20"
+    "hash": "07e8e79e270c784e",
+    "date": "2026-12-23"
   },
   "/i/mcp-servers/openseo": {
-    "hash": "d85ec1919dd82d78",
-    "date": "2026-12-20"
+    "hash": "f7041f208429aa4a",
+    "date": "2026-12-23"
   },
   "/i/mcp-servers/coolify": {
-    "hash": "a7b0caab8c2a7b0b",
+    "hash": "d06e53f8af453f47",
     "date": "2026-12-23"
   },
   "/i/mcp-servers/github": {
-    "hash": "8516e2037729371a",
-    "date": "2026-12-20"
+    "hash": "f9428ed225a331ad",
+    "date": "2026-12-23"
   },
   "/i/mcp-servers/google-analytics": {
-    "hash": "a6c800a4ad71dbdc",
-    "date": "2026-12-20"
+    "hash": "2e60bf957ebed8d1",
+    "date": "2026-12-23"
   },
   "/i/mcp-servers/search-console": {
-    "hash": "7fb56f9bdbd3e0e1",
-    "date": "2026-12-20"
+    "hash": "39d8ea318dadadb6",
+    "date": "2026-12-23"
   },
   "/i/mcp-servers": {
-    "hash": "14e3e4bb7f130873",
-    "date": "2026-12-20"
+    "hash": "d563ee0682f3cabe",
+    "date": "2026-12-23"
   },
   "/i/mcp-servers/figma": {
-    "hash": "6886e61236604855",
-    "date": "2026-12-20"
+    "hash": "ccce7a86258ccf0a",
+    "date": "2026-12-23"
   },
   "/i/mcp-servers/aws": {
-    "hash": "80ab7ff5555844e4",
-    "date": "2026-12-20"
+    "hash": "83d1d74a1be733c9",
+    "date": "2026-12-23"
   },
   "/i/mcp-servers/slack": {
-    "hash": "6d07ea95d180e049",
-    "date": "2026-12-20"
+    "hash": "a1f6204785b3a4c8",
+    "date": "2026-12-23"
   },
   "/i/mcp-servers/notion": {
-    "hash": "1637bdab339ef76b",
-    "date": "2026-12-20"
+    "hash": "8fab0e019ea79fa1",
+    "date": "2026-12-23"
   },
   "/i/mcp-servers/linear": {
-    "hash": "a604df304bb60187",
-    "date": "2026-12-20"
+    "hash": "ac623fec9444db08",
+    "date": "2026-12-23"
   },
   "/i/mcp-servers/jira": {
-    "hash": "05a5ad5f1ffc2cf1",
-    "date": "2026-12-20"
+    "hash": "8841aa848b3fcd9d",
+    "date": "2026-12-23"
   },
   "/i/mcp-servers/datadog": {
-    "hash": "1f95f22429dc536b",
-    "date": "2026-12-20"
+    "hash": "1a0f15866124509e",
+    "date": "2026-12-23"
   },
   "/i/mcp-servers/supabase": {
-    "hash": "7dbd28d073fc7ca6",
-    "date": "2026-12-20"
+    "hash": "27b87214329a0368",
+    "date": "2026-12-23"
   },
   "/i/mcp-servers/obsidian": {
-    "hash": "322c67ee376b55a8",
-    "date": "2026-12-20"
+    "hash": "1959d44cd643d140",
+    "date": "2026-12-23"
   },
   "/i/mcp-servers/salesforce": {
-    "hash": "78e38f2e772abbed",
-    "date": "2026-12-20"
+    "hash": "8ffe2771633d61c8",
+    "date": "2026-12-23"
   },
   "/i/mcp-servers/grafana": {
-    "hash": "65e112d3efb82e0d",
-    "date": "2026-12-20"
+    "hash": "b4f70f05a9dfde47",
+    "date": "2026-12-23"
   },
   "/i/mcp-servers/cloudflare": {
-    "hash": "fba923f449d2b655",
-    "date": "2026-12-20"
+    "hash": "e02d8dc303083994",
+    "date": "2026-12-23"
   },
   "/i/mcp-servers/linkedin": {
-    "hash": "8c2c42f4939969d1",
-    "date": "2026-12-20"
+    "hash": "fd8d778a413c8b93",
+    "date": "2026-12-23"
   },
   "/i/mcp-servers/sentry": {
-    "hash": "3c41929aa677658b",
-    "date": "2026-12-20"
+    "hash": "40bcc7dfeadc1b9a",
+    "date": "2026-12-23"
   },
   "/i/mcp-servers/n8n": {
-    "hash": "5ec7a21e42fa5a2d",
-    "date": "2026-12-20"
+    "hash": "bd5c52b3b3e2da72",
+    "date": "2026-12-23"
   },
   "/i/mcp-servers/gitlab": {
-    "hash": "bf5136c02afba04e",
-    "date": "2026-12-20"
+    "hash": "5cc4021abca6ad26",
+    "date": "2026-12-23"
   },
   "/i/mcp-servers/gmail": {
-    "hash": "311896c3df20d961",
-    "date": "2026-12-20"
+    "hash": "f1ed5b9a8628d709",
+    "date": "2026-12-23"
   },
   "/i/mcp-servers/home-assistant": {
-    "hash": "d5d4e95224b6bc7c",
-    "date": "2026-12-20"
+    "hash": "00a740fe15676a27",
+    "date": "2026-12-23"
   },
   "/i/mcp-servers/vercel": {
-    "hash": "45874cf23c0de14d",
-    "date": "2026-12-20"
+    "hash": "2596f55d334c3876",
+    "date": "2026-12-23"
   },
   "/i/mcp-servers/stripe": {
-    "hash": "41804fb52221193e",
-    "date": "2026-12-20"
+    "hash": "7ce6889cf8624213",
+    "date": "2026-12-23"
   },
   "/i/mcp-servers/shopify": {
-    "hash": "b4963cfca4cd2c1e",
-    "date": "2026-12-20"
+    "hash": "ce08f8e3a2ccab09",
+    "date": "2026-12-23"
   },
   "/i/mcp-servers/discord": {
-    "hash": "e625b33e89af283e",
-    "date": "2026-12-20"
+    "hash": "a67a351df605aa64",
+    "date": "2026-12-23"
   },
   "/i/mcp-servers/gemini": {
-    "hash": "3e46cb5e75f3c096",
-    "date": "2026-12-20"
+    "hash": "2b197520f6b58ec5",
+    "date": "2026-12-23"
   },
   "/i/mcp-servers/postgres": {
-    "hash": "6bbd36475122de9f",
-    "date": "2026-12-20"
+    "hash": "084a2b24b5b3de5a",
+    "date": "2026-12-23"
   },
   "/i/mcp-servers/proxmox": {
-    "hash": "39aa50b6a46c53d6",
-    "date": "2026-12-20"
+    "hash": "438ce5279af44fef",
+    "date": "2026-12-23"
   },
   "/i/why-zeqqat": {
-    "hash": "f0db84487eeb73f5",
-    "date": "2026-12-16"
+    "hash": "97a8d68d4c03f3ad",
+    "date": "2026-12-23"
   },
   "/i/who-its-for": {
-    "hash": "055b579d538687dc",
-    "date": "2026-12-16"
+    "hash": "65795d5b4c98714e",
+    "date": "2026-12-23"
   },
   "/i/mcp-servers/dokploy/claude": {
-    "hash": "7f53d3adc5b2a140",
-    "date": "2026-12-16"
+    "hash": "886e5d7a7662c43d",
+    "date": "2026-12-23"
   },
   "/i/mcp-servers/dokploy/claude-code": {
-    "hash": "373459bdef2eca76",
-    "date": "2026-12-16"
+    "hash": "cc2685c0c43efb86",
+    "date": "2026-12-23"
   },
   "/i/mcp-servers/dokploy/chatgpt": {
-    "hash": "7f7b2a9b56fe138e",
-    "date": "2026-12-16"
+    "hash": "f2d77c619cad73cb",
+    "date": "2026-12-23"
   },
   "/i/mcp-servers/dokploy/cursor": {
-    "hash": "00fb3e3ff0191a01",
-    "date": "2026-12-16"
+    "hash": "e7f62f23db92c6c6",
+    "date": "2026-12-23"
   },
   "/i/mcp-servers/dokploy/grok": {
-    "hash": "fedd48ee5ec1bbf9",
-    "date": "2026-12-16"
+    "hash": "6072862ae203778c",
+    "date": "2026-12-23"
   },
   "/i/mcp-servers/dokploy/muse": {
-    "hash": "1199846a1bf09a0f",
-    "date": "2026-12-16"
+    "hash": "b3fd4c30235648e8",
+    "date": "2026-12-23"
   },
   "/i/mcp-servers/dokploy/gemini": {
-    "hash": "e8d4b6e00df3e9a8",
-    "date": "2026-12-16"
+    "hash": "768aa6e98c2dfa44",
+    "date": "2026-12-23"
   },
   "/i/mcp-servers/dokploy/perplexity": {
-    "hash": "8fb8f9fe78e47111",
-    "date": "2026-12-16"
+    "hash": "7e5abd6d8239722e",
+    "date": "2026-12-23"
   },
   "/i/mcp-servers/dokploy/windsurf": {
-    "hash": "2f4b443d186cd6a2",
-    "date": "2026-12-16"
+    "hash": "eba723adfa036e10",
+    "date": "2026-12-23"
   },
   "/i/docs": {
     "hash": "658e51bf99134f33",
     "date": "2026-12-16"
   },
   "/i/docs/get-started": {
-    "hash": "532e810a68658586",
-    "date": "2026-12-13"
+    "hash": "7873b53becb33b61",
+    "date": "2026-12-23"
   },
   "/i/docs/self-host": {
     "hash": "f591f7708c5f369a",
     "date": "2026-12-22"
   },
   "/i/docs/apps": {
-    "hash": "49ebc8ec466f5bda",
-    "date": "2026-12-13"
+    "hash": "3702caa57184fcce",
+    "date": "2026-12-23"
   },
   "/i/docs/tools": {
     "hash": "a22f18d57ca6266a",

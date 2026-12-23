@@ -1,6 +1,6 @@
 import { connectionPath, parseConnectionPath } from "../../../../lib/connections";
 import { publicUrl } from "../../../../lib/env";
-import { FIXED_MCP_PATH, fixedMcpUrl } from "../../../../lib/fixed-mcp";
+import { FIXED_MCP_PATH, fixedResourceMetadata } from "../../../../lib/fixed-mcp";
 
 export const dynamic = "force-dynamic";
 
@@ -19,12 +19,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ pat
   const { path } = await params;
   // The fixed address, zeqqat.com/mcp (lib/fixed-mcp.ts).
   if (`/${path.join("/")}` === FIXED_MCP_PATH) {
-    return Response.json({
-      resource: fixedMcpUrl(),
-      authorization_servers: [publicUrl()],
-      scopes_supported: ["mcp"],
-      bearer_methods_supported: ["header"],
-    });
+    return Response.json(fixedResourceMetadata());
   }
   const parsed = parseConnectionPath(`/${path.join("/")}`);
   if (!parsed) return Response.json({ error: "not_found" }, { status: 404 });

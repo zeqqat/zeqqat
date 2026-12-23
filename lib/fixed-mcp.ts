@@ -1,10 +1,10 @@
-import { and, eq, isNull } from "drizzle-orm";
+import { and, eq, inArray, isNull } from "drizzle-orm";
 import { db } from "../db";
 import { oauthGrant, oauthToken, workspace } from "../db/schema";
 import { getConnectionById, listConnections, primaryConnection, sunsetState, type ConnectionRow } from "./connections";
 import { publicUrl } from "./env";
 import { newId } from "./id";
-import { resolveBearerToken, type McpContext } from "./mcp-auth";
+import { BEARER_KINDS, resolveBearerToken, type McpContext } from "./mcp-auth";
 import { sha256Hex } from "./oauth-crypto";
 import { finishSetup, personalAccountOf } from "./setup";
 import { listUserWorkspaces, mayUseConnection } from "./workspace";
@@ -21,6 +21,18 @@ export const FIXED_MCP_PATH = "/mcp";
 
 export function fixedMcpUrl(): string {
   return `${publicUrl()}${FIXED_MCP_PATH}`;
+}
+
+// RFC 9728 for the fixed address.
+export function fixedResourceMetadata() {
+  return {
+    resource: fixedMcpUrl(),
+    resource_name: "Zeqqat",
+    resource_logo_uri: `${publicUrl()}/zeqqat-square-512.png`,
+    authorization_servers: [publicUrl()],
+    scopes_supported: ["mcp"],
+    bearer_methods_supported: ["header"],
+  };
 }
 
 // RFC 8707: is this `resource` the fixed address?
@@ -79,7 +91,7 @@ export async function resolveFixedToken(request: Request): Promise<{ ctx: McpCon
   const raw = auth.slice("Bearer ".length).trim();
   if (!raw) return null;
   const tokenRow = await db.query.oauthToken.findFirst({
-    where: and(eq(oauthToken.tokenHash, sha256Hex(raw)), eq(oauthToken.kind, "access"), isNull(oauthToken.revokedAt)),
+    where: and(eq(oauthToken.tokenHash, sha256Hex(raw)), inArray(oauthToken.kind, BEARER_KINDS), isNull(oauthToken.revokedAt)),
   });
   if (!tokenRow) return null;
   const grant = await db.query.oauthGrant.findFirst({ where: eq(oauthGrant.id, tokenRow.grantId) });

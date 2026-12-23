@@ -30,6 +30,10 @@ export default function Privacy() {
           <ul className="zq-steps">
             <li>Your account: the name, email address and profile picture your sign-in provider shares with us, and your username.</li>
             <li>
+              The email address you give an AI that asks to connect to Zeqqat for you. It is deleted within about a day if you
+              don&rsquo;t finish.
+            </li>
+            <li>
               The API keys and sign-in tokens for the apps you connect, such as Dokploy, GitHub, Google Analytics or
               Search Console. They are encrypted before they are stored and are never shown to you, to anyone else, or
               to any AI agent.

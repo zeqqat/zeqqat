@@ -1,7 +1,11 @@
-import { and, desc, eq, inArray, isNull, sql } from "drizzle-orm";
+import { and, desc, eq, inArray, isNull, ne, sql } from "drizzle-orm";
 import { db } from "../db";
 import { agentEvent, oauthGrant, oauthToken } from "../db/schema";
 import { newId } from "./id";
+
+// The oauth_client id of an AI that signed its person up from a prompt
+// (lib/agent-signup.ts) starts with this.
+export const AGENT_CLIENT_PREFIX = "zq_agent_";
 
 // Whether an agent is still connected. Agents never say goodbye: removing
 // Zeqqat inside ChatGPT or Claude just drops their tokens, and neither MCP
@@ -10,22 +14,24 @@ import { newId } from "./id";
 // token that hasn't expired (30 days, renewed every time the agent
 // refreshes). Once that token runs out the agent has to sign in again, so
 // it is gone for sure. "Last seen" (below) is only an estimate on top.
+// An agent that signed its person up from a prompt (lib/agent-signup.ts)
+// holds an 'agent' token and an 'assertion' instead of a refresh token.
 export const liveGrant = sql`(${oauthGrant.revokedAt} is null and exists (
   select 1 from ${oauthToken}
   where ${oauthToken.grantId} = ${oauthGrant.id}
-    and ${oauthToken.kind} = 'refresh'
+    and ${oauthToken.kind} <> 'access'
     and ${oauthToken.revokedAt} is null
     and ${oauthToken.expiresAt} > now()
 ))`;
 
-// When a grant's sign-in stops working (the newest refresh token's expiry),
+// When a grant's sign-in stops working (the newest expiry of what keeps it signed in),
 // or null if it has none.
 export async function signInEnds(grantIds: string[]): Promise<Date | null> {
   if (grantIds.length === 0) return null;
   const [row] = await db
     .select({ at: sql<Date | null>`max(${oauthToken.expiresAt})` })
     .from(oauthToken)
-    .where(and(inArray(oauthToken.grantId, grantIds), eq(oauthToken.kind, "refresh"), isNull(oauthToken.revokedAt)));
+    .where(and(inArray(oauthToken.grantId, grantIds), ne(oauthToken.kind, "access"), isNull(oauthToken.revokedAt)));
   return row?.at ? new Date(row.at) : null;
 }
 

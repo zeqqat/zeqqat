@@ -6,6 +6,7 @@ import { AGENTS, claudeInstallLink, cursorInstallLink, type AgentKey } from "../
 import { InfoBubble } from "./activity/InfoBubble";
 import { Modal } from "./AccountPages";
 import { AgentPanel } from "./AgentPanel";
+import { ConnectPrompt } from "./AgentPicker";
 import { Avatar } from "./InstancePage";
 import { AgentMark, agentName } from "./Marks";
 import { CopyIcon, Icon, PeriodPick, Spark, urlSeries, type Period } from "./McpUrls";
@@ -207,7 +208,7 @@ export function AgentHeadCard({ item, viewerId }: { item: AgentCardItem; viewerI
 
 // ---------- Connect ----------
 
-export type ConnectUrl = { id: string; url: string; name: string; shortId: string; prefix: string; workspace: string };
+export type ConnectUrl = { isPublic?: boolean; id: string; url: string; name: string; shortId: string; prefix: string; workspace: string };
 
 function UrlPicker({ options, value, onChange, showWorkspace }: { options: ConnectUrl[]; value: string; onChange: (id: string) => void; showWorkspace: boolean }) {
   const [open, setOpen] = useState(false);
@@ -324,6 +325,7 @@ export function ConnectAgents({
   return (
     <div className="zq-ag-connect">
       <UrlPicker options={options} value={cur.id} onChange={setUrlId} showWorkspace={showWorkspace} />
+      {!cur.isPublic && <ConnectPrompt mcpUrl={cur.url} />}
       <div className="zq-ag-grid">
         {AGENTS.filter((a) => a.key !== "other").map((a) => {
           const on = names.has(a.name);

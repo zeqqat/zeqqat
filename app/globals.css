@@ -1307,6 +1307,59 @@ body {
   text-decoration: underline;
   text-underline-offset: 2px;
 }
+/* /oauth/agent: the code from the AI's chat, typed here. */
+.zq-consent-codel {
+  margin: 20px 0 6px;
+  text-align: center;
+}
+.zq-consent-code {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 12px 14px;
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 20px;
+  letter-spacing: 0.12em;
+  text-align: center;
+  text-transform: uppercase;
+  margin-bottom: 8px;
+}
+.zq-consent-code::placeholder {
+  color: var(--faint);
+  opacity: 0.5;
+}
+.zq-consent-code + .zq-consent-error {
+  margin-top: 8px;
+}
+.zq-consent-mail {
+  overflow-wrap: anywhere;
+}
+.zq-consent-choice > span {
+  min-width: 0;
+  text-align: left;
+}
+.zq-consent-may {
+  display: block;
+  margin-top: 4px;
+  font-size: 12.5px;
+  color: var(--dim);
+}
+.zq-consent-warn {
+  margin: 14px 0 0;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--fg);
+}
+.zq-consent-say {
+  margin-top: 14px;
+  text-align: left;
+}
+.zq-consent-say .zq-cbox-row {
+  padding: 10px 12px;
+}
+.zq-consent-say code {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
 @media (prefers-reduced-motion: reduce) {
   .zq-consent-spin {
     animation: none;
@@ -7974,6 +8027,10 @@ button.zq-ag-name {
 .zq-ag-connect {
   max-width: 640px;
   margin: 0 auto;
+}
+.zq-ag-prompt {
+  margin: 14px 0;
+  text-align: left;
 }
 .zq-ag-pick {
   position: relative;

@@ -1,6 +1,7 @@
 import { sql } from "drizzle-orm";
 import { db } from "../db";
 import { publicUrl } from "./env";
+import { BUILT_IN } from "./mcp-directory";
 
 // The docs zeqqat_docs searches: short sections written for agents.
 // The tool descriptions carry everything a normal task needs; these are
@@ -97,6 +98,15 @@ export const AGENT_DOCS: DocSection[] = [
       "It is attached to an instance inside an MCP URL, one policy per instance. It works on any instance whose integration has the same spec, whoever imported it. " +
       "Policies can be public: anyone can copy one into their own account. A copy is theirs and never changes when the original does; they get an update note instead. " +
       "A policy records the spec release it was written for; when the spec changes, the dashboard warns the owner to review it.",
+  },
+  {
+    id: "add",
+    page: "apps",
+    title: "Add an app",
+    text:
+      "How to add or connect an app to Zeqqat: the person opens the workspace's link (zeqqat_whoami, currentAccount.workspace.dashboard) with /apps/add at the end, picks the app, and gives its address and a key there, or signs in. Keys go on that page, never in the chat. " +
+      `Supported apps ready to add: ${BUILT_IN.map((a) => a.name).join(", ")}. Another app that has an OpenAPI spec is added with zeqqat_import and the link to its spec; one that has a remote MCP server is added on the same page from its MCP link. ` +
+      "Once added, it shows in zeqqat_whoami and its tools in zeqqat_search. Only a workspace admin can add apps.",
   },
   {
     id: "instances",

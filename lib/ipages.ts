@@ -47,13 +47,7 @@ export function aiPage(slug: string): AiPage | null {
   return AI_PAGES.find((a) => a.slug === slug) ?? null;
 }
 
-// What to paste into an agent that can set itself up (Claude Code,
-// Cursor, Codex...). Chat apps can't add a connector themselves, so their
-// pages also give the steps.
-export function connectPrompt(mcpUrl: string, app?: string): string {
-  const then = app ? `Then help me add my ${app} and show me what you can do with it.` : "Then help me add my apps and show me what you can do.";
-  return `Connect to Zeqqat at ${mcpUrl} and help me sign in. ${then}`;
-}
+export { connectPrompt } from "./connect-prompt";
 
 // Things to ask once connected. Each is something Zeqqat really does today
 // with Dokploy (the tools named are real catalog tools).

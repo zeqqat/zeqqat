@@ -31,7 +31,7 @@ import { toolError, type ToolResult } from "./executor";
 import { loopReason, openLapFor } from "./loops/runtime";
 import { LOOP_INPUT_SCHEMA, LOOP_TOOL_TEXT } from "./loops/tool";
 import { noteClientInfo, recordAgentEvent } from "./agent-live";
-import { acceptsEventStream, agentLabel, behindNotice, noteCurrentTools, rememberToolsSeen, seenKeyFor, shouldAnnounce, toolParts, toolsFingerprint, withListChanged } from "./tools-changed";
+import { acceptsEventStream, agentLabel, behindNotice, noteCurrentTools, rememberToolsSeen, seenKeyFor, shouldAnnounce, startOnCurrentTools, toolParts, toolsFingerprint, withListChanged } from "./tools-changed";
 import { publicUrl } from "./env";
 import { APP_VERSION } from "./version";
 
@@ -847,6 +847,7 @@ export async function serveMcp(request: Request, ctx: McpContext, rateKey: strin
       const parts = toolParts(now);
       const key = seenKey(ctx, rateKey);
       if (ctx.userId) {
+        await startOnCurrentTools(key, ctx.oauthClientId, fp, parts, APP_VERSION).catch(() => {});
         const agent = await agentLabel(ctx.oauthClientId).catch(() => "your agent");
         const behind = await behindNotice(key, { fingerprint: fp, parts, version: APP_VERSION }, agent, await changesUrl(ctx)).catch(() => null);
         if (behind) ctx = { ...ctx, notice: [ctx.notice, behind].filter(Boolean).join(" ") };

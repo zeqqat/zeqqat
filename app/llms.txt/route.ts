@@ -13,6 +13,7 @@ export function GET() {
 
 ## Start here
 
+- [Connect yourself](${SITE_URL}/auth.md): for an AI that can run commands, how to sign its person in or up and connect to ${SITE_URL}/mcp
 - [One connection](${SITE_URL}/i/mcp-gateway): connect any AI to ${SITE_URL}/mcp, then add your apps
 - [Dokploy MCP server](${SITE_URL}/i/mcp-servers/dokploy): Dokploy through Zeqqat, every tool labeled read, create, edit or delete
 - [Umami MCP server](${SITE_URL}/i/mcp-servers/umami): self-hosted Umami analytics through Zeqqat, a self-hosted alternative to a Google Analytics MCP
