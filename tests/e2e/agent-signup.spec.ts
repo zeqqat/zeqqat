@@ -32,11 +32,20 @@ async function signIn(page: Page, request: APIRequestContext, email: string) {
 
 // TEMP, this branch only
 async function shot(page: Page, name: string) {
-  for (const quality of [70, 50, 30, 15]) {
-    const b = (await page.screenshot({ type: "jpeg", quality })).toString("base64");
-    if (b.length < 60000) return void process.stdout.write(`\n::notice title=shot-${name}::${b}\n`);
+  const cdp = await page.context().newCDPSession(page);
+  for (const quality of [60, 40, 25, 12, 5]) {
+    const { data } = await cdp.send("Page.captureScreenshot", { format: "webp", quality });
+    if (data.length > 15900 && quality > 5) continue;
+    for (let i = 0; i * 3900 < data.length; i++) process.stdout.write(`\n::notice title=shot-${name}-${i}::${data.slice(i * 3900, (i + 1) * 3900)}\n`);
+    return;
   }
 }
+// Codes are limited per address, so each test gets its own.
+let n = 0;
+test.beforeEach(async ({ page }, info) => {
+  await page.setExtraHTTPHeaders({ "x-forwarded-for": `10.9.${info.workerIndex}.${++n}` });
+});
+
 const fits = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
 
 for (const [device, width, height] of [["phone", 375, 720], ["computer", 1280, 800]] as const) {
@@ -49,7 +58,6 @@ for (const [device, width, height] of [["phone", 375, 720], ["computer", 1280, 8
     await expect(page.getByRole("heading", { name: "Connect your AI to Zeqqat" })).toBeVisible();
     await expect(page.getByText("This makes your account.")).toBeVisible();
     expect(await fits(page)).toBe(true);
-    await shot(page, `${device}-1-signin`);
     await signIn(page, request, email);
 
     // Back on the same link, now signed in.
@@ -68,7 +76,6 @@ for (const [device, width, height] of [["phone", 375, 720], ["computer", 1280, 8
     await code.press("Enter");
     await expect(page.getByRole("heading", { name: "Your AI is connected" })).toBeVisible();
     expect(await fits(page)).toBe(true);
-    await shot(page, `${device}-3-done`);
 
     const token = await (await poll(request, asked.claim_token)).json();
     expect(token.token_type).toBe("Bearer");
@@ -77,12 +84,6 @@ for (const [device, width, height] of [["phone", 375, 720], ["computer", 1280, 8
     await page.waitForURL(/\/new_\w+$/);
     await page.goto(`${page.url()}/agents`);
     await expect(page.getByText("Claude Code").first()).toBeVisible();
-    await page.goto(`${page.url()}/connect`);
-    await shot(page, `${device}-4-connect`);
-    await page.goto(CLOUD_BASE_URL);
-    await shot(page, `${device}-5-home`);
-    await page.goBack();
-    await page.goBack();
     // No app yet: the page that adds one still opens.
     await page.goto(`${new URL(page.url()).pathname.replace(/\/agents$/, "")}/default/apps/add`);
     await expect(page.getByText("Its address and an API key").first()).toBeVisible();
