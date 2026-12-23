@@ -75,20 +75,22 @@ test("a sign-in that ended is signed in again on the same instance", async ({ pa
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto("/signin");
   await page.waitForURL(/localhost:\d+\/[a-z0-9_]+/);
+  // A retry starts over beside the first try's instance.
+  const name = `main${test.info().retry || ""}`;
   const account = `/${new URL(page.url()).pathname.split("/")[1]}`;
 
   // Connect it by signing in, then let the workspace use it.
   await page.goto(`${account}/apps/add?app=openseo`);
-  await page.locator("#alias").fill("main");
+  await page.locator("#alias").fill(name);
   await page.locator('input[name="mcp_url"]').fill(`${APP}/mcp`);
   await page.getByRole("button", { name: "Sign in with OpenSEO" }).click();
-  await page.waitForURL(/connected=main/);
+  await page.waitForURL(new RegExp(`connected=${name}`));
   await page.goto(`${account}/apps?app=openseo`);
-  await page.locator(".zq-di-card").first().click();
+  await page.getByRole("link", { name: `${name}, ` }).click();
   await page.waitForURL(/\/apps\/[0-9a-f-]{36}/);
   const onAccount = new URL(page.url()).pathname;
-  await page.getByRole("button", { name: "production can use main" }).click();
-  await expect(page.getByRole("button", { name: "production can use main" })).toHaveAttribute("aria-pressed", "true");
+  await page.getByRole("button", { name: `production can use ${name}` }).click();
+  await expect(page.getByRole("button", { name: `production can use ${name}` })).toHaveAttribute("aria-pressed", "true");
   const instance = onAccount.replace("/apps/", "/production/apps/");
   const manage = `${instance}?tab=manage`;
 
@@ -119,7 +121,7 @@ test("a sign-in that ended is signed in again on the same instance", async ({ pa
   await page.getByRole("button", { name: "Sign in again" }).click();
   await expect(page.getByText("Signed in again. Agents can use it now.")).toBeVisible();
   expect(new URL(page.url()).pathname).toBe(instance);
-  await expect(page.locator(".zq-di-name")).toHaveText("main");
+  await expect(page.locator(".zq-di-name")).toHaveText(name);
   await expect(page.locator(".zq-di-ring.is-ok")).toBeVisible();
   await expect(page.locator(".zq-mu-tab .zq-pl-dot")).toHaveCount(0);
   await shot(page, "again");
