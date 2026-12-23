@@ -11,13 +11,16 @@ import { newId } from "../../../../lib/id";
 import { giveInstance } from "../../../../lib/instance-ops";
 import { encodeOAuthCredential, exchangeAppCode, type OAuthCredential } from "../../../../lib/mcp-oauth";
 import { githubInstallUrl, OAUTH_APPS } from "../../../../lib/oauth-apps";
+import { lookAtAccount } from "../../../../lib/oauth-account";
+import { saveSignInAgain, signInInstance, type SignInAgainResult } from "../../../../lib/sign-in-again";
 import { getServerSession } from "../../../../lib/session";
 import { listUserAccounts, listUserWorkspaces } from "../../../../lib/workspace";
 
 // Where GitHub or Google sends the person back after "Sign in with ..." on
 // an official app (lib/actions/app-oauth.ts). It checks the sign-in is the
 // one this browser started, for the same person, who still owns the
-// account, trades the code for tokens and saves the instance with them.
+// account, trades the code for tokens and saves the instance with them, or
+// puts them on the instance they signed in again on (lib/sign-in-again.ts).
 
 export const dynamic = "force-dynamic";
 
@@ -60,7 +63,9 @@ export async function GET(req: Request) {
   const workspaces = pending.workspaceId ? await listUserWorkspaces(session.user.id) : [];
   const ws = workspaces.find((w) => w.workspaceId === pending.workspaceId && w.organizationId === acct.organizationId) ?? null;
   const base = ws ? hrefIn(ws) : accountHref(acct);
-  const failTo = (code: Code) => back(`${base}/apps/add?app=${encodeURIComponent(pending.appSlug)}&signin=${code}`);
+  const again = (result: Code | SignInAgainResult) => back(`${base}/apps/${pending.instanceId}?tab=manage&signin=${result}`);
+  const failTo = (code: Code) =>
+    pending.instanceId ? again(code) : back(`${base}/apps/add?app=${encodeURIComponent(pending.appSlug)}&signin=${code}`);
 
   const app = OAUTH_APPS[pending.appSlug];
   const integ = await db.query.integration.findFirst({ where: eq(integration.id, pending.integrationId) });
@@ -85,6 +90,18 @@ export async function GET(req: Request) {
     console.error(`${app.label} sign-in: code exchange failed`, err instanceof Error ? err.message : err);
     return failTo("failed");
   }
+
+  if (pending.instanceId) {
+    const inst = await signInInstance(acct.organizationId, pending.instanceId);
+    if (!inst || inst.by !== "app" || inst.appSlug !== app.slug) return failTo("failed");
+    const result = await saveSignInAgain(inst, credential, { anyAccount: pending.anyAccount === true });
+    revalidatePath("/", "layout");
+    return again(result);
+  }
+
+  // Remembered, so signing in again later can tell if it's another account.
+  const look = await lookAtAccount(app.slug, credential.accessToken);
+  if (look.status === "ok") credential.account = look.ids;
 
   const instanceId = newId();
   try {

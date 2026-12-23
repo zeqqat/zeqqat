@@ -7,14 +7,19 @@
 // server. OpenSEO is the first app that uses it.
 
 import { createHash, randomBytes } from "node:crypto";
-import { eq } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import { db } from "../db";
-import { instance } from "../db/schema";
+import { instance, integration } from "../db/schema";
 import { decryptCredential, encryptCredential, type EncryptedCredential } from "./crypto";
 import { checkHost } from "./spec-import";
+import { lookAtAccount } from "./oauth-account";
 import { oauthClient, type OAuthProvider } from "./oauth-apps";
 
 export class McpOAuthError extends Error {}
+
+// The app no longer accepts this sign-in (it ran out, or the person removed
+// Zeqqat's access there): only signing in again helps (lib/sign-in-again.ts).
+export class SignInEnded extends McpOAuthError {}
 
 const TIMEOUT_MS = 15_000;
 
@@ -31,6 +36,8 @@ export type OAuthCredential = {
   // Set for an app signed in with GitHub or Google (lib/oauth-apps.ts):
   // its client secret comes from the environment, not from here.
   provider?: OAuthProvider;
+  // Which account signed in, when Zeqqat could tell (lib/oauth-account.ts).
+  account?: string[];
 };
 
 const PREFIX = "zq-oauth:v1:";
@@ -285,17 +292,28 @@ export async function exchangeAppCode(p: {
 }
 
 export async function refreshCredential(c: OAuthCredential): Promise<OAuthCredential> {
-  if (!c.refreshToken) throw new McpOAuthError("The sign-in ran out. Sign in again in Zeqqat.");
+  if (!c.refreshToken) throw new SignInEnded("The sign-in ran out.");
   const secret = c.provider ? (oauthClient(c.provider)?.clientSecret ?? null) : c.clientSecret;
   const t = await tokenRequest(
     c.tokenEndpoint,
     { grant_type: "refresh_token", refresh_token: c.refreshToken, client_id: c.clientId, resource: c.resource },
     secret,
   );
-  if (t.status >= 400 || typeof t.error === "string") throw new McpOAuthError("The sign-in ran out or was revoked. Sign in again in Zeqqat.");
+  // The app is busy or down: the sign-in itself may be fine.
+  if (t.status >= 500 || t.status === 429) {
+    throw new McpOAuthError(`${new URL(c.tokenEndpoint).host} couldn't renew the sign-in just now (HTTP ${t.status}). Try again in a minute.`);
+  }
+  if (t.status >= 400 || typeof t.error === "string") throw new SignInEnded("The sign-in ran out or was revoked.");
   return toCredential(
     t,
-    { tokenEndpoint: c.tokenEndpoint, clientId: c.clientId, clientSecret: c.clientSecret, resource: c.resource, ...(c.provider ? { provider: c.provider } : {}) },
+    {
+      tokenEndpoint: c.tokenEndpoint,
+      clientId: c.clientId,
+      clientSecret: c.clientSecret,
+      resource: c.resource,
+      ...(c.provider ? { provider: c.provider } : {}),
+      ...(c.account ? { account: c.account } : {}),
+    },
     c.refreshToken,
   );
 }
@@ -304,6 +322,61 @@ export async function refreshCredential(c: OAuthCredential): Promise<OAuthCreden
 // would refuse the second of two refreshes sent together.
 const refreshing = new Map<string, Promise<string>>();
 
+const fresh = (c: OAuthCredential) => c.expiresAt === null || c.expiresAt - 60_000 > Date.now();
+
+// This instance, only while it still holds the credential that was read
+// (every encryption has its own iv): someone may sign in again while a
+// refresh of the old sign-in is on its way, and the new one must win.
+const stillHolds = (id: string, read: EncryptedCredential) => and(eq(instance.id, id), sql`${instance.credential}->>'iv' = ${read.iv}`);
+
+// A token to use instead of `used`, which ran out or was refused: the one
+// someone else already saved, or a refreshed one. When the app won't renew
+// the sign-in, the instance is marked signed out and this throws SignInEnded.
+async function renew(id: string, used: string): Promise<string> {
+  const running = refreshing.get(id);
+  if (running) return running;
+  const job = (async () => {
+    const [row] = await db
+      .select({ credential: instance.credential, appSlug: integration.slug })
+      .from(instance)
+      .innerJoin(integration, eq(integration.id, instance.integrationId))
+      .where(eq(instance.id, id));
+    if (!row) throw new McpOAuthError("This instance was removed.");
+    const secret = decryptCredential(row.credential);
+    const latest = decodeOAuthCredential(secret);
+    if (!latest) return secret; // a key replaced the sign-in
+    if (latest.accessToken !== used && fresh(latest)) return latest.accessToken;
+    let next: OAuthCredential;
+    try {
+      next = await refreshCredential(latest);
+    } catch (err) {
+      if (err instanceof SignInEnded) {
+        await db.update(instance).set({ lastValidatedAt: new Date(), lastStatus: SIGNED_OUT }).where(stillHolds(id, row.credential));
+      }
+      throw err;
+    }
+    if (next.provider && !next.account) {
+      const look = await lookAtAccount(row.appSlug, next.accessToken);
+      if (look.status === "ok") next.account = look.ids;
+    }
+    const saved = await db
+      .update(instance)
+      .set({ credential: encryptCredential(encodeOAuthCredential(next)), lastValidatedAt: new Date(), lastStatus: "ok" })
+      .where(stillHolds(id, row.credential))
+      .returning({ id: instance.id });
+    if (saved.length) return next.accessToken;
+    const [now] = await db.select({ credential: instance.credential }).from(instance).where(eq(instance.id, id));
+    const current = now ? decryptCredential(now.credential) : "";
+    return decodeOAuthCredential(current)?.accessToken ?? current;
+  })().finally(() => refreshing.delete(id));
+  refreshing.set(id, job);
+  return job;
+}
+
+// instance.last_status of a signed-in instance whose sign-in the app no
+// longer accepts, until someone signs in again.
+export const SIGNED_OUT = "signed_out";
+
 // The value to send as the Bearer token for an instance. For a signed-in
 // instance it's the access token, refreshed (and saved) when it is about to
 // run out; anything else is an API key, sent as it is.
@@ -311,21 +384,18 @@ export async function instanceSecret(inst: { id: string; credential: EncryptedCr
   const secret = decryptCredential(inst.credential);
   const c = decodeOAuthCredential(secret);
   if (!c) return secret;
-  if (c.expiresAt === null || c.expiresAt - 60_000 > Date.now()) return c.accessToken;
-  let job = refreshing.get(inst.id);
-  if (!job) {
-    job = (async () => {
-      // Another server process may have refreshed it already.
-      const row = await db.query.instance.findFirst({ where: eq(instance.id, inst.id) });
-      const latest = row ? decodeOAuthCredential(decryptCredential(row.credential)) : null;
-      if (latest && latest.expiresAt !== null && latest.expiresAt - 60_000 > Date.now()) return latest.accessToken;
-      const next = await refreshCredential(latest ?? c);
-      await db.update(instance).set({ credential: encryptCredential(encodeOAuthCredential(next)), lastValidatedAt: new Date() }).where(eq(instance.id, inst.id));
-      return next.accessToken;
-    })().finally(() => refreshing.delete(inst.id));
-    refreshing.set(inst.id, job);
+  return fresh(c) ? c.accessToken : renew(inst.id, c.accessToken);
+}
+
+// An app answered 401 to a signed-in instance's token, before the token was
+// due to run out: the person may have removed Zeqqat's access there, or the
+// app ended the token early. Renewing it tells which.
+export async function signInRefused(id: string, used: string): Promise<"ended" | "renewed" | "unknown"> {
+  try {
+    return (await renew(id, used)) === used ? "unknown" : "renewed";
+  } catch (err) {
+    return err instanceof SignInEnded ? "ended" : "unknown";
   }
-  return job;
 }
 
 // The sign-in in progress, kept in an encrypted cookie between leaving for
@@ -345,6 +415,8 @@ export type PendingSignIn = {
   catalog?: string;
   // The app's short name, to find its form again if something goes wrong.
   appSlug: string;
+  // Set when signing in again on this instance (lib/sign-in-again.ts).
+  instanceId?: string;
   clientId: string;
   clientSecret: string | null;
   tokenEndpoint: string;

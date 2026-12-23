@@ -1,0 +1,48 @@
+// Which account a GitHub or Google sign-in belongs to, as far as the
+// access Zeqqat already asks for can tell. Signing in again on an instance
+// (lib/sign-in-again.ts) compares it with the account used before, so a
+// different one never slips in under the same name, policies and loops.
+//
+// GitHub says who the token belongs to. Google doesn't without asking for
+// more access, so what the sign-in reaches stands in for it: the Analytics
+// accounts or Search Console sites it lists.
+
+type Json = Record<string, unknown>;
+
+const list = (v: unknown, key: string): string[] =>
+  (Array.isArray(v) ? v : []).map((x) => (x as Json | null)?.[key]).filter((x): x is string => typeof x === "string");
+
+const LOOKUPS: Record<string, { url: string; ids: (body: Json) => string[] }> = {
+  github: { url: "https://api.github.com/user", ids: (b) => (b.id === undefined ? [] : [String(b.id)]) },
+  google_analytics: {
+    url: "https://analyticsadmin.googleapis.com/v1beta/accountSummaries?pageSize=200",
+    ids: (b) => list(b.accountSummaries, "account"),
+  },
+  search_console: { url: "https://searchconsole.googleapis.com/webmasters/v3/sites", ids: (b) => list(b.siteEntry, "siteUrl") },
+};
+
+export type AccountLook = { status: "ok"; ids: string[] } | { status: "refused" } | { status: "unknown" };
+
+export async function lookAtAccount(appSlug: string, accessToken: string): Promise<AccountLook> {
+  const look = LOOKUPS[appSlug];
+  if (!look) return { status: "unknown" };
+  try {
+    const res = await fetch(look.url, {
+      headers: { authorization: `Bearer ${accessToken}`, accept: "application/json", "user-agent": "Zeqqat" },
+      redirect: "error",
+      signal: AbortSignal.timeout(10_000),
+    });
+    if (res.status === 401) return { status: "refused" };
+    if (!res.ok) return { status: "unknown" };
+    return { status: "ok", ids: look.ids((await res.json()) as Json) };
+  } catch {
+    return { status: "unknown" };
+  }
+}
+
+// Only a clear difference counts: something was reached before and none of
+// it is now. Anything Zeqqat couldn't look up is given the benefit.
+export function isOtherAccount(before: string[] | undefined, now: string[] | undefined): boolean {
+  if (!before?.length || !now) return false;
+  return !before.some((id) => now.includes(id));
+}

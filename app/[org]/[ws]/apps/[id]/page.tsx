@@ -4,6 +4,7 @@ import { CrumbTrail } from "../../../../../components/AppShell";
 import type { InstanceCard } from "../../../../../components/InstanceCards";
 import { KeyRow } from "../../../../../components/InstanceManage";
 import { Avatar, InstancePage, type Tab } from "../../../../../components/InstancePage";
+import { SignInRow } from "../../../../../components/SignInRow";
 import { ManageRow } from "../../../../../components/McpUrlPage";
 import { db } from "../../../../../db";
 import { instance, integration } from "../../../../../db/schema";
@@ -12,6 +13,7 @@ import { here, requireWorkspace } from "../../../../../lib/guard";
 import { freshDokploy, instanceCounts, usageByInstance } from "../../../../../lib/instance-cards";
 import { integrationCards, integrationInstances } from "../../../../../lib/integrations";
 import { addedBy, instanceCalls, instancePeople, instanceUrls } from "../../../../../lib/instance-page";
+import { signInView } from "../../../../../lib/sign-in-again";
 import { changedPart } from "../../../../../lib/version-diff";
 
 import { inWorkspace } from "../../../../../lib/instance-scope";
@@ -52,6 +54,7 @@ function ago(d: Date | null, now: number) {
 const STATUS_WORD: Record<string, string> = {
   ok: "reachable",
   bad_key: "key rejected",
+  signed_out: "needs a new sign-in",
   unreachable: "unreachable",
   not_dokploy: "not answering as Dokploy",
 };
@@ -136,15 +139,18 @@ export default async function InstanceDetailPage({
   };
 
   const now = requestTime();
+  const signIn = signInView(inst.credential, inst.appSlug, inst.appName);
   const asked = typeof query.tab === "string" ? query.tab : "";
   const initialTab: Tab = (TABS as string[]).includes(asked) ? (asked as Tab) : "urls";
-  const err = typeof query.error === "string" ? query.error : "";
+  const text = (x: string | string[] | undefined) => (typeof x === "string" ? x : undefined);
+  const err = text(query.error) ?? "";
   const v = (s: string) => (s.startsWith("v") ? s : `v${s}`);
   const behind = !!version && !!latest && changedPart(version, latest) !== null;
 
   const manage = (
     <>
       {query.key === "replaced" && <Ok>New key tested and saved. The old one is gone from Zeqqat.</Ok>}
+      {query.signin === "again" && <Ok>Signed in again. Agents can use it now.</Ok>}
       {query.checked && <Ok>Checked just now.</Ok>}
       {query.updating && (
         <Ok>
@@ -255,7 +261,10 @@ export default async function InstanceDetailPage({
           </div>
         )}
 
-        <KeyRow instanceId={inst.id} canEdit={isOwner} />
+        {signIn && (
+          <SignInRow instanceId={inst.id} label={signIn.with} ended={status === "signed_out"} canEdit={isOwner} result={text(query.signin)} />
+        )}
+        {(!signIn || signIn.takesKey) && <KeyRow instanceId={inst.id} appName={inst.appName} canEdit={isOwner} signedIn={!!signIn} />}
 
         <div className="zq-mu-mrow">
           <div className="zq-mu-mrow-h">

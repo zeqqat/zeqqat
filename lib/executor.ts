@@ -7,9 +7,10 @@ import { cutText, cutTextEnds } from "./trim";
 import { applyRules, explainError, pagedToolFor } from "./integration-rules";
 import { capJson } from "./call-log";
 import type { McpContext } from "./mcp-auth";
-import { reachableInstances } from "./mcp-context";
+import { dashboardUrl, reachableInstances } from "./mcp-context";
 import { accessFor, toolAllowed, type InstanceAccess } from "./policies";
-import { instanceSecret, McpOAuthError } from "./mcp-oauth";
+import { decryptCredential } from "./crypto";
+import { instanceSecret, isOAuthSecret, McpOAuthError, SignInEnded, signInRefused } from "./mcp-oauth";
 import { allowedExtraOrigin } from "./oauth-apps";
 import { newId } from "./id";
 import { callMcpTool, McpError, McpNotSent } from "./mcp-proxy";
@@ -467,9 +468,9 @@ export async function runEndpoint(
   try {
     secret = await instanceSecret(inst);
   } catch (err) {
-    const why = err instanceof McpOAuthError ? err.message : "Couldn't renew this instance's sign-in. Sign in again in Zeqqat.";
+    const why = err instanceof McpOAuthError ? err.message : "Couldn't renew this instance's sign-in. Try again in a minute.";
     await logCall(ctx, { ...base, outcome: "error", durationMs: Date.now() - start, errorMessage: why });
-    return toolError(`Not sent: ${why}`);
+    return toolError(`Not sent: ${why}${err instanceof SignInEnded ? ` ${await askToSignInAgain(ctx, inst)}` : ""}`);
   }
   applyCredential(headers, url, scheme, secret);
 
@@ -528,7 +529,9 @@ export async function runEndpoint(
       const errBody = scrubbedParsed !== undefined ? JSON.stringify(scrubbedParsed) : scrubbedText;
       // The integration's rules may say what the error means in plain words
       // (lib/integration-rules.ts); the app's own answer still follows.
-      const plain = explainError(ref, endpoint.name, res.status, scrubbedParsed ?? scrubbedText);
+      const plain =
+        (res.status === 401 ? await afterRefusedSignIn(ctx, inst, secret) : null) ??
+        explainError(ref, endpoint.name, res.status, scrubbedParsed ?? scrubbedText);
       return toolError(`${handleNote}${plain ? `${plain}\n` : ""}${inst.alias} returned HTTP ${res.status}: ${errBody.slice(0, 500)}`, { sent: sentByStatus(res.status), httpStatus: res.status });
     }
 
@@ -557,10 +560,32 @@ export async function runEndpoint(
       err instanceof McpError && (err.answered || (err.status ?? 0) >= 300)
         ? { sent: err.answered ? ("refused" as const) : sentByStatus(err.status!), httpStatus: err.status }
         : { sent: "maybe" as const };
+    const signIn = err instanceof McpError && err.status === 401 ? await afterRefusedSignIn(ctx, inst, secret) : null;
+    if (signIn) return toolError(`${inst.alias} refused the call (HTTP 401). ${signIn}`, neverLeft(err) ? {} : said);
     return toolError(`Could not reach ${inst.alias}: ${message}`, neverLeft(err) ? {} : said);
   } finally {
     clearTimeout(timeout);
   }
+}
+
+// What the agent passes on when an app no longer accepts an instance's
+// sign-in: who fixes it, where, and that removing it isn't needed.
+async function askToSignInAgain(ctx: Ctx, inst: { id: string; alias: string }): Promise<string> {
+  if (ctx.callerRole === "public") return "An owner of this MCP URL has to sign in again in Zeqqat.";
+  return (
+    `Tell ${policyEditors(ctx)} to press "Sign in again" at ${await dashboardUrl(ctx)}/apps/${inst.id}?tab=manage. ` +
+    `"${inst.alias}" keeps its name, MCP URLs, policies and loops, so it must not be removed or added again. Then run this again.`
+  );
+}
+
+// An app answered 401. For a signed-in instance: did the sign-in end, or did
+// only its token need renewing? Null when it isn't about a sign-in.
+async function afterRefusedSignIn(ctx: Ctx, inst: typeof instance.$inferSelect, used: string): Promise<string | null> {
+  if (!isOAuthSecret(decryptCredential(inst.credential))) return null;
+  const s = await signInRefused(inst.id, used);
+  if (s === "unknown") return null;
+  if (s === "ended") return `The sign-in ran out or was revoked. ${await askToSignInAgain(ctx, inst)}`;
+  return `Zeqqat just renewed the sign-in, so run this once more. If it is refused again: ${await askToSignInAgain(ctx, inst)}`;
 }
 
 type Endpoint = NonNullable<Awaited<ReturnType<typeof findEndpoint>>>;

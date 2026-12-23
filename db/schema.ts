@@ -442,7 +442,9 @@ export const instance = pgTable("instance", {
   // What the last connection test found: the upstream version string and
   // whether the key was accepted. Display only, never used for access.
   lastVersion: text("last_version"),
-  lastStatus: text("last_status"), // 'ok' | 'bad_key' | 'unreachable' | 'not_dokploy'
+  // 'ok' | 'bad_key' | 'unreachable' | 'not_dokploy' | 'key_deleted' |
+  // 'signed_out' (the app no longer accepts the sign-in, lib/mcp-oauth.ts)
+  lastStatus: text("last_status"),
   // The API this instance serves, read from its own OpenAPI document
   // (Dokploy: settings.getOpenApiDocument) on the same check as the version.
   // Compared with its integration's endpoints to show tools the instance has

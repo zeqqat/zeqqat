@@ -12,6 +12,10 @@ export type AppPendingSignIn = {
   alias: string;
   integrationId: string;
   appSlug: string;
+  // Set when signing in again on this instance (lib/sign-in-again.ts), and
+  // whether the person already said another account is fine.
+  instanceId?: string;
+  anyAccount?: boolean;
   redirectUri: string;
   at: number;
 };

@@ -6,14 +6,14 @@ import { KeyInput } from "./KeyInput";
 
 // Replacing a key runs the same connection test as connecting: the new key
 // is only stored if Dokploy accepts it.
-export function ReplaceKeyForm({ instanceId, base }: { instanceId: string; base?: "account" }) {
+export function ReplaceKeyForm({ instanceId, base, label = "Replace key" }: { instanceId: string; base?: "account"; label?: string }) {
   const [open, setOpen] = useState(false);
   const [state, action, pending] = useActionState<ConnectState, FormData>(replaceKeyAction, {});
 
   if (!open) {
     return (
       <button type="button" className="zq-action zq-action-sm" onClick={() => setOpen(true)}>
-        Replace key
+        {label}
       </button>
     );
   }

@@ -16,6 +16,7 @@ import { newId } from "../id";
 import { deleteInstances, giveInstance, takeInstance } from "../instance-ops";
 import { syncOfficialCatalog } from "../official-catalog";
 import { CONNECT_HINTS } from "../app-presets";
+import { checkSignIn, signInInstance } from "../sign-in-again";
 import { testAppConnection } from "../spec-import";
 
 export type ConnectState = { error?: string; values?: { alias: string; baseUrl: string } };
@@ -254,6 +255,7 @@ export async function retestInstanceAction(formData: FormData) {
   let status: string;
   let version = inst.lastVersion;
   try {
+    const signedIn = await signInInstance(ws.organizationId, inst.id);
     if (await isDokploy(inst.integrationId)) {
       const result = await testDokployConnection(inst.baseUrl, decryptCredential(inst.credential));
       status = result.status;
@@ -261,6 +263,8 @@ export async function retestInstanceAction(formData: FormData) {
     } else if (inst.localDeviceId || inst.localServer) {
       // On someone's computer: fine while its Zeqqat CLI is connected.
       status = inst.localDeviceId && (await onlineDevices([inst.localDeviceId])).size ? "ok" : "unreachable";
+    } else if (signedIn) {
+      status = await checkSignIn(signedIn, inst.credential);
     } else {
       const result = await testAppConnection(inst.baseUrl);
       status = result.status === "ok" ? "ok" : "unreachable";

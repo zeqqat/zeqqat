@@ -16,6 +16,7 @@ Most problems are one of these. A call that says "Not sent" never reached your s
 | This is an edit tool, run it with another | Wrong run tool for the kind | Use the one the error names |
 | Missing required inputs | The tool needs more | Describe the tool and send them |
 | Could not reach X | Zeqqat couldn't connect to your Dokploy | Check the address and that the server is up |
+| The sign-in ran out or was revoked | The app (Google, GitHub or another you signed in to) no longer accepts Zeqqat's sign-in | Open the instance, go to Manage and press Sign in again. It keeps its name, MCP URLs, policies and loops |
 | This MCP URL is read only | The URL doesn't allow writing | Use another MCP URL, or change this one |
 
 Errors from Dokploy itself are passed on with their status code, with secrets removed.

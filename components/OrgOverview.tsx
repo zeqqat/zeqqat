@@ -17,6 +17,7 @@ const MAX_FACES = 4;
 
 const BROKEN: Record<string, string> = {
   bad_key: "rejects its key",
+  signed_out: "needs a new sign-in",
   unreachable: "isn't answering",
   not_dokploy: "isn't answering as Dokploy",
 };

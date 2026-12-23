@@ -560,6 +560,7 @@ export function InstancePage({
               }}
             >
               {label}
+              {t === "manage" && card.status === "signed_out" && <span className="zq-pl-dot" aria-label="Needs a new sign-in" />}
             </a>
           ))}
         </nav>

@@ -252,7 +252,8 @@ async function callerOf(userId: string | null): Promise<ContextCaller | null> {
   return row ? { name: row.name, username: row.username ?? null } : null;
 }
 
-async function dashboardUrl(ctx: McpContext): Promise<string> {
+// The workspace's page in the dashboard, as a full address.
+export async function dashboardUrl(ctx: Pick<McpContext, "workspaceId" | "organizationSlug">): Promise<string> {
   const [ws] = await db.select({ slug: workspace.slug }).from(workspace).where(eq(workspace.id, ctx.workspaceId)).limit(1);
   const base = publicUrl().replace(/\/$/, "");
   return ws ? base + wsBase(ctx.organizationSlug, ws.slug) : base + `/${ctx.organizationSlug}`;

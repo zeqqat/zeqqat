@@ -1,24 +1,13 @@
 "use server";
 
-import { cookies } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireOrgOwner } from "../guard";
 import { catalogFor, catalogOrgIds } from "../catalog-owner";
 import { keyHint } from "../key-hint";
 import { checkMcpTarget, saveMcpApp } from "../mcp-app-save";
-import {
-  authorizeUrl,
-  callbackUrl,
-  discoverSignIn,
-  McpOAuthError,
-  newPkce,
-  newState,
-  PENDING_COOKIE,
-  PENDING_MAX_AGE_S,
-  registerClient,
-  sealPending,
-} from "../mcp-oauth";
+import { McpOAuthError } from "../mcp-oauth";
+import { startMcpSignIn } from "../sign-in-start";
 import { ImportError } from "../spec-import";
 
 export type McpConnectState = { error?: string; values?: { alias: string; mcpUrl: string; name: string } };
@@ -76,37 +65,18 @@ export async function startMcpSignInAction(_prev: McpConnectState, formData: For
 
   let to: string;
   try {
-    const server = await discoverSignIn(target.mcpUrl);
-    const redirectUri = callbackUrl();
-    const client = await registerClient(server, redirectUri);
-    const pkce = newPkce();
-    const state = newState();
-    const jar = await cookies();
-    jar.set(
-      PENDING_COOKIE,
-      sealPending({
-        state,
-        verifier: pkce.verifier,
-        userId: user.id,
-        organizationId: acct.organizationId,
-        workspaceId: f.toApps && ws ? ws.workspaceId : null,
-        alias: target.alias,
-        mcpUrl: f.mcpUrlRaw,
-        name: f.nameRaw,
-        integrationId: f.integrationId,
-        preset: f.presetSlug,
-        catalog: f.catalog,
-        appSlug: target.existing?.slug ?? target.preset?.slug ?? "",
-        clientId: client.clientId,
-        clientSecret: client.clientSecret,
-        tokenEndpoint: server.tokenEndpoint,
-        resource: server.resource,
-        redirectUri,
-        at: Date.now(),
-      }),
-      { httpOnly: true, secure: redirectUri.startsWith("https:"), sameSite: "lax", path: "/api/mcp-oauth", maxAge: PENDING_MAX_AGE_S },
-    );
-    to = authorizeUrl(server, { clientId: client.clientId, redirectUri, challenge: pkce.challenge, state });
+    to = await startMcpSignIn(target.mcpUrl, {
+      userId: user.id,
+      organizationId: acct.organizationId,
+      workspaceId: f.toApps && ws ? ws.workspaceId : null,
+      alias: target.alias,
+      mcpUrl: f.mcpUrlRaw,
+      name: f.nameRaw,
+      integrationId: f.integrationId,
+      preset: f.presetSlug,
+      catalog: f.catalog,
+      appSlug: target.existing?.slug ?? target.preset?.slug ?? "",
+    });
   } catch (err) {
     if (err instanceof McpOAuthError || err instanceof ImportError) return { error: err.message, values: f.values };
     console.error("MCP sign-in start failed", err);

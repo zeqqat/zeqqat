@@ -25,7 +25,7 @@ export type InstanceCard = {
   appName: string;
   appSlug: string;
   appLogo: string | null;
-  status: string | null; // 'ok' | 'bad_key' | 'unreachable' | 'not_dokploy' | null (never checked)
+  status: string | null; // 'ok' | 'bad_key' | 'unreachable' | 'not_dokploy' | 'signed_out' | null (never checked)
   version: string | null;
   latest: string | null;
   urls: number;
@@ -46,6 +46,7 @@ export const STATUS_WORDS: Record<string, string> = {
   unreachable: "Unreachable",
   not_dokploy: "Not answering as Dokploy",
   key_deleted: "Key deleted",
+  signed_out: "Needs a new sign-in",
 };
 
 function VersionPill({ version, latest, appName }: { version: string; latest: string | null; appName: string }) {

@@ -6,6 +6,7 @@ import { db } from "../../../../../db";
 import { connection, instance, integration, workspace, workspaceInstance } from "../../../../../db/schema";
 import { hereAccount, requireAccount } from "../../../../../lib/guard";
 import { cardsFor } from "../../../../../lib/instance-cards";
+import { signInView } from "../../../../../lib/sign-in-again";
 
 // One instance at the account level: its card, then which workspaces may use
 // it (one toggle each, the account owner's call) and Manage.
@@ -62,6 +63,8 @@ export default async function AccountInstancePage({
         tab={tab}
         canEdit={ws.orgRole === "owner"}
         error={typeof query.error === "string" ? query.error : null}
+        signIn={signInView(row.credential, row.appSlug, row.appName)}
+        signInResult={typeof query.signin === "string" ? query.signin : undefined}
         keyRow={{
           start: row.keyHint?.start ?? "",
           end: row.keyHint?.end ?? "",

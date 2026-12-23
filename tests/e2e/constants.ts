@@ -6,3 +6,5 @@ export const E2E_BASE_URL = `http://localhost:${E2E_PORT}`;
 export const STORAGE_STATE = join(__dirname, ".auth", "state.json");
 // A second user who hasn't done Setup yet (tests/e2e/setup.spec.ts).
 export const FRESH_STATE = join(__dirname, ".auth", "fresh.json");
+// Set up like the main one, for tests that connect apps (the main one has none).
+export const APPS_STATE = join(__dirname, ".auth", "apps.json");

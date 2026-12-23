@@ -13,7 +13,7 @@ import { chmodSync, cpSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import EmbeddedPostgres from "embedded-postgres";
-import { E2E_BASE_URL, E2E_PORT, FRESH_STATE, STORAGE_STATE } from "./constants";
+import { APPS_STATE, E2E_BASE_URL, E2E_PORT, FRESH_STATE, STORAGE_STATE } from "./constants";
 
 const PG_PORT = 54329;
 
@@ -93,11 +93,16 @@ async function signInTestUser() {
   const { eq } = await import("drizzle-orm");
   // The main test user has done Setup (one workspace, "production"); the
   // fresh one hasn't, so has no workspace at all.
+  const setUp = async (userId: string) => {
+    const [own] = await db.update(organization).set({ setupCompletedAt: new Date() }).where(eq(organization.ownerUserId, userId)).returning({ id: organization.id });
+    const ws = newId();
+    await db.insert(workspace).values({ id: ws, organizationId: own.id, slug: "production", name: "production", setupCompletedAt: new Date() });
+    return { orgId: own.id, ws };
+  };
   const main = await writeSession("E2E User", "e2e@example.com", STORAGE_STATE);
-  const [own] = await db.update(organization).set({ setupCompletedAt: new Date() }).where(eq(organization.ownerUserId, main)).returning({ id: organization.id });
-  const ws = newId();
-  await db.insert(workspace).values({ id: ws, organizationId: own.id, slug: "production", name: "production", setupCompletedAt: new Date() });
-  await seedLoop(own.id, main, ws);
+  const own = await setUp(main);
+  await seedLoop(own.orgId, main, own.ws);
+  await setUp(await writeSession("Apps User", "apps@example.com", APPS_STATE));
   await writeSession("Fresh User", "fresh@example.com", FRESH_STATE);
 }
 

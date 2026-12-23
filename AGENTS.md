@@ -168,6 +168,21 @@ need an org on zeqqat.com, not a local one (planned, not built).
   is saved like an MCP sign-in (`zq-oauth:v1:` in lib/mcp-oauth.ts) with
   `provider` set, so refreshing reads the client secret from the
   environment. GitHub also takes a pasted fine-grained token.
+- **Signing in again** (`lib/sign-in-again.ts`, `lib/actions/sign-in-again.ts`,
+  `components/SignInRow.tsx`), for every signed-in instance (GitHub, Google,
+  MCP apps with a sign-in). When the app refuses to renew the token, or
+  answers 401 and then refuses, `lib/mcp-oauth.ts` sets `last_status` to
+  `signed_out`: amber ring, a dot on Manage, and the agent's error names who
+  signs in again and links the page. An app that is only down (5xx, 429)
+  never counts. Account owners press "Sign in again" on Manage; both
+  callbacks then replace only the instance's credential (`instanceId` in the
+  pending cookie), so its id and everything pointing at it stay. A renewal
+  still under way for the old sign-in can't overwrite the new one
+  (`stillHolds`). If GitHub's user, or everything Google's sign-in reaches,
+  differs from last time (`lib/oauth-account.ts`), nothing is saved until the
+  owner presses "Use the other account". Tests:
+  `tests/e2e/sign-in-again.spec.ts` (browser) and
+  `pnpm exec tsx tests/e2e/sign-in-again-flow.ts` (Google stood in for).
 - **PostHog** is an MCP preset at `https://mcp.posthog.com/mcp` (sign-in
   or a personal API key). `lib/mcp-proxy.ts` sends
   `x-posthog-mcp-mode: tools` there, since PostHog's server otherwise

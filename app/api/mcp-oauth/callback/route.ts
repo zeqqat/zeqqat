@@ -4,13 +4,15 @@ import { catalogFor, catalogOrgIds } from "../../../../lib/catalog-owner";
 import { accountHref, hrefIn } from "../../../../lib/guard";
 import { checkMcpTarget, saveMcpApp } from "../../../../lib/mcp-app-save";
 import { encodeOAuthCredential, exchangeCode, openPending, PENDING_COOKIE, type PendingSignIn } from "../../../../lib/mcp-oauth";
+import { saveSignInAgain, signInInstance, type SignInAgainResult } from "../../../../lib/sign-in-again";
 import { getServerSession } from "../../../../lib/session";
 import { listUserAccounts, listUserWorkspaces } from "../../../../lib/workspace";
 
 // Where the app's sign-in sends the person back to (lib/mcp-oauth.ts). It
 // checks the sign-in is the one this browser started, for the same person,
 // who still owns the account, then trades the code for tokens and saves the
-// app with them, like pasting a key does.
+// app with them, like pasting a key does, or puts them on the instance they
+// signed in again on (lib/sign-in-again.ts).
 
 export const dynamic = "force-dynamic";
 
@@ -42,22 +44,14 @@ export async function GET(req: Request) {
   const workspaces = pending.workspaceId ? await listUserWorkspaces(session.user.id) : [];
   const ws = workspaces.find((w) => w.workspaceId === pending.workspaceId && w.organizationId === acct.organizationId) ?? null;
   const base = ws ? hrefIn(ws) : accountHref(acct);
-  const failTo = (code: Code) => back(addPage(base, pending, code));
+  const again = (result: Code | SignInAgainResult) => back(`${base}/apps/${pending.instanceId}?tab=manage&signin=${result}`);
+  const failTo = (code: Code) => (pending.instanceId ? again(code) : back(addPage(base, pending, code)));
 
   const state = url.searchParams.get("state");
   if (!state || state !== pending.state) return failTo("expired");
   if (url.searchParams.get("error")) return failTo("denied");
   const code = url.searchParams.get("code");
   if (!code) return failTo("failed");
-
-  const target = await checkMcpTarget({
-    catalogOrgIds: await catalogOrgIds(session.user.id, acct.organizationId),
-    alias: pending.alias,
-    mcpUrlRaw: pending.mcpUrl,
-    integrationId: pending.integrationId,
-    presetSlug: pending.preset,
-  });
-  if ("error" in target) return failTo("failed");
 
   let credential;
   try {
@@ -74,6 +68,24 @@ export async function GET(req: Request) {
     console.error("MCP sign-in: code exchange failed", err instanceof Error ? err.message : err);
     return failTo("failed");
   }
+
+  if (pending.instanceId) {
+    const inst = await signInInstance(acct.organizationId, pending.instanceId);
+    // The tokens are for the address the sign-in started with.
+    if (!inst || inst.by !== "mcp" || inst.mcpUrl !== pending.mcpUrl) return failTo("failed");
+    const saved = await saveSignInAgain(inst, credential, { anyAccount: false });
+    revalidatePath("/", "layout");
+    return again(saved);
+  }
+
+  const target = await checkMcpTarget({
+    catalogOrgIds: await catalogOrgIds(session.user.id, acct.organizationId),
+    alias: pending.alias,
+    mcpUrlRaw: pending.mcpUrl,
+    integrationId: pending.integrationId,
+    presetSlug: pending.preset,
+  });
+  if ("error" in target) return failTo("failed");
 
   const result = await saveMcpApp({
     userId: session.user.id,

@@ -1,5 +1,15 @@
 [
   {
+    "version": "0.12.5",
+    "date": "2026-12-23",
+    "at": "2026-12-23T09:07:28Z",
+    "changes": [
+      "Sign in again on a connected app: when Google, GitHub or another app stops accepting the sign-in, press Sign in again on its Manage tab. It keeps its name, MCP URLs, policies and loops",
+      "Agents are told when a sign-in ended, who can fix it and where",
+      "Signing in with a different Google or GitHub account than before asks first"
+    ]
+  },
+  {
     "version": "0.12.4",
     "date": "2026-12-23",
     "at": "2026-12-23T08:05:22Z",

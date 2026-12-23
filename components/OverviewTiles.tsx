@@ -140,6 +140,7 @@ function dotState(status: string | null): "ok" | "warn" | "unknown" {
 function statusWord(status: string | null) {
   if (status === "ok") return "reachable";
   if (status === "bad_key") return "key rejected";
+  if (status === "signed_out") return "needs a new sign-in";
   if (status === null) return "not checked";
   return "unreachable";
 }

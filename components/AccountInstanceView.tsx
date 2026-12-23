@@ -5,6 +5,8 @@ import { removeInstanceAction, setInstanceWorkspaceAction } from "../lib/actions
 import { InstanceCardView, type InstanceCard } from "./InstanceCards";
 import { ManageRow } from "./McpUrlPage";
 import { ReplaceKeyForm } from "./ReplaceKeyForm";
+import { SignInRow } from "./SignInRow";
+import type { SignInView } from "../lib/sign-in-again";
 import type { Period } from "./McpUrls";
 
 type Ws = { id: string; name: string; on: boolean; urls: number };
@@ -22,6 +24,8 @@ export function AccountInstanceView({
   error,
   workspaces,
   keyRow,
+  signIn,
+  signInResult,
 }: {
   card: InstanceCard;
   tab: "workspaces" | "manage";
@@ -29,6 +33,9 @@ export function AccountInstanceView({
   error: string | null;
   workspaces: Ws[];
   keyRow: KeyRow;
+  // Set for an app connected by signing in instead of a key.
+  signIn: SignInView | null;
+  signInResult?: string;
 }) {
   const [period, setPeriod] = useState<Period>("week");
   const [tab, setTab] = useState(initialTab);
@@ -56,6 +63,7 @@ export function AccountInstanceView({
               }}
             >
               {label}
+              {t === "manage" && card.status === "signed_out" && <span className="zq-pl-dot" aria-label="Needs a new sign-in" />}
             </a>
           ))}
         </nav>
@@ -88,22 +96,46 @@ export function AccountInstanceView({
           </div>
         ) : (
           <div className="zq-mu-panel">
+            {signInResult === "again" && (
+              <div className="zq-ok-box" role="status" style={{ margin: 14 }}>
+                <span className="ic" aria-hidden="true">
+                  ✓
+                </span>
+                <span>Signed in again. Agents can use it now.</span>
+              </div>
+            )}
+            {signIn && (
+              <SignInRow
+                instanceId={card.id}
+                base="account"
+                label={signIn.with}
+                ended={card.status === "signed_out"}
+                canEdit={canEdit}
+                result={signInResult}
+              />
+            )}
+            {(!signIn || signIn.takesKey) && (
             <div className="zq-mu-mrow">
               <div className="zq-mu-mrow-h" style={{ flexWrap: "wrap" }}>
                 <span className="zq-mu-mrow-t" style={{ flex: "1 1 0", minWidth: 0 }}>
                   <b>{card.appName} API key</b>
                   <small>
-                    <code>
-                      {keyRow.start}••••{keyRow.end}
-                    </code>
+                    {signIn ? (
+                      "None. It uses the sign-in"
+                    ) : (
+                      <code>
+                        {keyRow.start}••••{keyRow.end}
+                      </code>
+                    )}
                     {keyRow.deletedOn
                       ? ` · Deleted from your Dokploy on ${keyRow.deletedOn}${keyRow.deletedFor ? `, when you moved to ${keyRow.deletedFor}` : ""}`
                       : null}
                   </small>
                 </span>
-                {canEdit && <ReplaceKeyForm instanceId={card.id} base="account" />}
+                {canEdit && <ReplaceKeyForm instanceId={card.id} base="account" label={signIn ? "Use a key" : undefined} />}
               </div>
             </div>
+            )}
             <div className="zq-mu-mrow">
               <div className="zq-mu-mrow-h">
                 <span className="zq-mu-mrow-t">
