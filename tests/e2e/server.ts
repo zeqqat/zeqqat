@@ -13,7 +13,8 @@ import { chmodSync, cpSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import EmbeddedPostgres from "embedded-postgres";
-import { APPS_STATE, E2E_BASE_URL, E2E_PORT, FRESH_STATE, STORAGE_STATE } from "./constants";
+import { seedBusy } from "./busy";
+import { APPS_STATE, BUSY_STATE, E2E_BASE_URL, E2E_PORT, FRESH_STATE, STORAGE_STATE } from "./constants";
 
 const PG_PORT = 54329;
 
@@ -103,6 +104,7 @@ async function signInTestUser() {
   const own = await setUp(main);
   await seedLoop(own.orgId, main, own.ws);
   await setUp(await writeSession("Apps User", "apps@example.com", APPS_STATE));
+  await seedBusy(await writeSession("Busy User", "busy@example.com", BUSY_STATE));
   await writeSession("Fresh User", "fresh@example.com", FRESH_STATE);
 }
 
@@ -135,7 +137,7 @@ async function seedLoop(organizationId: string, userId: string, workspaceId: str
     return r.def;
   };
   const base = { userId, name: "Weekly SEO loop", description: "Find pages Google shows but nobody clicks, rewrite their titles, ship them.", kind: "growth" as const };
-  const row = await createLoop({ ...base, organizationId, definition: definition({ rows: "rows" }), whatChanged: "First version: find weak pages, rewrite titles, ship.", why: "Started the loop." });
+  const row = await createLoop({ ...base, organizationId, workspaceId, definition: definition({ rows: "rows" }), whatChanged: "First version: find weak pages, rewrite titles, ship.", why: "Started the loop." });
   const laps = [
     { n: 1, kpi: "998", agent: "claude.ai", status: "done", summary: "Rewrote the titles of 3 pages and shipped them." },
     { n: 2, kpi: "1107", agent: "chatgpt.com", status: "done", summary: "Rewrote 4 titles, adding prices as the lessons suggested." },
@@ -152,7 +154,7 @@ async function seedLoop(organizationId: string, userId: string, workspaceId: str
   for (const l of laps) {
     const at = new Date(Date.UTC(2026, 10, 23 + l.n * 7, 9, 4));
     const lapId = newId();
-    await db.insert(loopLap).values({ id: lapId, loopId: row.id, number: l.n, version: 1, userId, agent: l.agent, model: "Test AI", status: l.status, summary: l.summary, kpiValue: l.kpi, kpiSource: "zeqqat", startedAt: at, finishedAt: at });
+    await db.insert(loopLap).values({ id: lapId, loopId: row.id, number: l.n, version: 1, workspaceId, userId, agent: l.agent, model: "Test AI", status: l.status, summary: l.summary, kpiValue: l.kpi, kpiSource: "zeqqat", startedAt: at, finishedAt: at });
     if (l.n === 2) {
       await db.insert(callLog).values({ id: newId(), organizationId, workspaceId, userId, loopLapId: lapId, toolName: "@e2e_user/reports.http.save_report", apiEndpointId: save.id, instanceAlias: "demo", outcome: "ok", httpStatus: 200, durationMs: 120, requestArgs: { title: "Top pages this week", html: "<html></html>", password: "hunter2-hunter2" }, responseBody: { reportId: "report_1" }, createdAt: at });
     }

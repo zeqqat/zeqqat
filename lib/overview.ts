@@ -1,9 +1,7 @@
-import { and, desc, eq, gte, notLike, sql } from "drizzle-orm";
-import { liveGrant } from "./agent-live";
+import { and, desc, eq, gte, inArray, notLike, sql } from "drizzle-orm";
 import { db } from "../db";
-import { apiEndpoint, callLog, instance, membership, oauthClient, organization, oauthGrant, user, workspaceMember } from "../db/schema";
+import { apiEndpoint, callLog, instance, membership, oauthClient, organization, user, workspaceMember } from "../db/schema";
 
-import { inWorkspace } from "./instance-scope";
 export const REDACTED_MARK = "[redacted by zeqqat]";
 
 // "Today" on the overview is the UTC day, the same window the Activity
@@ -27,44 +25,36 @@ const redactedCount = sql<number>`coalesce(sum(
 // them too.
 export const appCallsOnly = and(notLike(callLog.toolName, "zeqqat\\_%"), notLike(callLog.toolName, "zeqqat-%"));
 
-export async function getOverviewStats(workspaceId: string) {
-  const today = startOfToday();
-  const inWs = and(eq(callLog.workspaceId, workspaceId), appCallsOnly);
+// One hour of today: every call, and how many of them were blocked or had a
+// secret hidden in the answer.
+export type HourOfCalls = { all: number; blocked: number; hidden: number };
+export type TodayStats = { callsToday: number; blockedToday: number; redactedToday: number; hourly: HourOfCalls[] };
 
-  const [agentsRows, instancesRows, callsRows, hourRows] = await Promise.all([
-    db
-      .select({ n: sql<number>`count(distinct ${oauthGrant.oauthClientId})` })
-      .from(oauthGrant)
-      .where(and(eq(oauthGrant.workspaceId, workspaceId), liveGrant)),
-    db.select({ n: sql<number>`count(*)` }).from(instance).where(inWorkspace(workspaceId)),
-    db
-      .select({
-        calls: sql<number>`count(*)`,
-        blocked: sql<number>`count(*) filter (where ${callLog.outcome} = 'blocked')`,
-        redacted: redactedCount,
-      })
-      .from(callLog)
-      .where(and(inWs, gte(callLog.createdAt, today))),
-    db
-      .select({
-        h: sql<number>`extract(hour from ${callLog.createdAt} at time zone 'UTC')::int`,
-        n: sql<number>`count(*)`,
-      })
-      .from(callLog)
-      .where(and(inWs, gte(callLog.createdAt, today)))
-      .groupBy(sql`1`),
-  ]);
-
-  const hourly = hourBuckets(hourRows);
-
-  return {
-    agents: Number(agentsRows[0]?.n ?? 0),
-    instances: Number(instancesRows[0]?.n ?? 0),
-    callsToday: Number(callsRows[0]?.calls ?? 0),
-    blockedToday: Number(callsRows[0]?.blocked ?? 0),
-    redactedToday: Number(callsRows[0]?.redacted ?? 0),
-    hourly,
-  };
+// Today's calls in these workspaces, for the overview tiles: one
+// workspace's, or every one of an account the viewer can open.
+export async function getTodayStats(workspaceIds: string[]): Promise<TodayStats> {
+  const hourly: HourOfCalls[] = Array.from({ length: new Date().getUTCHours() + 1 }, () => ({ all: 0, blocked: 0, hidden: 0 }));
+  const out: TodayStats = { callsToday: 0, blockedToday: 0, redactedToday: 0, hourly };
+  if (workspaceIds.length === 0) return out;
+  const rows = await db
+    .select({
+      h: sql<number>`extract(hour from ${callLog.createdAt} at time zone 'UTC')::int`,
+      calls: sql<number>`count(*)`,
+      blocked: sql<number>`count(*) filter (where ${callLog.outcome} = 'blocked')`,
+      hidden: sql<number>`count(*) filter (where ${callLog.outcome} <> 'blocked' and position(${REDACTED_MARK} in ${callLog.responseBody}::text) > 0)`,
+      redacted: redactedCount,
+    })
+    .from(callLog)
+    .where(and(inArray(callLog.workspaceId, workspaceIds), appCallsOnly, gte(callLog.createdAt, startOfToday())))
+    .groupBy(sql`1`);
+  for (const r of rows) {
+    out.callsToday += Number(r.calls);
+    out.blockedToday += Number(r.blocked);
+    out.redactedToday += Number(r.redacted);
+    const h = hourly[Number(r.h)];
+    if (h) Object.assign(h, { all: Number(r.calls), blocked: Number(r.blocked), hidden: Number(r.hidden) });
+  }
+  return out;
 }
 
 // One bucket per UTC hour so far today, oldest first.

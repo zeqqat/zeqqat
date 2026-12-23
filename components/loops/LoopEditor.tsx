@@ -34,7 +34,20 @@ const BODY: Record<LoopStep["type"], { label: string; hint: string }> = {
   check: { label: "Ask me only if", hint: "" },
 };
 
-export function LoopEditor({ base, loop }: { base: string; loop?: { id: string; slug: string; name: string; description: string; kind: LoopKind; def: LoopDefinition } }) {
+export function LoopEditor({
+  base,
+  loop,
+  workspaces,
+  workspaceId,
+}: {
+  base: string;
+  loop?: { id: string; slug: string; name: string; description: string; kind: LoopKind; def: LoopDefinition };
+  // The workspaces it may go in, and the one it is in now.
+  workspaces: { id: string; name: string }[];
+  workspaceId: string | null;
+}) {
+  // One in a workspace this person can't change stays where it is.
+  const mayMove = !loop || !workspaceId || workspaces.some((w) => w.id === workspaceId);
   const def = loop?.def;
   const [state, action, pending] = useActionState(saveLoopAction, null);
   const [kind, setKind] = useState<LoopKind>(loop?.kind ?? "growth");
@@ -107,6 +120,18 @@ export function LoopEditor({ base, loop }: { base: string; loop?: { id: string; 
         <span>What it does</span>
         <textarea className="zq-input" name="description" defaultValue={loop?.description} maxLength={600} rows={2} />
       </label>
+      {mayMove && workspaces.length > 1 && (
+        <label>
+          <span>Workspace</span>
+          <select className="zq-select" name="workspace_id" defaultValue={workspaceId ?? workspaces[0].id}>
+            {workspaces.map((w) => (
+              <option key={w.id} value={w.id}>
+                {w.name}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
       <fieldset>
         <legend>Kind</legend>
         {LOOP_KINDS.map((k) => (
@@ -310,7 +335,7 @@ function AddValue({ taken, onAdd }: { taken: string[]; onAdd: (name: string) => 
           Add
         </button>
       </div>
-      <small>Steps use it as {`{{vars.${clean || "site"}}}`}. Copies of a shared loop start with it empty.</small>
+      <small>Steps use it as {`{{vars.${clean || "site"}}}`}. Copies of a public loop start with it empty.</small>
     </details>
   );
 }

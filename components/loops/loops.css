@@ -7,27 +7,50 @@
 .zq .zq-lp-list{display:flex;flex-direction:column;gap:12px}
 .zq .zq-lp-headacts{display:flex;align-items:flex-end;gap:16px;font-size:12.5px}
 .zq .zq-lp-headacts .zq-textlink{padding-bottom:12px}
-.zq .zq-lp-kindline{display:block}
+.zq .zq-lp-kindline{display:block;margin-top:10px}
+.zq .zq-lp-col .zq-acc-count .zq-info-inline{align-self:center;margin:-4px 0 0 -4px}
+.zq .zq-lp-col .zq-acc-count .zq-bubble{width:min(340px,calc(100vw - 32px));max-width:none;z-index:31;font-size:12px}
+.zq .zq-lp-find .zq-in-cf{margin-top:8px}
+.zq .zq-lp-public .zq-lp-find{margin-top:22px}
 .zq .zq-lp-none{margin:0;padding:24px 0;color:var(--dim);font-size:13px;line-height:1.6}
 
 /* the card */
-.zq .zq-lp-card{background:var(--panel);border:1px solid var(--line);border-radius:10px;font-size:13px}
+.zq .zq-lp-card{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:10px;font-size:13px}
 .zq .zq-lp-top{display:flex;gap:14px;align-items:flex-start;padding:18px 16px 14px 20px}
 .zq .zq-lp-av{flex:0 0 auto;border-radius:50%;object-fit:cover;display:grid;place-items:center;color:#fff;font-weight:600}
 .zq .zq-lp-av.is-org{border-radius:22%}
 .zq .zq-lp-main{flex:1 1 auto;display:flex;flex-direction:column;gap:8px}
-.zq .zq-lp-title{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;position:relative;padding-right:32px}
+/* The whole card is the link, under everything with a click of its own. */
+.zq .zq-lp-card.is-link{transition:background .12s}
+.zq .zq-lp-card.is-link:hover{background:color-mix(in srgb,var(--fg) 2.5%,var(--panel));border-color:var(--line2)}
+.zq .zq-lp-go{position:absolute;inset:0;border-radius:inherit}
+.zq .zq-lp-go:focus-visible{outline:2px solid var(--cobalt);outline-offset:-2px}
+.zq .zq-lp-avl,.zq .zq-lp-by a,.zq .zq-lp-tag.is-ws,.zq .zq-lp-kpi,.zq .zq-lp-apps,.zq .zq-lp-acts{position:relative;z-index:1}
+.zq .zq-lp-avl{flex:0 0 auto}
+/* The name, then its tags; "By" under the name. When the tags don't fit after
+   the name they go beside "By" (data-tags, set by Head in LoopCard.tsx). */
+.zq .zq-lp-head{position:relative;display:grid;grid-template-columns:fit-content(100%) minmax(0,1fr);gap:1px 8px;padding-right:32px}
+.zq .zq-lp-tags{display:flex;flex-wrap:wrap;align-items:center;align-self:center;gap:4px 6px}
+.zq .zq-lp-by{grid-column:1/-1}
+.zq .zq-lp-head[data-tags="by"]{grid-template-columns:fit-content(60%) minmax(0,1fr);row-gap:3px}
+.zq .zq-lp-head[data-tags="by"] .zq-lp-name{grid-column:1/-1}
+.zq .zq-lp-head[data-tags="by"] .zq-lp-by{grid-area:2/1}
+.zq .zq-lp-head[data-tags="by"] .zq-lp-tags{grid-area:2/2;align-self:start}
 .zq .zq-lp-name{margin:0;font-family:var(--font-display);font-weight:800;font-size:21px;line-height:1.25;overflow-wrap:anywhere}
 .zq h1.zq-lp-name{font-size:26px;line-height:1.2}
-.zq .zq-lp-name a:hover{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
-.zq .zq-lp-tag{font-size:11px;line-height:1.4;padding:2px 8px;border-radius:999px;white-space:nowrap;border:1px solid transparent}
+.zq .zq-lp-tag{flex:0 0 auto;font-size:11px;line-height:1.4;padding:2px 8px;border-radius:999px;white-space:nowrap;border:1px solid transparent}
 .zq .zq-lp-tag.is-growth{background:color-mix(in srgb,var(--mint) 13%,var(--panel));color:color-mix(in srgb,var(--mint) 70%,var(--fg))}
 .zq .zq-lp-tag.is-goal{background:color-mix(in srgb,var(--cobalt) 12%,var(--panel));color:color-mix(in srgb,var(--cobalt) 75%,var(--fg))}
 .zq .zq-lp-tag.is-guard,.zq .zq-lp-tag.is-warn{background:color-mix(in srgb,var(--amber) 15%,var(--panel));color:color-mix(in srgb,var(--amber) 65%,var(--fg))}
 .zq .zq-lp-tag.is-line{border-color:var(--line2);color:var(--dim)}
 .zq .zq-lp-tag.is-v{background:color-mix(in srgb,var(--fg) 6%,var(--panel));color:var(--dim)}
-.zq .zq-lp-by{margin-top:1px;font-size:12px;color:var(--dim)}
-.zq .zq-lp-by a:hover{color:var(--fg)}
+.zq .zq-lp-tag.is-ws{display:inline-flex;align-items:center;gap:5px;padding-left:4px}
+.zq .zq-lp-tag.is-ws>span:last-child{max-width:160px;overflow:hidden;text-overflow:ellipsis}
+.zq .zq-lp-tag.is-ws .zq-acc-ws{width:14px;height:14px;border-radius:4px;font-size:8.5px}
+.zq .zq-lp-tag.is-ws:hover{color:var(--fg);border-color:var(--dim)}
+.zq .zq-lp-by{font-size:12px;line-height:20px;color:var(--dim)}
+.zq .zq-lp-by b{font-weight:600;color:var(--fg)}
+.zq .zq-lp-by a:hover,.zq .zq-lp-by a:hover b{text-decoration:underline}
 .zq .zq-lp-desc{margin:0;line-height:1.5;color:color-mix(in srgb,var(--fg) 82%,var(--panel));overflow-wrap:anywhere}
 .zq .zq-lp-needs{margin:0;line-height:1.5;color:color-mix(in srgb,var(--amber) 65%,var(--fg))}
 .zq .zq-lp-marks{display:flex;flex-direction:column;align-items:flex-start;gap:10px}
@@ -50,7 +73,7 @@
 .zq .zq-lp-ib:hover,.zq .zq-lp-dots:hover{background:color-mix(in srgb,var(--fg) 6%,var(--panel));color:var(--fg)}
 
 /* its menu: the dots end where the play icon does */
-.zq .zq-lp-menu{position:absolute;right:-7px;top:0}
+.zq .zq-lp-menu{position:absolute;right:-7px;top:0;z-index:2}
 .zq .zq-lp-drop{position:absolute;right:0;top:34px;z-index:20;display:block;min-width:200px;padding:6px 0;background:var(--panel);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px var(--shadow)}
 .zq .zq-lp-drop a,.zq .zq-lp-drop button{display:block;width:100%;padding:10px 14px;border:0;background:none;color:var(--fg);font:inherit;font-size:13px;text-align:left;cursor:pointer}
 .zq .zq-lp-drop a:hover,.zq .zq-lp-drop button:hover{background:color-mix(in srgb,var(--fg) 5%,var(--panel))}
@@ -70,9 +93,6 @@
 .zq .zq-lp-tabs a:hover{color:var(--fg)}
 /* Bold by stroke: the bold font sits lower and would make the word jump. */
 .zq .zq-lp-tabs a.is-on{color:var(--fg);-webkit-text-stroke:.45px currentColor;border-bottom-color:var(--cobalt)}
-.zq .zq-lp-filters{display:flex;flex-wrap:wrap;gap:8px;font-size:12px}
-.zq .zq-lp-filters a{padding:6px 12px;border:1px solid var(--line2);border-radius:999px;color:var(--dim)}
-.zq .zq-lp-filters a.is-on{border-color:var(--fg);color:var(--fg)}
 
 /* what's under the tabs */
 .zq .zq-lp-parts{display:flex;flex-direction:column;gap:10px}
@@ -127,6 +147,12 @@
 .zq .zq-lp-lesson.is-open .zq-lp-note{display:block}
 .zq .zq-lp-copy{display:flex;flex-direction:column;align-items:flex-start;gap:8px;margin:16px 0;font-size:12.5px;line-height:1.6;color:var(--dim)}
 .zq .zq-lp-copy p{margin:0}
+
+/* a lap in Activity (LapCard.tsx), on a request card's frame */
+.zq .zq-lp-lapav{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:color-mix(in srgb,var(--mint) 14%,var(--panel));color:color-mix(in srgb,var(--mint) 75%,var(--fg))}
+.zq .zq-lp-laptop{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;min-height:22px;font-size:13px;line-height:1.35}
+.zq .zq-lp-laptop b{font-weight:600;overflow-wrap:anywhere}
+.zq .zq-lp-lapsum{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;margin:0;font-size:13px;line-height:1.5;color:color-mix(in srgb,var(--fg) 82%,var(--panel));overflow-wrap:anywhere}
 
 /* the loop itself */
 .zq .zq-lp-map{container-type:inline-size;background:var(--panel);border:1px solid var(--line);border-radius:12px}
@@ -189,7 +215,12 @@
 
 @media (max-width:560px){
   .zq .zq-lp-top{gap:12px;padding:16px 14px 12px}
-  .zq .zq-lp-top>.zq-lp-av{width:42px!important;height:42px!important}
+  .zq .zq-lp-avl>.zq-lp-av{width:42px!important;height:42px!important}
+  .zq .zq-lp-tag.is-ws>span:last-child{max-width:84px}
+  .zq .zq-lp-head:not([data-tags="name"]){grid-template-columns:fit-content(60%) minmax(0,1fr);row-gap:3px}
+  .zq .zq-lp-head:not([data-tags="name"]) .zq-lp-name{grid-column:1/-1}
+  .zq .zq-lp-head:not([data-tags="name"]) .zq-lp-by{grid-area:2/1}
+  .zq .zq-lp-head:not([data-tags="name"]) .zq-lp-tags{grid-area:2/2;align-self:start}
   .zq h1.zq-lp-name{font-size:22px}
   .zq .zq-lp-foot{gap:6px;padding:8px 14px;grid-template-columns:auto auto minmax(0,1fr) auto}
   .zq .zq-lp-fact{justify-content:flex-start;gap:4px}

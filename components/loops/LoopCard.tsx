@@ -1,18 +1,20 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { deleteAction, duplicateAction, setStatusAction, setVisibilityAction } from "../../lib/actions/loops";
 import { colorOf } from "../../lib/avatar-color";
 import type { AppInfo, LoopCardData } from "../../lib/loops/pages";
 import { Modal } from "../AccountPages";
 import { IntegrationMark } from "../Marks";
+import { WorkspaceAvatar } from "../PathSwitch";
 import "./loops.css";
 
 // A loop's card: the same one on the loops list, on the loop's own page and
 // on its public page. The layout is Gaita's (2026-12-22): avatar left, name
 // with its tags, "By", the description in full, the KPI in a pill, the apps
 // under it on a wash of their own colour, and a footer that ends in share
-// and play. The three dots line up with the play icon's right tip.
+// and play. The three dots line up with the play icon's right tip. On a list
+// the whole card opens the loop; what has a click of its own sits above that.
 
 const WASH: Record<string, string> = {
   search_console: "#4285f4",
@@ -91,6 +93,41 @@ export function AppLogos({ apps }: { apps: AppInfo[] }) {
   );
 }
 
+// The name, its tags and who made it. The tags follow the name while they fit
+// on its line; when they don't, they go to the right of "By" and wrap there,
+// so "By" always stays right under the name. The server can't know the widths,
+// so phones start with the tags beside "By" (loops.css) and this settles it.
+function Head({ name, tags, by, children }: { name: React.ReactNode; tags: React.ReactNode; by: React.ReactNode; children?: React.ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const fit = () => {
+      const title = el.querySelector<HTMLElement>(".zq-lp-name")!;
+      title.style.cssText = "white-space:nowrap;width:max-content";
+      const wide = title.getBoundingClientRect().width;
+      title.style.cssText = "";
+      const pills = [...el.querySelector(".zq-lp-tags")!.children].reduce((n, t) => n + 6 + t.getBoundingClientRect().width, 0);
+      const room = el.clientWidth - parseFloat(getComputedStyle(el).paddingRight);
+      el.dataset.tags = Math.ceil(wide + pills) + 4 > room ? "by" : "name";
+    };
+    fit();
+    const watch = new ResizeObserver(fit);
+    watch.observe(el);
+    // The display font changes the name's width when it arrives.
+    void document.fonts?.ready.then(fit);
+    return () => watch.disconnect();
+  }, [name, tags]);
+  return (
+    <div className="zq-lp-head" ref={ref}>
+      {name}
+      <div className="zq-lp-tags">{tags}</div>
+      <div className="zq-lp-by">{by}</div>
+      {children}
+    </div>
+  );
+}
+
 export type CardRights = { edit: boolean; own: boolean };
 
 export function LoopCard({
@@ -103,7 +140,7 @@ export function LoopCard({
   shareOpen,
 }: {
   l: LoopCardData;
-  // Where the name links to; not on the loop's own page.
+  // Where the card opens; not on the loop's own page.
   href?: string;
   // The loops list this card is under, for its menu. Not on public pages.
   base?: string;
@@ -124,25 +161,43 @@ export function LoopCard({
     }
   };
   const Name = heading ? "h1" : "h2";
+  const profile = `/${l.owner.slug}`;
   return (
-    <article className="zq-lp-card">
+    <article className={`zq-lp-card${href ? " is-link" : ""}`}>
+      {href && <a className="zq-lp-go" href={href} aria-label={l.name} />}
       <div className="zq-lp-top">
-        <OwnerAvatar owner={l.owner} size={52} />
+        <a className="zq-lp-avl" href={profile} tabIndex={-1} aria-hidden="true">
+          <OwnerAvatar owner={l.owner} size={52} />
+        </a>
         <div className="zq-lp-main">
-          <div>
-            <div className="zq-lp-title">
-              <Name className="zq-lp-name">{href ? <a href={href}>{l.name}</a> : l.name}</Name>
-              <span className={`zq-lp-tag is-${l.kind}`}>{l.kindLabel}</span>
-              {!shared && <span className="zq-lp-tag is-line">{l.isPublic ? "Public" : "Private"}</span>}
-              <span className="zq-lp-tag is-v">v{l.version}</span>
-              {l.status === "paused" && <span className="zq-lp-tag is-warn">Paused</span>}
-              {l.status === "done" && <span className="zq-lp-tag is-growth">Goal reached</span>}
-              {base && rights.edit && <CardMenu l={l} base={base} rights={rights} onRun={() => { void copy(false); setBox("run"); }} onShare={() => setBox("share")} onDelete={() => setBox("delete")} />}
-            </div>
-            <div className="zq-lp-by">
-              By {l.owner.name} <a href={`/${l.owner.slug}`}>@{l.owner.slug}</a>
-            </div>
-          </div>
+          <Head
+            name={<Name className="zq-lp-name">{l.name}</Name>}
+            tags={
+              <>
+                <span className={`zq-lp-tag is-${l.kind}`}>{l.kindLabel}</span>
+                {!shared && <span className="zq-lp-tag is-line">{l.isPublic ? "Public" : "Private"}</span>}
+                <span className="zq-lp-tag is-v">v{l.version}</span>
+                {l.workspace && (
+                  <a className="zq-lp-tag is-line is-ws" href={l.workspace.href} title={`Loops in the ${l.workspace.name} workspace`}>
+                    <WorkspaceAvatar name={l.workspace.name} />
+                    <span>{l.workspace.name}</span>
+                  </a>
+                )}
+                {l.status === "paused" && <span className="zq-lp-tag is-warn">Paused</span>}
+                {l.status === "done" && <span className="zq-lp-tag is-growth">Goal reached</span>}
+              </>
+            }
+            by={
+              <>
+                By{" "}
+                <a href={profile}>
+                  <b>{l.owner.name}</b> @{l.owner.slug}
+                </a>
+              </>
+            }
+          >
+            {base && rights.edit && <CardMenu l={l} base={base} rights={rights} onRun={() => { void copy(false); setBox("run"); }} onShare={() => setBox("share")} onDelete={() => setBox("delete")} />}
+          </Head>
           {l.description && <p className="zq-lp-desc">{l.description}</p>}
           {l.needs && <p className="zq-lp-needs">{l.needs}</p>}
           <div className="zq-lp-marks">

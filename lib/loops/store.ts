@@ -115,8 +115,9 @@ async function decorate(rows: LoopRow[]): Promise<LoopWithOwner[]> {
   });
 }
 
-export async function listLoops(organizationId: string): Promise<LoopWithOwner[]> {
-  const rows = await db.select().from(loop).where(eq(loop.organizationId, organizationId)).orderBy(sql`greatest(${loop.updatedAt}, ${loop.lastLapAt}) desc`);
+// The account's loops, or one workspace's.
+export async function listLoops(organizationId: string, workspaceId?: string): Promise<LoopWithOwner[]> {
+  const rows = await db.select().from(loop).where(and(eq(loop.organizationId, organizationId), workspaceId ? eq(loop.workspaceId, workspaceId) : undefined)).orderBy(sql`greatest(${loop.updatedAt}, ${loop.lastLapAt}) desc`);
   return decorate(rows);
 }
 
@@ -129,7 +130,7 @@ export async function listPublicLoopsOf(organizationId: string): Promise<LoopWit
   return decorate(rows);
 }
 
-export async function listPublicLoops(limit = 60): Promise<LoopWithOwner[]> {
+export async function listPublicLoops(limit = 200): Promise<LoopWithOwner[]> {
   const rows = await db
     .select()
     .from(loop)
@@ -185,10 +186,10 @@ export async function versionsOf(loopId: string): Promise<VersionWithMaker[]> {
 }
 
 // A slug no other loop in the account has: the name's, then _2, _3...
-export async function freeSlug(organizationId: string, wanted: string): Promise<string> {
+export async function freeSlug(organizationId: string, wanted: string, on: Pick<typeof db, "select"> = db): Promise<string> {
   const base = isLoopSlug(wanted) ? wanted : slugify(wanted);
   const taken = new Set(
-    (await db.select({ slug: loop.slug }).from(loop).where(eq(loop.organizationId, organizationId))).map((r) => r.slug),
+    (await on.select({ slug: loop.slug }).from(loop).where(eq(loop.organizationId, organizationId))).map((r) => r.slug),
   );
   // /<account>/loops/new is the page that makes one.
   taken.add("new");
@@ -198,6 +199,7 @@ export async function freeSlug(organizationId: string, wanted: string): Promise<
 
 export type SaveInput = {
   organizationId: string;
+  workspaceId: string | null;
   userId: string | null;
   name: string;
   description: string;
@@ -219,6 +221,7 @@ export async function createLoop(input: SaveInput & { copiedFrom?: { id: string;
       .values({
         id,
         organizationId: input.organizationId,
+        workspaceId: input.workspaceId,
         slug,
         name: input.name,
         description: input.description,
@@ -258,7 +261,7 @@ export async function createLoop(input: SaveInput & { copiedFrom?: { id: string;
 // definition are the new ones; visibility and status stay.
 export async function saveVersion(
   loopId: string,
-  input: Omit<SaveInput, "organizationId" | "slug"> & { afterLap?: number | null; copiedFromVersion?: number },
+  input: Omit<SaveInput, "organizationId" | "workspaceId" | "slug"> & { afterLap?: number | null; copiedFromVersion?: number },
 ): Promise<LoopRow> {
   return db.transaction(async (tx) => {
     const [cur] = await tx.select().from(loop).where(eq(loop.id, loopId)).for("update");
@@ -307,15 +310,22 @@ export async function setLoopVisibility(loopId: string, visibility: "public" | "
   await db.update(loop).set({ visibility, updatedAt: new Date() }).where(eq(loop.id, loopId));
 }
 
+// Moves a loop to another workspace of its account. Not a new version: the
+// loop itself is the same.
+export async function setLoopWorkspace(loopId: string, workspaceId: string) {
+  await db.update(loop).set({ workspaceId, updatedAt: new Date() }).where(eq(loop.id, loopId));
+}
+
 export async function deleteLoop(loopId: string) {
   await db.delete(loop).where(eq(loop.id, loopId));
 }
 
 // The account's own copy of a public loop: theirs to run and change; it
 // only gets "update available" when the source changes.
-export async function copyLoop(src: LoopWithOwner, organizationId: string, userId: string | null): Promise<LoopRow> {
+export async function copyLoop(src: LoopWithOwner, organizationId: string, workspaceId: string | null, userId: string | null): Promise<LoopRow> {
   return createLoop({
     organizationId,
+    workspaceId,
     userId,
     name: src.name,
     description: src.description,
@@ -341,6 +351,7 @@ export async function copyIn(organizationId: string, sourceId: string): Promise<
 export async function duplicateLoop(src: LoopWithOwner, userId: string | null): Promise<LoopRow> {
   return createLoop({
     organizationId: src.organizationId,
+    workspaceId: src.workspaceId,
     userId,
     name: `${src.name} copy`,
     description: src.description,

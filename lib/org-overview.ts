@@ -1,12 +1,10 @@
-import { and, asc, eq, gte, inArray, sql } from "drizzle-orm";
+import { asc, eq, inArray } from "drizzle-orm";
 import { db } from "../db";
-import { callLog, instance, integration, workspaceInstance } from "../db/schema";
-import { appCallsOnly, startOfToday } from "./overview";
+import { instance, integration, workspaceInstance } from "../db/schema";
 
-// The account's Overview (/<username>): today's numbers across the
-// workspaces the viewer can open, and the account's apps with the
-// workspaces that use each. Same "today" and the same calls as a
-// workspace's overview tiles (lib/overview.ts), summed over workspaces.
+// The account's Overview (/<username>): the account's apps with the
+// workspaces that use each. Today's numbers are lib/overview.ts, summed over
+// the workspaces the viewer can open.
 
 export type OverviewApp = {
   slug: string;
@@ -17,43 +15,6 @@ export type OverviewApp = {
   // Workspaces that can reach at least one of the app's instances.
   workspaceIds: string[];
 };
-
-export async function accountTodayStats(workspaceIds: string[]) {
-  if (workspaceIds.length === 0) return { callsToday: 0, blockedToday: 0, hourly: hourBuckets([]) };
-  const today = startOfToday();
-  const where = and(inArray(callLog.workspaceId, workspaceIds), appCallsOnly, gte(callLog.createdAt, today));
-  const [totals, hours] = await Promise.all([
-    db
-      .select({
-        calls: sql<number>`count(*)::int`,
-        blocked: sql<number>`(count(*) filter (where ${callLog.outcome} = 'blocked'))::int`,
-      })
-      .from(callLog)
-      .where(where),
-    db
-      .select({
-        h: sql<number>`extract(hour from ${callLog.createdAt} at time zone 'UTC')::int`,
-        n: sql<number>`count(*)::int`,
-      })
-      .from(callLog)
-      .where(where)
-      .groupBy(sql`1`),
-  ]);
-  return {
-    callsToday: Number(totals[0]?.calls ?? 0),
-    blockedToday: Number(totals[0]?.blocked ?? 0),
-    hourly: hourBuckets(hours),
-  };
-}
-
-function hourBuckets(rows: { h: number; n: number }[]) {
-  const hourly = new Array<number>(new Date().getUTCHours() + 1).fill(0);
-  for (const r of rows) {
-    const h = Number(r.h);
-    if (h >= 0 && h < hourly.length) hourly[h] = Number(r.n);
-  }
-  return hourly;
-}
 
 // The account's apps, grouped from its instances. An owner sees every
 // instance; anyone else sees the ones their workspaces can use.

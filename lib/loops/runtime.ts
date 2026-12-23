@@ -219,7 +219,7 @@ async function resolveForRun(ctx: Ctx, ref: string | undefined): Promise<{ l: Lo
       : "";
     return { l, note: `This is the user's own copy of ${loopRef(found.owner.slug, found.slug)}: ${loopRef(l.owner.slug, l.slug)}.${upd}` };
   }
-  const row = await copyLoop(found, ctx.organizationId, ctx.userId);
+  const row = await copyLoop(found, ctx.organizationId, ctx.workspaceId, ctx.userId);
   const l = (await getLoopById(row.id))!;
   return {
     l,
@@ -832,7 +832,7 @@ async function toolSave(ctx: Ctx, args: any): Promise<ToolResult> {
 
   const row = existing
     ? await saveVersion(existing.id, { userId: ctx.userId, name, description, kind, definition, whatChanged, why, model: model ?? "AI agent", afterLap: existing.lapCount || null })
-    : await createLoop({ organizationId: ctx.organizationId, userId: ctx.userId, name, description, kind, definition, whatChanged, why, model: model ?? "AI agent", slug: typeof args.slug === "string" ? args.slug : undefined });
+    : await createLoop({ organizationId: ctx.organizationId, workspaceId: ctx.workspaceId, userId: ctx.userId, name, description, kind, definition, whatChanged, why, model: model ?? "AI agent", slug: typeof args.slug === "string" ? args.slug : undefined });
   const ns = ctx.organizationSlug;
   const instances = await reachableInstances(ctx);
   const { missing, badTools, changes } = await readiness(definition, instances);
@@ -852,7 +852,7 @@ async function toolSave(ctx: Ctx, args: any): Promise<ToolResult> {
 async function toolList(ctx: Ctx): Promise<ToolResult> {
   const list = await listLoops(ctx.organizationId);
   if (list.length === 0) {
-    return toolOk({ loops: [] }, `@${ctx.organizationSlug} has no loops yet. Create one with action "save" (name, kind, definition), or open someone's shared loop by its link. Shared loops: ${base()}/loops`);
+    return toolOk({ loops: [] }, `@${ctx.organizationSlug} has no loops yet. Create one with action "save" (name, kind, definition), or open someone's public loop by its link. Loops directory: ${base()}/loops`);
   }
   return toolOk(
     { loops: list.map(brief) },
@@ -866,14 +866,14 @@ async function toolList(ctx: Ctx): Promise<ToolResult> {
 }
 
 async function toolView(ctx: Ctx, args: any): Promise<ToolResult> {
-  if (!args.loop) return ctx.callerRole === "public" ? toolError("loop is required: the link of a shared loop.") : toolList(ctx);
+  if (!args.loop) return ctx.callerRole === "public" ? toolError("loop is required: the link of a public loop.") : toolList(ctx);
   const p = parseLoopRef(String(args.loop), ctx.organizationSlug);
   const l = p ? await getLoopBySlug(p.ns, p.slug) : null;
   const inside = !!l && l.organizationId === ctx.organizationId && ctx.callerRole !== "public";
   if (!l || (!inside && l.visibility !== "public")) return toolError(`No loop ${args.loop} that this MCP URL can see.`);
   const ref = loopRef(l.owner.slug, l.slug);
   if (!inside) {
-    return toolOk({ loop: ref, name: l.name, kind: l.kind, version: l.version, description: l.description, definition: shareable(l.def) }, `${ref} "${l.name}" v${l.version}, a shared loop. ${JSON.stringify(shareable(l.def))}`);
+    return toolOk({ loop: ref, name: l.name, kind: l.kind, version: l.version, description: l.description, definition: shareable(l.def) }, `${ref} "${l.name}" v${l.version}, a public loop. ${JSON.stringify(shareable(l.def))}`);
   }
   const laps = (await lapsOf(l.id, 5)).filter((x) => x.status !== "running");
   const lessons = await lessonsOf(l.id, { limit: 10 });

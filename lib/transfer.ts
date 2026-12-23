@@ -6,6 +6,7 @@ import {
   connectionGrant,
   instance,
   invitation,
+  loop,
   membership,
   oauthGrant,
   organization,
@@ -15,6 +16,7 @@ import {
 } from "../db/schema";
 import { newShortId } from "./connections";
 import { newId } from "./id";
+import { freeSlug } from "./loops/store";
 import { copyPolicy } from "./policies";
 
 import { inWorkspace } from "./instance-scope";
@@ -75,6 +77,13 @@ export async function transferWorkspace(params: { workspaceId: string; toOrganiz
       const ids = used.map((u) => u.id);
       await tx.update(instance).set({ organizationId: to.id }).where(inArray(instance.id, ids));
       await tx.delete(workspaceInstance).where(and(inArray(workspaceInstance.instanceId, ids), ne(workspaceInstance.workspaceId, ws.id)));
+    }
+
+    // Its loops too, with their laps, lessons and versions. A slug is unique
+    // per account, so one the organization already has gets a number.
+    const loops = await tx.select({ id: loop.id, slug: loop.slug }).from(loop).where(eq(loop.workspaceId, ws.id));
+    for (const l of loops) {
+      await tx.update(loop).set({ organizationId: to.id, slug: await freeSlug(to.id, l.slug, tx) }).where(eq(loop.id, l.id));
     }
 
     // Agent sign-ins keep working; their context now names the organization.

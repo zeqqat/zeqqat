@@ -1,10 +1,13 @@
 import type { WorkspaceCard } from "../lib/accounts";
 import type { RequestCard as Card } from "../lib/activity";
 import type { AccountPerson } from "../lib/members";
+import type { LapCard, LoopStats } from "../lib/loops/pages";
 import type { OverviewApp } from "../lib/org-overview";
+import type { TodayStats } from "../lib/overview";
 import { NewWorkspaceButton, WorkspaceGrid } from "./AccountPages";
-import { RequestCard } from "./activity/RequestCard";
+import { ActivityFeed } from "./activity/ActivityFeed";
 import { IntegrationMark } from "./Marks";
+import { CallsToday, LoopsAndLaps } from "./OverviewTiles";
 import { WorkspaceAvatar } from "./PathSwitch";
 import type { InstanceChoice } from "./WorkspaceForm";
 
@@ -14,6 +17,9 @@ import type { InstanceChoice } from "./WorkspaceForm";
 // Built from the org dashboard mockup (v3), with only what the app has.
 
 const MAX_FACES = 4;
+// More than this many workspaces go to their own page, behind a link.
+const MAX_CARDS = 6;
+const MAX_NAMES = 8;
 
 const BROKEN: Record<string, string> = {
   bad_key: "rejects its key",
@@ -32,7 +38,9 @@ export function OrgOverview({
   apps,
   cards,
   people,
+  loops,
   recent,
+  laps,
   newWorkspace,
 }: {
   name: string;
@@ -40,14 +48,15 @@ export function OrgOverview({
   isOwner: boolean;
   accountBase: string; // /<username>
   activityBase: string | null; // a workspace the viewer can open, for activity links
-  stats: { callsToday: number; blockedToday: number; hourly: number[] };
+  stats: TodayStats;
+  loops: LoopStats;
   apps: OverviewApp[];
   cards: WorkspaceCard[];
   people: AccountPerson[];
   recent: Card[];
+  laps: LapCard[];
   newWorkspace: { instances: InstanceChoice[]; existing: string[] } | null;
 }) {
-  const peak = Math.max(1, ...stats.hourly);
   const activity = activityBase ? `${activityBase}/activity` : null;
   const appHref = (a: OverviewApp) => `${accountBase}/apps?app=${encodeURIComponent(a.slug)}`;
 
@@ -79,19 +88,10 @@ export function OrgOverview({
         </div>
       </div>
 
-      <div className="zq-stats zq-kpis zq-ov-kpis">
-        <Tile label="Calls today" n={stats.callsToday} href={activity}>
-          <span className="zq-kpi-spark" role="img" aria-label="Calls per hour today (UTC)">
-            {stats.hourly.map((n, h) => (
-              <i
-                key={h}
-                className={n === 0 ? "is-zero" : undefined}
-                style={{ height: `${Math.max(8, Math.round((n / peak) * 100))}%` }}
-                title={`${String(h).padStart(2, "0")}:00 UTC · ${n} ${n === 1 ? "call" : "calls"}`}
-              />
-            ))}
-          </span>
-        </Tile>
+      <div className="zq-stats zq-kpis">
+        <Box href={activity}>
+          <CallsToday stats={stats} />
+        </Box>
         <Tile label="Blocked" n={stats.blockedToday} href={activity} cls={stats.blockedToday ? "is-blocked" : ""}>
           <span className="zq-kpi-ic" aria-hidden="true">
             <svg viewBox="0 0 10 10">
@@ -99,6 +99,9 @@ export function OrgOverview({
             </svg>
           </span>
         </Tile>
+        <Box href={`${accountBase}/loops`}>
+          <LoopsAndLaps {...loops} />
+        </Box>
         <Tile label="Apps" n={apps.length} href={`${accountBase}/apps`}>
           <span className="zq-ov-marks" title={apps.map((a) => a.name).join(", ")}>
             {apps.slice(0, 6).map((a) => (
@@ -165,7 +168,12 @@ export function OrgOverview({
             </a>
           )}
         </div>
-        {cards.length ? <WorkspaceGrid cards={cards} /> : <p className="zq-empty">No workspace yet.</p>}
+        {cards.length ? <WorkspaceGrid cards={cards.slice(0, MAX_CARDS)} /> : <p className="zq-empty">No workspace yet.</p>}
+        {cards.length > MAX_CARDS && (
+          <a className="zq-ov-rest" href={`${accountBase}/workspaces`}>
+            All {cards.length} workspaces
+          </a>
+        )}
       </section>
 
       {apps.length > 0 && cards.length > 0 && (
@@ -176,54 +184,32 @@ export function OrgOverview({
               All apps
             </a>
           </div>
-          <div className="zq-ov-box zq-ov-mx-wrap">
-            <table className="zq-ov-mx">
-              <thead>
-                <tr>
-                  <th>App</th>
-                  {cards.map((c) => (
-                    <th key={c.id}>
-                      <span className="zq-ov-mx-ws">
-                        <WorkspaceAvatar name={c.name} />
-                        {c.name}
-                      </span>
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {apps.map((a) => (
-                  <tr key={a.slug}>
-                    <td>
-                      <a className="zq-ov-mx-app" href={appHref(a)}>
-                        <IntegrationMark slug={a.slug} name={a.name} logo={a.logo} size={16} />
-                        <b>{a.name}</b>
-                      </a>
-                    </td>
-                    {cards.map((c) => {
-                      const on = a.workspaceIds.includes(c.id);
-                      return (
-                        <td key={c.id}>
-                          <span
-                            className={`zq-ov-dot${on ? " is-on" : ""}`}
-                            role="img"
-                            aria-label={on ? "Yes" : "No"}
-                            title={`${a.name} ${on ? "is" : "isn't"} used in ${c.name}`}
-                          >
-                            {on ? (
-                              <svg viewBox="0 0 24 24" aria-hidden="true">
-                                <path d="M5 12.5l4.5 4.5L19 7.5" />
-                              </svg>
-                            ) : null}
-                          </span>
-                        </td>
-                      );
-                    })}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <ul className="zq-ov-box zq-ov-use">
+            {apps.map((a) => {
+              const used = cards.filter((c) => a.workspaceIds.includes(c.id));
+              const every = used.length === cards.length && cards.length > 3;
+              return (
+                <li key={a.slug}>
+                  <a className="zq-ov-use-app" href={appHref(a)}>
+                    <IntegrationMark slug={a.slug} name={a.name} logo={a.logo} size={16} />
+                    <b>{a.name}</b>
+                  </a>
+                  <span className="zq-ov-use-ws">
+                    {used.length === 0 && <small>No workspace</small>}
+                    {every && <small>All {cards.length} workspaces</small>}
+                    {!every &&
+                      used.slice(0, MAX_NAMES).map((c) => (
+                        <span key={c.id} className="zq-ov-use-w">
+                          <WorkspaceAvatar name={c.name} />
+                          <span>{c.name}</span>
+                        </span>
+                      ))}
+                    {!every && used.length > MAX_NAMES && <a href={appHref(a)}>+{used.length - MAX_NAMES} more</a>}
+                  </span>
+                </li>
+              );
+            })}
+          </ul>
           <p className="zq-ov-note">
             {isOwner ? "Choose the workspaces on an app's page. Which MCP URLs reach it, and with which policy, is set inside each workspace." : "Owners choose which workspaces use an app."}
           </p>
@@ -240,14 +226,10 @@ export function OrgOverview({
               </a>
             )}
           </div>
-          {recent.length === 0 || !activityBase ? (
+          {recent.length + laps.length === 0 || !activityBase ? (
             <p className="zq-empty">No calls yet.</p>
           ) : (
-            <div className="zq-act-list">
-              {recent.map((c) => (
-                <RequestCard key={c.id} card={c} linked base={activityBase} />
-              ))}
-            </div>
+            <ActivityFeed requests={recent} laps={laps} limit={5} base={activityBase} loopsBase={accountBase} />
           )}
         </section>
 
@@ -279,23 +261,26 @@ export function OrgOverview({
   );
 }
 
-function Tile({ label, n, href, cls = "", children }: { label: string; n: number; href: string | null; cls?: string; children: React.ReactNode }) {
-  const body = (
-    <>
+function Tile({ label, n, href, cls, children }: { label: string; n: number; href: string | null; cls?: string; children: React.ReactNode }) {
+  return (
+    <Box href={href} cls={cls}>
       <span className="zq-kpi-l">{label}</span>
       <span className="zq-kpi-row">
         <span className="zq-stat-n">{n}</span>
         {children}
       </span>
-    </>
+    </Box>
   );
+}
+
+function Box({ href, cls = "", children }: { href: string | null; cls?: string; children: React.ReactNode }) {
   const className = `zq-stat zq-kpi${cls ? ` ${cls}` : ""}`;
   return href ? (
     <a href={href} className={className}>
-      {body}
+      {children}
     </a>
   ) : (
-    <div className={className}>{body}</div>
+    <div className={className}>{children}</div>
   );
 }
 

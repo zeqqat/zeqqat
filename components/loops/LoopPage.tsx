@@ -6,11 +6,12 @@ import { RelTime } from "../activity/Time";
 import { accountHref, hrefIn, requireAccount, requireWorkspace } from "../../lib/guard";
 import { fmtNum, kpiVerdict, slotKey, slotsOf, runsText, varsToSet, type LoopDefinition } from "../../lib/loops/definition";
 import { lapChanges, type LapChange } from "../../lib/loops/changes";
-import { cardsOf, kpiView, lapRuns, loopRights } from "../../lib/loops/pages";
+import { cardsOf, inWorkspaces, kpiView, lapRuns, loopRights } from "../../lib/loops/pages";
 import { getLoopBySlug, lapsOf, lessonsOf, versionsOf, type LoopWithOwner } from "../../lib/loops/store";
 import { listUserWorkspaces } from "../../lib/workspace";
 import { updateCopyAction } from "../../lib/actions/loops";
 import { LessonCard } from "./LessonCard";
+import { LAP_STATE } from "./LapCard";
 import { LoopCard, OwnerAvatar } from "./LoopCard";
 import { LoopMap } from "./LoopMap";
 import "./loops.css";
@@ -32,7 +33,7 @@ type Scope = "account" | "workspace";
 export async function loopScope(scope: Scope) {
   const w = scope === "workspace" ? await requireWorkspace() : null;
   const { user, acct } = w ? { user: w.user, acct: w.ws } : await requireAccount();
-  return { user, acct, base: w ? hrefIn(w.ws, "/loops") : accountHref(acct, "/loops") };
+  return { user, acct, ws: w?.ws ?? null, base: w ? hrefIn(w.ws, "/loops") : accountHref(acct, "/loops") };
 }
 
 // One loop's page: its card, then Loop, Laps, Lessons and Versions.
@@ -41,7 +42,8 @@ export async function LoopPage({ slug, query, scope }: { slug: string; query: Re
   const l = await getLoopBySlug(acct.organizationSlug, slug);
   if (!l || l.organizationId !== acct.organizationId) notFound();
   const rights = await loopRights(user.id, acct);
-  const [card] = await cardsOf([l], acct.organizationId);
+  const cards = await cardsOf([l], acct.organizationId);
+  const [card] = scope === "account" ? inWorkspaces(cards, [l], await listUserWorkspaces(user.id)) : cards;
   const tab = TABS.some(([t]) => t === query.tab) ? (query.tab as string) : "loop";
   const error = typeof query.error === "string" ? ERRORS[query.error] : undefined;
   return (
@@ -208,7 +210,6 @@ function By({ agent, model }: { agent: string | null; model: string | null }) {
   );
 }
 
-const LAP_STATE: Record<string, string> = { running: "Running now", failed: "Failed", stopped: "Stopped" };
 const DID: Record<string, string> = { done: "Done", skipped: "Skipped", failed: "Failed", unclear: "Unclear", undone: "Undone", not_undone: "Not undone", working: "Running", not_run: "Not run" };
 
 const CHANGE: Record<LapChange["state"], [string, string]> = {
@@ -273,7 +274,7 @@ async function LapsTab({ l, userId }: { l: LoopWithOwner; userId: string }) {
         const v = kpiVerdict(l.def.kpi, value, before ? Number(before.kpiValue) : null);
         const did = runs.get(lap.id) ?? [];
         return (
-          <article className="zq-lp-box" key={lap.id}>
+          <article className="zq-lp-box" key={lap.id} id={`lap-${lap.number}`}>
             <div className="zq-lp-laphead">
               <b>Lap {lap.number}</b>
               <RelTime iso={lap.startedAt.toISOString()} />

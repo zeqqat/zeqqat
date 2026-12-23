@@ -9,8 +9,8 @@ import { AgentMark } from "../Marks";
 // then each pick as a removable pill, then the sliders icon with the groups.
 // Picks live in the address (?type=, ?status=, ?agent=, ?url=, ?person=), so
 // the server reads them and a filtered view can be shared. Within a group
-// picks add up ("any of these"); groups narrow each other. "Calls" and
-// "Lookups only" are one choice, never both.
+// picks add up ("any of these"); groups narrow each other. "Calls",
+// "Lookups only" and "Loop laps" are one choice, never two.
 
 export type FilterChoices = {
   agents: { name: string; host: string }[];
@@ -23,6 +23,7 @@ const MULTI: Group[] = ["status", "agent", "url", "person"];
 const TYPES = [
   ["calls", "Calls"],
   ["lookups", "Lookups only"],
+  ["laps", "Loop laps"],
 ] as const;
 const STATUSES = [
   ["blocked", "Blocked"],
