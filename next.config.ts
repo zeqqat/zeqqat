@@ -47,6 +47,8 @@ const nextConfig: NextConfig = {
       { source: "/demo/:slug", destination: "/i/mcp-gateway#replay", permanent: true },
       // One page per AI: /i/mcp-servers/dokploy/<ai>.
       { source: "/i/mcp-gateway/:ai", destination: "/i/mcp-servers/dokploy/:ai", permanent: true },
+      // The usual address for it, and the one given to Google's OAuth review.
+      { source: "/privacy-policy", destination: "/privacy", permanent: true },
       // The pages called "Dokploy Instances" are now "Apps".
       { source: "/:org/dokploy-instances/:path*", destination: "/:org/apps/:path*", permanent: true },
       { source: "/:org/:ws/dokploy-instances/:path*", destination: "/:org/:ws/apps/:path*", permanent: true },
