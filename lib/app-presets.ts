@@ -109,10 +109,18 @@ export const APP_ABOUT: Record<string, string> = {
 // offers before anyone has added them. Adding one lists its tools into the
 // account's own catalog as @<account>/<slug>.
 // `url` fills the form for a hosted app everyone reaches at one link.
-export type McpPreset = { slug: string; name: string; logo: string; docsUrl: string; mcpPath: string; url?: string };
+// `kinds` corrects what a tool counts as where the app's own hint is too
+// strict: OpenSEO marks every save as destructive because saving over a
+// report or a tag replaces it, which is what "edit" means here. Left as
+// delete on purpose: tools that also remove things (update_project_context,
+// update_ai_research_keywords), share something publicly
+// (set_report_sharing), start paid checks (save_project_website_setup) or
+// swap a connected Google account (set_search_console_site,
+// set_google_analytics_property).
+export type McpPreset = { slug: string; name: string; logo: string; docsUrl: string; mcpPath: string; url?: string; kinds?: Record<string, "read" | "create" | "edit"> };
 
 export const MCP_PRESETS: McpPreset[] = [
-  { slug: "openseo", name: "OpenSEO", logo: "/logos/openseo.png", docsUrl: "https://github.com/every-app/open-seo", mcpPath: "/mcp" },
+  { slug: "openseo", name: "OpenSEO", logo: "/logos/openseo.png", docsUrl: "https://github.com/every-app/open-seo", mcpPath: "/mcp", kinds: { save_keywords: "edit", save_report: "edit", save_report_template: "edit" } },
   {
     slug: "posthog",
     name: "PostHog",

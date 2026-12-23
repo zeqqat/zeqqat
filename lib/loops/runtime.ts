@@ -13,6 +13,7 @@ import { scrubSecrets } from "../scrub";
 import { approve, changeKey, latestRun, readOnce, resolveCall, retry, settleUnsure, startRun, stepRunsOf, stopRuns, waitFor, type RunRow, type RunStatus } from "../workflows/engine";
 import { changedSomething, outputsOf, stepReports } from "../workflows/report";
 import { readPath, toNumber, type TemplateScope } from "../workflows/template";
+import { changeLine, lapChanges } from "./changes";
 import { LOOP_GUIDE } from "./guide";
 import {
   aimText,
@@ -771,9 +772,11 @@ async function toolFinish(ctx: Ctx, args: any): Promise<ToolResult> {
         (before ? `. Lap ${before.number} had ${fmtNum(Number(before.kpiValue))}${verdict === "better" ? ", so it got better" : verdict === "worse" ? ", so it got worse" : ""}` : "") +
         ".";
   const url = `${loopUrl(l.owner.slug, l.slug)}?tab=laps`;
+  const changed = ((await lapChanges([lap.id], [ctx.workspaceId])).get(lap.id) ?? []).map(changeLine);
   return toolOk(
-    { lap: { id: lap.id, number: lap.number, status }, kpi: { value, source, verdict, note: kpiNote }, lessonsKept: lessons.length, loopStatus, url },
+    { lap: { id: lap.id, number: lap.number, status }, changed, kpi: { value, source, verdict, note: kpiNote }, lessonsKept: lessons.length, loopStatus, url },
     `Lap ${lap.number} of ${loopRef(l.owner.slug, l.slug)} is recorded as ${status}. ${kpiText}${lessons.length ? ` Kept ${lessons.length} lesson${lessons.length === 1 ? "" : "s"} for the next lap.` : ""}${after}\n` +
+      (changed.length ? `What this lap changed:\n${changed.map((c) => `- ${c}`).join("\n")}\n` : "") +
       `Tell the user what happened in a sentence or two, with the link: ${url}.` +
       (def.trigger.type === "interval" ? ` It should run again ${lower(runsText(def))}. Zeqqat doesn't start laps by itself: the user asks again, or sets a scheduled task in their AI with the same prompt.` : ""),
   );
@@ -874,10 +877,12 @@ async function toolView(ctx: Ctx, args: any): Promise<ToolResult> {
   }
   const laps = (await lapsOf(l.id, 5)).filter((x) => x.status !== "running");
   const lessons = await lessonsOf(l.id, { limit: 10 });
+  const changes = await lapChanges(laps.map((x) => x.id), [ctx.workspaceId]);
+  const changedIn = (id: string) => (changes.get(id) ?? []).map(changeLine);
   return toolOk(
-    { ...brief(l), description: l.description, definition: l.def, lessons: lessons.map((x) => ({ title: x.title, note: x.note, afterLap: x.lapNumber })), recentLaps: laps.map((x) => ({ number: x.number, status: x.status, kpi: x.kpiValue, summary: x.summary })) },
+    { ...brief(l), description: l.description, definition: l.def, lessons: lessons.map((x) => ({ title: x.title, note: x.note, afterLap: x.lapNumber })), recentLaps: laps.map((x) => ({ number: x.number, status: x.status, kpi: x.kpiValue, summary: x.summary, changed: changedIn(x.id) })) },
     `${ref} "${l.name}" v${l.version}, ${l.status}. To change it, call action "save" with loop "${ref}", the whole new definition and whatChanged. Definition: ${JSON.stringify(l.def)}` +
-      (laps.length ? `\nRecent laps:\n${laps.map((x) => `- ${lapLine(x, l.def.kpi.unit)}`).join("\n")}` : "") +
+      (laps.length ? `\nRecent laps:\n${laps.map((x) => `- ${lapLine(x, l.def.kpi.unit)}${changedIn(x.id).map((c) => `\n  changed: ${c}`).join("")}`).join("\n")}` : "") +
       (lessons.length ? `\nLessons:\n${lessons.map((x) => `- ${x.title}: ${x.note}`).join("\n")}` : ""),
   );
 }

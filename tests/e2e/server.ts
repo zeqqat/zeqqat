@@ -95,15 +95,16 @@ async function signInTestUser() {
   // fresh one hasn't, so has no workspace at all.
   const main = await writeSession("E2E User", "e2e@example.com", STORAGE_STATE);
   const [own] = await db.update(organization).set({ setupCompletedAt: new Date() }).where(eq(organization.ownerUserId, main)).returning({ id: organization.id });
-  await db.insert(workspace).values({ id: newId(), organizationId: own.id, slug: "production", name: "production", setupCompletedAt: new Date() });
-  await seedLoop(own.id, main);
+  const ws = newId();
+  await db.insert(workspace).values({ id: ws, organizationId: own.id, slug: "production", name: "production", setupCompletedAt: new Date() });
+  await seedLoop(own.id, main, ws);
   await writeSession("Fresh User", "fresh@example.com", FRESH_STATE);
 }
 
 // A loop with a few laps behind it, for tests/e2e/loops.spec.ts.
-async function seedLoop(organizationId: string, userId: string) {
+async function seedLoop(organizationId: string, userId: string, workspaceId: string) {
   const { db } = await import("../../db");
-  const { loop, loopLap, loopLesson } = await import("../../db/schema");
+  const { apiEndpoint, callLog, loop, loopLap, loopLesson } = await import("../../db/schema");
   const { newId } = await import("../../lib/id");
   const { createLoop, saveVersion } = await import("../../lib/loops/store");
   const { parseDefinition } = await import("../../lib/loops/definition");
@@ -135,9 +136,21 @@ async function seedLoop(organizationId: string, userId: string) {
     { n: 2, kpi: "1107", agent: "chatgpt.com", status: "done", summary: "Rewrote 4 titles, adding prices as the lessons suggested." },
     { n: 3, kpi: "1064", agent: "claude.ai", status: "stopped", summary: "Wrote 3 titles but could not ship them: this MCP URL isn't allowed to deploy." },
   ];
+  // An app with one tool that saves, and lap 2's save in the log.
+  const { importSpec } = await import("../../lib/catalog-import");
+  const { mcpToolsToOpenApi } = await import("../../lib/mcp-proxy");
+  const tool = { name: "save_report", description: "Save a report.", inputSchema: { type: "object", properties: { title: { type: "string" } } } };
+  const app = await db.transaction((tx) =>
+    importSpec(tx, { organizationId, orgSlug: "e2e_user", integrationSlug: "reports", integrationName: "Demo Reports", official: false, rawSpec: JSON.stringify(mcpToolsToOpenApi([tool], { title: "Demo Reports", version: "1", mcpPath: "/mcp" })), sourceUrl: "https://reports.example/mcp", release: "1", kinds: { save_report: "edit" }, nameFrom: "operationId" }),
+  );
+  const [save] = await db.select().from(apiEndpoint).where(eq(apiEndpoint.integrationId, app.integrationId));
   for (const l of laps) {
     const at = new Date(Date.UTC(2026, 10, 23 + l.n * 7, 9, 4));
-    await db.insert(loopLap).values({ id: newId(), loopId: row.id, number: l.n, version: 1, userId, agent: l.agent, model: "Test AI", status: l.status, summary: l.summary, kpiValue: l.kpi, kpiSource: "zeqqat", startedAt: at, finishedAt: at });
+    const lapId = newId();
+    await db.insert(loopLap).values({ id: lapId, loopId: row.id, number: l.n, version: 1, userId, agent: l.agent, model: "Test AI", status: l.status, summary: l.summary, kpiValue: l.kpi, kpiSource: "zeqqat", startedAt: at, finishedAt: at });
+    if (l.n === 2) {
+      await db.insert(callLog).values({ id: newId(), organizationId, workspaceId, userId, loopLapId: lapId, toolName: "@e2e_user/reports.http.save_report", apiEndpointId: save.id, instanceAlias: "demo", outcome: "ok", httpStatus: 200, durationMs: 120, requestArgs: { title: "Top pages this week", html: "<html></html>", password: "hunter2-hunter2" }, responseBody: { reportId: "report_1" }, createdAt: at });
+    }
   }
   await db.insert(loopLesson).values({ id: newId(), loopId: row.id, lapNumber: 2, title: "Titles with a price in them get more clicks", note: "The 4 pages whose new titles named a price gained about a third more clicks than pages without one. Next lap, add the price to the title wherever the page shows one, then check two laps later whether it still holds.", agent: "claude.ai", model: "Test AI" });
   await saveVersion(row.id, { ...base, definition: definition({ rows: "rows", count: "rows.length" }), whatChanged: "Find weak pages now counts them too.", why: "Lap 2 had to count by hand.", model: "Claude", afterLap: 2 });

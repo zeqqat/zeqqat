@@ -145,3 +145,11 @@ describe("MCP over Streamable HTTP", () => {
     await expect(openMcpSession(url, new Headers({ authorization: "Bearer wrong" }))).rejects.toThrow(/refused the key/);
   });
 });
+
+describe("preset kinds", () => {
+  it("only ever makes a tool count as less than delete, and never one that removes, shares or spends", async () => {
+    const { MCP_PRESETS } = await import("../../lib/app-presets");
+    const kinds = MCP_PRESETS.find((p) => p.slug === "openseo")!.kinds!;
+    expect(kinds).toEqual({ save_keywords: "edit", save_report: "edit", save_report_template: "edit" });
+  });
+});

@@ -12,7 +12,7 @@ A loop has these parts:
 
 - **Steps.** What happens each time, in order.
 - **KPI.** The one number it tries to move. Zeqqat can read it from one of your apps after each lap.
-- **Laps.** One run of the loop is a lap. The Laps tab shows what each one did.
+- **Laps.** One run of the loop is a lap. The Laps tab shows what each one did, and everything it changed in your apps: what was sent, where, and what came back.
 - **Lessons.** What your AI learned. The next lap starts with them.
 - **Versions.** Every change to the loop, who or which AI made it, and why.
 
@@ -45,6 +45,7 @@ A workflow step passes data from one app to another. For example, it takes last 
 - A read that fails for a moment is tried again. A call that may have changed something is never sent twice. If Zeqqat can't tell whether it went through, it stops and asks you.
 - When a step fails, you see what was done, what wasn't and what is unsure.
 - A run is saved, so it carries on after Zeqqat restarts.
+- Everything a lap changes is kept with the lap, and the same call opens in Activity. Secrets are left out.
 
 ## Make your own {#make-a-loop}
 

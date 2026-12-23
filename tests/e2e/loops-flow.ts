@@ -75,9 +75,21 @@ const SEO_TOOLS = [
   { name: "add_note", description: "Add a note to the project.", inputSchema: { type: "object", properties: { text: { type: "string" } }, required: ["text"] } },
   { name: "publish_note", description: "Publish a note.", inputSchema: { type: "object", properties: { id: { type: "string" } }, required: ["id"] } },
   { name: "remove_note", description: "Delete a note.", inputSchema: { type: "object", properties: { id: { type: "string" } }, required: ["id"] }, annotations: { destructiveHint: true } },
+  // As OpenSEO has them: every save says it is destructive.
+  { name: "list_reports", description: "Saved reports.", inputSchema: { type: "object", properties: {} }, annotations: { readOnlyHint: true } },
+  { name: "save_report", description: "Save a report, or replace one by its id.", inputSchema: { type: "object", properties: { title: { type: "string" }, html: { type: "string" }, reportId: { type: "string" }, password: { type: "string" } }, required: ["title", "html"] }, annotations: { destructiveHint: true } },
+  { name: "delete_report", description: "Delete a report.", inputSchema: { type: "object", properties: { reportId: { type: "string" } }, required: ["reportId"] }, annotations: { destructiveHint: true } },
 ];
+const reports: { id: string; title: string; html: string }[] = [];
 let notes = 0;
 let jobAsks = 0;
+
+function saveReport(a: { title: string; html: string; reportId?: string }) {
+  const old = reports.find((r) => r.id === a.reportId);
+  if (old) Object.assign(old, { title: a.title, html: a.html });
+  else reports.push({ id: `report_${reports.length + 1}`, title: a.title, html: a.html });
+  return { reportId: old?.id ?? reports.at(-1)!.id, replaced: !!old };
+}
 
 function fakeSeo() {
   return createServer(async (req, res) => {
@@ -99,6 +111,8 @@ function fakeSeo() {
       name === "inspect_urls" ? { results: (args.urls as string[]).map((url, i) => ({ url, indexed: i > 0 })) }
       : name === "get_job" ? { status: ++jobAsks >= 2 ? "done" : "working" }
       : name === "add_note" ? { id: `note_${++notes}` }
+      : name === "list_reports" ? { reports: reports.map(({ id, title }) => ({ id, title })) }
+      : name === "save_report" ? saveReport(args as { title: string; html: string; reportId?: string })
       : { ok: true };
     return send({ structuredContent: out, content: [] });
   }).listen(SEO_PORT);
@@ -207,6 +221,8 @@ async function main() {
         nameFrom: "operationId",
       }),
     );
+    // As lib/mcp-app-save.ts leaves an app added by its MCP link.
+    await db.update(schema.integration).set({ mcpPath: "/mcp" }).where(eq(schema.integration.id, seo.integrationId));
     async function connect(who: typeof owner, integrationId: string, alias: string, port: number, key: string) {
       const id = newId();
       await db.insert(schema.instance).values({ id, organizationId: who.ctx.organizationId, integrationId, alias, baseUrl: `http://localhost:${port}${port === UMAMI_PORT ? "/api" : ""}`, credential: encryptCredential(key), lastStatus: "ok" });
@@ -425,6 +441,42 @@ async function main() {
     const x2 = await loopTool(owner, { action: "open", loop: fix.loop });
     const x3 = await fix.step();
     check("a loop fixed mid-lap goes on in the same lap", !!x1.isError && x2.data?.lap.id === fix.lap && x2.data.lap.version === 2 && !x3.isError, x3.text);
+
+    // ----- Saving into an app, and the log of it -----
+    const { applyPresetKinds } = await import("../../lib/catalog-owner");
+    const { lapChanges } = await import("../../lib/loops/changes");
+    const kindIs = async (name: string) => (await db.select({ kind: schema.apiEndpoint.kind }).from(schema.apiEndpoint).where(and(eq(schema.apiEndpoint.integrationId, seo.integrationId), eq(schema.apiEndpoint.name, name))))[0].kind;
+    const was = await kindIs("save_report");
+    const corrected = await applyPresetKinds();
+    check("an app connected earlier: its save tool goes from delete to edit", was === "delete" && corrected === 1 && (await kindIs("save_report")) === "edit");
+    check("its delete tool stays a delete, and a second start changes nothing", (await kindIs("delete_report")) === "delete" && (await applyPresetKinds()) === 0);
+
+    const TITLE = "Top pages (test)";
+    const html = { $text: ["<html><body><ul>", { $each: "{{steps.w.pages.rows}}", $as: "<li>{{item.x}}: {{item.y}}</li>", $join: "" }, "</ul></body></html>"] };
+    const SAVE = [
+      { id: "pages", calls: "umami.getWebsiteMetrics", inputs: { websiteId: "site-owner-1", startAt: "{{daysAgoMs 7}}", endAt: "{{nowMs}}", type: "path", limit: 10 }, outputs: { rows: "$" } },
+      { id: "find", calls: "openseo.list_reports", inputs: {}, outputs: { reports: "reports", titles: "reports.*.title" } },
+      { id: "add", calls: "openseo.save_report", if: `!steps.w.find.titles contains "${TITLE}"`, inputs: { title: TITLE, html, password: "hunter2-hunter2" }, outputs: { id: "reportId" } },
+      { id: "renew", calls: "openseo.save_report", if: `steps.w.find.titles contains "${TITLE}"`, inputs: { title: TITLE, html, reportId: { $each: "{{steps.w.find.reports}}", $as: "{{item.id}}", $where: `item.title == "${TITLE}"`, $max: 1, $join: "" } }, outputs: { id: "reportId" } },
+    ];
+    const saver = await lapOf(SAVE);
+    await db.update(schema.connectionGrant).set({ allowEdit: false }).where(eq(schema.connectionGrant.instanceId, ownerSeo));
+    const w0 = await saver.step();
+    check("where edits are blocked, a save is still refused", !!w0.isError && w0.text.includes("isn't allowed through this MCP URL") && reports.length === 0, w0.text);
+    await db.update(schema.connectionGrant).set({ allowEdit: true }).where(eq(schema.connectionGrant.instanceId, ownerSeo));
+    const w1 = await saver.step();
+    const list = direct.data.map((p: { x: string; y: number }) => `<li>${p.x}: ${p.y}</li>`).join("");
+    check("where edits are allowed, Umami's numbers are saved in the app", !w1.isError && reports.length === 1 && reports[0].html.includes(list), [w1.text, reports]);
+    const f1 = await loopTool(owner, { action: "finish", lap: saver.lap, summary: "Saved it." });
+    check("the end of the lap says what it changed, and what was blocked", f1.data?.changed?.length === 2 && f1.data.changed[0].includes("blocked, not sent") && f1.data.changed[1].includes(`save_report in OpenSEO "owner_seo" (title: ${TITLE}`) && f1.data.changed[1].endsWith("done"), f1.text);
+    const o2 = await loopTool(owner, { action: "open", loop: saver.loop });
+    const w2 = await loopTool(owner, { action: "step", lap: o2.data?.lap?.id, step: "w" });
+    check("a second lap renews the same report, it doesn't save another", !w2.isError && reports.length === 1 && seoGot.filter((g) => g.tool === "save_report").at(-1)?.args.reportId === "report_1", [w2.text, reports]);
+    const log = (await lapChanges([saver.lap], [owner.ctx.workspaceId])).get(saver.lap) ?? [];
+    check("the log keeps what was sent and what came back, without the password", log.length === 2 && JSON.stringify(log[1].sent).includes("/pricing") && JSON.stringify(log[1].got).includes("report_1") && !JSON.stringify(log).includes("hunter2"), log);
+    check("and nobody outside the workspace gets it", (await lapChanges([saver.lap], [stranger.ctx.workspaceId])).size === 0);
+    const v1 = await loopTool(owner, { action: "view", loop: saver.loop });
+    check("asked later, the loop tells what each lap changed", v1.text.includes("changed: save_report in OpenSEO"), v1.text);
 
     // ----- 5. Sharing -----
     const slug = owner.ctx.organizationSlug;

@@ -1,11 +1,14 @@
 import { notFound } from "next/navigation";
 import { AgentMark, agentName } from "../Marks";
 import { CrumbLast } from "../AppShell";
+import { JsonView } from "../activity/JsonView";
 import { RelTime } from "../activity/Time";
 import { accountHref, hrefIn, requireAccount, requireWorkspace } from "../../lib/guard";
 import { fmtNum, kpiVerdict, slotKey, slotsOf, runsText, varsToSet, type LoopDefinition } from "../../lib/loops/definition";
+import { lapChanges, type LapChange } from "../../lib/loops/changes";
 import { cardsOf, kpiView, lapRuns, loopRights } from "../../lib/loops/pages";
 import { getLoopBySlug, lapsOf, lessonsOf, versionsOf, type LoopWithOwner } from "../../lib/loops/store";
+import { listUserWorkspaces } from "../../lib/workspace";
 import { updateCopyAction } from "../../lib/actions/loops";
 import { LessonCard } from "./LessonCard";
 import { LoopCard, OwnerAvatar } from "./LoopCard";
@@ -70,7 +73,7 @@ export async function LoopPage({ slug, query, scope }: { slug: string; query: Re
         ))}
       </nav>
       {tab === "loop" && <LoopTab l={l} editHref={rights.edit ? `${base}/${l.slug}/edit` : null} />}
-      {tab === "laps" && <LapsTab l={l} />}
+      {tab === "laps" && <LapsTab l={l} userId={user.id} />}
       {tab === "lessons" && <LessonsTab l={l} />}
       {tab === "versions" && <VersionsTab l={l} />}
     </div>
@@ -208,8 +211,58 @@ function By({ agent, model }: { agent: string | null; model: string | null }) {
 const LAP_STATE: Record<string, string> = { running: "Running now", failed: "Failed", stopped: "Stopped" };
 const DID: Record<string, string> = { done: "Done", skipped: "Skipped", failed: "Failed", unclear: "Unclear", undone: "Undone", not_undone: "Not undone", working: "Running", not_run: "Not run" };
 
-async function LapsTab({ l }: { l: LoopWithOwner }) {
+const CHANGE: Record<LapChange["state"], [string, string]> = {
+  done: ["Done", "is-done"],
+  failed: ["Failed", "is-failed"],
+  blocked: ["Blocked", "is-failed"],
+  unclear: ["Unclear", "is-unclear"],
+  running: ["Running", ""],
+};
+
+// Everything a lap changed in an app: which tool, where, when, what was
+// sent and what came back. The same call opens in Activity.
+function Changed({ list, orgSlug }: { list: LapChange[]; orgSlug: string }) {
+  return (
+    <div className="zq-lp-changed">
+      <h4>What it changed</h4>
+      <ul className="zq-lp-did">
+        {list.map((c) => (
+          <li key={c.id}>
+            <span className={`zq-lp-state ${CHANGE[c.state][1]}`}>{CHANGE[c.state][0]}</span>
+            <div>
+              <code>{c.tool}</code> in {c.app}
+              {c.on ? `, ${c.on}` : ""} <span className="zq-lp-dim"><RelTime iso={c.at} /></span>
+              {c.gist && <small>{c.gist}</small>}
+              {c.error && <small>{c.error}</small>}
+              <details>
+                <summary>What was sent and what came back</summary>
+                <b className="zq-lp-dim">{c.state === "blocked" ? "Would have sent" : "Sent"}</b>
+                <div className="zq-json-box">
+                  <JsonView value={c.sent ?? {}} />
+                </div>
+                {c.got != null && (
+                  <>
+                    <b className="zq-lp-dim">Came back</b>
+                    <div className="zq-json-box">
+                      <JsonView value={c.got} />
+                    </div>
+                  </>
+                )}
+                <a href={hrefIn({ organizationSlug: orgSlug, workspaceSlug: c.workspaceSlug }, `/activity/call/${c.id}`)}>Open in Activity</a>
+              </details>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+async function LapsTab({ l, userId }: { l: LoopWithOwner; userId: string }) {
   const laps = await lapsOf(l.id, 50);
+  // The reader sees calls of the workspaces they can open, as in Activity.
+  const mine = (await listUserWorkspaces(userId)).filter((w) => w.organizationId === l.organizationId).map((w) => w.workspaceId);
+  const changes = await lapChanges(laps.map((x) => x.id), mine);
   const runs = await lapRuns(laps.map((x) => x.id));
   if (laps.length === 0) return <p className="zq-lp-none">No laps yet. Press play on the card and paste the prompt into your AI.</p>;
   return (
@@ -240,6 +293,7 @@ async function LapsTab({ l }: { l: LoopWithOwner }) {
               </p>
             )}
             {value === null && lap.kpiNote && <p className="zq-lp-dim">{lap.kpiNote}</p>}
+            {changes.has(lap.id) && <Changed list={changes.get(lap.id)!} orgSlug={l.owner.slug} />}
             {did.length > 0 && (
               <details>
                 <summary>What Zeqqat ran</summary>
