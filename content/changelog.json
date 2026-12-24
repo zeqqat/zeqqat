@@ -1,5 +1,13 @@
 [
   {
+    "version": "0.16.1",
+    "date": "2026-12-24",
+    "at": "2026-12-24T14:51:43Z",
+    "changes": [
+      "Get started guide: connect your AI first, then your apps"
+    ]
+  },
+  {
     "version": "0.16.0",
     "date": "2026-12-24",
     "at": "2026-12-24T11:04:25Z",

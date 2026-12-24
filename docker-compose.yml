@@ -1,13 +1,14 @@
-# Zeqqat with its own Postgres. Works as-is on Dokploy (Docker Compose
-# service, then add your domain on port 3000) and locally:
+# Zeqqat with its own Postgres. On any server with Docker, or your computer
+# (https://zeqqat.com/i/docs/self-host#docker):
 #
 #   cp .env.example .env    # fill in the values
 #   docker compose up -d
 #
 # On Coolify, paste deploy/coolify/docker-compose.yml instead: Coolify fills
-# in the address, password and keys there.
+# in the address, password and keys there. On Dokploy, make a Docker Compose
+# service from this file and add your domain on port 3000.
 #
-# Locally, uncomment `ports` below to reach it on http://localhost:3000.
+# Without a platform, uncomment `ports` below to reach it on port 3000.
 
 services:
   zeqqat:

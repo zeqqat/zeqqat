@@ -56,8 +56,8 @@ There are three ways to install it on Dokploy. All of them give you the same Zeq
 
 ### From zeqqat.com {#from-cloud}
 
-1. [Create an account](https://zeqqat.com/signup) and add your Dokploy.
-2. Open **Self-host** in your account and follow the steps. Zeqqat creates the project, sets the variables, adds a domain and deploys.
+1. [Create an account](https://zeqqat.com/signup) and connect your Dokploy under **Apps**.
+2. In your account's **Settings**, open **Self-host**, click **Choose where** and pick **Dokploy**. Zeqqat creates the project, sets the variables, adds a domain and deploys.
 3. Open the claim link to create the first account on your new install. That account owns it.
 
 ### From the template {#template}

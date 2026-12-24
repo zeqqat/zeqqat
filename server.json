@@ -3,7 +3,7 @@
   "name": "io.github.zeqqat/zeqqat",
   "title": "Zeqqat",
   "description": "One connection from your AI to your apps: it sets the rules, keeps the keys and logs every call.",
-  "version": "0.16.0",
+  "version": "0.16.1",
   "websiteUrl": "https://zeqqat.com",
   "icons": [
     {
