@@ -325,6 +325,8 @@ a.ip-node:hover { border-color: var(--cobalt); text-decoration: none !important;
 .ip-demo-head + .ip-demo-row { border-top: 0; }
 .ip-demo-row-top { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 13px; }
 .ip-demo-row p { color: var(--dim); font-size: 13px; margin-top: 4px !important; }
+.ip-demo-app { display: inline-flex; align-items: center; gap: 6px; vertical-align: bottom; color: var(--fg); font-weight: 600; }
+.ip-demo-app img { width: 16px; height: 16px; padding: 1px; border-radius: 4px; background: #ffffff; }
 .ip-demo-row .ip-hidden { color: var(--cobalt); font-family: var(--font-mono), monospace; font-size: 12px; }
 .ip-ms { margin-left: auto; font-family: var(--font-mono), monospace; font-size: 11.5px; color: var(--faint); }
 

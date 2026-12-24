@@ -83,7 +83,7 @@ export default function McpGatewayPillar() {
 
       <section className="ip-section" id="replay">
         <h2 className="ip-h2">What Zeqqat does</h2>
-        <p className="ip-sub">Real runs through Zeqqat, replayed, with Dokploy as the example app. Only the names are changed.</p>
+        <p className="ip-sub">One question, answered from the apps you connect. The tools and the rules are real, the names and numbers are examples.</p>
         <ReplayDemo />
       </section>
 

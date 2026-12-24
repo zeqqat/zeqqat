@@ -1,5 +1,13 @@
 [
   {
+    "version": "0.16.2",
+    "date": "2026-12-24",
+    "at": "2026-12-24T15:01:41Z",
+    "changes": [
+      "The examples on the site now use GitHub, Coolify, Search Console and Umami together, and each call shows its app"
+    ]
+  },
+  {
     "version": "0.16.1",
     "date": "2026-12-24",
     "at": "2026-12-24T14:51:43Z",

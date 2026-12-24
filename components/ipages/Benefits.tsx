@@ -54,9 +54,9 @@ function RulesPic() {
 }
 
 const CALLS = [
-  { who: "MD", tool: "application.deploy", ok: true, ms: "412 ms" },
-  { who: "AK", tool: "application.readLogs", ok: true, ms: "238 ms" },
-  { who: "MD", tool: "postgres.remove", ok: false, ms: "" },
+  { who: "MD", app: "GitHub", tool: "pulls/list", ok: true },
+  { who: "AK", app: "Umami", tool: "getWebsiteMetrics", ok: true },
+  { who: "MD", app: "GitHub", tool: "git/delete-ref", ok: false },
 ];
 
 function CallsPic() {
@@ -68,7 +68,7 @@ function CallsPic() {
           <span className="bn-av bn-av-sm">{c.who}</span>
           <span className="bn-call-main">
             <code>{c.tool}</code>
-            <small>via Claude</small>
+            <small>{c.app}, via Claude</small>
           </span>
           {c.ok ? <span className="bn-ok">OK</span> : <span className="bn-no">blocked</span>}
         </div>

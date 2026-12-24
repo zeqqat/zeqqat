@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { isLookup, REPLAYS, type ReplayCall } from "../../lib/demo-replays";
 import { runToolName } from "../../lib/tool-names";
 
-// "What Zeqqat does": the landing page's real replays (lib/demo-replays.ts)
+// "What Zeqqat does": the general page's replays (lib/demo-replays.ts)
 // as tabs that play by themselves, the agent's chat beside Zeqqat's log.
 // Every step of every replay is in the HTML from the start, so search
 // engines read all of it; the playing just reveals it. Below 760px the two
@@ -144,7 +144,14 @@ export function ReplayDemo() {
                       <span className={it.call.outcome === "ok" ? "ip-ok" : "ip-blocked"}>{it.call.outcome === "ok" ? "OK" : "Blocked"}</span>
                       <span className="ip-ms">{it.call.ms} ms</span>
                     </div>
-                    <p>{it.call.summary}</p>
+                    <p>
+                      <span className="ip-demo-app">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img src={it.call.app.logo} alt="" />
+                        {it.call.app.name}
+                      </span>{" "}
+                      · {it.call.summary}
+                    </p>
                     {it.call.hidden ? (
                       <p className="ip-hidden">
                         {it.call.hidden} {it.call.hidden > 1 ? "secrets" : "secret"} hidden, sent to the AI as handles
