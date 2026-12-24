@@ -1,5 +1,13 @@
 [
   {
+    "version": "0.15.3",
+    "date": "2026-12-24",
+    "at": "2026-12-24T10:24:14Z",
+    "changes": [
+      "Coolify guide: steps corrected after following it on a fresh Coolify, with the right page for adding your first app when you have no Dokploy"
+    ]
+  },
+  {
     "version": "0.15.2",
     "date": "2026-12-24",
     "at": "2026-12-24T10:22:10Z",

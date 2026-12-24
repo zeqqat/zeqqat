@@ -57,8 +57,8 @@ export function AddCoolify() {
     <div className="ip-steps-card">
       <ol className="ip-ol">
         <li>
-          In Coolify, open <b>Keys &amp; Tokens → API Tokens</b>. Press <b>Enable API Access</b> if it shows, then create a token with the
-          permissions you want agents to have.
+          In Coolify, open <b>Keys &amp; Tokens → API Tokens</b>. If API access is turned off, click <b>Enable API access</b> and set it to
+          <b>Enabled</b>. Then create a token with the permissions you want agents to have.
         </li>
         <li>
           In Zeqqat, open <b>Apps</b>, click <b>Add</b> and pick <b>Coolify</b>. Paste your Coolify&apos;s address (without /api/v1) and the

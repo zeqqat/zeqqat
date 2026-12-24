@@ -5,7 +5,7 @@ describe("keyRefusal", () => {
   it("doesn't blame the key when Coolify's API is off", () => {
     const text = keyRefusal(403, '{"success":false,"message":"API is disabled."}');
     expect(text).toContain("switched off");
-    expect(text).toContain("Enable API Access");
+    expect(text).toContain("Enable API access");
     expect(text).not.toContain("create a new one");
   });
 

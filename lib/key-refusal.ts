@@ -9,7 +9,7 @@ export function keyRefusal(status: number, body: string): string | null {
   // A self-hosted Coolify starts with its API off, and refuses good keys
   // until it is on.
   if (/API is disabled/i.test(said)) {
-    return "{app}'s API is switched off, so it refuses every key. In {app}, open Keys & Tokens, API Tokens, press Enable API Access, then save here again.";
+    return "{app}'s API is switched off, so it refuses every key. In {app}, open Keys & Tokens, API Tokens, click Enable API access, set it to Enabled, then save here again.";
   }
   if (said) return `{app} refused that key and said: "${said}"`;
   return "{app} refused that key. Check that it has permission to read, or create a new one.";

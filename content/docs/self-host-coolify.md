@@ -13,7 +13,7 @@ You need a Coolify server and a domain or subdomain you can point at it. You don
 1. At your DNS provider, point the domain you want to use, for example `zeqqat.example.com`, at your server with an **A record**. Ports 80 and 443 must be open: Coolify gets the HTTPS certificate through the first and serves Zeqqat on the second.
 2. In Coolify, open a project, click **New resource** and pick **Docker Compose**, the one without a Git repository.
 3. Paste the file below and click **Create service**.
-4. Open **Domains**. Coolify has already put a generated `http` address on `zeqqat`. Edit it: set the protocol to `https`, the domain to yours, leave the port empty, and save.
+4. Open **Domains**. Coolify has already put a generated `http` address there. Open the menu at the end of its row and choose **Edit**. Set **Protocol** to `https` and **Domain** to yours, leave the rest as it is, and click **Save**.
 5. Click **Deploy** and wait until both containers are running. The first start takes a minute or two.
 6. Open your domain and create the first account. That account owns the install, so do this right after the deploy.
 
@@ -83,9 +83,15 @@ A new Zeqqat opens on a setup page that asks for a Dokploy. Without one, start w
 
 1. Add your address followed by `/mcp`, for example `https://zeqqat.example.com/mcp`, to your AI as a remote MCP server. [Get started](/i/docs/get-started#connect) has the ways to do it.
 2. Your AI opens a sign-in page. Sign in with the account you just made, click **Make my MCP URL**, then allow it. That also finishes setup.
-3. In Zeqqat, open your workspace, then **Apps**, click **Add** and pick **Coolify** or any other app.
+3. Open Zeqqat again. Its address now ends in your username. Add `/default/apps/add` to it, for example `https://zeqqat.example.com/YOUR-USERNAME/default/apps/add`, and pick **Coolify** or any other app. Until your first app is connected, the menu in your workspace still asks for a Dokploy, so open this page by its address. After that, use **Apps** and **Add**.
 
-To let your AI work on this same Coolify, paste the address you open Coolify at and an API token. In Coolify the token is under **Keys & Tokens**, **API Tokens**. Press **Enable API Access** there if it shows. Zeqqat's [Coolify page](https://zeqqat.com/i/mcp-servers/coolify) shows what your AI can do with it.
+To let your AI work on this same Coolify, paste the address you open Coolify at and an API token:
+
+1. In Coolify, open **Keys & Tokens**, then **API Tokens**.
+2. If it says API access is turned off, click **Enable API access**, set **API access** to **Enabled** on the page that opens, and go back.
+3. Click **New token**. A new token can only read and stops working after 30 days, unless you change its permissions and expiry before you create it.
+
+Zeqqat's [Coolify page](https://zeqqat.com/i/mcp-servers/coolify) shows what your AI can do with it.
 
 ## Other settings {#settings}
 
@@ -93,7 +99,7 @@ Sign-in with a password works with nothing else to set. For GitHub, Google or em
 
 ## Update {#update}
 
-Open the menu beside **Restart current version** and choose **Pull latest and restart**. Database changes are applied when Zeqqat starts. The file follows the newest version. To stay on one version, add `ZEQQAT_VERSION` under **Environment Variables**, for example `0.14.1`.
+Open the menu beside **Restart current version** and choose **Pull latest and restart**. Database changes are applied when Zeqqat starts. The file follows the newest version. To stay on one version, add `ZEQQAT_VERSION` under **Environment Variables**, for example `0.14.4`, and restart.
 
 The **Update now** button inside Zeqqat works through Dokploy only, so on Coolify update from Coolify.
 
@@ -101,15 +107,15 @@ The **Update now** button inside Zeqqat works through Dokploy only, so on Coolif
 
 Two things matter: the database and the encryption key. The database holds your accounts, policies, encrypted keys and activity log.
 
-1. Open **Backups** in the service, click **+ Add** next to **Database backups**, and give it a schedule such as `daily`.
-2. Run it once with **Back up now** to see that it works.
+1. Open **Backups** in the service, click **Add backup** and choose **Database backup**. Type `daily` as the frequency and click **Add schedule**.
+2. In the window that opens, click **Back up now** once to see that it works.
 3. Send the backups to S3 storage too, so they survive losing the server. Coolify's [backup guide](https://coolify.io/docs/databases/backups) shows how.
 4. Keep the copy of `SERVICE_REALBASE64_32_ENCRYPTION` apart from the backups. A backup without it brings back everything except your stored API keys.
 
 ## If something is wrong {#troubleshooting}
 
 - **The page doesn't load, or the certificate is not valid.** Check that the domain points at your server and that ports 80 and 443 are open. Coolify's [certificate guide](https://coolify.io/docs/troubleshoot/dns-and-domains/lets-encrypt-not-working) goes through the rest.
-- **It says "no available server".** Zeqqat is still starting, or its health check fails. Open the `zeqqat` container's logs. The line `database migrations are up to date` means it reached its database.
+- **It says "This site is not available at the moment" or "no available server".** Zeqqat is still starting, its health check fails, or you opened a domain that isn't the one saved in **Domains**. If it stays, open the `zeqqat` container's logs. The line `database migrations are up to date` means it reached its database.
 - **You changed the domain and the new one doesn't work.** Restart the service, so Coolify's proxy and Zeqqat both get the new address.
 - **A banner says Zeqqat isn't on HTTPS.** The domain in **Domains** still starts with `http`. Agents such as Claude need `https`.
 
