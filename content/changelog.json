@@ -1,5 +1,13 @@
 [
   {
+    "version": "0.15.5",
+    "date": "2026-12-24",
+    "at": "2026-12-24T11:02:48Z",
+    "changes": [
+      "Dokploy's logo shows again in the list of MCP servers"
+    ]
+  },
+  {
     "version": "0.15.4",
     "date": "2026-12-24",
     "at": "2026-12-24T10:57:04Z",

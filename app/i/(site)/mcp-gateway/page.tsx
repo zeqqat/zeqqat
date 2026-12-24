@@ -88,7 +88,7 @@ export default function McpGatewayPillar() {
       </section>
 
       <section className="ip-section ip-more">
-        <h2>Choosing a gateway?</h2>
+        <h2>Read next</h2>
         <ul>
           <li>
             <Link href="/i/why-zeqqat">Why Zeqqat</Link>
