@@ -8,7 +8,9 @@ import { signedInDashboard } from "../../lib/site-dashboard";
 import { GetStarted, type GiveAi } from "./GiveToAi";
 
 export const MCP_URL = `${SITE_URL}/mcp`;
-export const GIVE_AIS: GiveAi[] = AI_PAGES.slice(0, 7).map((a) => ({ name: a.name, logo: a.logo, href: `/i/mcp-servers/dokploy/${a.slug}` }));
+// Each AI's steps, on the page that names no single app.
+export const AI_STEPS = "/i/mcp-gateway#ais";
+export const GIVE_AIS: GiveAi[] = AI_PAGES.slice(0, 7).map((a) => ({ name: a.name, logo: a.logo, href: AI_STEPS }));
 
 // The public site's frame (header and footer), shared by the landing page
 // and the /i pages, styled by app/i/(site)/site.css.
@@ -30,7 +32,7 @@ export async function SiteFrame({
   children,
 }: {
   trail?: React.ReactNode;
-  home?: { dashboard: string | null; ais: GiveAi[] };
+  home?: { dashboard: string | null };
   children: React.ReactNode;
 }) {
   // A self-hosted install serves only the docs from here (proxy.ts), so it
@@ -72,7 +74,7 @@ export async function SiteFrame({
               Go to dashboard
             </Link>
           ) : (
-            cloud && <GetStarted prompt={connectPrompt(MCP_URL)} ais={home?.ais ?? GIVE_AIS} mcpUrl={MCP_URL} />
+            cloud && <GetStarted prompt={connectPrompt(MCP_URL)} ais={GIVE_AIS} mcpUrl={MCP_URL} />
           )}
         </nav>
       </header>

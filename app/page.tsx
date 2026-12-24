@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { CopyButton } from "../components/CopyButton";
-import { GIVE_AIS, MCP_URL, SiteFrame } from "../components/ipages/Frame";
+import { AI_STEPS, GIVE_AIS, MCP_URL, SiteFrame } from "../components/ipages/Frame";
 import { Benefits } from "../components/ipages/Benefits";
 import { GiveBox } from "../components/ipages/GiveToAi";
 import { GatewayDiagram } from "../components/ipages/GatewayDiagram";
@@ -89,20 +89,17 @@ export default async function LandingPage() {
   const dashboard = session?.user ? await homePathFor(session.user.id) : null;
 
   const prompt = connectPrompt(MCP_URL);
-  // Each AI's steps, on the page that names no single app.
-  const steps = "/i/mcp-gateway#ais";
-  const ais = GIVE_AIS.map((a) => ({ ...a, href: steps }));
   // The picture: your AIs, Zeqqat in the middle, your apps.
   const diagram = (
     <GatewayDiagram
-      groups={DIAGRAM_GROUPS.map((g) => ({ ...g, items: g.items.map((i) => (i.href ? { ...i, href: steps } : i)) }))}
+      groups={DIAGRAM_GROUPS.map((g) => ({ ...g, items: g.items.map((i) => (i.href ? { ...i, href: AI_STEPS } : i)) }))}
       app={{ name: "Your apps", logo: "/logos/apps.svg", href: "#apps", kind: "with an API", detail: "via OpenAPI" }}
       note={false}
     />
   );
 
   return (
-    <SiteFrame home={{ dashboard, ais }}>
+    <SiteFrame home={{ dashboard }}>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify([...JSON_LD, FAQ_LD]).replace(/</g, "\\u003c") }}
@@ -119,7 +116,7 @@ export default async function LandingPage() {
             <br />
             to your apps<span className="lp-dot">.</span>
           </h1>
-          <GiveBox prompt={prompt} ais={ais} place="hero" />
+          <GiveBox prompt={prompt} ais={GIVE_AIS} place="hero" />
         </section>
 
         {diagram}
@@ -167,7 +164,7 @@ export default async function LandingPage() {
               <p>
                 Add <code>{MCP_URL}</code> as a connector in Claude, ChatGPT, Gemini or any MCP client.
               </p>
-              <Link href="/i/mcp-gateway#ais" className="ip-link">
+              <Link href={AI_STEPS} className="ip-link">
                 Steps for your AI →
               </Link>
             </div>
@@ -207,7 +204,7 @@ export default async function LandingPage() {
         <section className="ip-section lp-end">
           <h2 className="ip-h1 lp-end-h">Connect your AI to your apps.</h2>
           <p className="ip-lede ip-center">Free and open source. Your AI signs you in and sets things up with you.</p>
-          <GiveBox prompt={prompt} ais={ais} place="bottom" />
+          <GiveBox prompt={prompt} ais={GIVE_AIS} place="bottom" />
           <p className="lp-or">
             <a href="https://github.com/zeqqat/zeqqat">Star it on GitHub →</a>
           </p>

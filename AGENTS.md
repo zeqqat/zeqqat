@@ -623,7 +623,9 @@ in the app.
 **Public site** (cloud edition only; a self-hosted install's `/` goes to `/signin`, which takes a signed-in person to `/<username>`):
 The landing page (`/`, `app/page.tsx`, in `SiteFrame` with `home`) names no
 single app, and a signed-in visitor gets "Go to dashboard" in place of "Sign
-in" and "Get started". The `/i` pages keep their Dokploy links. The list of apps a
+in" and "Get started". The AI logos in the "Get started" box open the general
+steps (`/i/mcp-gateway#ais`) on every page. The `/i` pages' other Dokploy links
+stay. The list of apps a
 workspace has lives in the dashboard (`<ws>/apps`); the public
 `/i/mcp-servers` directory lists what Zeqqat connects and what people ask for. A link can fill the import form in
 (`<ws>/apps/add?from=link&spec=...`), through `/signup?next=...` when signed

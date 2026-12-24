@@ -1,5 +1,13 @@
 [
   {
+    "version": "0.15.2",
+    "date": "2026-12-24",
+    "at": "2026-12-24T10:22:10Z",
+    "changes": [
+      "The AI logos under Get started now open the general setup steps on every page, instead of Dokploy's"
+    ]
+  },
+  {
     "version": "0.15.1",
     "date": "2026-12-24",
     "at": "2026-12-24T10:13:55Z",

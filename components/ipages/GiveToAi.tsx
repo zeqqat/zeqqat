@@ -12,14 +12,14 @@ export type GiveAi = { name: string; logo: string; href: string };
 
 // `place` names where on the site the box sits, so Umami can say which copy
 // of the prompt people actually take (hero, bottom, get_started...).
-export function GiveBox({ prompt, ais, place }: { prompt: string; ais: GiveAi[]; place: string }) {
+export function GiveBox({ prompt, ais, place, onPick }: { prompt: string; ais: GiveAi[]; place: string; onPick?: () => void }) {
   return (
     <div className="gv">
       <div className="gv-top">
         <span>Give this to your AI</span>
         <span className="gv-ais" aria-label="Works with">
           {ais.map((a) => (
-            <a key={a.name} href={a.href} title={a.name} className="gv-ai">
+            <a key={a.name} href={a.href} title={a.name} className="gv-ai" onClick={onPick}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={a.logo} alt={a.name} />
             </a>
@@ -73,7 +73,8 @@ export function GetStarted({ prompt, ais, mcpUrl }: { prompt: string; ais: GiveA
             </button>
           </div>
           <p className="ip-small gv-modal-sub">Paste this into your AI. It signs you in and sets everything up with you.</p>
-          <GiveBox prompt={prompt} ais={ais} place="get_started" />
+          {/* The steps can be on this same page, so picking an AI closes the modal. */}
+          <GiveBox prompt={prompt} ais={ais} place="get_started" onPick={() => setOpen(false)} />
           <p className="ip-small">
             Or add <code>{mcpUrl}</code> as a remote MCP server.
           </p>
