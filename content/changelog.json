@@ -1,5 +1,14 @@
 [
   {
+    "version": "0.14.2",
+    "date": "2026-12-24",
+    "at": "2026-12-24T06:39:27Z",
+    "changes": [
+      "Self-host Zeqqat on Coolify: a guide and one Docker Compose file to paste. Coolify makes the password and keys, and the address follows your domain.",
+      "On a Coolify install, the update and HTTPS notes say what to do in Coolify."
+    ]
+  },
+  {
     "version": "0.14.1",
     "date": "2026-12-23",
     "at": "2026-12-23T21:33:16Z",

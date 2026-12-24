@@ -59,7 +59,7 @@ export default function About() {
           </p>
           <h2>Cloud or your own server</h2>
           <p>
-            You can use zeqqat.com with nothing to install, or <a href="/i/docs/self-host">run Zeqqat on your own Dokploy</a>, where
+            You can use zeqqat.com with nothing to install, or <a href="/i/docs/self-host">run Zeqqat on your own Dokploy or Coolify</a>, where
             your keys stay on your server. Both are free and have the same features.
           </p>
           <h2>The blog</h2>

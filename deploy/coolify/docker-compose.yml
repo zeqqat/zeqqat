@@ -1,0 +1,40 @@
+# Zeqqat for Coolify. Paste it as a Docker Compose resource.
+# Guide: https://zeqqat.com/i/docs/self-host-coolify
+#
+# Coolify fills in every SERVICE_ value: the address from the domain you set,
+# and a password and two keys it generates once and keeps.
+services:
+  zeqqat:
+    image: ghcr.io/zeqqat/zeqqat:${ZEQQAT_VERSION:-latest}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      - SERVICE_URL_ZEQQAT_3000
+      - ZEQQAT_PUBLIC_URL=${SERVICE_URL_ZEQQAT}
+      - DATABASE_URL=postgresql://zeqqat:${SERVICE_PASSWORD_POSTGRES}@postgres:5432/zeqqat
+      - BETTER_AUTH_SECRET=${SERVICE_REALBASE64_32_AUTH}
+      - ZEQQAT_ENCRYPTION_KEY=${SERVICE_REALBASE64_32_ENCRYPTION}
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3000/api/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      - POSTGRES_USER=zeqqat
+      - POSTGRES_PASSWORD=${SERVICE_PASSWORD_POSTGRES}
+      - POSTGRES_DB=zeqqat
+    volumes:
+      - zeqqat-postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U zeqqat -d zeqqat"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  zeqqat-postgres:

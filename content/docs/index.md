@@ -38,12 +38,13 @@ With Zeqqat in the middle you get four things the key alone can't give you:
 
 ## Cloud or self-hosted {#editions}
 
-Use [zeqqat.com](https://zeqqat.com) and there is nothing to install. Or run Zeqqat on your own Dokploy, so your keys never leave your server. Both are free and have the same features. The code is on [GitHub](https://github.com/zeqqat/zeqqat) under Apache 2.0.
+Use [zeqqat.com](https://zeqqat.com) and there is nothing to install. Or run Zeqqat on your own [Dokploy](/i/docs/self-host) or [Coolify](/i/docs/self-host-coolify), so your keys never leave your server. Both are free and have the same features. The code is on [GitHub](https://github.com/zeqqat/zeqqat) under Apache 2.0.
 
 ## Where to go next {#next}
 
 - [Get started](/i/docs/get-started): connect your AI and your Dokploy
 - [Self-host](/i/docs/self-host): run Zeqqat on your own server
+- [Self-host on Coolify](/i/docs/self-host-coolify): one file to paste, and the steps
 - [Dokploy and other apps](/i/docs/apps): instances, and adding an app from its API spec
 - [Tools](/i/docs/tools): what the agent sees
 - [Permissions and MCP URLs](/i/docs/permissions): what it may do

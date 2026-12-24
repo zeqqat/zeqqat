@@ -4,6 +4,9 @@
 #   cp .env.example .env    # fill in the values
 #   docker compose up -d
 #
+# On Coolify, paste deploy/coolify/docker-compose.yml instead: Coolify fills
+# in the address, password and keys there.
+#
 # Locally, uncomment `ports` below to reach it on http://localhost:3000.
 
 services:

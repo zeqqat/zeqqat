@@ -90,7 +90,7 @@ export default function WhoItsForPage() {
           <li>Every tool labeled read, create, edit or delete. Delete is off until you turn it on.</li>
           <li>Secrets in results replaced with handles your AI can pass on but never read.</li>
           <li>One activity log with every call, its inputs, the AI that made it and the reason it gave.</li>
-          <li>Free on zeqqat.com, or on your own Dokploy, open source under Apache 2.0.</li>
+          <li>Free on zeqqat.com, or on your own Dokploy or Coolify, open source under Apache 2.0.</li>
         </ul>
       </section>
 
@@ -131,6 +131,9 @@ export default function WhoItsForPage() {
           </li>
           <li>
             <Link href="/i/docs/self-host">Self-host Zeqqat on Dokploy</Link>
+          </li>
+          <li>
+            <Link href="/i/docs/self-host-coolify">Self-host Zeqqat on Coolify</Link>
           </li>
         </ul>
       </section>

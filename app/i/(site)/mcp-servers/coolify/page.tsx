@@ -114,6 +114,9 @@ export default function CoolifyMcpPage() {
             <Link href="/i/mcp-servers/umami">Umami MCP server: a self-hosted Google Analytics MCP</Link>
           </li>
           <li>
+            <Link href="/i/docs/self-host-coolify">Self-host Zeqqat on your Coolify</Link>
+          </li>
+          <li>
             <Link href="/i/blog/alternatives/coolify-vs-dokploy">Coolify vs Dokploy</Link>
           </li>
           <li>

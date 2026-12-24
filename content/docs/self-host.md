@@ -1,18 +1,23 @@
 ---
-title: Self-host Zeqqat on Dokploy
+title: Self-host Zeqqat on Dokploy or Coolify
 nav: Self-host
-description: Run Zeqqat on your own Dokploy. Set it up from zeqqat.com, use the Dokploy template, or deploy the Docker Compose file yourself.
+description: Run Zeqqat on your own Dokploy or Coolify, or anywhere with Docker Compose. The ways to install it, every setting, updates and backups.
 ---
 
-Zeqqat is one container and a Postgres database. If you run Dokploy, you have everything it needs. Your API keys then stay on your own server.
+Zeqqat is one container and a Postgres database. If you run Dokploy or Coolify, you have everything it needs. Your API keys then stay on your own server.
 
 ## Choose how to install {#ways}
 
 | Way | Good for |
 | --- | --- |
-| Set up from zeqqat.com | The least work. Zeqqat installs itself on your Dokploy |
+| [Coolify](/i/docs/self-host-coolify) | Your own Coolify. Paste one file, and Coolify makes the passwords and keys |
+| Set up from zeqqat.com | The least work on Dokploy. Zeqqat installs itself there |
 | Dokploy template | Installing from inside Dokploy. The template is pinned to an old version, so update after installing |
-| Docker Compose | Full control of the service and its settings |
+| Docker Compose | Dokploy, or any server with Docker, with full control of the settings |
+
+## Coolify {#coolify}
+
+Coolify has [a page of its own](/i/docs/self-host-coolify), with the file to paste, the domain, updates and backups.
 
 ## Set up from zeqqat.com {#from-cloud}
 
@@ -31,7 +36,7 @@ Open [the Zeqqat template](https://dokploy.com/templates/zeqqat) in Dokploy and 
 3. In **Domains**, click **Generate** for a free address that points at your server, or use your own domain. Point it at the `zeqqat` service, port `3000`, with HTTPS on.
 4. Deploy, open the address and create the first account.
 
-Without Dokploy, the same file works with `docker compose up -d` after you copy `.env.example` to `.env` and fill it in.
+Without Dokploy or Coolify, the same file works with `docker compose up -d` after you copy `.env.example` to `.env` and fill it in.
 
 ## Settings {#settings}
 
@@ -48,11 +53,11 @@ Without Dokploy, the same file works with `docker compose up -d` after you copy 
 | `ZEQQAT_GITHUB_APP_CLIENT_ID`, `ZEQQAT_GITHUB_APP_CLIENT_SECRET`, `ZEQQAT_GITHUB_APP_SLUG` | for connecting GitHub by signing in | A GitHub App, apart from the sign-in app. Callback URL: your address + `/api/app-oauth/callback` |
 | `ZEQQAT_GOOGLE_APPS_CLIENT_ID`, `ZEQQAT_GOOGLE_APPS_CLIENT_SECRET` | for connecting Google Analytics and Search Console | A Google OAuth client with your address + `/api/app-oauth/callback` as a redirect URI. Without these, the Google sign-in client is used |
 
-Keep `ZEQQAT_ENCRYPTION_KEY` somewhere safe and include it in your backups. With a new key, the stored Dokploy keys can't be read and you have to add them again.
+Keep `ZEQQAT_ENCRYPTION_KEY` somewhere safe and include it in your backups. With a new key, the stored API keys can't be read and you have to add them again.
 
 ## Use HTTPS {#https}
 
-Agents such as Claude need an `https` address. If your install is on plain `http`, the app shows a banner, and a workspace admin whose Dokploy runs the install can turn on a Let's Encrypt certificate from it.
+Agents such as Claude need an `https` address. If your install is on plain `http`, the app shows a banner, and a workspace admin whose Dokploy runs the install can turn on a Let's Encrypt certificate from it. On Coolify, set the domain to `https` in **Domains**.
 
 ## Invite your team {#team}
 

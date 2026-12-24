@@ -35,7 +35,7 @@
   </picture>
 </p>
 
-Zeqqat is the open source MCP gateway for all your apps: Dokploy, Umami, OpenSEO, and any app with an OpenAPI spec or its own MCP server. Your agent connects to one Zeqqat URL instead of holding your API keys. Zeqqat decides what it may do, makes the call for it, and records everything. Self-host it on your own Dokploy for free, or use the hosted version at [zeqqat.com](https://zeqqat.com).
+Zeqqat is the open source MCP gateway for all your apps: Dokploy, Umami, OpenSEO, and any app with an OpenAPI spec or its own MCP server. Your agent connects to one Zeqqat URL instead of holding your API keys. Zeqqat decides what it may do, makes the call for it, and records everything. Self-host it on your own Dokploy or Coolify for free, or use the hosted version at [zeqqat.com](https://zeqqat.com).
 
 ## ✨ Features
 
@@ -61,6 +61,14 @@ Zeqqat is the open source MCP gateway for all your apps: Dokploy, Umami, OpenSEO
 
 The full walkthrough is at [zeqqat.com/i/docs/self-host](https://zeqqat.com/i/docs/self-host).
 
+### On Coolify
+
+1. Add a **Docker Compose** resource and paste [`deploy/coolify/docker-compose.yml`](deploy/coolify/docker-compose.yml). Coolify generates the password and keys.
+2. In **Domains**, set your own domain with `https`, then deploy.
+3. Open that address and create the first account (it owns this Zeqqat).
+
+The full walkthrough, with updates and backups, is at [zeqqat.com/i/docs/self-host-coolify](https://zeqqat.com/i/docs/self-host-coolify).
+
 ### Anywhere with Docker
 
 ```bash
@@ -78,9 +86,11 @@ After you connect your Dokploy, Zeqqat gives you an MCP URL like `https://your-z
 
 ## ⚙️ Configuration
 
+On Coolify, the four required values are filled in for you.
+
 | Variable | Required | What it is |
 | --- | --- | --- |
-| `ZEQQAT_PUBLIC_URL` | yes | Your install's URL, the address Dokploy generates for it, or a domain you own |
+| `ZEQQAT_PUBLIC_URL` | yes | Your install's URL, the address Dokploy generates for it, or a domain you own. On Coolify it follows the domain you set |
 | `POSTGRES_PASSWORD` | yes | Password for the bundled Postgres |
 | `BETTER_AUTH_SECRET` | yes | Session secret: `openssl rand -base64 32` |
 | `ZEQQAT_ENCRYPTION_KEY` | yes | Encrypts stored API keys: `openssl rand -base64 32`. Keep it safe, a new key makes stored keys unreadable |
@@ -112,7 +122,7 @@ To turn it off, set `ZEQQAT_TELEMETRY=0` (`DO_NOT_TRACK=1` works too) and restar
 
 | | Zeqqat Cloud | Self-hosted |
 | --- | --- | --- |
-| Setup | Sign up at [zeqqat.com](https://zeqqat.com) | One Docker Compose service on your Dokploy |
+| Setup | Sign up at [zeqqat.com](https://zeqqat.com) | One Docker Compose service on your Dokploy or Coolify |
 | Where your keys live | Encrypted on zeqqat.com | Encrypted on your own server |
 | Features | Everything | Everything |
 | Updates | Automatic | Pull a new image tag |

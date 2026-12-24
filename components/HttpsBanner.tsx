@@ -61,11 +61,11 @@ export function HttpsBanner({ mode }: { mode: HttpsBannerMode }) {
   } else if (state.step === "error") {
     text = state.text;
   } else if (mode === "no-cert") {
-    text = "This Zeqqat isn't on HTTPS, and this address can't get a certificate. Agents like Claude need HTTPS: add your own domain in Dokploy with HTTPS on.";
+    text = "This Zeqqat isn't on HTTPS, and this address can't get a certificate. Agents like Claude need HTTPS: add your own domain in Dokploy or Coolify with HTTPS on.";
   } else if (mode === "ask") {
     text = "This Zeqqat isn't on HTTPS yet, and agents like Claude need it. Ask your admin to turn it on.";
   } else if (mode === "connect") {
-    text = "This Zeqqat isn't on HTTPS yet, and agents like Claude need it. Once your Dokploy is connected, you can turn it on here.";
+    text = "This Zeqqat isn't on HTTPS yet, and agents like Claude need it. On Dokploy, connect it and you can turn it on here. On Coolify, set the domain to https in Domains.";
   } else {
     text = "This Zeqqat isn't on HTTPS yet, and agents like Claude need it.";
   }

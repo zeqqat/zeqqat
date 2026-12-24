@@ -33,7 +33,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       url: `${SITE_URL}${docPath(d)}`,
       lastModified: at(docPath(d)),
       changeFrequency: "weekly" as const,
-      priority: d === "self-host" ? 0.9 : 0.8,
+      priority: d.startsWith("self-host") ? 0.9 : 0.8,
     })),
     { url: `${SITE_URL}/i/mcp-gateway`, lastModified: at("/i/mcp-gateway"), changeFrequency: "weekly", priority: 0.95 },
     { url: `${SITE_URL}/i/mcp-servers/dokploy`, lastModified: at("/i/mcp-servers/dokploy"), changeFrequency: "weekly", priority: 0.9 },

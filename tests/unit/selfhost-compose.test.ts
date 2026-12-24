@@ -42,3 +42,28 @@ describe("first Dokploy template", () => {
     expect(isFirstTemplate(undefined)).toBe(false);
   });
 });
+
+// Coolify treats the text after ":?" as a default value, so a file with
+// "${BETTER_AUTH_SECRET:?set BETTER_AUTH_SECRET}" would deploy with that
+// sentence as the secret. The Coolify file uses Coolify's generated values.
+describe("Coolify compose", () => {
+  const file = readFileSync(join(__dirname, "../../deploy/coolify/docker-compose.yml"), "utf8");
+
+  it("is the file the guide shows", () => {
+    const guide = readFileSync(join(__dirname, "../../content/docs/self-host-coolify.md"), "utf8");
+    expect(guide).toContain("```yaml\n" + file.trimEnd() + "\n```");
+  });
+
+  it("leaves nothing for the reader to type", () => {
+    expect(file).not.toContain(":?");
+    for (const v of ["ZEQQAT_PUBLIC_URL=${SERVICE_URL_ZEQQAT}", "BETTER_AUTH_SECRET=${SERVICE_", "- SERVICE_URL_ZEQQAT_3000"]) {
+      expect(file).toContain(v);
+    }
+  });
+
+  // lib/crypto.ts needs base64 of exactly 32 bytes. Coolify's plain
+  // SERVICE_BASE64_ is random text, not base64.
+  it("asks Coolify for a real 32 byte encryption key", () => {
+    expect(file).toContain("ZEQQAT_ENCRYPTION_KEY=${SERVICE_REALBASE64_32_ENCRYPTION}");
+  });
+});

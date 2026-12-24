@@ -9,7 +9,7 @@ import { Marked } from "marked";
 export const DOCS_PATH = "/i/docs";
 
 // In reading order. "index" is /i/docs itself.
-export const DOC_SLUGS = ["index", "get-started", "self-host", "apps", "tools", "loops", "permissions", "secrets", "errors"] as const;
+export const DOC_SLUGS = ["index", "get-started", "self-host", "self-host-coolify", "apps", "tools", "loops", "permissions", "secrets", "errors"] as const;
 
 export type Doc = { slug: string; title: string; nav: string; description: string; body: string };
 

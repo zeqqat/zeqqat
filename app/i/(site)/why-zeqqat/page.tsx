@@ -48,7 +48,7 @@ const REASONS: { title: string; body: string; href?: string; link?: string }[] =
   },
   {
     title: "Free, open source, yours to run",
-    body: "Zeqqat is Apache 2.0. Use zeqqat.com for free, or install it on your own Dokploy from your account, so your keys never leave your server. No per-call bill.",
+    body: "Zeqqat is Apache 2.0. Use zeqqat.com for free, or install it on your own Dokploy or Coolify, so your keys never leave your server. No per-call bill.",
     href: "/i/docs/self-host",
     link: "Self-host",
   },

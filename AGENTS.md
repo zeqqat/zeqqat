@@ -1078,6 +1078,13 @@ falls back to password, and Update now swaps that old compose file for
 `pnpm exec tsx tests/e2e/selfhost-install-flow.ts` runs the steps against a
 stand-in Dokploy.
 
+**Coolify** has no button: people paste `deploy/coolify/docker-compose.yml`,
+which `content/docs/self-host-coolify.md` shows word for word (a unit test
+checks). It uses Coolify's generated `SERVICE_` values, never `${VAR:?text}`:
+Coolify takes that text as the value and deploys with it. Variables not in
+the file still reach the app, because Coolify passes its whole `.env` to
+every container.
+
 ## Versions, What's new and in-app updates
 
 **Bump with `pnpm bump "What changed" ["Another line"]`** (`--minor` or
