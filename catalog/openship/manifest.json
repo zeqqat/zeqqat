@@ -1,0 +1,12 @@
+{
+  "slug": "openship",
+  "name": "Openship",
+  "nameFrom": "operationId",
+  "sourceUrl": "https://github.com/oblien/openship/blob/v2.1.2/apps/web/content/docs/api/mcp-tools.mdx",
+  "release": "v2.1.2",
+  "spec": "openapi.json",
+  "kinds": "kinds.json",
+  "logo": "/logos/openship.png",
+  "docsUrl": "https://openship.io/docs/mcp",
+  "mcpPath": "/api/mcp"
+}

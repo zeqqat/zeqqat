@@ -5,10 +5,11 @@ import { describe, expect, it } from "vitest";
 import { CONNECT_HINTS, MCP_PRESETS } from "../../lib/app-presets";
 import { buildRequest, staysOnInstance } from "../../lib/executor";
 import { convertOpenApi, KINDS, type KindMap } from "../../lib/importer/openapi";
+import { explainError } from "../../lib/integration-rules";
 import { serverHeaders } from "../../lib/mcp-proxy";
 import { allowedExtraOrigin, OAUTH_APPS } from "../../lib/oauth-apps";
 
-// Coolify, GitHub, Google Analytics and Search Console, bundled under
+// Coolify, Openship, GitHub, Google Analytics and Search Console, bundled under
 // catalog/<slug>/ like Dokploy and Umami (lib/official-catalog.ts).
 function load(slug: string) {
   const dir = join(__dirname, "../../catalog", slug);
@@ -26,7 +27,7 @@ const count = (spec: { paths: Record<string, object> }) =>
     0,
   );
 
-describe.each(["coolify", "github", "google_analytics", "search_console"])("bundled %s catalog", (slug) => {
+describe.each(["coolify", "openship", "github", "google_analytics", "search_console"])("bundled %s catalog", (slug) => {
   const c = load(slug);
 
   it("imports every operation with no document-level warnings", () => {
@@ -77,6 +78,64 @@ describe("Coolify", () => {
 
   it("checks the token on /api/v1/version", () => {
     expect(CONNECT_HINTS.coolify.checkPath).toBe("/api/v1/version");
+  });
+});
+
+describe("Openship", () => {
+  const { byName, manifest, endpoints } = load("openship");
+
+  it("sends every tool to Openship's own MCP server, with the token as Bearer", () => {
+    expect(manifest.mcpPath).toBe("/api/mcp");
+    for (const e of endpoints) {
+      expect(e.bodyEncoding).toBe("mcp");
+      expect(e.path).toBe("/api/mcp");
+      expect(e.credentialScheme).toEqual({ type: "bearer" });
+      expect(e.summary).toBeTruthy();
+    }
+    const env = byName.get("patch_projects_by_id_env")!;
+    const r = buildRequest("https://openship.example.com", env, { id: "proj_1", body: { upserts: [] } });
+    expect(r.url.toString()).toBe("https://openship.example.com/api/mcp");
+    expect(JSON.parse(r.body!).params).toEqual({ name: "patch_projects_by_id_env", arguments: { id: "proj_1", body: { upserts: [] } } });
+  });
+
+  it("holds no tool that makes tokens or signs in", () => {
+    expect(endpoints.filter((e) => /^[a-z]+_(tokens?|auth)(_|$)/.test(e.name)).map((e) => e.name)).toEqual([]);
+  });
+
+  it("classifies by what the call does", () => {
+    const kind = (n: string) => byName.get(n)?.kind;
+    expect(kind("get_projects")).toBe("read");
+    expect(kind("post_apps")).toBe("create");
+    for (const n of ["post_deployments", "post_deployments_build_access", "post_deployments_by_id_rollback", "post_projects_by_id_services_by_serviceId_stop", "patch_projects_by_id_env"]) {
+      expect(kind(n)).toBe("edit");
+    }
+    // Commands, credentials and anything that can lose data stay off until
+    // someone turns delete on.
+    for (const n of [
+      "post_system_servers_by_id_exec",
+      "post_projects_by_id_services_by_serviceId_exec",
+      "post_jobs",
+      "post_system_servers_by_id_managed_ssh_connection",
+      "post_backup_restores_by_restoreId_apply",
+      "put_projects_by_id_services_by_serviceId_env",
+      "post_actions_runs_by_id_approve",
+    ]) {
+      expect(kind(n)).toBe("delete");
+    }
+    expect(endpoints.filter((e) => e.method === "POST" && e.name.startsWith("delete_") && e.kind !== "delete")).toEqual([]);
+  });
+
+  it("offers a sign-in, or a token", () => {
+    expect(CONNECT_HINTS.openship.signIn).toBe(true);
+    expect(CONNECT_HINTS.openship.keyPlaceholder).toBe("opsh_pat_...");
+  });
+
+  it("says what Openship's refusals mean", () => {
+    const say = (status: number, body: unknown) => explainError("@zeqqat/openship", "post_projects", status, body);
+    expect(say(422, { code: "TOKEN_READ_ONLY" })).toMatch(/read only/);
+    expect(say(422, { code: "INVALID_TOOL_ARGUMENTS" })).toMatch(/inside body/);
+    expect(say(200, "MCP error -32602: Unknown tool: post_projects")).toMatch(/doesn't have post_projects/);
+    expect(say(422, { code: "CONFLICT" })).toBeUndefined();
   });
 });
 
