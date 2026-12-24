@@ -78,7 +78,7 @@ export function ConnectBar({ mcpUrl, prompt, more }: { mcpUrl: string; prompt: s
           <p className="ip-small">Sign in when your AI asks. Add your apps after you&apos;re in.</p>
           <div className="ip-row">
             {more && (
-              <a href={more.href} className="ip-link">
+              <a href={more.href} className="ip-link" onClick={() => setOpen(false)}>
                 {more.label} →
               </a>
             )}

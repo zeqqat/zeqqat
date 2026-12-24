@@ -14,7 +14,7 @@ export const SITE_LINKS = {
   selfHost: "/i/docs/self-host",
   blog: "/i/blog",
   gateway: "/i/mcp-gateway",
-  dokployMcp: "/i/mcp-servers/dokploy",
+  mcpServers: "/i/mcp-servers",
   about: "/about",
   releases: "/releases",
   terms: "/terms",
@@ -90,7 +90,7 @@ export function SiteFooter() {
             <li><a href={SITE_LINKS.docs}>Docs</a></li>
             <li><a href={SITE_LINKS.selfHost}>Self-hosting</a></li>
             <li><a href={SITE_LINKS.gateway}>One connection</a></li>
-            <li><a href={SITE_LINKS.dokployMcp}>Dokploy MCP</a></li>
+            <li><a href={SITE_LINKS.mcpServers}>MCP servers</a></li>
             <li><a href={SITE_LINKS.blog}>Blog</a></li>
             <li><a href={SITE_LINKS.releases}>Releases</a></li>
             <li><a href={SITE_LINKS.about}>About</a></li>

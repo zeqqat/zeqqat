@@ -42,7 +42,7 @@ export function GET() {
     <title>Zeqqat blog</title>
     <link>${SITE_URL}${BLOG_PATH}</link>
     <atom:link href="${SITE_URL}/rss.xml" rel="self" type="application/rss+xml" />
-    <description>Guides for self-hosters running Dokploy and Coolify, and for anyone connecting AI agents to their own servers with MCP.</description>
+    <description>Guides for anyone connecting AI agents to their apps and servers with MCP, and for people who host their own apps.</description>
     <language>en</language>
 ${newest ? `    <lastBuildDate>${rfc822(newest)}</lastBuildDate>\n` : ""}${items}
   </channel>

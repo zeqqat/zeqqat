@@ -12,7 +12,7 @@ export const HUBS: Hub[] = [
     title: "MCP gateways",
     description: "What an MCP gateway is, how Zeqqat compares with Zapier MCP, Composio, Docker and other gateways, and which one fits your setup.",
     intro:
-      "Start here if you are deciding how to connect an AI agent to your tools. An MCP server gives an agent one app. An MCP gateway sits in front, so you sign in once, keep your keys in one place and see what every agent did. These posts explain the difference, set up Dokploy MCP both ways and show how to run an MCP server on your own VPS.",
+      "Start here if you are deciding how to connect an AI agent to your tools. An MCP server gives an agent one app. An MCP gateway sits in front, so you sign in once, keep your keys in one place and see what every agent did. These posts explain the difference, set one app up both ways and show how to run an MCP server on your own VPS.",
     pillar: { href: "/i/mcp-gateway", label: "One connection from your AI to your apps, with Zeqqat" },
   },
   {
@@ -20,7 +20,7 @@ export const HUBS: Hub[] = [
     title: "MCP security",
     description: "Keys, secrets, sign-in and what an AI agent should and shouldn't be allowed to do on your servers.",
     intro:
-      "An agent with an API key can do whatever the key can do, and it reads whatever the app sends back. These posts cover what that means in practice: what a Dokploy key opens, how authentication differs from authorization, the real MCP risks and what happened when I let Claude read an app's full config with secrets hidden.",
+      "An agent with an API key can do whatever the key can do, and it reads whatever the app sends back. These posts cover what that means in practice: what one API key opens, how authentication differs from authorization, the real MCP risks and what happened when I let Claude read an app's full config with secrets hidden.",
     pillar: { href: "/i/mcp-gateway", label: "See how Zeqqat keeps keys away from your AI" },
   },
   {

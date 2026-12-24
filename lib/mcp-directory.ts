@@ -18,13 +18,14 @@ export const DIRECTORY_CHECKED = "2026-12-20";
 export type BuiltInApp = { slug: string; name: string; logo: string; line: string };
 
 export const BUILT_IN: BuiltInApp[] = [
-  { slug: "dokploy", name: "Dokploy", logo: "/logos/dokploy.svg", line: "Deploys, logs, domains, databases and backups on your own Dokploy." },
-  { slug: "coolify", name: "Coolify", logo: "/logos/coolify.svg", line: "Apps, deployments, variables and backups on your own Coolify." },
-  { slug: "openship", name: "Openship", logo: "/logos/openship.png", line: "Deploys, logs, rollbacks, domains and one-click apps on Openship, your own or its cloud." },
   { slug: "github", name: "GitHub", logo: "/logos/github.svg", line: "CI logs, pull requests, issues and reviews on the repositories you pick." },
   { slug: "google-analytics", name: "Google Analytics", logo: "/logos/google-analytics.svg", line: "GA4 reports, read-only, after you sign in with Google." },
   { slug: "search-console", name: "Search Console", logo: "/logos/search-console.svg", line: "Queries, positions, URL inspection and sitemaps." },
+  { slug: "coolify", name: "Coolify", logo: "/logos/coolify.svg", line: "Apps, deployments, variables and backups on your own Coolify." },
+  { slug: "dokploy", name: "Dokploy", logo: "/logos/dokploy.svg", line: "Deploys, logs, domains, databases and backups on your own Dokploy." },
+  { slug: "openship", name: "Openship", logo: "/logos/openship.png", line: "Deploys, logs, rollbacks, domains and one-click apps on Openship, your own or its cloud." },
   { slug: "umami", name: "Umami", logo: "/logos/umami.png", line: "Visitors, pages, referrers and funnels from your own Umami." },
+  { slug: "openseo", name: "OpenSEO", logo: "/logos/openseo.png", line: "Keywords, rankings, backlinks and site audits from your own OpenSEO." },
 ];
 
 export type Source = { label: string; href: string };

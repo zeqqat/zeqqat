@@ -4,11 +4,11 @@ nav: Secrets
 description: How Zeqqat keeps API keys, env vars and passwords away from the AI, using handles it can pass along but never read.
 ---
 
-A Dokploy server is full of secrets: database passwords, env vars, tokens and private keys. An agent often needs to move them around, but it never needs to read them.
+Apps are full of secrets: database passwords, env vars, tokens and private keys. An agent often needs to move them around, but it never needs to read them.
 
 ## Secret handles {#secret-handles}
 
-When a result contains a secret, the agent gets a handle instead, such as `{{zq_secret_ab12cd34ef56gh78}}`. To use it, the agent puts the handle in a later input, alone or inside a string, and Zeqqat fills in the real value just before the request goes to Dokploy.
+When a result contains a secret, the agent gets a handle instead, such as `{{zq_secret_ab12cd34ef56gh78}}`. To use it, the agent puts the handle in a later input, alone or inside a string, and Zeqqat fills in the real value just before the request goes to the app.
 
 For example, to copy a database URL into an app, the agent sets `DATABASE_URL=postgresql://app:{{zq_secret_...}}@db:5432/app`. Handles expire after 30 minutes. Reading the value again gives a fresh one.
 
@@ -30,4 +30,4 @@ Zeqqat hides secrets in what passes through it. It can't hide a value you type i
 
 ## What Zeqqat stores {#stored}
 
-Your Dokploy API key is encrypted before it is stored and is never returned to an agent. Secrets are removed from responses before the agent or the activity log see them.
+Your apps' API keys and sign-ins are encrypted before they are stored and are never returned to an agent. Secrets are removed from responses before the agent or the activity log see them.

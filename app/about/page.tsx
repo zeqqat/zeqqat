@@ -54,12 +54,13 @@ export default function About() {
           <h2>How it is built</h2>
           <p>
             Zeqqat is a Next.js app with a Postgres database, in one container. It speaks MCP with OAuth sign-in, so Claude, ChatGPT,
-            Cursor and other clients connect to it the same way. Today it connects to Dokploy, Umami and OpenSEO, and you can add any
-            app that has an OpenAPI spec or its own MCP server. The <a href="/i/docs">docs</a> explain each part.
+            Cursor and other clients connect to it the same way. GitHub, Google Analytics, Search Console,
+            Coolify, Dokploy, Openship, Umami and OpenSEO are ready to add, and so is any app that has an OpenAPI spec or its own MCP
+            server. The <a href="/i/docs">docs</a> explain each part.
           </p>
           <h2>Cloud or your own server</h2>
           <p>
-            You can use zeqqat.com with nothing to install, or <a href="/i/docs/self-host">run Zeqqat on your own Dokploy or Coolify</a>, where
+            You can use zeqqat.com with nothing to install, or <a href="/i/docs/self-host">run Zeqqat on your own server</a>, where
             your keys stay on your server. Both are free and have the same features.
           </p>
           <h2>The blog</h2>

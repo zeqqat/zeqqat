@@ -3,6 +3,7 @@ title: "Composio Alternatives in 2026, and How Zeqqat Compares"
 seoTitle: "Composio Alternatives (2026): Pricing, Self-Hosting, MCP"
 description: "Composio gives AI agents 2,000+ SaaS apps. If you want open source, free self-hosting or your own servers, here are the alternatives and how Zeqqat compares."
 date: "2026-12-14"
+updated: "2026-12-24"
 keywords: "composio alternatives, composio alternative, composio pricing, composio mcp, composio vs zapier"
 ---
 
@@ -23,7 +24,7 @@ From Composio's own pages, as of December 14, 2026: the Hobby plan is free with 
 | [Docker MCP Gateway](/i/blog/mcp-gateways/docker-mcp-gateway-vs-zeqqat) | Running MCP servers in containers on your machine | Yes | MIT |
 | [MetaMCP](/i/blog/mcp-gateways/metamcp-vs-zeqqat) | Merging many MCP servers into one endpoint | Yes | MIT |
 | [IBM ContextForge](/i/blog/mcp-gateways/contextforge-vs-zeqqat) | Teams that want a large Python gateway with an admin UI | Yes | Apache 2.0 |
-| **Zeqqat** | Self-hosters connecting AI to their own servers and apps | Yes, one button on Dokploy | Apache 2.0 |
+| **Zeqqat** | Self-hosters connecting AI to their own servers and apps | Yes, on any server with Docker | Apache 2.0 |
 
 ## Composio vs Zeqqat
 
@@ -31,13 +32,13 @@ They solve neighbouring problems.
 
 **Composio is about SaaS apps.** Its value is the 2,000+ integrations and the managed sign-in for each. If your agent needs to send a Gmail, post in Slack or update a CRM for many end users, Composio is built for exactly that.
 
-**Zeqqat is about your own apps.** It reaches apps you host: Dokploy (all 554 of its API tools, with extra rules that make results readable), Umami, OpenSEO, any app with an OpenAPI spec and any MCP server. You paste the app's address and its API key once.
+**Zeqqat is about your own apps.** It reaches apps you host: Coolify, Dokploy, Openship, Umami, OpenSEO, any app with an OpenAPI spec and any MCP server. You paste the app's address and its API key once.
 
 Where Zeqqat goes further for that job:
 
 - **Read, create, edit, delete.** Every tool has a kind. A new MCP URL can read, create and edit. Delete is off until you allow it. A policy can name the exact tools allowed.
 - **Secrets the AI never reads.** Passwords and tokens in results come back as handles. The AI passes the handle on and Zeqqat fills the value in at the last moment.
-- **Free self-hosting.** Zeqqat is Apache 2.0 and installs on your own Dokploy with one button. No sales call.
+- **Free self-hosting.** Zeqqat is Apache 2.0 and runs on your own server with just Docker, on Coolify or on Dokploy. No sales call.
 - **A few tools, not thousands.** Your AI sees a handful of built-in tools (`zeqqat_search`, `zeqqat_read`, `zeqqat_create` and so on) and searches the catalog for the one it needs, so a 500-tool app doesn't flood its context.
 
 Where Composio is ahead: the SaaS catalog, managed OAuth for third-party apps, SDKs for building your own agent product, and compliance certificates. Zeqqat connects to apps with API keys and doesn't hold certificates.

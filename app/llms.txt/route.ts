@@ -14,11 +14,11 @@ export function GET() {
 ## Start here
 
 - [Connect yourself](${SITE_URL}/auth.md): for an AI that can run commands, how to sign its person in or up and connect to ${SITE_URL}/mcp
-- [One connection](${SITE_URL}/i/mcp-gateway): connect any AI to ${SITE_URL}/mcp, then add your apps
-- [Dokploy MCP server](${SITE_URL}/i/mcp-servers/dokploy): Dokploy through Zeqqat, every tool labeled read, create, edit or delete
+- [One connection](${SITE_URL}/i/mcp-gateway): the steps for each AI to connect to ${SITE_URL}/mcp, no app needed first
 - [Umami MCP server](${SITE_URL}/i/mcp-servers/umami): self-hosted Umami analytics through Zeqqat, a self-hosted alternative to a Google Analytics MCP
 - [OpenSEO MCP server](${SITE_URL}/i/mcp-servers/openseo): OpenSEO through Zeqqat, Search Console, keywords, rankings and site audits in one SEO MCP
 - [Coolify MCP server](${SITE_URL}/i/mcp-servers/coolify): Coolify through Zeqqat, deploy, logs, variables and backups, every tool labeled read, create, edit or delete
+- [Dokploy MCP server](${SITE_URL}/i/mcp-servers/dokploy): Dokploy through Zeqqat, every tool labeled read, create, edit or delete
 - [Openship MCP server](${SITE_URL}/i/mcp-servers/openship): Openship through Zeqqat, deploys, logs, rollbacks, domains and one-click apps, every tool labeled read, create, edit or delete
 - [GitHub MCP server](${SITE_URL}/i/mcp-servers/github): GitHub through Zeqqat, CI logs, pull requests, issues and reviews on the repositories you pick, deletes off by default
 - [Google Analytics MCP server](${SITE_URL}/i/mcp-servers/google-analytics): GA4 reports through Zeqqat, sign in with Google, read-only

@@ -3,6 +3,7 @@ title: "Smithery Alternative: What to Use After the October 31 Shutdown"
 seoTitle: "Smithery Alternative (2026): After the Proxy Shutdown"
 description: "Smithery shut down its MCP proxy, Connect and API on October 31, 2026. Where to move your MCP connections, and when Zeqqat is the right replacement."
 date: "2026-12-14"
+updated: "2026-12-24"
 keywords: "smithery alternative, smithery, smithery mcp, smithery ai, smithery shutdown, mcp proxy"
 ---
 
@@ -41,7 +42,7 @@ That is the gap an **MCP gateway** fills. You connect each AI once, to one URL, 
 Zeqqat is a good fit if what you ran through Smithery was infrastructure or apps you host yourself:
 
 - **One URL for every AI.** Claude, Claude Code, ChatGPT and Cursor sign in once with OAuth. Add a server at Zeqqat and every AI on that URL gets it.
-- **MCP servers and plain APIs.** Add an MCP server by its link and key, or an app by its OpenAPI spec. Dokploy, Umami and OpenSEO are ready to go.
+- **MCP servers and plain APIs.** Add an MCP server by its link and key, or an app by its OpenAPI spec. GitHub, Coolify, Dokploy, Umami and others are ready to go.
 - **Rules on each call.** Read, create, edit and delete are separate, and delete is off by default.
 - **A log of everything.** Every call, with the agent, the tool, its inputs and the reason the agent gave.
 - **No vendor that can shut it down for you.** Zeqqat is open source. If zeqqat.com ever went away, your self-hosted copy keeps running.

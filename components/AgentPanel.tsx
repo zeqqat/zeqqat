@@ -193,7 +193,7 @@ export function AgentPanel({ agent, mcpUrl, urlId }: { agent: AgentKey; mcpUrl: 
               Gemini opens with Zeqqat filled in. Click <b>Next</b>, then connect and sign in
             </li>
             <li>
-              Name Zeqqat when you ask, for example &ldquo;use Zeqqat to show what&rsquo;s running on my Dokploy&rdquo;, or start with{" "}
+              Name Zeqqat when you ask, for example &ldquo;use Zeqqat to show me my apps&rdquo;, or start with{" "}
               <code>@Zeqqat</code>. Without its name, Gemini answers without your apps
             </li>
           </ol>

@@ -3,6 +3,7 @@ title: "Docker MCP Gateway vs Zeqqat: Local Containers or One Hosted URL?"
 seoTitle: "Docker MCP Gateway vs Zeqqat (2026): Which Do You Need?"
 description: "Docker MCP Gateway runs MCP servers in containers on your machine. Zeqqat gives every AI one signed-in URL to your self-hosted apps. Which you need."
 date: "2026-12-14"
+updated: "2026-12-24"
 keywords: "docker mcp gateway, docker mcp toolkit, docker mcp gateway vs zeqqat, mcp gateway, self hosted mcp gateway"
 ---
 
@@ -21,7 +22,7 @@ keywords: "docker mcp gateway, docker mcp toolkit, docker mcp gateway vs zeqqat,
 |---|---|---|
 | License | MIT | Apache 2.0 |
 | Where it runs | Your machine, with Docker Desktop or as a CLI plugin | zeqqat.com, or your own server |
-| What it connects to | MCP servers, each in a container | App APIs (Dokploy, Umami, any OpenAPI spec) and MCP servers |
+| What it connects to | MCP servers, each in a container | App APIs (GitHub, Coolify, Dokploy, any OpenAPI spec) and MCP servers |
 | How clients connect | Local stdio, or SSE and streaming on a port you open | A remote HTTPS URL with OAuth sign-in |
 | Choosing tools | Profiles, with tools enabled or disabled per server | MCP URLs with read, create, edit and delete, plus policies |
 | Credentials | Docker Desktop secrets, injected into servers | Encrypted in Zeqqat, never sent to the AI |

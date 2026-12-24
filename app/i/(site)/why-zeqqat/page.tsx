@@ -42,13 +42,13 @@ const REASONS: { title: string; body: string; href?: string; link?: string }[] =
   },
   {
     title: "Any app with an API",
-    body: "Dokploy, Coolify, Openship, GitHub, Google Analytics, Search Console, Umami and OpenSEO are ready to add. Any other app works from its OpenAPI spec or its MCP link. Your AI finds the tool it needs by search instead of loading hundreds into its context.",
+    body: "Coolify, Dokploy, Openship, GitHub, Google Analytics, Search Console, Umami and OpenSEO are ready to add. Any other app works from its OpenAPI spec or its MCP link. Your AI finds the tool it needs by search instead of loading hundreds into its context.",
     href: "/i/docs/apps",
     link: "Apps",
   },
   {
     title: "Free, open source, yours to run",
-    body: "Zeqqat is Apache 2.0. Use zeqqat.com for free, or install it on your own Dokploy or Coolify, so your keys never leave your server. No per-call bill.",
+    body: "Zeqqat is Apache 2.0. Use zeqqat.com for free, or install it on your own server, so your keys never leave your server. No per-call bill.",
     href: "/i/docs/self-host",
     link: "Self-host",
   },

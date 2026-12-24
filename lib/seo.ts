@@ -49,4 +49,4 @@ export const NOINDEX: Metadata["robots"] = { index: false, follow: true };
 // Every page without its own description shows this one (sign in, sign up),
 // so it has to fit a search snippet.
 export const SITE_DESCRIPTION =
-  "Tell Claude or ChatGPT what you want and it deploys, reads logs and fixes your Dokploy apps. Secrets stay hidden and every call is logged.";
+  "Connect Claude, ChatGPT or any AI to Zeqqat once and it can work in all your apps. You set the rules, keys stay hidden and every call is logged.";

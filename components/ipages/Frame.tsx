@@ -2,15 +2,16 @@ import localFont from "next/font/local";
 import Link from "next/link";
 import { ThemeToggle } from "../ThemeToggle";
 import { edition } from "../../lib/edition";
-import { AI_PAGES, connectPrompt } from "../../lib/ipages";
+import { AI_PAGES, aiSteps, connectPrompt } from "../../lib/ipages";
 import { SITE_URL } from "../../lib/seo";
 import { signedInDashboard } from "../../lib/site-dashboard";
 import { GetStarted, type GiveAi } from "./GiveToAi";
 
 export const MCP_URL = `${SITE_URL}/mcp`;
-// Each AI's steps, on the page that names no single app.
+// The steps to connect an AI, on the page that names no single app; #<slug>
+// there opens one AI's steps (AiPicker).
 export const AI_STEPS = "/i/mcp-gateway#ais";
-export const GIVE_AIS: GiveAi[] = AI_PAGES.slice(0, 7).map((a) => ({ name: a.name, logo: a.logo, href: AI_STEPS }));
+export const GIVE_AIS: GiveAi[] = AI_PAGES.slice(0, 7).map((a) => ({ name: a.name, logo: a.logo, href: aiSteps(a.slug) }));
 
 // The public site's frame (header and footer), shared by the landing page
 // and the /i pages, styled by app/i/(site)/site.css.
@@ -89,9 +90,6 @@ export async function SiteFrame({
               <Link href="/i/why-zeqqat">Why Zeqqat</Link>
               <Link href="/i/who-its-for">Who it&apos;s for</Link>
               <Link href="/i/mcp-servers">MCP servers</Link>
-              {!home && <Link href="/i/mcp-servers/dokploy">Dokploy MCP</Link>}
-              {!home && <Link href="/i/mcp-servers/umami">Umami MCP</Link>}
-              {!home && <Link href="/i/mcp-servers/openseo">OpenSEO MCP</Link>}
               <Link href="/i/blog">Blog</Link>
               <Link href="/releases">Releases</Link>
               <Link href="/about">About</Link>

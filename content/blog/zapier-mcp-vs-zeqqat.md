@@ -3,12 +3,13 @@ title: "Zapier MCP vs Zeqqat: Which MCP Gateway Fits a Self-Hoster?"
 seoTitle: "Zapier MCP vs Zeqqat (2026): Pricing, Apps and Control"
 description: "Zapier MCP reaches 10,000+ SaaS apps. Zeqqat reaches the apps you host, with delete off by default and keys your AI never sees. How they compare."
 date: "2026-12-14"
+updated: "2026-12-24"
 keywords: "zapier mcp, zapier mcp alternative, zapier mcp pricing, zapier mcp vs zeqqat, mcp gateway"
 ---
 
 **Zapier MCP** is the best known way to give an AI agent access to other apps. You paste one URL into Claude, ChatGPT or Cursor, sign in with Zapier, and the agent can reach the apps you picked from Zapier's catalog.
 
-**Zeqqat** works the same way from the AI's side: one URL, one sign-in. The difference is what sits behind it. Zapier reaches SaaS apps that Zapier hosts the logins for. Zeqqat reaches the apps you run yourself, like Dokploy, Umami and OpenSEO, plus any app with an OpenAPI spec or an MCP server.
+**Zeqqat** works the same way from the AI's side: one URL, one sign-in. The difference is what sits behind it. Zapier reaches SaaS apps that Zapier hosts the logins for. Zeqqat reaches the apps you run yourself, like Coolify, Dokploy, Umami and OpenSEO, plus any app with an OpenAPI spec or an MCP server.
 
 ## The short answer
 
@@ -20,7 +21,7 @@ keywords: "zapier mcp, zapier mcp alternative, zapier mcp pricing, zapier mcp vs
 
 | | Zapier MCP | Zeqqat |
 |---|---|---|
-| What it reaches | 10,000+ apps and 90,000+ actions in Zapier's catalog | Dokploy, Umami, OpenSEO, any OpenAPI spec, any MCP server |
+| What it reaches | 10,000+ apps and 90,000+ actions in Zapier's catalog | GitHub, Coolify, Dokploy, Umami and more, any OpenAPI spec, any MCP server |
 | Where it runs | Zapier's cloud only | zeqqat.com, or your own server |
 | Source code | Closed | Open source, Apache 2.0 |
 | Price | Free tool calls until January 5, 2027, then 1 Zapier task per call | Free on zeqqat.com and free to self-host |
@@ -47,7 +48,7 @@ It also has the history of Zapier behind it: years of keeping integrations worki
 
 **No per-call bill.** Zapier counts each MCP call as a task once its free period ends. Zeqqat is free, and if you self-host it, it runs on a server you already pay for.
 
-**You can run it yourself.** Zeqqat installs on your own Dokploy with one button, so your keys never leave your infrastructure.
+**You can run it yourself.** Zeqqat runs on your own server, with just Docker, on Coolify or on Dokploy, so your keys never leave your infrastructure.
 
 ## Which one should you pick?
 

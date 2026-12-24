@@ -1,5 +1,14 @@
 [
   {
+    "version": "0.15.4",
+    "date": "2026-12-24",
+    "at": "2026-12-24T10:57:04Z",
+    "changes": [
+      "Connect your AI first: the steps for every AI are now on one page, zeqqat.com/i/mcp-gateway, with no app needed",
+      "Docs, README and public pages now speak of all your apps, and the self-host guide starts with just Docker"
+    ]
+  },
+  {
     "version": "0.15.3",
     "date": "2026-12-24",
     "at": "2026-12-24T10:24:14Z",

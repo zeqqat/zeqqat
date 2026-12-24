@@ -3,6 +3,7 @@ title: "MintMCP (Now Mintive) vs Zeqqat: Enterprise Gateway or Open Source?"
 seoTitle: "MintMCP vs Zeqqat (2026): Mintive Compared"
 description: "MintMCP is now Mintive, an enterprise MCP and LLM gateway with SOC 2 and SIEM export. Zeqqat is a free, open source MCP gateway for self-hosters."
 date: "2026-12-14"
+updated: "2026-12-24"
 keywords: "mintmcp, mintive, mintmcp alternative, mintmcp vs zeqqat, enterprise mcp gateway"
 ---
 
@@ -24,7 +25,7 @@ Mintive is an enterprise product. Its MCP gateway lets IT approve servers, group
 | Buyer | Enterprises and IT teams | Developers, self-hosters, small teams |
 | Price | Not listed; free trial and demo | Free |
 | Source code | Not stated | Apache 2.0 |
-| Self-host | Not stated; private tunnel to servers in your network | Yes, one button on Dokploy |
+| Self-host | Not stated; private tunnel to servers in your network | Yes, on any server with Docker |
 | Tool control | Approved servers, role-based bundles, single tools off | Read, create, edit, delete per MCP URL, plus policies |
 | Logging | Audit log export to SIEM or OTLP | Activity log in the dashboard |
 | Extra | LLM gateway, Mint Guard screening, agent identities | Secret handles, Dokploy rules, OpenAPI and MCP import |
@@ -44,7 +45,7 @@ Mintive details are from its homepage as of December 14, 2026.
 
 **Open source.** Every rule that changes what your AI reads, like Zeqqat's Dokploy rules, is in one file on GitHub.
 
-**Self-hosted apps first.** Dokploy, Umami and OpenSEO are ready to add, and any app with an OpenAPI spec or an MCP server can be added by pasting a link.
+**Self-hosted apps first.** Coolify, Dokploy, Openship, Umami and OpenSEO are ready to add, and any app with an OpenAPI spec or an MCP server can be added by pasting a link.
 
 **Secrets the AI never reads.** Passwords and tokens in results come back as handles the AI can pass into a later call without seeing the value.
 

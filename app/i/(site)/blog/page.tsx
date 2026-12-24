@@ -5,10 +5,10 @@ import { BLOG_PATH, HUBS, hubOf, hubPath, postPath } from "@/lib/blog-hubs";
 import { pageMeta } from "@/lib/seo";
 
 export const metadata: Metadata = pageMeta({
-  title: "Zeqqat Blog: Dokploy, Self-Hosting and MCP",
+  title: "Zeqqat Blog: AI Agents, MCP and Self-Hosting",
   absolute: true,
   description:
-    "Guides for self-hosters running Dokploy and Coolify, and for anyone connecting AI agents to their own servers with MCP.",
+    "Guides for anyone connecting AI agents to their apps and servers with MCP, and for people who host their own apps.",
   path: BLOG_PATH,
 });
 
@@ -18,7 +18,7 @@ export default function BlogIndex() {
   return (
     <div className="bl-col">
       <p className="bl-kicker">Zeqqat blog</p>
-      <h1 className="bl-h1">Self-hosting, Dokploy and AI agents</h1>
+      <h1 className="bl-h1">AI agents, MCP and self-hosting</h1>
       <p className="bl-lede">
         Practical guides for people who run their own servers and want AI agents to help without handing over the keys to
         everything.

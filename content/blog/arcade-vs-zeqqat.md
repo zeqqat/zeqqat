@@ -3,6 +3,7 @@ title: "Arcade vs Zeqqat: Agent Tools for SaaS, or a Gateway for Your Own Apps?"
 seoTitle: "Arcade.dev vs Zeqqat (2026): Pricing and Use Cases"
 description: "Arcade is a paid runtime for agents acting in SaaS apps, and now owns Smithery. Zeqqat is a free, open source MCP gateway for the apps you host."
 date: "2026-12-14"
+updated: "2026-12-24"
 keywords: "arcade ai, arcade.dev, arcade mcp, arcade vs zeqqat, arcade alternative"
 ---
 
@@ -22,10 +23,10 @@ keywords: "arcade ai, arcade.dev, arcade mcp, arcade vs zeqqat, arcade alternati
 | Built for | Production agents acting in SaaS apps for their users | People and teams connecting their AI to their own apps |
 | Free plan | 2,000 tool calls a month on Arcade Cloud | Free on zeqqat.com, and free to self-host |
 | Paid | Team: $25 a month plus $0.01 per tool call | None |
-| Self-host | VPC or air-gapped on Enterprise | Yes, free, one button on Dokploy |
+| Self-host | VPC or air-gapped on Enterprise | Yes, free, on any server with Docker |
 | Source code | Open source parts not stated on pricing | Apache 2.0 |
 | SSO, RBAC, audit logs | Listed on Enterprise | Workspace roles and activity log on every account |
-| Apps | Arcade's catalog | Dokploy, Umami, OpenSEO, any OpenAPI spec or MCP server |
+| Apps | Arcade's catalog | GitHub, Coolify, Dokploy, Umami and more, any OpenAPI spec or MCP server |
 
 Arcade figures are from its pricing page as of December 14, 2026.
 

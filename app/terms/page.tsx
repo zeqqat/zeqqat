@@ -32,7 +32,7 @@ export default function Terms() {
               it will never be down or never have bugs.
             </li>
             <li>
-              Zeqqat acts on your Dokploy servers only through the keys you add and the permissions you set. You are
+              Zeqqat acts on the apps you connect only through the keys you add and the permissions you set. You are
               responsible for what you allow your agents to do.
             </li>
           </ul>

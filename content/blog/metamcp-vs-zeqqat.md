@@ -3,6 +3,7 @@ title: "MetaMCP vs Zeqqat: Two Self-Hosted, Open Source MCP Gateways"
 seoTitle: "MetaMCP vs Zeqqat (2026): Self-Hosted MCP Gateways"
 description: "MetaMCP and Zeqqat are both open source MCP gateways you run in Docker. How they differ on permissions, secrets, plain APIs and hosting."
 date: "2026-12-14"
+updated: "2026-12-24"
 keywords: "metamcp, metamcp vs zeqqat, metamcp alternative, self hosted mcp gateway, mcp aggregator"
 ---
 
@@ -20,7 +21,7 @@ keywords: "metamcp, metamcp vs zeqqat, metamcp alternative, self hosted mcp gate
 | | MetaMCP | Zeqqat |
 |---|---|---|
 | License | MIT | Apache 2.0 |
-| Install | `docker compose up -d` | One button on Dokploy, or Docker Compose |
+| Install | `docker compose up -d` | Docker Compose on any server, on Coolify or on Dokploy |
 | Hosted version | No | zeqqat.com, free |
 | Connects to | MCP servers (stdio, SSE, Streamable HTTP) | App APIs from an OpenAPI spec, and MCP servers over HTTP |
 | Grouping | Namespaces, each with an endpoint | MCP URLs, each with its own instances and rules |
@@ -64,7 +65,7 @@ Yes. Add each MCP server by its link and key, and every AI on the same MCP URL r
 
 ### Which is easier to self-host?
 
-Both run with Docker. If you already use Dokploy, Zeqqat has a one-button install from inside the app.
+Both run with Docker. Zeqqat also has steps for Coolify and Dokploy.
 
 ## Sources
 

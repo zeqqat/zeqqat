@@ -1,11 +1,11 @@
 ---
 name: zeqqat
-description: "Use when working through a Zeqqat MCP URL (tools named zeqqat_*) to call a person's apps such as Dokploy: how to find, describe and run tools, give reasons, and move secrets without seeing them."
+description: "Use when working through a Zeqqat MCP URL (tools named zeqqat_*) to call a person's apps, such as GitHub or Coolify: how to find, describe and run tools, give reasons, and move secrets without seeing them."
 ---
 
 # Using Zeqqat
 
-Zeqqat is an MCP gateway. One MCP URL gives you access to the apps a person connected (for example Dokploy), on the servers (instances) they added. You never hold their API keys, and secrets in results reach you as handles, not values.
+Zeqqat is an MCP gateway. One MCP URL gives you access to the apps a person connected (for example GitHub or Coolify), on the accounts and servers (instances) they added. You never hold their API keys, and secrets in results reach you as handles, not values.
 
 ## Connect
 

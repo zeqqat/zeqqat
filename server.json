@@ -2,8 +2,8 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.zeqqat/zeqqat",
   "title": "Zeqqat",
-  "description": "The MCP gateway for Dokploy: agents deploy and fix apps without holding keys or seeing secrets.",
-  "version": "0.15.3",
+  "description": "One connection from your AI to your apps: it sets the rules, keeps the keys and logs every call.",
+  "version": "0.15.4",
   "websiteUrl": "https://zeqqat.com",
   "icons": [
     {

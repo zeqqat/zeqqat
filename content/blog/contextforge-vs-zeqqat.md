@@ -3,6 +3,7 @@ title: "IBM ContextForge vs Zeqqat: Which Open Source MCP Gateway?"
 seoTitle: "IBM ContextForge MCP Gateway vs Zeqqat (2026)"
 description: "IBM ContextForge and Zeqqat are both Apache 2.0 MCP gateways. ContextForge federates REST, gRPC and A2A; Zeqqat is built for self-hosted apps."
 date: "2026-12-14"
+updated: "2026-12-24"
 keywords: "contextforge, mcp context forge, ibm mcp gateway, contextforge vs zeqqat, open source mcp gateway"
 ---
 
@@ -13,14 +14,14 @@ keywords: "contextforge, mcp context forge, ibm mcp gateway, contextforge vs zeq
 ## The short answer
 
 - **Pick ContextForge** if you want a broad, configurable gateway for an organisation, with REST, gRPC and A2A adapters, OpenTelemetry and a Helm chart, and you are comfortable running a Python service with Postgres and Redis.
-- **Pick Zeqqat** if you self-host apps like Dokploy and want your AI connected safely in minutes: one URL, OAuth sign-in, read, create, edit and delete rules, and secrets the AI never sees.
+- **Pick Zeqqat** if you self-host apps like Coolify or Dokploy and want your AI connected safely in minutes: one URL, OAuth sign-in, read, create, edit and delete rules, and secrets the AI never sees.
 
 ## Side by side
 
 | | IBM ContextForge | Zeqqat |
 |---|---|---|
 | License | Apache 2.0 | Apache 2.0 |
-| Install | PyPI, Docker or Podman, Compose with Postgres and Redis, Helm | One button from zeqqat.com onto your Dokploy, a Dokploy template, or Docker Compose |
+| Install | PyPI, Docker or Podman, Compose with Postgres and Redis, Helm | Docker Compose on any server, on Coolify or on Dokploy |
 | Hosted version | No | zeqqat.com, free |
 | Connects to | MCP servers, REST APIs, gRPC services, A2A agents | App APIs from an OpenAPI spec, and MCP servers |
 | Client auth | Basic, JWT, custom schemes, user-scoped OAuth tokens | OAuth sign-in for AI clients |
@@ -38,7 +39,7 @@ ContextForge details are from its GitHub README.
 
 ## Where Zeqqat is better
 
-**Time to first call.** Sign in at zeqqat.com, add Dokploy with its address and key, paste the MCP URL into Claude. No JWT secrets to generate first.
+**Time to first call.** Sign in at zeqqat.com, paste the MCP URL into Claude, then add your first app. No JWT secrets to generate first.
 
 **Safety defaults for infrastructure.** Every tool is labeled by what it does. A new MCP URL can't delete anything until you allow it. Staging and production can have different rules.
 

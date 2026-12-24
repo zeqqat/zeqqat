@@ -3,6 +3,7 @@ title: "The Best MCP Gateways in 2026, Compared"
 seoTitle: "Best MCP Gateways (2026): Open Source, Hosted, Self-Hosted"
 description: "Zapier MCP, Composio, Arcade, Docker, agentgateway, ContextForge, MetaMCP, Mintive and Zeqqat compared: what each connects to, where it runs, what it costs."
 date: "2026-12-14"
+updated: "2026-12-24"
 keywords: "mcp gateway, best mcp gateway, open source mcp gateway, self hosted mcp gateway, mcp gateway comparison, mcp aggregator"
 ---
 
@@ -48,9 +49,9 @@ A note on **Smithery**: its MCP proxy and connection services shut down on Octob
 - One URL every AI signs in to with OAuth, from Claude on the web to Claude Code in a terminal.
 - Every tool labeled read, create, edit or delete, with delete off until you allow it, and policies down to single tools.
 - Secrets in results replaced with handles the AI can use but never read.
-- Any app with an OpenAPI spec or an MCP server, plus Dokploy, Umami and OpenSEO ready to add.
+- Any app with an OpenAPI spec or an MCP server, with GitHub, Coolify, Dokploy, Umami and others ready to add.
 - A log of every call, with the agent's own reason for it.
-- Free on zeqqat.com, or self-hosted with one button on Dokploy.
+- Free on zeqqat.com, or self-hosted with just Docker, on Coolify or on Dokploy.
 
 See [who Zeqqat is for](/i/who-its-for) and [why Zeqqat](/i/why-zeqqat), or [connect your AI](/i/mcp-gateway).
 
@@ -62,7 +63,7 @@ It depends on the job. agentgateway and IBM ContextForge suit platform teams. Me
 
 ### What is the best self-hosted MCP gateway?
 
-For self-hosted apps like Dokploy, Umami or your own APIs, Zeqqat and MetaMCP are the two built to run on your own server with Docker. Zeqqat adds read, create, edit and delete rules, secret handles and OpenAPI import.
+For self-hosted apps like Coolify, Dokploy, Umami or your own APIs, Zeqqat and MetaMCP are the two built to run on your own server with Docker. Zeqqat adds read, create, edit and delete rules, secret handles and OpenAPI import.
 
 ### Do I need an MCP gateway?
 

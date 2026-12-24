@@ -31,11 +31,11 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset=".github/assets/diagram-dark.svg">
-    <img alt="Claude, ChatGPT, Gemini, Cursor, Claude Code and Perplexity connect to Zeqqat, and Zeqqat connects to Dokploy, Umami, OpenSEO and your other apps" src=".github/assets/diagram-light.svg" width="100%">
+    <img alt="Claude, ChatGPT, Gemini, Cursor, Claude Code and Perplexity connect to Zeqqat, and Zeqqat connects to GitHub, Coolify, Dokploy, Umami and your other apps" src=".github/assets/diagram-light.svg" width="100%">
   </picture>
 </p>
 
-Zeqqat is the open source MCP gateway for all your apps: Dokploy, Umami, OpenSEO, and any app with an OpenAPI spec or its own MCP server. Your agent connects to one Zeqqat URL instead of holding your API keys. Zeqqat decides what it may do, makes the call for it, and records everything. Self-host it on your own Dokploy or Coolify for free, or use the hosted version at [zeqqat.com](https://zeqqat.com).
+Zeqqat is the open source MCP gateway for all your apps: GitHub, Google Analytics, Search Console, Coolify, Dokploy, Openship, Umami, OpenSEO, and any app with an OpenAPI spec or its own MCP server. Your agent connects to one Zeqqat URL instead of holding your API keys. Zeqqat decides what it may do, makes the call for it, and records everything. Self-host it on your own server for free, or use the hosted version at [zeqqat.com](https://zeqqat.com).
 
 ## ✨ Features
 
@@ -45,31 +45,16 @@ Zeqqat is the open source MCP gateway for all your apps: Dokploy, Umami, OpenSEO
 - **Policies**: allow exactly the tools you list, and share policies with others.
 - **Activity log**: every request shows who asked, which agent, the reason it gave, what it called and what came back.
 - **Teams**: organizations, workspaces and roles, so teammates get their own access instead of a shared key.
-- **The whole Dokploy API**: all 554 endpoints, found by search, so your agent's context isn't flooded with tool definitions.
+- **Whole APIs, found by search**: 1,307 tools for GitHub, 554 for Dokploy, 334 for Coolify, and your agent's context isn't flooded with their definitions.
 - **Any API from its OpenAPI spec**: paste a link to an app's spec (Stripe, GitHub, your own) and every endpoint becomes a tool under your account, with read, create, edit and delete guessed for each. From the dashboard, from your agent with `zeqqat_import`, or with `POST /api/integrations/import`.
 - **Standard OAuth sign-in**: agents connect with OAuth 2.1, and each token only works on the MCP URL it was issued for.
 - **Self-hosted**: one container and Postgres, with migrations applied on startup.
 
 ## 🚀 Getting Started
 
-### On Dokploy
+The quickest way is the hosted version: sign up at [zeqqat.com](https://zeqqat.com) and connect your AI. To run your own, choose where:
 
-1. Create a **Docker Compose** service from this repository, or paste [`docker-compose.yml`](docker-compose.yml).
-2. Set the environment variables listed under Configuration below.
-3. In Domains, click **Generate** for a free address that already points at your server (or use your own domain), and add it to the `zeqqat` service on port **3000** with HTTPS on. Deploy.
-4. Open that address, create the first account (it owns this Zeqqat), and connect your Dokploy.
-
-The full walkthrough is at [zeqqat.com/i/docs/self-host](https://zeqqat.com/i/docs/self-host).
-
-### On Coolify
-
-1. Add a **Docker Compose** resource and paste [`deploy/coolify/docker-compose.yml`](deploy/coolify/docker-compose.yml). Coolify generates the password and keys.
-2. In **Domains**, set your own domain with `https`, then deploy.
-3. Open that address and create the first account (it owns this Zeqqat).
-
-The full walkthrough, with updates and backups, is at [zeqqat.com/i/docs/self-host-coolify](https://zeqqat.com/i/docs/self-host-coolify).
-
-### Anywhere with Docker
+### On your own server, with just Docker
 
 ```bash
 git clone https://github.com/zeqqat/zeqqat.git
@@ -78,11 +63,32 @@ cp .env.example .env    # fill in the values
 docker compose up -d
 ```
 
-To reach it locally on `http://localhost:3000`, uncomment the `ports` lines in `docker-compose.yml`.
+Uncomment the `ports` lines in `docker-compose.yml` to reach it on port 3000, and put a web server that handles HTTPS, such as Caddy, in front of it. Then open your address, create the first account (it owns this Zeqqat) and connect your AI. The full walkthrough is at [zeqqat.com/i/docs/self-host](https://zeqqat.com/i/docs/self-host).
+
+### On Coolify
+
+1. Add a **Docker Compose** resource and paste [`deploy/coolify/docker-compose.yml`](deploy/coolify/docker-compose.yml). Coolify generates the password and keys.
+2. In **Domains**, set your own domain with `https`, then deploy.
+3. Open that address, create the first account (it owns this Zeqqat) and connect your AI.
+
+The full walkthrough, with updates and backups, is at [zeqqat.com/i/docs/self-host-coolify](https://zeqqat.com/i/docs/self-host-coolify).
+
+### On Dokploy
+
+1. Create a **Docker Compose** service from this repository, or paste [`docker-compose.yml`](docker-compose.yml).
+2. Set the environment variables listed under Configuration below.
+3. In Domains, click **Generate** for a free address that already points at your server (or use your own domain), and add it to the `zeqqat` service on port **3000** with HTTPS on. Deploy.
+4. Open that address, create the first account (it owns this Zeqqat) and connect your AI.
 
 ### Connect an agent
 
-After you connect your Dokploy, Zeqqat gives you an MCP URL like `https://your-zeqqat-address/you/mcp/deployment/a39f`. Add it to your agent as a remote MCP server and sign in when asked. Your agent reaches Dokploy through a few stable tools: `zeqqat_search`, `zeqqat_describe`, `zeqqat_read`, `zeqqat_create`, `zeqqat_edit`, `zeqqat_delete` (one per kind, so your agent can ask before edits and deletes but not reads), `zeqqat_whoami`, `zeqqat_policy`, `zeqqat_secret`, `zeqqat_import` and `zeqqat_docs`.
+Connecting your AI comes first, and needs no app. Paste this into an agent that can run commands, with your own address if you self-host:
+
+```
+Connect to Zeqqat at https://zeqqat.com/mcp. Follow https://zeqqat.com/auth.md to sign me in.
+```
+
+Or use an MCP URL like `https://your-zeqqat-address/you/mcp/deployment/a39f`. Add it to your agent as a remote MCP server and sign in when asked. Then add your apps in the dashboard, and your agent reaches them all through a few stable tools: `zeqqat_search`, `zeqqat_describe`, `zeqqat_read`, `zeqqat_create`, `zeqqat_edit`, `zeqqat_delete` (one per kind, so your agent can ask before edits and deletes but not reads), `zeqqat_whoami`, `zeqqat_policy`, `zeqqat_secret`, `zeqqat_import` and `zeqqat_docs`.
 
 ## ⚙️ Configuration
 
@@ -90,8 +96,8 @@ On Coolify, the four required values are filled in for you.
 
 | Variable | Required | What it is |
 | --- | --- | --- |
-| `ZEQQAT_PUBLIC_URL` | yes | Your install's URL, the address Dokploy generates for it, or a domain you own. On Coolify it follows the domain you set |
-| `POSTGRES_PASSWORD` | yes | Password for the bundled Postgres |
+| `ZEQQAT_PUBLIC_URL` | yes | The address people and agents open your install at. On Coolify it follows the domain you set |
+| `POSTGRES_PASSWORD` | yes | Password for the bundled Postgres, letters and numbers only: `openssl rand -hex 24` |
 | `BETTER_AUTH_SECRET` | yes | Session secret: `openssl rand -base64 32` |
 | `ZEQQAT_ENCRYPTION_KEY` | yes | Encrypts stored API keys: `openssl rand -base64 32`. Keep it safe, a new key makes stored keys unreadable |
 | `ENABLED_AUTH_PROVIDERS` | no | Any of `password`, `github`, `google` and `email`, comma separated. Default `password`: the first account you create owns the install, and everyone else joins with an invite link |
@@ -107,7 +113,7 @@ So we can tell how many self-hosted installs exist, which versions they run, whe
 
 ```json
 { "installId": "a UUID", "version": "0.9.12", "stage": "starting | ready | failed | usage", "failedStep": "database | migrations | startup (only when failed)",
-  "usage": { "apps": ["dokploy", "github"], "agent": true, "calls7d": "0 | 1-10 | 11-100 | 100+" }, "test": "true (only with ZEQQAT_TEST_INSTALL=1)" }
+  "usage": { "apps": ["github", "coolify"], "agent": true, "calls7d": "0 | 1-10 | 11-100 | 100+" }, "test": "true (only with ZEQQAT_TEST_INSTALL=1)" }
 ```
 
 `usage` says which kinds of apps are connected (only apps Zeqqat ships; anything you added yourself is just `"other"`), whether any agent is connected, and a rough range of tool calls in the last 7 days.
@@ -122,7 +128,7 @@ To turn it off, set `ZEQQAT_TELEMETRY=0` (`DO_NOT_TRACK=1` works too) and restar
 
 | | Zeqqat Cloud | Self-hosted |
 | --- | --- | --- |
-| Setup | Sign up at [zeqqat.com](https://zeqqat.com) | One Docker Compose service on your Dokploy or Coolify |
+| Setup | Sign up at [zeqqat.com](https://zeqqat.com) | One Docker Compose file on your own server, Coolify or Dokploy |
 | Where your keys live | Encrypted on zeqqat.com | Encrypted on your own server |
 | Features | Everything | Everything |
 | Updates | Automatic | Pull a new image tag |

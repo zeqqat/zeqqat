@@ -92,7 +92,7 @@ export default async function LandingPage() {
   // The picture: your AIs, Zeqqat in the middle, your apps.
   const diagram = (
     <GatewayDiagram
-      groups={DIAGRAM_GROUPS.map((g) => ({ ...g, items: g.items.map((i) => (i.href ? { ...i, href: AI_STEPS } : i)) }))}
+      groups={DIAGRAM_GROUPS}
       app={{ name: "Your apps", logo: "/logos/apps.svg", href: "#apps", kind: "with an API", detail: "via OpenAPI" }}
       note={false}
     />

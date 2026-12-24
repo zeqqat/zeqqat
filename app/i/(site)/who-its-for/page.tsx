@@ -20,7 +20,7 @@ const MCP_URL = `${SITE_URL}/mcp`;
 const FITS: { who: string; why: string }[] = [
   {
     who: "Solo developers who self-host",
-    why: "You run your apps on a VPS with Dokploy and use Claude, Cursor or ChatGPT every day. You want the AI to check deploys, read logs and fix config without holding a key that can delete your server.",
+    why: "You run your apps on your own server and use Claude, Cursor or ChatGPT every day. You want the AI to check deploys, read logs and fix config without holding a key that can delete your server.",
   },
   {
     who: "Small teams sharing servers",
@@ -58,7 +58,7 @@ const FAQ: [string, string][] = [
   ["Do I need to self-host Zeqqat to use it?", "No. zeqqat.com is free. Self-host it when you want your API keys to stay on your own server."],
   ["I only use one AI and one app. Is Zeqqat worth it?", "If the app can deploy, delete or show secrets, yes: you get rules on what the AI may do and a record of what it did. If the app is harmless, you may not need a gateway yet."],
   ["Which AIs work with Zeqqat?", "Any AI that can add a remote MCP server: Claude, Claude Code, ChatGPT, Cursor, Gemini, Windsurf, Perplexity and others."],
-  ["Which apps can I connect?", "Dokploy, Coolify, Openship, GitHub, Google Analytics, Search Console, Umami and OpenSEO are ready to add. Any other app works if it has an OpenAPI spec or an MCP server and takes an API key."],
+  ["Which apps can I connect?", "Coolify, Dokploy, Openship, GitHub, Google Analytics, Search Console, Umami and OpenSEO are ready to add. Any other app works if it has an OpenAPI spec or an MCP server and takes an API key."],
 ];
 
 export default function WhoItsForPage() {
@@ -90,7 +90,7 @@ export default function WhoItsForPage() {
           <li>Every tool labeled read, create, edit or delete. Delete is off until you turn it on.</li>
           <li>Secrets in results replaced with handles your AI can pass on but never read.</li>
           <li>One activity log with every call, its inputs, the AI that made it and the reason it gave.</li>
-          <li>Free on zeqqat.com, or on your own Dokploy or Coolify, open source under Apache 2.0.</li>
+          <li>Free on zeqqat.com, or on your own server, open source under Apache 2.0.</li>
         </ul>
       </section>
 
@@ -130,7 +130,7 @@ export default function WhoItsForPage() {
             <Link href="/i/blog/mcp-gateways/best-mcp-gateways">The best MCP gateways in 2026, compared</Link>
           </li>
           <li>
-            <Link href="/i/docs/self-host">Self-host Zeqqat on Dokploy</Link>
+            <Link href="/i/docs/self-host">Self-host Zeqqat on your own server</Link>
           </li>
           <li>
             <Link href="/i/docs/self-host-coolify">Self-host Zeqqat on Coolify</Link>

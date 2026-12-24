@@ -1,7 +1,7 @@
 ---
 title: Troubleshooting
 nav: Troubleshooting
-description: What Zeqqat's errors mean and what to do: a denied call, an unknown tool or instance, a missing input, or a Dokploy that can't be reached.
+description: What Zeqqat's errors mean and what to do: a denied call, an unknown tool or instance, a missing input, or an app that can't be reached.
 ---
 
 Most problems are one of these. A call that says "Not sent" never reached your server.
@@ -15,11 +15,11 @@ Most problems are one of these. A call that says "Not sent" never reached your s
 | Ambiguous tool name | Two integrations have a tool with that name | Pass the instance or the full name |
 | This is an edit tool, run it with another | Wrong run tool for the kind | Use the one the error names |
 | Missing required inputs | The tool needs more | Describe the tool and send them |
-| Could not reach X | Zeqqat couldn't connect to your Dokploy | Check the address and that the server is up |
+| Could not reach X | Zeqqat couldn't connect to the app | Check its address and that it is up |
 | The sign-in ran out or was revoked | The app (Google, GitHub or another you signed in to) no longer accepts Zeqqat's sign-in | Open the instance, go to Manage and press Sign in again. It keeps its name, MCP URLs, policies and loops |
 | This MCP URL is read only | The URL doesn't allow writing | Use another MCP URL, or change this one |
 
-Errors from Dokploy itself are passed on with their status code, with secrets removed.
+Errors from the app itself are passed on with their status code, with secrets removed.
 
 ## A call was blocked {#blocked}
 

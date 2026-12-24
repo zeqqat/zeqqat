@@ -3,9 +3,10 @@ import path from "node:path";
 import type { DiagramGroup } from "../components/ipages/GatewayDiagram";
 import { AGENTS, type AgentKey } from "./agents";
 
-// The public /i pages (app/i/(site)): the MCP gateway page, the Dokploy MCP
-// server page and one page per AI for connecting it to Dokploy. Everything a page
-// says about an app comes from its bundled catalog, never typed in by hand.
+// The public /i pages (app/i/(site)): the general page (/i/mcp-gateway), where
+// a visitor connects an AI with no app named, and each app's own page.
+// Everything a page says about an app comes from its bundled catalog, never
+// typed in by hand.
 
 // The AIs with their own page, in the order the pages list them. Each is
 // one of lib/agents.ts's agents, so its connect steps are the dashboard's.
@@ -46,6 +47,9 @@ export const AI_PAGES: AiPage[] = AGENTS.filter((a) => SLUGS[a.key]).map((a) => 
 export function aiPage(slug: string): AiPage | null {
   return AI_PAGES.find((a) => a.slug === slug) ?? null;
 }
+
+// One AI's steps on the general page. The slug is that page's #anchor.
+export const aiSteps = (slug: string) => `/i/mcp-gateway#${slug}`;
 
 export { connectPrompt } from "./connect-prompt";
 
@@ -89,27 +93,27 @@ export const DIAGRAM_GROUPS: DiagramGroup[] = [
   {
     maker: "Anthropic",
     items: [
-      { name: "Claude", logo: "/logos/claude.svg", href: "/i/mcp-servers/dokploy/claude" },
-      { name: "Claude Code", logo: "/logos/claude-code.svg", href: "/i/mcp-servers/dokploy/claude-code" },
+      { name: "Claude", logo: "/logos/claude.svg", href: aiSteps("claude") },
+      { name: "Claude Code", logo: "/logos/claude-code.svg", href: aiSteps("claude-code") },
     ],
   },
   {
     maker: "OpenAI",
     items: [
-      { name: "ChatGPT", logo: "/logos/chatgpt.svg", href: "/i/mcp-servers/dokploy/chatgpt" },
+      { name: "ChatGPT", logo: "/logos/chatgpt.svg", href: aiSteps("chatgpt") },
       { name: "Codex", logo: "/logos/codex.svg" },
     ],
   },
   {
     maker: "Google",
     items: [
-      { name: "Gemini", logo: "/logos/gemini.svg", href: "/i/mcp-servers/dokploy/gemini" },
+      { name: "Gemini", logo: "/logos/gemini.svg", href: aiSteps("gemini") },
       { name: "Antigravity", logo: "/logos/antigravity.svg" },
     ],
   },
-  { maker: "Cursor", items: [{ name: "Cursor", logo: "/logos/cursor.svg", href: "/i/mcp-servers/dokploy/cursor" }] },
+  { maker: "Cursor", items: [{ name: "Cursor", logo: "/logos/cursor.svg", href: aiSteps("cursor") }] },
   { maker: "VS Code", items: [{ name: "VS Code", logo: "/logos/vscode.svg" }] },
-  { maker: "Perplexity", items: [{ name: "Perplexity", logo: "/logos/perplexity.svg", href: "/i/mcp-servers/dokploy/perplexity" }] },
+  { maker: "Perplexity", items: [{ name: "Perplexity", logo: "/logos/perplexity.svg", href: aiSteps("perplexity") }] },
 ];
 
 // What differs by AI, for its page: plan limits and how signing in works.

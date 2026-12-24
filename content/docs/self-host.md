@@ -1,49 +1,82 @@
 ---
-title: Self-host Zeqqat on Dokploy or Coolify
+title: Self-host Zeqqat on your own server
 nav: Self-host
-description: Run Zeqqat on your own Dokploy or Coolify, or anywhere with Docker Compose. The ways to install it, every setting, updates and backups.
+description: Run Zeqqat on your own server with just Docker, on Coolify or on Dokploy. The ways to install it, every setting, updates and backups.
 ---
 
-Zeqqat is one container and a Postgres database. If you run Dokploy or Coolify, you have everything it needs. Your API keys then stay on your own server.
+Zeqqat is one container and a Postgres database. Any server with Docker can run it, and you choose how: with just Docker, on Coolify or on Dokploy. Your API keys then stay on your own server. If you would rather not run anything, use [zeqqat.com](https://zeqqat.com), which has the same features and is free too.
 
 ## Choose how to install {#ways}
 
 | Way | Good for |
 | --- | --- |
+| [Your own server](#docker) | Any server with Docker and no platform on it |
 | [Coolify](/i/docs/self-host-coolify) | Your own Coolify. Paste one file, and Coolify makes the passwords and keys |
-| Set up from zeqqat.com | The least work on Dokploy. Zeqqat installs itself there |
-| Dokploy template | Installing from inside Dokploy. The template is pinned to an old version, so update after installing |
-| Docker Compose | Dokploy, or any server with Docker, with full control of the settings |
+| [Dokploy](#dokploy) | Your own Dokploy. Install it from zeqqat.com, from the template or as a Docker Compose service |
+
+## Your own server {#docker}
+
+You need Docker with Compose, and a domain that points at the server.
+
+1. Get the files:
+
+```bash
+git clone https://github.com/zeqqat/zeqqat.git
+cd zeqqat
+cp .env.example .env
+```
+
+2. In `.env`, set the four values marked as needed in [Settings](#settings). `ZEQQAT_PUBLIC_URL` is your domain, for example `https://zeqqat.example.com`.
+3. In `docker-compose.yml`, uncomment `ports` and the line under it, and change that line to `- "127.0.0.1:3000:3000"`. Only the server itself can then reach that port.
+4. Start it:
+
+```bash
+docker compose up -d
+```
+
+5. Put a web server that handles HTTPS in front of port 3000. With [Caddy](https://caddyserver.com), this is the whole config, and it gets the certificate for you:
+
+```
+zeqqat.example.com {
+  reverse_proxy 127.0.0.1:3000
+}
+```
+
+6. Open your address, create the first account (it owns the install) and [connect your AI](/i/docs/get-started#connect).
+
+To try it on your own computer first, keep `ZEQQAT_PUBLIC_URL=http://localhost:3000` and skip step 5. AI apps that run in the cloud, such as Claude on the web, can't reach it there.
 
 ## Coolify {#coolify}
 
 Coolify has [a page of its own](/i/docs/self-host-coolify), with the file to paste, the domain, updates and backups.
 
-## Set up from zeqqat.com {#from-cloud}
+## Dokploy {#dokploy}
+
+There are three ways to install it on Dokploy. All of them give you the same Zeqqat.
+
+### From zeqqat.com {#from-cloud}
 
 1. [Create an account](https://zeqqat.com/signup) and add your Dokploy.
 2. Open **Self-host** in your account and follow the steps. Zeqqat creates the project, sets the variables, adds a domain and deploys.
 3. Open the claim link to create the first account on your new install. That account owns it.
 
-## Dokploy template {#template}
+### From the template {#template}
 
 Open [the Zeqqat template](https://dokploy.com/templates/zeqqat) in Dokploy and deploy it. It is still pinned to version 0.1.0, so change the image tag to the latest [release](/releases) and redeploy.
 
-## Docker Compose {#compose}
+### As a Docker Compose service {#compose}
 
 1. In Dokploy, create a **Docker Compose** service from `https://github.com/zeqqat/zeqqat`, or paste its `docker-compose.yml`.
 2. Set the variables below.
 3. In **Domains**, click **Generate** for a free address that points at your server, or use your own domain. Point it at the `zeqqat` service, port `3000`, with HTTPS on.
 4. Deploy, open the address and create the first account.
 
-Without Dokploy or Coolify, the same file works with `docker compose up -d` after you copy `.env.example` to `.env` and fill it in.
-
 ## Settings {#settings}
 
 | Variable | Needed | What it is |
 | --- | --- | --- |
 | `ZEQQAT_PUBLIC_URL` | yes | The address people and agents use to reach your install |
-| `POSTGRES_PASSWORD` | yes | Password for the bundled Postgres |
+| `POSTGRES_PASSWORD` | yes | Password for the bundled Postgres, letters and numbers only: `openssl rand -hex 24` |
 | `BETTER_AUTH_SECRET` | yes | Session secret: `openssl rand -base64 32` |
 | `ZEQQAT_ENCRYPTION_KEY` | yes | Encrypts stored API keys: `openssl rand -base64 32` |
 | `ENABLED_AUTH_PROVIDERS` | no | Any of `password`, `github`, `google`, `email`. Default `password` |
@@ -57,7 +90,7 @@ Keep `ZEQQAT_ENCRYPTION_KEY` somewhere safe and include it in your backups. With
 
 ## Use HTTPS {#https}
 
-Agents such as Claude need an `https` address. If your install is on plain `http`, the app shows a banner, and a workspace admin whose Dokploy runs the install can turn on a Let's Encrypt certificate from it. On Coolify, set the domain to `https` in **Domains**.
+Agents such as Claude need an `https` address. On your own server, the web server in front of Zeqqat gets the certificate. On Coolify, set the domain to `https` in **Domains**. If your install is on plain `http`, the app shows a banner. On Dokploy, a workspace admin can turn on a Let's Encrypt certificate from it.
 
 ## Invite your team {#team}
 
@@ -65,8 +98,8 @@ The first account owns the install. Everyone else joins with an invite link from
 
 ## Updates and backups {#updates}
 
-Update by pulling a newer image tag and redeploying. Database changes are applied when the app starts. Back up the Postgres volume: it holds your accounts, policies, encrypted keys and activity log.
+On your own server, run `docker compose pull`, then `docker compose up -d`. On Coolify or Dokploy, redeploy, which pulls the newest image. If you set `ZEQQAT_VERSION`, change it first. Database changes are applied when the app starts. Back up the Postgres volume: it holds your accounts, policies, encrypted keys and activity log.
 
 ## The install ping {#ping}
 
-A self-hosted install sends zeqqat.com a small ping when it starts, a few times on its first day, and once a day after that: a random looking install ID, the version, whether it started, which kinds of apps are connected (such as Dokploy), whether an agent is connected, and a rough range of how many calls were made that week. No names, emails, addresses, keys or the content of any call are sent. Set `ZEQQAT_TELEMETRY=0` to turn it off.
+A self-hosted install sends zeqqat.com a small ping when it starts, a few times on its first day, and once a day after that: a random looking install ID, the version, whether it started, which kinds of apps are connected (such as GitHub), whether an agent is connected, and a rough range of how many calls were made that week. No names, emails, addresses, keys or the content of any call are sent. Set `ZEQQAT_TELEMETRY=0` to turn it off.

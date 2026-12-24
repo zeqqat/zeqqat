@@ -1,10 +1,10 @@
 ---
 title: The tools your agent sees
 nav: Tools
-description: Zeqqat gives an agent a few built-in tools to search, describe and run every Dokploy tool. What each one does and why calls need a reason.
+description: Zeqqat gives an agent a few built-in tools to search, describe and run every tool of your apps. What each one does and why calls need a reason.
 ---
 
-Dokploy's API has hundreds of endpoints. Loading them all into an agent would fill its context before you asked anything, so Zeqqat gives it a few built-in tools that find the rest.
+An app's API can have hundreds of endpoints. Loading them all into an agent would fill its context before you asked anything, so Zeqqat gives it a few built-in tools that find the rest.
 
 ## The built-in tools {#overview}
 
@@ -16,7 +16,7 @@ Dokploy's API has hundreds of endpoints. Loading them all into an agent would fi
 | `zeqqat_whoami` | Says which account, workspace and instances it has |
 | `zeqqat_policy` | Shows what is allowed on each instance |
 | `zeqqat_secret` | Creates a random secret the agent never sees |
-| `zeqqat_check` | Tests whether an address loads or a port is open |
+| `zeqqat_check` | Tests whether an address loads, or whether a port on a Dokploy server is open |
 | `zeqqat_activity` | Reads the activity log |
 | `zeqqat_loop` | Runs a [loop](/i/docs/loops), or helps you make one |
 | `zeqqat_docs` | Answers questions about Zeqqat from these docs |

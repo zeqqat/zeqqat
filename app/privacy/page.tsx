@@ -34,7 +34,7 @@ export default function Privacy() {
               don&rsquo;t finish.
             </li>
             <li>
-              The API keys and sign-in tokens for the apps you connect, such as Dokploy, GitHub, Google Analytics or
+              The API keys and sign-in tokens for the apps you connect, such as GitHub, Coolify, Google Analytics or
               Search Console. They are encrypted before they are stored and are never shown to you, to anyone else, or
               to any AI agent.
             </li>
