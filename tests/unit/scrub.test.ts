@@ -45,6 +45,20 @@ const cases: { name: string; input: unknown; mustRedact: string[]; mustKeep: str
     mustKeep: ["aBcDeFgHiJkLmNoPqRsTu", "0aB1cD2eF3gH4iJ5kL_6m", "exampleapp-exampleappdev-abc123", "abc-123", "kid-77"],
   },
   {
+    // How Coolify and Openship list variables.
+    name: "variables as key and value",
+    input: [
+      { key: "NODE_ENV", value: "production" },
+      { key: "SESSION_SECRET", value: "hush" },
+      { key: "MAIL_URL", value: "smtp://me:pw-to-hide@mail.example.com" },
+      { key: "PLAIN", value: "Zk3Vb9Qx7Lm2Np8Rt5Ws" },
+      { key: "MASKED_TOKEN", value: "\u2022\u2022\u2022\u2022\u2022\u2022" },
+      { key: "Zk3Vb9Qx7Lm2Np8Rt5Wt", value: "x" },
+    ],
+    mustRedact: ["hush", "pw-to-hide", "Zk3Vb9Qx7Lm2Np8Rt5Ws", "Zk3Vb9Qx7Lm2Np8Rt5Wt"],
+    mustKeep: ["NODE_ENV", "production", "SESSION_SECRET", "MAIL_URL", "PLAIN", "MASKED_TOKEN", "\u2022\u2022\u2022"],
+  },
+  {
     name: "secret-ish object keys",
     input: {
       apiKey: "sk_live_should_vanish",
@@ -166,5 +180,15 @@ describe("scrubSecrets", () => {
     const out = JSON.stringify(scrubSecrets(input));
     for (const needle of mustRedact) expect(out, `leaked: ${needle}`).not.toContain(needle);
     for (const needle of mustKeep) expect(out, `over-redacted: ${needle}`).toContain(needle);
+  });
+});
+
+describe("names an app calls keys", () => {
+  it("stay readable only where the app's rules say so, and never when they look like a secret", () => {
+    const jobs = [{ key: "backup:prune", label: "Prune" }, { key: "sk_live_should_vanish" }];
+    expect(JSON.stringify(scrubSecrets(jobs))).not.toContain("backup:prune");
+    const named = JSON.stringify(scrubSecrets(jobs, 0, undefined, ["key"]));
+    expect(named).toContain("backup:prune");
+    expect(named).not.toContain("should_vanish");
   });
 });

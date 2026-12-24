@@ -31,6 +31,9 @@ function isPlaceholder(value: string): boolean {
   return /^\$\{[A-Za-z_][A-Za-z0-9_]*(:-[^}]*)?\}$|^\$[A-Za-z_][A-Za-z0-9_]*$/.test(value.trim().replace(/^(['"])(.*)\1$/, "$2"));
 }
 
+// Dots or stars the app itself put where a secret was.
+const isMask = (value: string) => /^[•*●.]{3,}$/.test(value.trim());
+
 // ---------------------------------------------------------------------------
 // 1. By name
 // ---------------------------------------------------------------------------
@@ -169,24 +172,49 @@ function scrubString(input: string, redact: Redact): string {
   return out;
 }
 
-export function scrubSecrets<T>(value: T, depth = 0, redact: Redact = redactAll): T {
+// A name that goes by a secret word ("key"): of a variable, of a job. One
+// that looks like a secret itself is still hidden.
+const plainName = (v: unknown): v is string => typeof v === "string" && /^[A-Za-z_][\w.:/-]*$/.test(v) && v.length <= 128 && !looksRandom(v) && scrubString(v, redactAll) === v;
+
+// `names` are the fields an app uses for names, not secrets
+// (lib/integration-rules.ts), such as Openship's `key` of a job.
+export function scrubSecrets<T>(value: T, depth = 0, redact: Redact = redactAll, names: readonly string[] = []): T {
   if (depth > 12) return value;
 
   if (typeof value === "string") return scrubString(value, redact) as T;
 
   if (Array.isArray(value)) {
-    return value.map((item) => scrubSecrets(item, depth + 1, redact)) as T;
+    return value.map((item) => scrubSecrets(item, depth + 1, redact, names)) as T;
   }
 
   if (value && typeof value === "object") {
     const out: Record<string, unknown> = {};
+    // One environment variable as { key, value }, the way Coolify, Openship
+    // and others list them: `key` is its name, and says whether the value
+    // is a secret.
+    const pair = value as { key?: unknown; value?: unknown };
+    const variable = plainName(pair.key) && typeof pair.value === "string" ? pair.key : null;
     for (const [key, item] of Object.entries(value)) {
+      if (variable !== null && key === "key") {
+        out[key] = item;
+        continue;
+      }
+      if (variable !== null && key === "value") {
+        const v = item as string;
+        out[key] =
+          v !== "" && !alreadyRedacted(v) && !isPlaceholder(v) && !isMask(v) && (isSecretName(variable) || looksRandom(v)) ? redact(v) : scrubString(v, redact);
+        continue;
+      }
+      if (names.includes(key) && plainName(item)) {
+        out[key] = item;
+        continue;
+      }
       // Booleans are flags (isPasswordSet: true), never the secret itself.
       const hide =
         isSecretName(key) && item !== null && item !== "" &&
         (typeof item === "string" || typeof item === "number") &&
         !(typeof item === "string" && (alreadyRedacted(item) || isPlaceholder(item)));
-      out[key] = hide ? redact(String(item)) : scrubSecrets(item, depth + 1, redact);
+      out[key] = hide ? redact(String(item)) : scrubSecrets(item, depth + 1, redact, names);
     }
     return out as T;
   }

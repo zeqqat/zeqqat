@@ -1,9 +1,9 @@
-import { and, eq, inArray } from "drizzle-orm";
+import { and, eq, inArray, or } from "drizzle-orm";
 import { db } from "../db";
 import { instance, integration, organization } from "../db/schema";
 import { MCP_PRESETS } from "./app-presets";
 import type { CatalogOwner } from "./catalog-owner";
-import { importSpec } from "./catalog-import";
+import { importSpec, type Tx } from "./catalog-import";
 import { primaryConnection } from "./connections";
 import { encryptCredential } from "./crypto";
 import { accountHref, hrefIn } from "./guard";
@@ -46,7 +46,7 @@ export async function checkMcpTarget(p: {
 }): Promise<{ error: string } | McpTarget> {
   const existing = p.integrationId
     ? await db.query.integration.findFirst({
-        where: and(eq(integration.id, p.integrationId), inArray(integration.organizationId, p.catalogOrgIds)),
+        where: and(eq(integration.id, p.integrationId), or(eq(integration.official, true), inArray(integration.organizationId, p.catalogOrgIds))),
       })
     : undefined;
   if (p.integrationId && (!existing || !existing.mcpPath)) return { error: "That app isn't in this account's catalog." };
@@ -59,7 +59,11 @@ export async function checkMcpTarget(p: {
   try {
     const url = new URL(p.mcpUrlRaw);
     await checkHost(url);
-    const { baseUrl, mcpPath } = splitMcpUrl(p.mcpUrlRaw, existing?.mcpPath ?? preset?.mcpPath ?? "/");
+    const link = splitMcpUrl(p.mcpUrlRaw, existing?.mcpPath ?? preset?.mcpPath ?? "/");
+    // A bundled app's tools carry their path, so whatever was pasted after
+    // the address (nothing, the MCP link, a page of the app) doesn't matter.
+    const baseUrl = link.baseUrl;
+    const mcpPath = existing?.official && existing.mcpPath ? existing.mcpPath : link.mcpPath;
     return { alias: p.alias, mcpUrl: `${baseUrl}${mcpPath}`, baseUrl, mcpPath, existing, preset };
   } catch (err) {
     return { error: err instanceof ImportError ? err.message : "That link isn't valid. Include https://." };
@@ -102,6 +106,7 @@ export async function saveMcpApp(p: {
     return { error: `Couldn't reach ${new URL(baseUrl).host}. Check the MCP link.` };
   }
   if (tools.length === 0) return { error: "That MCP server lists no tools for this key." };
+  if (existing?.official) return saveOfficialInstance({ ...p, existing });
 
   const nameRaw = p.nameRaw;
   const name = (existing?.name ?? preset?.name ?? (nameRaw || serverInfo.title || serverInfo.name || new URL(baseUrl).hostname)).slice(0, 80);
@@ -148,30 +153,55 @@ export async function saveMcpApp(p: {
           docsUrl: sameSlug?.docsUrl ?? preset?.docsUrl ?? null,
         })
         .where(eq(integration.id, s.integrationId));
-      await tx.insert(instance).values({
-        id: instanceId,
-        organizationId: acct.organizationId,
-        integrationId: s.integrationId,
-        alias,
-        baseUrl,
-        credential: encryptCredential(p.secret),
-        keyHint: p.hint,
-        lastValidatedAt: new Date(),
-        lastVersion: serverInfo.version ?? null,
-        lastStatus: "ok",
-        createdByUserId: p.userId,
-      });
-      if (p.toWorkspace) await giveInstance(tx, p.toWorkspace.workspaceId, instanceId);
+      await insertInstance(tx, p, { instanceId, integrationId: s.integrationId, version: serverInfo.version ?? null });
     });
     if (p.toWorkspace) await primaryConnection(p.toWorkspace, p.userId);
   } catch (err) {
-    if (pgCode(err) === "23505") return { error: `This app already has an instance called "${alias}". Pick another name.` };
+    if (pgCode(err) === "23505") return { error: nameTaken(alias) };
     // Show the form again with a message, not an error page, so the person
     // knows nothing was saved.
     console.error("connect MCP app failed", err);
     return { error: `Zeqqat listed ${tools.length} tools but couldn't save them. Nothing was saved; try again in a minute.` };
   }
+  return { redirectTo: savedAt(p, alias) };
+}
 
-  const base = p.toWorkspace ? hrefIn(p.toWorkspace) : accountHref(acct);
-  return { redirectTo: `${base}/apps?connected=${encodeURIComponent(alias)}` };
+type SaveParams = Parameters<typeof saveMcpApp>[0];
+
+const nameTaken = (alias: string) => `This app already has an instance called "${alias}". Pick another name.`;
+
+const savedAt = (p: SaveParams, alias: string) =>
+  `${p.toWorkspace ? hrefIn(p.toWorkspace) : accountHref(p.acct)}/apps?connected=${encodeURIComponent(alias)}`;
+
+async function insertInstance(tx: Tx, p: SaveParams, i: { instanceId: string; integrationId: string; version: string | null }) {
+  await tx.insert(instance).values({
+    id: i.instanceId,
+    organizationId: p.acct.organizationId,
+    integrationId: i.integrationId,
+    alias: p.target.alias,
+    baseUrl: p.target.baseUrl,
+    credential: encryptCredential(p.secret),
+    keyHint: p.hint,
+    lastValidatedAt: new Date(),
+    lastVersion: i.version,
+    lastStatus: "ok",
+    createdByUserId: p.userId,
+  });
+  if (p.toWorkspace) await giveInstance(tx, p.toWorkspace.workspaceId, i.instanceId);
+}
+
+// An app from Zeqqat's own catalog (Openship). Its tools and their kinds
+// are bundled and reviewed, and every account shares them, so what one
+// person's key may see never changes them: only the instance is saved.
+async function saveOfficialInstance(p: SaveParams & { existing: typeof integration.$inferSelect }): Promise<{ error: string } | { redirectTo: string }> {
+  const { alias } = p.target;
+  try {
+    await db.transaction((tx) => insertInstance(tx, p, { instanceId: newId(), integrationId: p.existing.id, version: null }));
+    if (p.toWorkspace) await primaryConnection(p.toWorkspace, p.userId);
+  } catch (err) {
+    if (pgCode(err) === "23505") return { error: nameTaken(alias) };
+    console.error("connect app failed", err);
+    return { error: `${p.existing.name} accepted the key, but Zeqqat couldn't save it. Nothing was saved; try again in a minute.` };
+  }
+  return { redirectTo: savedAt(p, alias) };
 }

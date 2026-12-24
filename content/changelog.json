@@ -1,5 +1,15 @@
 [
   {
+    "version": "0.15.0",
+    "date": "2026-12-24",
+    "at": "2026-12-24T10:09:20Z",
+    "changes": [
+      "New app: Openship. Sign in with it or paste an access token, on your own server or Openship Cloud, and your AI gets its 617 tools, each labeled read, create, edit or delete",
+      "Environment variables listed as a key and a value now show their names, with the secret values still hidden (Coolify too)",
+      "When an app's own MCP server refuses a call, your AI now gets the reason instead of \"could not reach\""
+    ]
+  },
+  {
     "version": "0.14.4",
     "date": "2026-12-24",
     "at": "2026-12-24T09:56:49Z",

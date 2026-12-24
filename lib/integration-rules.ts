@@ -13,6 +13,7 @@
 import { dokployRules } from "../catalog/dokploy/rules";
 import { githubRules } from "../catalog/github/rules";
 import { googleAnalyticsRules } from "../catalog/google_analytics/rules";
+import { openshipRules } from "../catalog/openship/rules";
 import { searchConsoleRules } from "../catalog/search_console/rules";
 import { umamiRules } from "../catalog/umami/rules";
 
@@ -31,6 +32,9 @@ export type IntegrationRules = {
   // The tool that pages through the same list (limit and offset), named in
   // the note when a long result is cut.
   pagedTool?: (tool: string) => string | undefined;
+  // Fields this app uses for names, though they go by a word that usually
+  // means a secret (a job's `key`), so they aren't hidden (lib/scrub.ts).
+  names?: string[];
   // Says in plain words what an error from the app means and what to do
   // next. Returns undefined to pass the app's own error on unchanged.
   explainError?: (tool: string, status: number, body: unknown) => string | undefined;
@@ -42,6 +46,7 @@ const RULES: Record<string, IntegrationRules> = {
   "@zeqqat/dokploy": dokployRules,
   "@zeqqat/umami": umamiRules,
   "@zeqqat/github": githubRules,
+  "@zeqqat/openship": openshipRules,
   "@zeqqat/google_analytics": googleAnalyticsRules,
   "@zeqqat/search_console": searchConsoleRules,
 };

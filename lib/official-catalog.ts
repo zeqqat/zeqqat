@@ -25,7 +25,7 @@ import { newId } from "./id";
 import type { KindMap } from "./importer/openapi";
 
 export const OFFICIAL_ORG_SLUG = "zeqqat";
-const OFFICIAL_INTEGRATIONS = ["dokploy", "umami", "coolify", "github", "google_analytics", "search_console"];
+const OFFICIAL_INTEGRATIONS = ["dokploy", "umami", "coolify", "openship", "github", "google_analytics", "search_console"];
 const CATALOG_DIR = join(process.cwd(), "catalog");
 // Any constant works; it only has to be the same for every replica.
 const LOCK_KEY = 7_311_002_026;
@@ -42,6 +42,9 @@ type Manifest = {
   // Shown in the dashboard: a file under public/ (or a URL), and the API docs.
   logo?: string;
   docsUrl?: string;
+  // The app is reached through its own MCP server, at this path of the
+  // address the person gives (lib/mcp-app-save.ts connects it).
+  mcpPath?: string;
 };
 
 type KindsFile = { specSha256?: string; kinds: KindMap };
@@ -183,10 +186,10 @@ export async function syncOfficialCatalog(): Promise<ImportSummary[]> {
         summaries,
         nameFrom: manifest.nameFrom,
       });
-      if (manifest.logo || manifest.docsUrl) {
+      if (manifest.logo || manifest.docsUrl || manifest.mcpPath) {
         await tx
           .update(integration)
-          .set({ logoUrl: manifest.logo ?? null, docsUrl: manifest.docsUrl ?? null })
+          .set({ logoUrl: manifest.logo ?? null, docsUrl: manifest.docsUrl ?? null, mcpPath: manifest.mcpPath ?? null })
           .where(eq(integration.id, s.integrationId));
       }
       console.log(

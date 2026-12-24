@@ -4,7 +4,7 @@ import { db } from "../db";
 import { callLog, instance, integrationApiSpecSnapshot } from "../db/schema";
 import { endpointNames, findEndpoint, findEndpoints, integrationRef } from "./catalog";
 import { cutJson, cutTextEnds } from "./trim";
-import { applyRules, explainError, pagedToolFor } from "./integration-rules";
+import { applyRules, explainError, pagedToolFor, rulesFor } from "./integration-rules";
 import { capJson } from "./call-log";
 import type { McpContext } from "./mcp-auth";
 import { dashboardUrl, reachableInstances } from "./mcp-context";
@@ -511,7 +511,8 @@ export async function runEndpoint(
     const minter = new HandleMinter();
     const scrubbedText = scrubSecrets(text, 0, minter.redact);
     const parsed = safeJson(text);
-    const scrubbedParsed = parsed !== undefined ? scrubSecrets(parsed, 0, minter.redact) : undefined;
+    const ref = integrationRef(endpoint.orgSlug, endpoint.integrationSlug);
+    const scrubbedParsed = parsed !== undefined ? scrubSecrets(parsed, 0, minter.redact, rulesFor(ref)?.names) : undefined;
     await minter.persist(ctx.connectionId, inst.id);
     const handleNote = filledNote(resolved.used) + (minter.count > 0 ? `${HANDLE_NOTE}\n` : "");
 
@@ -522,7 +523,6 @@ export async function runEndpoint(
       responseBody: scrubbedParsed ?? scrubbedText,
     });
 
-    const ref = integrationRef(endpoint.orgSlug, endpoint.integrationSlug);
     if (!res.ok) {
       // Prefer the parsed body: field-name redaction only works on objects, so
       // raw JSON text can still carry {"password":"..."} through.
@@ -562,6 +562,11 @@ export async function runEndpoint(
         : { sent: "maybe" as const };
     const signIn = err instanceof McpError && err.status === 401 ? await afterRefusedSignIn(ctx, inst, secret) : null;
     if (signIn) return toolError(`${inst.alias} refused the call (HTTP 401). ${signIn}`, neverLeft(err) ? {} : said);
+    // The app was reached and said no (an MCP server without that tool).
+    if (err instanceof McpError && err.answered) {
+      const plain = explainError(integrationRef(endpoint.orgSlug, endpoint.integrationSlug), endpoint.name, err.status ?? 200, message);
+      return toolError(`${plain ? `${plain}\n` : ""}${inst.alias} refused the call: ${message}`, said);
+    }
     return toolError(`Could not reach ${inst.alias}: ${message}`, neverLeft(err) ? {} : said);
   } finally {
     clearTimeout(timeout);

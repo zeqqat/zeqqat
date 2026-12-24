@@ -148,6 +148,19 @@ need an org on zeqqat.com, not a local one (planned, not built).
   restart and deploy are POST and count as edits; current Coolify answers
   405 to the GET they used to be. Restoring a backup and handing a server
   to another Coolify count as deletes.
+- **Openship** (`catalog/openship/`, 617 tools, `manifest.mcpPath`
+  `/api/mcp`) is bundled like the others but reached through Openship's own
+  MCP server. Openship publishes no OpenAPI file; its MCP tools are the
+  routes it lets an AI reach, never its token or sign-in routes, and only
+  MCP carries what some of them need (a body on DELETE, the workspace).
+  `scripts/openship-catalog.ts` writes `openapi.json` from a running
+  Openship. Connecting one (`saveOfficialInstance` in
+  `lib/mcp-app-save.ts`) checks the key or sign-in and saves only the
+  instance: what one person's token lists never changes the shared tools.
+  Kinds are by hand: running commands, handing out credentials and approving
+  code to run count as deletes. `catalog/openship/rules.ts` explains its
+  error codes. `pnpm exec tsx tests/e2e/openship-flow.ts` runs it against a
+  stand-in, or a real one with `OPENSHIP_URL` and `OPENSHIP_TOKEN`.
 - **GitHub** (`catalog/github/`, 1307 endpoints) is GitHub's REST
   description (github/rest-api-description), slimmed: examples, long
   descriptions and unused schemas dropped, tags set to GitHub's category.
@@ -188,7 +201,7 @@ need an org on zeqqat.com, not a local one (planned, not built).
   `x-posthog-mcp-mode: tools` there, since PostHog's server otherwise
   lists one command-line tool instead of its tools.
 - **Field labels** for apps Zeqqat knows (Umami, OpenSEO, PostHog,
-  Coolify, GitHub, Google) live in `lib/app-presets.ts`; any other app
+  Coolify, Openship, GitHub, Google) live in `lib/app-presets.ts`; any other app
   gets the generic form.
 
 **Apps reached through MCP** (`lib/mcp-proxy.ts`). OpenSEO has no REST
