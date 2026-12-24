@@ -58,7 +58,7 @@ const FAQ: [string, string][] = [
   ["Do I need to self-host Zeqqat to use it?", "No. zeqqat.com is free. Self-host it when you want your API keys to stay on your own server."],
   ["I only use one AI and one app. Is Zeqqat worth it?", "If the app can deploy, delete or show secrets, yes: you get rules on what the AI may do and a record of what it did. If the app is harmless, you may not need a gateway yet."],
   ["Which AIs work with Zeqqat?", "Any AI that can add a remote MCP server: Claude, Claude Code, ChatGPT, Cursor, Gemini, Windsurf, Perplexity and others."],
-  ["Which apps can I connect?", "Dokploy, Umami and OpenSEO are ready to add. Any other app works if it has an OpenAPI spec or an MCP server and takes an API key."],
+  ["Which apps can I connect?", "Dokploy, Coolify, Openship, GitHub, Google Analytics, Search Console, Umami and OpenSEO are ready to add. Any other app works if it has an OpenAPI spec or an MCP server and takes an API key."],
 ];
 
 export default function WhoItsForPage() {

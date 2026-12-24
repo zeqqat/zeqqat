@@ -19,6 +19,7 @@ export function GET() {
 - [Umami MCP server](${SITE_URL}/i/mcp-servers/umami): self-hosted Umami analytics through Zeqqat, a self-hosted alternative to a Google Analytics MCP
 - [OpenSEO MCP server](${SITE_URL}/i/mcp-servers/openseo): OpenSEO through Zeqqat, Search Console, keywords, rankings and site audits in one SEO MCP
 - [Coolify MCP server](${SITE_URL}/i/mcp-servers/coolify): Coolify through Zeqqat, deploy, logs, variables and backups, every tool labeled read, create, edit or delete
+- [Openship MCP server](${SITE_URL}/i/mcp-servers/openship): Openship through Zeqqat, deploys, logs, rollbacks, domains and one-click apps, every tool labeled read, create, edit or delete
 - [GitHub MCP server](${SITE_URL}/i/mcp-servers/github): GitHub through Zeqqat, CI logs, pull requests, issues and reviews on the repositories you pick, deletes off by default
 - [Google Analytics MCP server](${SITE_URL}/i/mcp-servers/google-analytics): GA4 reports through Zeqqat, sign in with Google, read-only
 - [Search Console MCP server](${SITE_URL}/i/mcp-servers/search-console): Google Search Console through Zeqqat, queries, positions, URL inspection and sitemaps

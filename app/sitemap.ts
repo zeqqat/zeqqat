@@ -40,6 +40,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${SITE_URL}/i/mcp-servers/umami`, lastModified: at("/i/mcp-servers/umami"), changeFrequency: "weekly", priority: 0.9 },
     { url: `${SITE_URL}/i/mcp-servers/openseo`, lastModified: at("/i/mcp-servers/openseo"), changeFrequency: "weekly", priority: 0.9 },
     { url: `${SITE_URL}/i/mcp-servers/coolify`, lastModified: at("/i/mcp-servers/coolify"), changeFrequency: "weekly", priority: 0.9 },
+    { url: `${SITE_URL}/i/mcp-servers/openship`, lastModified: at("/i/mcp-servers/openship"), changeFrequency: "weekly", priority: 0.9 },
     { url: `${SITE_URL}/i/mcp-servers/github`, lastModified: at("/i/mcp-servers/github"), changeFrequency: "weekly", priority: 0.9 },
     { url: `${SITE_URL}/i/mcp-servers/google-analytics`, lastModified: at("/i/mcp-servers/google-analytics"), changeFrequency: "weekly", priority: 0.9 },
     { url: `${SITE_URL}/i/mcp-servers/search-console`, lastModified: at("/i/mcp-servers/search-console"), changeFrequency: "weekly", priority: 0.9 },

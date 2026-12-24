@@ -49,7 +49,7 @@ export default function McpGatewayPillar() {
         <AiChips href={(a) => `/i/mcp-servers/dokploy/${a.slug}`} />
         <p className="ip-small">
           Using something else? Add <code>{MCP_URL}</code> as a remote MCP server and sign in when it asks. Your apps:{" "} <Link href="/i/mcp-servers/dokploy">The Dokploy MCP server</Link> ·{" "}
-          <Link href="/i/mcp-servers/umami">Umami MCP</Link> · <Link href="/i/mcp-servers/openseo">OpenSEO MCP</Link> · <Link href="/i/mcp-servers/coolify">Coolify MCP</Link> · <Link href="/i/mcp-servers/github">GitHub MCP</Link> ·{" "}
+          <Link href="/i/mcp-servers/umami">Umami MCP</Link> · <Link href="/i/mcp-servers/openseo">OpenSEO MCP</Link> · <Link href="/i/mcp-servers/coolify">Coolify MCP</Link> · <Link href="/i/mcp-servers/openship">Openship MCP</Link> · <Link href="/i/mcp-servers/github">GitHub MCP</Link> ·{" "}
           <Link href="/i/mcp-servers/google-analytics">Google Analytics MCP</Link> · <Link href="/i/mcp-servers/search-console">Search Console MCP</Link>. Choosing a gateway? <Link href="/i/why-zeqqat">Why Zeqqat</Link> ·{" "}
           <Link href="/i/who-its-for">Who it&apos;s for</Link> · <Link href="/i/blog/mcp-gateways/best-mcp-gateways">MCP gateways compared</Link> ·{" "}
           <Link href="/i/mcp-gateways">Every MCP gateway</Link>.

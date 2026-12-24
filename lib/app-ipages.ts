@@ -33,6 +33,16 @@ export const COOLIFY_EXAMPLES: Example[] = [
   { ask: "Which apps run on my second server?", does: "Reads the server with get-server-by-uuid and what it hosts with get-resources-by-server-uuid." },
 ];
 
+// Openship's names are its own MCP tools, from catalog/openship.
+export const OPENSHIP_EXAMPLES: Example[] = [
+  { ask: "What is broken on my Openship right now?", does: "Reads the open problems across every project and server with get_issues." },
+  { ask: "My app's last deploy failed. Read the logs and tell me why.", does: "Finds the deployment with get_deployments, then reads it with get_deployments_by_id and get_deployments_by_id_logs." },
+  { ask: "Roll My App back to the deploy before this one.", does: "Lists its deployments and calls post_deployments_by_id_rollback on the earlier one." },
+  { ask: "Install Redis from the app catalog and tell me when it's up.", does: "Finds it with get_apps_catalog, installs it with post_apps, deploys it and follows the deployment until it finishes." },
+  { ask: "Add DATABASE_URL to My App and redeploy it.", does: "Saves the variable with patch_projects_by_id_env, then starts post_deployments_by_id_redeploy." },
+  { ask: "Is My App backed up, and how often?", does: "Reads its schedules and how long backups are kept with get_projects_by_projectId_backup_policies." },
+];
+
 // PostHog's tools come from its own MCP server (posthog.com/docs/model-context-protocol/tools).
 export const POSTHOG_EXAMPLES: Example[] = [
   { ask: "How many people signed up this week, and from which pages did they come?", does: "Runs a trends or funnel query on your PostHog events and breaks it down by page." },

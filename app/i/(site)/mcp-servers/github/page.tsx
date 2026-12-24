@@ -123,6 +123,9 @@ export default function GitHubMcpPage() {
             <Link href="/i/mcp-servers/coolify">Coolify MCP server</Link>
           </li>
           <li>
+            <Link href="/i/mcp-servers/openship">Openship MCP server</Link>
+          </li>
+          <li>
             <Link href="/i/blog/mcp-gateways/github-mcp">GitHub MCP: GitHub&apos;s server or a gateway?</Link>
           </li>
           <li>

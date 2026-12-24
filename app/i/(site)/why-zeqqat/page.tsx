@@ -42,7 +42,7 @@ const REASONS: { title: string; body: string; href?: string; link?: string }[] =
   },
   {
     title: "Any app with an API",
-    body: "Dokploy, Umami and OpenSEO are ready to add. Any other app works from its OpenAPI spec or its MCP link. Your AI finds the tool it needs by search instead of loading hundreds into its context.",
+    body: "Dokploy, Coolify, Openship, GitHub, Google Analytics, Search Console, Umami and OpenSEO are ready to add. Any other app works from its OpenAPI spec or its MCP link. Your AI finds the tool it needs by search instead of loading hundreds into its context.",
     href: "/i/docs/apps",
     link: "Apps",
   },

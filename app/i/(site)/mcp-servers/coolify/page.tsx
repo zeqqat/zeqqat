@@ -111,6 +111,9 @@ export default function CoolifyMcpPage() {
             <Link href="/i/mcp-servers/dokploy">Dokploy MCP server</Link>
           </li>
           <li>
+            <Link href="/i/mcp-servers/openship">Openship MCP server</Link>
+          </li>
+          <li>
             <Link href="/i/mcp-servers/umami">Umami MCP server: a self-hosted Google Analytics MCP</Link>
           </li>
           <li>

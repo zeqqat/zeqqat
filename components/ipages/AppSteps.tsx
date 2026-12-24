@@ -71,6 +71,25 @@ export function AddCoolify() {
   );
 }
 
+export function AddOpenship() {
+  return (
+    <div className="ip-steps-card">
+      <ol className="ip-ol">
+        <li>
+          In Zeqqat, open <b>Apps</b>, click <b>Add</b> and pick <b>Openship</b>. Give it the address you open your Openship at, or{" "}
+          <code>https://api.openship.io</code> for Openship Cloud.
+        </li>
+        <li>
+          Sign in with Openship and choose there what it may reach, or paste an access token from <b>Settings → API tokens</b>. Zeqqat checks
+          the token before it saves it.
+        </li>
+        <li>Your connected AI reaches it right away. The token stays encrypted in Zeqqat and never reaches the AI.</li>
+      </ol>
+      <OpenZeqqat />
+    </div>
+  );
+}
+
 export function AddPostHog() {
   return (
     <div className="ip-steps-card">

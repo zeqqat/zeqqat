@@ -59,6 +59,7 @@ export const POST_HUB: Record<string, string> = {
   "what-is-an-mcp-gateway": "mcp-gateways",
   "dokploy-mcp": "mcp-gateways",
   "coolify-mcp": "mcp-gateways",
+  "openship-mcp": "mcp-gateways",
   "github-mcp": "mcp-gateways",
   "github-actions-failed-ask-claude": "ask-your-ai",
   "ga4-weekly-report-ask-claude": "ask-your-ai",

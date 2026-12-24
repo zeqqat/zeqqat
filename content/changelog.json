@@ -1,5 +1,14 @@
 [
   {
+    "version": "0.15.1",
+    "date": "2026-12-24",
+    "at": "2026-12-24T10:13:55Z",
+    "changes": [
+      "New page: Openship MCP server, with setup, examples and every tool labeled",
+      "Blog: Openship MCP, its own server or Zeqqat, and which to pick"
+    ]
+  },
+  {
     "version": "0.15.0",
     "date": "2026-12-24",
     "at": "2026-12-24T10:09:20Z",
