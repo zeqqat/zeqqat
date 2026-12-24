@@ -1,5 +1,5 @@
 import { CopyButton } from "./CopyButton";
-import { CHATGPT_PLUGINS_URL, GROK_CONNECTORS_URL, claudeInstallLink, geminiInstallLink, type AgentKey } from "../lib/agents";
+import { CHATGPT_PLUGINS_URL, GROK_CONNECTORS_URL, claudeInstallLink, type AgentKey } from "../lib/agents";
 
 const cursorConfig = (mcpUrl: string) => `{
   "mcpServers": {
@@ -52,7 +52,7 @@ function UrlBox({ label, text }: { label: string; text: string }) {
 //   Perplexity  https://www.perplexity.ai/help-center/en/articles/11502712-local-and-remote-mcps-for-perplexity (2026-11-30: Plugins, Add custom; remote MCP servers work inside uploaded plugins; custom connectors on Pro, Max, Enterprise)
 //   Windsurf    https://docs.windsurf.com/windsurf/cascade/mcp (checked 2026-11-29)
 //
-// Claude and Cursor open from their buttons (AgentPicker); their panels say
+// Claude, Cursor and Gemini open from their buttons (AgentPicker); their panels say
 // what to click once the app is open.
 // `urlId` (the MCP URL's id) lets Perplexity's steps offer a plugin made for
 // this URL (app/api/agent-plugin/[id]).
@@ -188,9 +188,6 @@ export function AgentPanel({ agent, mcpUrl, urlId }: { agent: AgentKey; mcpUrl: 
       const cmd = `agy mcp add --type http zeqqat ${mcpUrl}`;
       return (
         <div>
-          <a className="zq-action zq-action-primary zq-ag-open" href={geminiInstallLink(mcpUrl)} target="_blank" rel="noreferrer">
-            Add to Gemini
-          </a>
           <ol className="zq-steps">
             <li>
               Gemini opens with Zeqqat filled in. Click <b>Next</b>, then connect and sign in

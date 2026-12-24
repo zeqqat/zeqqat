@@ -30,7 +30,7 @@ export const AGENTS: {
   { key: "cursor", label: "Add to Cursor", name: "Cursor", logo: "/logos/cursor.svg", mono: true },
   { key: "grok", label: "Grok", name: "Grok", logo: "/logos/grok.svg", mono: true },
   { key: "muse", label: "Muse", name: "Muse", logo: "/logos/muse.png", mono: false },
-  { key: "gemini", label: "Gemini", name: "Gemini", logo: "/logos/gemini.svg", mono: false },
+  { key: "gemini", label: "Add to Gemini", name: "Gemini", logo: "/logos/gemini.svg", mono: false },
   { key: "perplexity", label: "Perplexity", name: "Perplexity", logo: "/logos/perplexity.svg", mono: true },
   { key: "windsurf", label: "Windsurf", name: "Windsurf", logo: "/logos/windsurf.svg", mono: true },
   { key: "other", label: "Another MCP client", name: "Another agent", logo: null, mono: true },

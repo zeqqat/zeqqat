@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { AgentPanel } from "../AgentPanel";
 import { CopyButton } from "../CopyButton";
-import { claudeInstallLink, cursorInstallLink } from "../../lib/agents";
+import { claudeInstallLink, cursorInstallLink, geminiInstallLink } from "../../lib/agents";
 import { AI_PAGES, type AiPage, type Example } from "../../lib/ipages";
 import { ConnectTabs } from "./Connect";
 
@@ -40,6 +40,11 @@ export function AiSteps({ ai, mcpUrl, prompt }: { ai: AiPage; mcpUrl: string; pr
       {ai.key === "cursor" && (
         <a className="ip-btn" href={cursorInstallLink(mcpUrl)}>
           Add to Cursor
+        </a>
+      )}
+      {ai.key === "gemini" && (
+        <a className="ip-btn" href={geminiInstallLink(mcpUrl)} target="_blank" rel="noreferrer">
+          Add to Gemini
         </a>
       )}
       <AgentPanel agent={ai.key} mcpUrl={mcpUrl} />

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { AGENTS, claudeInstallLink, cursorInstallLink, type AgentKey } from "../lib/agents";
+import { AGENTS, claudeInstallLink, cursorInstallLink, geminiInstallLink, type AgentKey } from "../lib/agents";
 import { connectPrompt } from "../lib/connect-prompt";
 import { AgentPanel, TextBox } from "./AgentPanel";
 
@@ -24,6 +24,7 @@ export function AgentPicker({ mcpUrl, urlId }: { mcpUrl: string; urlId?: string 
   const links: Partial<Record<AgentKey, string>> = {
     claude: claudeInstallLink(mcpUrl),
     cursor: cursorInstallLink(mcpUrl),
+    gemini: geminiInstallLink(mcpUrl),
   };
 
   return (
@@ -47,7 +48,7 @@ export function AgentPicker({ mcpUrl, urlId }: { mcpUrl: string; urlId?: string 
               <a
                 className={`zq-agent-btn${isOpen ? " is-open" : ""}`}
                 href={href}
-                target={a.key === "claude" ? "_blank" : undefined}
+                target={a.key === "cursor" ? undefined : "_blank"}
                 rel="noreferrer"
                 onClick={() => setOpen(a.key)}
               >

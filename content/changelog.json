@@ -1,5 +1,13 @@
 [
   {
+    "version": "0.14.4",
+    "date": "2026-12-24",
+    "at": "2026-12-24T09:56:49Z",
+    "changes": [
+      "The Add to Gemini button is readable on the Gemini page, and it is on the dashboard's connect list too."
+    ]
+  },
+  {
     "version": "0.14.3",
     "date": "2026-12-24",
     "at": "2026-12-24T06:42:19Z",

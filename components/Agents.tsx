@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { AGENTS, claudeInstallLink, cursorInstallLink, type AgentKey } from "../lib/agents";
+import { AGENTS, claudeInstallLink, cursorInstallLink, geminiInstallLink, type AgentKey } from "../lib/agents";
 import { InfoBubble } from "./activity/InfoBubble";
 import { Modal } from "./AccountPages";
 import { AgentPanel } from "./AgentPanel";
@@ -315,7 +315,7 @@ export function ConnectAgents({
   // ticked: it isn't an agent).
   const extra = [...new Map(hosts.filter((h) => !KNOWN.has(agentName(h))).map((h) => [agentName(h), h])).values()];
   const agent = open ? AGENTS.find((a) => a.key === open.key) : undefined;
-  const links: Partial<Record<AgentKey, string>> = { claude: claudeInstallLink(cur.url), cursor: cursorInstallLink(cur.url) };
+  const links: Partial<Record<AgentKey, string>> = { claude: claudeInstallLink(cur.url), cursor: cursorInstallLink(cur.url), gemini: geminiInstallLink(cur.url) };
   const tick = (
     <span className="zq-ag-tick" title={`Connected with ${cur.name}/${cur.shortId}`} aria-label="Connected">
       <Icon name="done" />
@@ -359,7 +359,7 @@ export function ConnectAgents({
       {agent && (
         <Modal title={`Connect ${open?.key === "other" && open.name !== agent.name ? open.name : agent.name}`} onClose={() => setOpen(null)}>
           {links[agent.key] && (
-            <a className="zq-action zq-action-primary zq-ag-open" href={links[agent.key]} target={agent.key === "claude" ? "_blank" : undefined} rel="noreferrer">
+            <a className="zq-action zq-action-primary zq-ag-open" href={links[agent.key]} target={agent.key === "cursor" ? undefined : "_blank"} rel="noreferrer">
               Open {agent.name} ↗
             </a>
           )}
