@@ -1,5 +1,15 @@
 [
   {
+    "version": "0.14.3",
+    "date": "2026-12-24",
+    "at": "2026-12-24T06:42:19Z",
+    "changes": [
+      "Long lists reach every AI whole. Gemini saw only the first app of a long Coolify list; now each item is shortened so all of them fit.",
+      "Add to Gemini: a button opens the Gemini app with Zeqqat filled in. The steps match how Gemini works today.",
+      "Antigravity, which replaced Gemini CLI for most people, has its own connect command and shows by name."
+    ]
+  },
+  {
     "version": "0.14.2",
     "date": "2026-12-24",
     "at": "2026-12-24T06:39:27Z",

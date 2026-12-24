@@ -1,5 +1,5 @@
 import { CopyButton } from "./CopyButton";
-import { CHATGPT_PLUGINS_URL, GROK_CONNECTORS_URL, claudeInstallLink, type AgentKey } from "../lib/agents";
+import { CHATGPT_PLUGINS_URL, GROK_CONNECTORS_URL, claudeInstallLink, geminiInstallLink, type AgentKey } from "../lib/agents";
 
 const cursorConfig = (mcpUrl: string) => `{
   "mcpServers": {
@@ -47,7 +47,8 @@ function UrlBox({ label, text }: { label: string; text: string }) {
 //   Grok        https://docs.x.ai/grok/connectors
 //   Grok Bot    https://composio.dev/content/how-to-add-mcp-servers-to-grok-bot (no xAI doc yet)
 //   Muse        https://anythingmcp.com/guides/clients/muse (no Meta doc found)
-//   Gemini CLI  https://github.com/google-gemini/gemini-cli (docs/tools/mcp-server.md)
+//   Gemini      https://support.google.com/gemini/answer/17209137 (tried in the Gemini app 2026-12-24: it used Zeqqat with @Zeqqat or when the message named Zeqqat, not otherwise, and ran reads without asking)
+//   Antigravity https://www.antigravity.google/docs/cli/mcp (read 2026-12-24, not tried). Gemini CLI stopped on 2026-06-18 except with a paid API key or a company license: https://developers.googleblog.com/an-important-update-transitioning-gemini-cli-to-antigravity-cli/
 //   Perplexity  https://www.perplexity.ai/help-center/en/articles/11502712-local-and-remote-mcps-for-perplexity (2026-11-30: Plugins, Add custom; remote MCP servers work inside uploaded plugins; custom connectors on Pro, Max, Enterprise)
 //   Windsurf    https://docs.windsurf.com/windsurf/cascade/mcp (checked 2026-11-29)
 //
@@ -184,22 +185,30 @@ export function AgentPanel({ agent, mcpUrl, urlId }: { agent: AgentKey; mcpUrl: 
         </div>
       );
     case "gemini": {
-      const cmd = `gemini mcp add --transport http zeqqat ${mcpUrl}`;
+      const cmd = `agy mcp add --type http zeqqat ${mcpUrl}`;
       return (
         <div>
-          <UrlBox label="Gemini CLI" text={cmd} />
+          <a className="zq-action zq-action-primary zq-ag-open" href={geminiInstallLink(mcpUrl)} target="_blank" rel="noreferrer">
+            Add to Gemini
+          </a>
           <ol className="zq-steps">
             <li>
-              Run it, then start Gemini CLI and run <code>/mcp auth zeqqat</code>
+              Gemini opens with Zeqqat filled in. Click <b>Next</b>, then connect and sign in
             </li>
-            <li>Sign in when the browser opens</li>
+            <li>
+              Name Zeqqat when you ask, for example &ldquo;use Zeqqat to show what&rsquo;s running on my Dokploy&rdquo;, or start with{" "}
+              <code>@Zeqqat</code>. Without its name, Gemini answers without your apps
+            </li>
           </ol>
           <p className="zq-note">
-            In the Gemini app, add a custom connector with this URL and sign in when asked. Gemini only uses it when you
-            start a message with <code>@Zeqqat</code> and ask it to use Zeqqat (for example &ldquo;use Zeqqat to show what&rsquo;s running
-            on my Dokploy&rdquo;). It asks you to allow each call.
+            You add it on the web, with a personal Google account. After that it works in the Gemini mobile app too. Gemini asks you
+            before it changes anything.
           </p>
-          <UrlBox label="MCP server URL" text={mcpUrl} />
+          <p className="zq-note">
+            Using Antigravity, which replaced Gemini CLI for most people? Run this, then open <code>/mcp</code>, select{" "}
+            <b>zeqqat</b> and choose <b>Authenticate</b>.
+          </p>
+          <UrlBox label="Antigravity CLI" text={cmd} />
         </div>
       );
     }

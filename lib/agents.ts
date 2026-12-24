@@ -36,9 +36,12 @@ export const AGENTS: {
   { key: "other", label: "Another MCP client", name: "Another agent", logo: null, mono: true },
 ];
 
-// Install links. Only the ones the vendor documents:
+// Install links:
 //   Claude  https://claude.com/docs/connectors/building/directory-vs-custom
 //   Cursor  https://cursor.com/docs/mcp/install-links
+//   Gemini  not in Google's docs: it is the address of the Gemini app's own
+//           "Connect to an MCP server" form, which fills in mcp_url (checked
+//           in Gemini 2026-12-24)
 // ChatGPT, Grok and Muse have no link that fills in a server URL (checked
 // 2026-11-12), so those stay copy and paste.
 export function claudeInstallLink(mcpUrl: string, admin = false): string {
@@ -77,6 +80,10 @@ export function cursorInstallLink(mcpUrl: string): string {
   // btoa, not Buffer: this also runs in the browser. The JSON is plain ASCII.
   const config = btoa(JSON.stringify({ url: mcpUrl }));
   return `cursor://anysphere.cursor-deeplink/mcp/install?name=zeqqat&config=${encodeURIComponent(config)}`;
+}
+
+export function geminiInstallLink(mcpUrl: string): string {
+  return `https://gemini.google.com/customize/connectors?mcp_url=${encodeURIComponent(mcpUrl)}`;
 }
 
 export const CHATGPT_PLUGINS_URL = "https://chatgpt.com/plugins";

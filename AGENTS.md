@@ -553,7 +553,10 @@ reads, paged twins named when a result is cut, plain words for its status
 fields, errors explained with what to do next) lives in
 `catalog/<slug>/rules.ts` (Dokploy: `catalog/dokploy/rules.ts`), run by
 `lib/integration-rules.ts` from the executor. Add a new app's fixes there,
-never in the executor. `lib/trim.ts` is only the generic 8,000-character cut.
+never in the executor. `lib/trim.ts` is only the generic 8,000-character
+limit on the text an AI reads. Gemini reads only that text (Claude Code reads `structuredContent`),
+so a list over the limit is never cut in the middle: `cutJson` shortens its
+items until all of them fit, and says so.
 
 **Activity: requests and calls.**
 `zeqqat_search`, `zeqqat_describe` and the run tools require a one-line
@@ -847,7 +850,8 @@ Things a naive implementation gets wrong:
 hosts under one domain give that domain (Gemini registers as "Google"
 with `oauth-redirect*.googleusercontent.com`, so it shows as
 `googleusercontent.com`, which `AGENT_LOGOS` in `components/Marks.tsx`
-maps to Gemini, like `google.com`); only a native
+maps to Gemini, like `google.com`; Antigravity shows as
+`antigravity.google`); only a native
   app (loopback or its own scheme) keeps its name, capped at 40.
 - Native clients (Claude Code) use loopback redirect URIs with no fixed
   port (RFC 8252 §7.3) — `validateRedirectUri` matches loopback host+path

@@ -1,4 +1,4 @@
-import { claudeInstallLink } from "./agents";
+import { claudeInstallLink, geminiInstallLink } from "./agents";
 import { BUILT_IN } from "./mcp-directory";
 
 // /auth.md, the page an AI follows after its person pastes the connect
@@ -10,7 +10,9 @@ import { BUILT_IN } from "./mcp-directory";
 //
 // Config formats checked 2026-12-23: Claude Code (code.claude.com/docs/en/mcp),
 // Codex (learn.chatgpt.com/docs/extend/mcp), Gemini CLI
-// (geminicli.com/docs/tools/mcp-server).
+// (geminicli.com/docs/tools/mcp-server; the command was run with 0.74.1 on
+// 2026-12-24). Antigravity CLI read 2026-12-24
+// (www.antigravity.google/docs/cli/mcp).
 export function authMd(base: string): string {
   return `# Connect an AI to Zeqqat
 
@@ -78,6 +80,7 @@ curl -sS ${base}/agent/identity/claim -H 'content-type: application/json' -d "{\
 The token is in \`~/.zeqqat/token\`. Treat it like a password: don't print it, put it in the chat or commit it. Add Zeqqat to your own MCP settings, for this person and not only this project:
 
 - **Claude Code:** \`claude mcp add --transport http --scope user zeqqat ${base}/mcp --header "Authorization: Bearer $(cat ~/.zeqqat/token)"\`
+- **Antigravity:** \`agy mcp add --type http -H "Authorization: Bearer $(cat ~/.zeqqat/token)" zeqqat ${base}/mcp\`
 - **Gemini CLI:** \`gemini mcp add -s user --transport http -H "Authorization: Bearer $(cat ~/.zeqqat/token)" zeqqat ${base}/mcp\`
 - **Codex:** in \`~/.codex/config.toml\`, a \`[mcp_servers.zeqqat]\` table with \`url = "${base}/mcp"\` and \`http_headers = { "Authorization" = "Bearer TOKEN" }\`
 - **Cursor:** in \`~/.cursor/mcp.json\`, under \`mcpServers\`, \`"zeqqat": { "url": "${base}/mcp", "headers": { "Authorization": "Bearer TOKEN" } }\`
@@ -110,7 +113,10 @@ Last, delete the files in \`~/.zeqqat\`. Keep \`token\` until you've restarted w
 
 ## Chat apps
 
-For Claude, ChatGPT and other apps that can't run commands. Tell the person to add \`${base}/mcp\` as a connector (a custom or remote MCP server) in your app's settings, and to sign in when it asks. In Claude, this link fills it in: ${claudeInstallLink(`${base}/mcp`)}
+For Claude, ChatGPT, Gemini and other apps that can't run commands. Tell the person to add \`${base}/mcp\` as a connector (a custom or remote MCP server) in your app's settings, and to sign in when it asks. These links fill it in:
+
+- **Claude:** ${claudeInstallLink(`${base}/mcp`)}
+- **Gemini:** ${geminiInstallLink(`${base}/mcp`)}. They click Next, connect and sign in, then name Zeqqat in a new message
 
 ## Reference
 

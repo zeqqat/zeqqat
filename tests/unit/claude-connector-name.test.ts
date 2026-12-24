@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { MAX_CONNECTOR_NAME_LENGTH, claudeConnectorName, claudeInstallLink } from "../../lib/agents";
+import { MAX_CONNECTOR_NAME_LENGTH, claudeConnectorName, claudeInstallLink, geminiInstallLink } from "../../lib/agents";
 import { TOOL_NAMES } from "../../lib/mcp-tools";
 
 vi.mock("../../db", () => ({ db: {} }));
@@ -32,5 +32,11 @@ describe("claudeConnectorName", () => {
   it("puts the name in the install link", () => {
     const link = claudeInstallLink("https://zeqqat.com/gaita/mcp/deployment/a39f");
     expect(new URL(link).searchParams.get("connectorName")).toBe("Zeqqat | deployment (@gaita)");
+  });
+});
+
+describe("geminiInstallLink", () => {
+  it("opens Gemini's own form with the MCP URL filled in", () => {
+    expect(geminiInstallLink("https://zeqqat.com/mcp")).toBe("https://gemini.google.com/customize/connectors?mcp_url=https%3A%2F%2Fzeqqat.com%2Fmcp");
   });
 });

@@ -47,6 +47,9 @@ const AGENT_LOGOS: { match: RegExp; src: string; mono: boolean; name: string }[]
   { match: /(^|\.)(chatgpt|openai)\.com$|^(chatgpt|openai)\b/i, src: "/logos/chatgpt.svg", mono: true, name: "ChatGPT" },
   { match: /(^|\.)cursor\.(com|sh)$|^cursor\b/i, src: "/logos/cursor.svg", mono: true, name: "Cursor" },
   { match: /(^|\.)github\.com$|copilot/i, src: "/logos/copilot.svg", mono: true, name: "GitHub Copilot" },
+  // Antigravity signs in through antigravity.google/oauth-callback. Before
+  // Gemini, whose google.com would take antigravity.google.com too.
+  { match: /(^|\.)antigravity\.google(\.com)?$|^antigravity\b/i, src: "/logos/antigravity.svg", mono: false, name: "Antigravity" },
   // The Gemini app registers itself (DCR) as "Google", with its redirects on
   // oauth-redirect*.googleusercontent.com.
   { match: /(^|\.)google\.com$|(^|\.)googleusercontent\.com$|^gemini\b|^google$/i, src: "/logos/gemini.svg", mono: false, name: "Gemini" },

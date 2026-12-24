@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cutText, cutTextEnds } from "../../lib/trim";
+import { cutJson, cutText, cutTextEnds } from "../../lib/trim";
 import { applyRules, explainError, pagedToolFor } from "../../lib/integration-rules";
 
 const D = "@zeqqat/dokploy";
@@ -15,6 +15,65 @@ describe("cutText", () => {
   });
   it("gives general advice when no paged tool exists", () => {
     expect(cutText("", "x".repeat(9000))).toContain("Ask for less");
+  });
+});
+
+describe("cutJson", () => {
+  // The shape of Coolify's list-applications: 12,000 characters per app,
+  // most of it labels and the server the app runs on.
+  const app = (name: string) => ({
+    uuid: `u-${name}`,
+    name,
+    custom_labels: "dHJhZWZpay5lbmFibGU9dHJ1ZQ".repeat(180),
+    description: null,
+    destination: { id: 0, name: "coolify", server: { name: "localhost", proxy: { config: "x".repeat(4000) }, settings: Object.fromEntries(Array.from({ length: 80 }, (_, i) => [`setting_${i}`, false])) } },
+    fqdn: `https://${name}`,
+    git_branch: "main",
+    status: "running:healthy",
+    manual_webhook_secret_github: "{{zq_secret_msy9ftr5c7ogihq8}}",
+  });
+  const read = (out: string) => JSON.parse(out.slice(0, out.indexOf("\n\n[")));
+
+  it("leaves a short result alone", () => {
+    expect(cutJson("h\n", [{ a: null }])).toBe('h\n[{"a":null}]');
+  });
+
+  it("keeps every item of a list whose first item alone is over the limit", () => {
+    const out = cutJson("", [app("dev.example.com"), app("example.com")]);
+    expect(read(out)).toMatchObject([
+      { name: "dev.example.com", fqdn: "https://dev.example.com", status: "running:healthy", git_branch: "main" },
+      { name: "example.com", fqdn: "https://example.com", status: "running:healthy", git_branch: "main" },
+    ]);
+    expect(out).toContain("[All 2 items are here, each shortened to fit");
+    expect(out.length).toBeLessThan(8300);
+  });
+
+  it("finds the list inside an answer that counts it", () => {
+    const out = cutJson("", { total_count: 3, workflow_runs: ["a", "b", "c"].map(app) });
+    expect(read(out)).toMatchObject({ total_count: 3, workflow_runs: [{ name: "a" }, { name: "b" }, { name: "c" }] });
+  });
+
+  it("falls back to names and ids, then says how many items it left out", () => {
+    const many = (n: number) => Array.from({ length: n }, (_, i) => app(`app-${i}.example.com`));
+    const forty = cutJson("", many(40));
+    expect(read(forty)).toHaveLength(40);
+    const out = cutJson("", many(400), "project.search");
+    const shown = read(out).length;
+    expect(shown).toBeGreaterThan(20);
+    expect(out).toContain(`[Only the first ${shown} of 400 items are here`);
+    expect(out).toContain("Use project.search with limit and offset for the rest.");
+    expect(out.length).toBeLessThan(8400);
+  });
+
+  it("never cuts through a secret's handle", () => {
+    const value = `${"x".repeat(190)}{{zq_secret_msy9ftr5c7ogihq8}}${"y".repeat(9000)}`;
+    const [item] = read(cutJson("", [{ name: "a", env: value }, { name: "b", env: value }]));
+    expect(item.env).toBe(`${"x".repeat(190)}...`);
+  });
+
+  it("cuts what isn't a list as before", () => {
+    expect(cutJson("", { name: "a", body: "x".repeat(9000) })).toContain("[Cut at 8,000 of");
+    expect(cutJson("", Array.from({ length: 9000 }, () => "ab"))).toContain("[Cut at 8,000 of");
   });
 });
 

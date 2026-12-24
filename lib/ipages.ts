@@ -119,7 +119,7 @@ export const AI_NOTES: Partial<Record<AgentKey, string[]>> = {
   claudecode: ["One terminal command adds Zeqqat.", "Run /mcp inside Claude Code to sign in."],
   chatgpt: ["You add Zeqqat at chatgpt.com/plugins as a custom MCP server, with OAuth.", "On Business and Enterprise, an admin allows custom MCP servers first."],
   cursor: ["Cursor installs Zeqqat from the Add to Cursor button, or from ~/.cursor/mcp.json.", "Cursor asks you to sign in the first time."],
-  gemini: ["Gemini CLI adds Zeqqat with one command, then /mcp auth zeqqat signs you in.", "The Gemini app uses a custom connector only when you start a message with @Zeqqat, and asks you to allow each call."],
+  gemini: ["The Add to Gemini button opens the Gemini app with Zeqqat filled in. You need a personal Google account.", "Name Zeqqat in your message, or start with @Zeqqat, so Gemini uses it. It asks you before it changes anything."],
   perplexity: ["In Perplexity, open Plugins and click Add custom.", "Custom connectors are on the Pro, Max and Enterprise plans."],
   grok: ["In Grok, add a custom connector with the Zeqqat address and sign in.", "Grok Bot can add it from a single message."],
   windsurf: ["Windsurf reads Zeqqat from its mcp_config.json file.", "After adding it, click Refresh and sign in when the browser opens."],

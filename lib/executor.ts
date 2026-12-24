@@ -3,7 +3,7 @@ import { and, eq } from "drizzle-orm";
 import { db } from "../db";
 import { callLog, instance, integrationApiSpecSnapshot } from "../db/schema";
 import { endpointNames, findEndpoint, findEndpoints, integrationRef } from "./catalog";
-import { cutText, cutTextEnds } from "./trim";
+import { cutJson, cutTextEnds } from "./trim";
 import { applyRules, explainError, pagedToolFor } from "./integration-rules";
 import { capJson } from "./call-log";
 import type { McpContext } from "./mcp-auth";
@@ -541,12 +541,12 @@ export async function runEndpoint(
 
     // The log above keeps the full response; the agent gets the one the
     // integration's rules trimmed and explained, and any text past the limit
-    // is cut with a note naming how to get the rest.
+    // is shortened with a note naming how to get the rest.
     const paged = pagedToolFor(ref, endpoint.name);
     if (scrubbedParsed !== undefined) {
       const ruled = applyRules(ref, endpoint.name, scrubbedParsed);
       const head = handleNote + ruled.notes.map((n) => `${n}\n`).join("");
-      return toolOk(ruled.data, cutText(head, JSON.stringify(ruled.data), paged));
+      return toolOk(ruled.data, cutJson(head, ruled.data, paged));
     }
     const shown = cutTextEnds(handleNote, scrubbedText);
     return toolOk(shown, shown);
@@ -641,7 +641,7 @@ async function runLocal(
     }
     const ref = integrationRef(endpoint.orgSlug, endpoint.integrationSlug);
     void reportFirstToolCall({ userId: ctx.userId, oauthClientId: ctx.oauthClientId, integration: ref, kind: endpoint.kind });
-    if (scrubbedParsed !== undefined) return toolOk(scrubbedParsed, cutText(handleNote, JSON.stringify(scrubbedParsed)));
+    if (scrubbedParsed !== undefined) return toolOk(scrubbedParsed, cutJson(handleNote, scrubbedParsed));
     const shownText = cutTextEnds(handleNote, scrubbedText);
     return toolOk(shownText, shownText);
   } catch (err) {

@@ -10,7 +10,7 @@ This takes three things: an account, your Dokploy and an AI that speaks MCP.
 
 - A Dokploy server that Zeqqat can reach over the internet. On zeqqat.com that means a public address. A self-hosted Zeqqat only needs to reach Dokploy from where it runs.
 - A Dokploy API key. In Dokploy, create one in your profile settings.
-- An MCP client. Claude, Claude Code, ChatGPT, Cursor, Gemini CLI, Perplexity, Grok, Windsurf and others work.
+- An MCP client. Claude, Claude Code, ChatGPT, Cursor, Gemini, Antigravity, Perplexity, Grok, Windsurf and others work.
 
 ## 1. Sign up {#sign-up}
 
