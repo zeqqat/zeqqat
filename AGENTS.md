@@ -2,11 +2,16 @@
 
 One MCP endpoint for every tool you've connected. An agent (Claude, or any
 MCP-speaking client) signs in once via OAuth, then reaches every
-integration (Dokploy today, more over time) through a few stable built-in
+integration (any app: GitHub, Coolify, Dokploy, an API link) through a few stable built-in
 tools (`zeqqat_search`, `zeqqat_describe`, `zeqqat_read` / `zeqqat_create` /
 `zeqqat_edit` / `zeqqat_delete`, `zeqqat_whoami`,
 `zeqqat_policy`, `zeqqat_secret`, `zeqqat_docs`) instead of learning a new tool surface per
 integration.
+
+**No app is special.** Zeqqat started as a gateway for Dokploy and isn't
+one any more. No label, empty page, banner, button, error or tool answer may
+treat Dokploy, or any other app, as the default or as needed. Name an app only where the thing is really about that app (its
+own connect form, its version, updating a Zeqqat that runs on it).
 
 ## Stack
 
@@ -320,11 +325,11 @@ sideways. Never label anything "Service": Dokploy uses "service" for an
 app or database inside a project, so the word is ambiguous to users and
 agents.
 
-**Dokploy integrations.** An integration is the list of tools that reach an
-instance (`@zeqqat/dokploy`), so its pages never show an instance name on
-the card: several instances can use one. The workspace menu's "Dokploy
-integrations" (`<ws>/dokploy-integrations`) lists the integrations its own
-instances use; the account level (`/<username>/dokploy-integrations`) lists
+**Integrations.** An integration is the list of tools that reach an
+instance (`@zeqqat/coolify`), so its pages never show an instance name on
+the card: several instances can use one. The workspace's page
+(`<ws>/integrations`) lists the integrations its own
+instances use; the account level (`/<username>/integrations`) lists
 those of every workspace the viewer can open, plus any the account
 published, with "+ Add integration". Both use `components/IntegrationViews.tsx`
 (data in `lib/integrations.ts`, scope in `lib/integration-scope.ts`). A card
@@ -332,7 +337,7 @@ is the logo, `@org/slug`, the version far right (the newest snapshot's
 `release`), the tool count and the kind counts. One integration's page has
 Tools (search, a sliders filter of kinds shown as coloured pills with
 counts, under the search after All), Instances (each instance in scope, its
-Dokploy version, and how its own API compares) and About (published by, and
+version, and how its own API compares) and About (published by, and
 "Built from", which opens the saved spec at `.../<id>/spec`). The publisher
 (an owner of the integration's org) edits a tool's description and kind in
 place (`kind_source` / `summary_source` = `accepted`, which imports never
@@ -352,15 +357,19 @@ them first", listed at `?tab=new`); tools the integration has that an
 older Dokploy doesn't get an "Update Dokploy" link. Nothing here makes a
 tool callable: activating one still means adding it to the catalog.
 
-**Connect Dokploy first.** Until a workspace has its first instance,
-everyone in it can open only the overview, Loops, Agents, the page that adds
-an app and Releases (`lib/setup-gate.ts`). `components/AppFrame.tsx` decides, `components/AppShell.tsx`
-applies it: a menu click opens a modal instead of navigating, and a
-held-back page opened by its address goes to the workspace overview with the same modal.
-An admin is told to connect Dokploy; anyone else can't, so the modal names
-the admin to ask (`firstAdminOf`, "Name @username"). It is a nudge, not
-access control: the server actions keep their own checks.
-`tests/e2e/connect-first.spec.ts` covers the admin side.
+**The first screens.** Setup (`/<username>/setup`, `lib/setup.ts`) is one
+step: connect your AI. Nobody is asked for an app, a workspace name or where
+Zeqqat runs. `firstWorkspace` makes the account's first workspace
+("default"). Then they're in, and nothing in the workspace is locked: its
+overview offers any app to add (`FirstApp` in `components/Onboarding.tsx`,
+the Add page's list with `first`) until there is one. An AI whose MCP URL
+reaches no app is told so, with the link that adds one (`noAppsYet`,
+`lib/mcp-context.ts`). `lib/connect-place.ts` says which workspace an app
+joins and which page comes next, for every way of connecting one, sign-ins
+included. `components/AppShell.tsx` still holds pages back for two people:
+someone in Setup ("Finish setup first") and a member who hasn't connected
+their own AI. It is a nudge, not access control: the server actions keep
+their own checks. Tests: `tests/e2e/setup.spec.ts`, `tests/e2e/no-app.spec.ts`.
 
 **Accounts and the path switcher.** An account is a personal account
 (`organization.kind = 'personal'`, created at sign-up, its slug is the
@@ -422,7 +431,7 @@ means `/<username>/<workspace>`.
   workspaces (the account level, `app/[org]/page.tsx` +
   `app/[org]/account-home.tsx`); anyone else, signed in or not, sees the
   public page (what it publishes).
-- `/<username>/members`, `/settings`, `/dokploy-integrations`, `/policies`:
+- `/<username>/members`, `/settings`, `/integrations`, `/policies`:
   the account's own pages (`app/[org]/(account)/`).
 - `<ws>` and `<ws>/...`: one workspace's pages (`app/[org]/[ws]/`). A dotted
   second segment is a tool or policy page instead (`app/[org]/[ws]/page.tsx`
@@ -623,9 +632,11 @@ in the app.
 **Public site** (cloud edition only; a self-hosted install's `/` goes to `/signin`, which takes a signed-in person to `/<username>`):
 The landing page (`/`, `app/page.tsx`, in `SiteFrame` with `home`) names no
 single app, and a signed-in visitor gets "Go to dashboard" in place of "Sign
-in" and "Get started". The AI logos in the "Get started" box open the general
-steps (`/i/mcp-gateway#ais`) on every page. The `/i` pages' other Dokploy links
-stay. The list of apps a
+in" and "Get started". The AI logos on every page open that AI's steps on
+the general page (`/i/mcp-gateway#<ai>`, `components/ipages/AiPicker.tsx`).
+Nothing on the public site treats one app as the default: connecting the AI
+comes first, apps after, and self-hosting is a choice of Docker, Coolify or
+Dokploy. Dokploy's own pages and posts stay about Dokploy. The list of apps a
 workspace has lives in the dashboard (`<ws>/apps`); the public
 `/i/mcp-servers` directory lists what Zeqqat connects and what people ask for. A link can fill the import form in
 (`<ws>/apps/add?from=link&spec=...`), through `/signup?next=...` when signed
@@ -633,7 +644,7 @@ out (`lib/next-path.ts` keeps `next` on-site).
 
 **Guide pages under `/i`** (cloud only, `app/i/(site)/`, styles in
 `site.css`, data in `lib/ipages.ts`): `/i/mcp-gateway` (pillar: connect
-bar, `GatewayDiagram`, `ReplayDemo`), `/i/mcp-servers/dokploy` and
+bar, `AiPicker`, the apps, `GatewayDiagram`, `ReplayDemo`), `/i/mcp-servers/dokploy` and
 `/i/mcp-servers/dokploy/<ai>` (one page per AI). `/i/mcp-servers` is the
 MCP server directory (`lib/mcp-directory.ts`): the apps Zeqqat connects
 today (`BUILT_IN`, each with its own page) and the most searched apps it
@@ -667,7 +678,7 @@ databases.
 Postgres full-text search, and they're public at `/docs/agents/<page>`
 (each passage links to its `#section`).
 
-**Scope right now:** Dokploy, apps reached over HTTP or MCP, and MCP
+**Scope right now:** apps reached over HTTP or MCP, and MCP
 servers on a person's computer through the CLI. Workflows,
 collections, other integrations, custom connection domains, community
 tools and guest access are planned but not built. Open an issue to
@@ -995,8 +1006,9 @@ password into an app's `DATABASE_URL`). `lib/secret-handles.ts` does it:
 
 ## One-button self-host install
 
-`/<username>/self-host` (account owners; Dokploy instances belong to the
-account) installs Zeqqat into the account's Dokploy with the key the
+`/<username>/self-host` (account owners) first asks where to run it: your own
+server (Docker) and Coolify open their guides, Dokploy (`?on=dokploy`) is the one-button
+install (`components/SelfHostChoice.tsx`). It installs Zeqqat into the account's Dokploy with the key the
 instance already holds: no agent, because the steps never change.
 `lib/selfhost-install.ts` is the steps (project, compose service from
 `lib/selfhost-compose.ts`, a Dokploy API key of the install's own
@@ -1039,8 +1051,8 @@ to be claimed it accepts sign-up on any domain its compose has in Dokploy
 `authForRequestAsync` in `lib/auth.ts` builds a sign-in setup for that
 origin). Claiming on such a domain makes it the install's address: the
 claim sets `ZEQQAT_PUBLIC_URL` to it in the compose's env and redeploys. Making it runs `applySeed` (`lib/seed-claim.ts`):
-username, instance, workspace(s) with the instance, so Setup opens at
-"Connect your agent"; then the seed is removed from the compose's env in
+username, instance, workspace(s) with the instance, so Setup only
+asks for their AI; then the seed is removed from the compose's env in
 Dokploy. Once anyone exists the seed is ignored.
 `pnpm exec tsx tests/e2e/selfhost-claim-flow.ts` runs it.
 

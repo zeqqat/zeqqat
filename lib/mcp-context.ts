@@ -3,9 +3,10 @@ import { db } from "../db";
 import { apiEndpoint, connectionGrant, instance, integration, organization, user, workspace } from "../db/schema";
 import { integrationRef } from "./catalog";
 import { releaseStatus } from "./changelog";
-import { connectionUrl } from "./connections";
+import { connectionUrl, ROLE_CAP, type CallerRole } from "./connections";
 import { publicUrl } from "./env";
 import type { McpContext } from "./mcp-auth";
+import { BUILT_IN } from "./mcp-directory";
 import { wsBase } from "./paths";
 import { accessFor, accessSummary, type InstanceAccess } from "./policies";
 
@@ -97,6 +98,16 @@ export type ReachableInstance = {
 
 const MISSING =
   "Only the integrations listed here are connected. If the user needs another one, tell them it is not on this MCP URL; they can add it in the Zeqqat dashboard.";
+
+// What an AI is told while its MCP URL reaches no app: that's how everyone
+// starts (Setup is only connecting the AI). `add` is the page that adds one.
+export function noAppsYet(add: string): string {
+  return (
+    `No app is connected to this MCP URL yet, so there is nothing to run. A workspace admin adds the first one at ${add}: ` +
+    `${BUILT_IN.map((a) => a.name).join(", ")}, or any app with an MCP link or an OpenAPI spec. Keys go on that page, never in the chat. ` +
+    "Once they say it is added, call zeqqat_whoami again: its tools are here, with nothing to reconnect."
+  );
+}
 
 // Added to `missing` in the compact context, which has no categories.
 const CATEGORIES_HINT = " Call zeqqat_whoami to see each integration's tool categories.";
@@ -223,6 +234,7 @@ export async function buildContext(ctx: McpContext, opts: { full?: boolean } = {
   const instances = await reachableInstances(ctx);
   const stats = await catalogStats([...new Set(instances.map((i) => i.integrationId))]);
   const context = contextFrom(ctx, instances, { ...opts, stats });
+  if (instances.length === 0) context.missing = noAppsYet(`${await dashboardUrl(ctx)}/apps/add`);
   if (!opts.full) return context;
   const [r, currentUser, dashboard] = await Promise.all([releaseStatus(), callerOf(ctx.userId), dashboardUrl(ctx)]);
   const { currentAccount, ...rest } = context;
@@ -263,8 +275,16 @@ export async function dashboardUrl(ctx: Pick<McpContext, "workspaceId" | "organi
 // shows only the run tools for these kinds (zeqqat_read, zeqqat_create,
 // zeqqat_edit), plus zeqqat_delete always, so a refused delete shows as
 // blocked in Activity. The executor checks every call; this only decides the list.
-export async function allowedKinds(instances: ReachableInstance[]): Promise<Set<"read" | "create" | "edit" | "delete">> {
+//
+// With no app connected yet (pass the caller's role), it's what a first app
+// will allow. People connect their AI before any app, and Claude keeps the
+// list it fetched until it's connected again: a list that grew with the
+// first app would leave the AI unable to use it.
+export async function allowedKinds(instances: ReachableInstance[], role?: CallerRole): Promise<Set<"read" | "create" | "edit" | "delete">> {
   const kinds = new Set<"read" | "create" | "edit" | "delete">();
+  if (instances.length === 0 && role) {
+    for (const k of ["read", "create", "edit"] as const) if (ROLE_CAP[role][k]) kinds.add(k);
+  }
   for (const i of instances) {
     if (i.access.mode !== "kinds") continue;
     for (const k of ["read", "create", "edit", "delete"] as const) if (i.access.perm[k]) kinds.add(k);

@@ -1,7 +1,7 @@
 import type { LoopStats } from "../lib/loops/pages";
 import type { TodayStats } from "../lib/overview";
 import { LapIcon } from "./loops/LapCard";
-import { AgentMark, agentName, DokployMark } from "./Marks";
+import { AgentMark, agentName } from "./Marks";
 
 // The overview's six tiles. Each one is a question people open the
 // dashboard with, read from a number plus a glyph, and opens the page that
@@ -71,11 +71,10 @@ export function OverviewTiles({
       </a>
 
       <a href={`${base}/apps`} className="zq-stat zq-kpi">
-        <span className="zq-kpi-l">Instances</span>
+        <span className="zq-kpi-l">Apps</span>
         <span className="zq-kpi-row">
           <span className="zq-stat-n">{instances.length}</span>
           <span className="zq-kpi-inst" title={instLabel} aria-label={instLabel || undefined}>
-            <DokployMark size={15} />
             {instances.slice(0, 8).map((i) => (
               <i key={i.alias} className={`is-${dotState(i.lastStatus)}`} />
             ))}

@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { catalogFor } from "../catalog-owner";
+import { nextOf } from "../connect-place";
 import { accountHref, hrefIn, requireOrgOwner, requireOwner } from "../guard";
 import { ImportError, importFromUrl } from "../spec-import";
 
@@ -17,7 +18,8 @@ export async function importAppAction(_prev: ImportState, formData: FormData): P
   let account: { organizationId: string; organizationSlug: string };
   let canConnect: boolean;
   let userId: string;
-  if (formData.get("next") === "account") {
+  const next = nextOf(formData);
+  if (next === "account") {
     const { user, acct } = await requireOrgOwner();
     [base, account, canConnect, userId] = [accountHref(acct), acct, true, user.id];
   } else {
@@ -56,5 +58,6 @@ export async function importAppAction(_prev: ImportState, formData: FormData): P
   revalidatePath("/", "layout");
   const q = `tools=${tools}${updated ? "&updated=1" : ""}`;
   // Straight on to connecting it, for those who may.
-  redirect(canConnect ? `${base}/apps/add?app=${encodeURIComponent(slug)}&imported=1&${q}` : `${base}/apps?imported=${encodeURIComponent(slug)}&${q}`);
+  const pick = next === "overview" ? base : `${base}/apps/add`;
+  redirect(canConnect ? `${pick}?app=${encodeURIComponent(slug)}&imported=1&${q}` : `${base}/apps?imported=${encodeURIComponent(slug)}&${q}`);
 }

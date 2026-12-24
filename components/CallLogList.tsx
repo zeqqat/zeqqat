@@ -155,7 +155,7 @@ export function CallLogList({
                       </div>
                       <div className="zq-call-field">
                         <div className="zq-call-label">
-                          {c.outcome === "blocked" ? "Never sent to Dokploy" : `Response, as the agent saw it (${c.status})`}
+                          {c.outcome === "blocked" ? "Never sent to the app" : `Response, as the agent saw it (${c.status})`}
                         </div>
                         <pre className="zq-call-json">{c.response ? <Highlighted text={c.response} /> : "(none)"}</pre>
                       </div>

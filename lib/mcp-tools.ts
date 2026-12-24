@@ -10,7 +10,7 @@ import { activeKeywords, endpointsWithKeywords, learnFromRun } from "./keywords"
 import { prefilterTerms, queryWords, rank, tiedPastLimit } from "./search-rank";
 import { capJson } from "./call-log";
 import type { McpContext } from "./mcp-auth";
-import { reachableInstances, type ReachableInstance } from "./mcp-context";
+import { reachableInstances, type ReachableInstance, dashboardUrl, noAppsYet } from "./mcp-context";
 import { newId } from "./id";
 import { runEndpoint, toolError, toolOk, type ToolResult } from "./executor";
 import { accessSummary, toolAllowed } from "./policies";
@@ -125,6 +125,19 @@ function blockedHint(kind: string, allowed: string[]) {
   return kind === "delete" && allowed.length === 0 ? { ifUserAsks: IF_BLOCKED } : {};
 }
 
+async function nothingToRun(ctx: Ctx): Promise<string> {
+  return noAppsYet(`${await dashboardUrl(ctx)}/apps/add`);
+}
+
+// Only Dokploy's API gives its server's public IP, so only its instances
+// can have a port checked.
+function portInstanceError(instances: ReachableInstance[]): string {
+  const servers = instances.filter((i) => i.integrationSlug === "dokploy");
+  return servers.length
+    ? `A port can be checked on: ${instanceNames(servers)}.`
+    : "A port can only be checked on a connected Dokploy, which knows its server's address. Check the address instead.";
+}
+
 function instanceNames(instances: ReachableInstance[]): string {
   return instances.length ? [...new Set(instances.map((i) => i.alias))].join(", ") : "none yet (the user adds instances in the Zeqqat dashboard)";
 }
@@ -229,7 +242,7 @@ export async function toolSearch(ctx: Ctx, args: { query?: string; limit?: numbe
     const connected = [...new Set(instances.map((i) => integrationRef(i.integrationOrgSlug, i.integrationSlug)))];
     const text = connected.length
       ? `No matches for "${query}". Connected integrations: ${connected.join(", ")}. Try a broader term (deploy, logs, stop), or ask zeqqat_docs.`
-      : `No matches for "${query}", and no instances are reachable through this MCP URL yet.`;
+      : await nothingToRun(ctx);
     return logged(ctx, TOOL_NAMES.search, requestArgs, toolOk({ matches: [], integrations: connected }, text));
   }
 
@@ -279,6 +292,7 @@ export async function toolDescribe(ctx: Ctx, args: { name?: string; instance?: s
   if (!args.name) return logged(ctx, TOOL_NAMES.describe, requestArgs, toolError("name is required: an operationId from zeqqat_search."));
 
   const instances = await reachableInstances(ctx);
+  if (instances.length === 0) return logged(ctx, TOOL_NAMES.describe, requestArgs, toolError(await nothingToRun(ctx)));
   let integrationIds = [...new Set(instances.map((i) => i.integrationId))];
   if (args.instance) {
     // Names are unique within an app, so one name can cover several apps.
@@ -320,8 +334,9 @@ export async function toolRun(
   kind: RunKind,
   args: { name?: string; instance?: string; inputs?: Record<string, unknown> },
 ): Promise<ToolResult> {
+  const instances = await reachableInstances(ctx);
+  if (instances.length === 0) return logged(ctx, runToolName(kind), { name: args.name ?? null, instance: args.instance ?? null }, toolError(await nothingToRun(ctx)));
   if (!args.name || !args.instance) {
-    const instances = await reachableInstances(ctx);
     return toolError(
       `name and instance are both required. name is an operationId from zeqqat_search; instance is one of: ${instanceNames(instances)}.`,
     );
@@ -528,6 +543,7 @@ export async function toolFeedback(
     return logged(ctx, TOOL_NAMES.feedback, requestArgs, toolError("name (an operationId from zeqqat_search) and summary are required."));
   }
   const instances = await reachableInstances(ctx);
+  if (instances.length === 0) return logged(ctx, TOOL_NAMES.describe, requestArgs, toolError(await nothingToRun(ctx)));
   let integrationIds = [...new Set(instances.map((i) => i.integrationId))];
   if (args.instance) {
     // Names are unique within an app, so one name can cover several apps.
@@ -573,7 +589,7 @@ export async function toolFeedback(
 }
 
 // Checks from where Zeqqat runs (zeqqat.com: the open internet) whether an
-// address loads, or whether a port on a Dokploy server's public IP is open
+// address loads, or whether a port on a server's public IP is open
 // (lib/reachability.ts). The answer an agent can't get from its own
 // sandbox, and the only honest way to say "it's live".
 export async function toolCheck(ctx: Ctx, args: { address?: string; instance?: string; port?: number }): Promise<ToolResult> {
@@ -595,7 +611,7 @@ export async function toolCheck(ctx: Ctx, args: { address?: string; instance?: s
     const instances = await reachableInstances(ctx);
     const inst = instances.find((i) => i.alias === args.instance && i.integrationSlug === "dokploy");
     if (!inst) {
-      return logged(ctx, TOOL_NAMES.check, requestArgs, toolError(`instance must be a Dokploy instance on this MCP URL: ${instanceNames(instances.filter((i) => i.integrationSlug === "dokploy"))}.`));
+      return logged(ctx, TOOL_NAMES.check, requestArgs, toolError(portInstanceError(instances)));
     }
     if (!(CHECKABLE_PORTS as readonly number[]).includes(args.port)) {
       return logged(ctx, TOOL_NAMES.check, requestArgs, toolError(`port must be one of ${CHECKABLE_PORTS.join(", ")} (SSH, web, Dokploy's dashboard).`));

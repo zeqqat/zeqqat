@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireOrgOwner } from "../guard";
 import { catalogFor, catalogOrgIds } from "../catalog-owner";
+import { nextOf, savedPage, workspaceFor } from "../connect-place";
 import { keyHint } from "../key-hint";
 import { checkMcpTarget, saveMcpApp } from "../mcp-app-save";
 import { McpOAuthError } from "../mcp-oauth";
@@ -25,7 +26,7 @@ function readForm(formData: FormData) {
     presetSlug: formData.get("preset")?.toString() ?? "",
     // "zeqqat" or "account": whose catalog a new app goes into (lib/catalog-owner.ts).
     catalog: formData.get("catalog")?.toString() ?? "",
-    toApps: formData.get("next")?.toString() === "apps",
+    next: nextOf(formData),
     values: { alias, mcpUrl: mcpUrlRaw, name: nameRaw },
   };
 }
@@ -37,11 +38,12 @@ export async function connectMcpAppAction(_prev: McpConnectState, formData: Form
   const target = await checkMcpTarget({ catalogOrgIds: await catalogOrgIds(user.id, acct.organizationId), ...f });
   if ("error" in target) return { error: target.error, values: f.values };
 
+  const toWorkspace = workspaceFor(f.next, ws);
   const result = await saveMcpApp({
     userId: user.id,
     acct,
     catalog: await catalogFor(user.id, acct, f.catalog),
-    toWorkspace: f.toApps && ws ? ws : null,
+    toWorkspace,
     target,
     nameRaw: f.nameRaw,
     authorization: f.apiKey ? (/\s/.test(f.apiKey) ? f.apiKey : `Bearer ${f.apiKey}`) : "",
@@ -50,7 +52,7 @@ export async function connectMcpAppAction(_prev: McpConnectState, formData: Form
   });
   if ("error" in result) return { error: result.error, values: f.values };
   revalidatePath("/", "layout");
-  redirect(result.redirectTo);
+  redirect(savedPage(f.next, acct, toWorkspace, target.alias));
 }
 
 // Adds an app by signing in with it instead of pasting a key: finds the
@@ -68,7 +70,8 @@ export async function startMcpSignInAction(_prev: McpConnectState, formData: For
     to = await startMcpSignIn(target.mcpUrl, {
       userId: user.id,
       organizationId: acct.organizationId,
-      workspaceId: f.toApps && ws ? ws.workspaceId : null,
+      workspaceId: workspaceFor(f.next, ws)?.workspaceId ?? null,
+      next: f.next,
       alias: target.alias,
       mcpUrl: f.mcpUrlRaw,
       name: f.nameRaw,

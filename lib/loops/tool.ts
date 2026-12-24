@@ -36,7 +36,7 @@ export const LOOP_INPUT_SCHEMA = {
     kind: { type: "string", enum: ["growth", "goal", "guard"] },
     definition: { type: "object", description: 'save: { trigger, steps, kpi, vars }, see action "guide"' },
     vars: { type: "object", description: "save: set values alone, { site: \"...\" }" },
-    instances: { type: "object", description: 'save: which instance to use, { dokploy: "prod" }' },
+    instances: { type: "object", description: 'save: which instance to use, { coolify: "production" }' },
     whatChanged: text("save, changing a loop: one sentence"),
     why: text("save: why, one sentence"),
     reason: text("Optional. The same one-line reason as this lap's other calls"),

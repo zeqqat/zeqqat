@@ -4,6 +4,7 @@ import { instance, integration, organization, workspaceInstance } from "../db/sc
 import { giveInstancesAction } from "../lib/actions/instances";
 import { removeAppAction } from "../lib/actions/integrations";
 import { CONNECT_HINTS, GENERIC_MCP_HINTS, MCP_PRESETS } from "../lib/app-presets";
+import type { Next } from "../lib/connect-place";
 import { zeqqatCatalogFor } from "../lib/catalog-owner";
 import { getServerSession } from "../lib/session";
 import { githubInstallUrl, OAUTH_APPS, oauthClient } from "../lib/oauth-apps";
@@ -18,7 +19,8 @@ import { IntegrationMark } from "./Marks";
 // workspace of it. It lists what can be connected; picking one (?app=) shows
 // its form, and ?from=link adds a new app from its OpenAPI spec. In a
 // workspace it also offers the account's instances the workspace can't use
-// yet.
+// yet. With `first` it is the overview of a workspace with no app
+// (components/Onboarding.tsx).
 type Params = Record<string, string | string[] | undefined>;
 
 // What signing in gives Zeqqat, said under the button.
@@ -47,6 +49,7 @@ export async function AddApp({
   canConnect,
   canImport,
   params,
+  first = false,
 }: {
   // Where this level's pages live: /<account> or /<account>/<workspace>.
   base: string;
@@ -57,7 +60,11 @@ export async function AddApp({
   canConnect: boolean;
   canImport: boolean;
   params: Params;
+  first?: boolean;
 }) {
+  const next: Next = first ? "overview" : workspace ? "apps" : "account";
+  // The page this is on: ?app= picks one on the same page.
+  const page = first ? base : `${base}/apps/add`;
   // On zeqqat.com the operator's new apps go into @zeqqat (lib/catalog-owner.ts),
   // so its apps are theirs to connect too.
   const session = await getServerSession();
@@ -139,9 +146,34 @@ export async function AddApp({
     };
   };
 
+  // Every app that can be connected, by name.
+  const rows = canConnect
+    ? [
+        { slug: "dokploy", name: "Dokploy", logo: null as string | null, how: "Its address and an API key" },
+        ...apps.map((a) => ({ slug: a.slug, name: a.name, logo: a.logoUrl, how: hintsFor(a)?.row ?? (a.mcpPath ? "Its MCP link and a key" : "Its address and a key") })),
+        ...presets.map((p) => ({ slug: p.slug, name: p.name, logo: p.logo as string | null, how: CONNECT_HINTS[p.slug]?.row ?? "Its MCP link and a key" })),
+      ].sort((a, b) => a.name.localeCompare(b.name))
+    : [];
+
   return (
-    <div className="zq-add">
-      <CrumbTrail items={here ? [{ text: "Add", href: `${base}/apps/add` }, { text: here }] : [{ text: "Add" }]} />
+    <div className={first ? "zq-ob-add" : "zq-add"}>
+      {first ? (
+        <>
+          <h1 className="zq-h">
+            {picking ? "Connect your first app" : here && !fromLink && !fromMcp ? `Connect ${here}` : "Connect your app"}
+            <span className="dot">.</span>
+          </h1>
+          {!picking && (
+            <p className="zq-ob-back">
+              <a className="zq-textlink" href={page}>
+                See all apps
+              </a>
+            </p>
+          )}
+        </>
+      ) : (
+        <CrumbTrail items={here ? [{ text: "Add", href: page }, { text: here }] : [{ text: "Add" }]} />
+      )}
 
       {params.imported && picked && (
         <div className="zq-ok-box" role="status" style={{ marginBottom: 16 }}>
@@ -184,37 +216,17 @@ export async function AddApp({
         <section className="zq-add-part">
           {unused.length > 0 && <h2 className="zq-add-h">Connect a new one</h2>}
           <div className="zq-add-list">
-            {canConnect && (
-              <a className="zq-add-row" href={`${base}/apps/add?app=dokploy`}>
-                <IntegrationMark slug="dokploy" name="Dokploy" logo={null} size={24} />
+            {rows.map((a) => (
+              <a key={a.slug} className="zq-add-row" href={`${page}?app=${encodeURIComponent(a.slug)}`}>
+                <IntegrationMark slug={a.slug} name={a.name} logo={a.logo} size={24} />
                 <span className="t">
-                  <b>Dokploy</b>
-                  <small>Its address and an API key</small>
+                  <b>{a.name}</b>
+                  <small>{a.how}</small>
                 </span>
               </a>
-            )}
-            {canConnect &&
-              apps.map((a) => (
-                <a key={a.id} className="zq-add-row" href={`${base}/apps/add?app=${encodeURIComponent(a.slug)}`}>
-                  <IntegrationMark slug={a.slug} name={a.name} logo={a.logoUrl} size={24} />
-                  <span className="t">
-                    <b>{a.name}</b>
-                    <small>{hintsFor(a)?.row ?? (a.mcpPath ? "Its MCP link and a key" : "Its address and a key")}</small>
-                  </span>
-                </a>
-              ))}
-            {canConnect &&
-              presets.map((p) => (
-                <a key={p.slug} className="zq-add-row" href={`${base}/apps/add?app=${encodeURIComponent(p.slug)}`}>
-                  <IntegrationMark slug={p.slug} name={p.name} logo={p.logo} size={24} />
-                  <span className="t">
-                    <b>{p.name}</b>
-                    <small>{CONNECT_HINTS[p.slug]?.row ?? "Its MCP link and a key"}</small>
-                  </span>
-                </a>
-              ))}
+            ))}
             {canImport && (
-              <a className="zq-add-row zq-add-row-new" href={`${base}/apps/add?from=link`}>
+              <a className="zq-add-row zq-add-row-new" href={`${page}?from=link`}>
                 <span className="zq-add-plus" aria-hidden="true">
                   +
                 </span>
@@ -225,7 +237,7 @@ export async function AddApp({
               </a>
             )}
             {canConnect && (
-              <a className="zq-add-row zq-add-row-new" href={`${base}/apps/add?from=mcp`}>
+              <a className="zq-add-row zq-add-row-new" href={`${page}?from=mcp`}>
                 <span className="zq-add-plus" aria-hidden="true">
                   +
                 </span>
@@ -243,11 +255,11 @@ export async function AddApp({
         <section className="zq-add-part">
           {unused.length > 0 && <h2 className="zq-add-h">Connect a new one</h2>}
           {dokploy ? (
-            <ConnectDokployForm next={workspace ? "apps" : "account"} defaultAlias={dokployCount ? `my-dokploy-${dokployCount + 1}` : "my-dokploy"} />
+            <ConnectDokployForm next={next} defaultAlias={dokployCount ? `my-dokploy-${dokployCount + 1}` : "my-dokploy"} />
           ) : picked && !picked.mcpPath ? (
             <ConnectAppForm
               key={picked.id}
-              next={workspace ? "apps" : "account"}
+              next={next}
               integrationId={picked.id}
               appName={picked.name}
               defaultBaseUrl={picked.defaultBaseUrl}
@@ -258,7 +270,7 @@ export async function AddApp({
           ) : picked ? (
             <ConnectMcpForm
               key={picked.id}
-              next={workspace ? "apps" : "account"}
+              next={next}
               integrationId={picked.id}
               appName={picked.name}
               defaultMcpUrl={picked.defaultBaseUrl}
@@ -268,7 +280,7 @@ export async function AddApp({
           ) : preset ? (
             <ConnectMcpForm
               key={preset.slug}
-              next={workspace ? "apps" : "account"}
+              next={next}
               preset={preset.slug}
               defaultMcpUrl={preset.url}
               appName={preset.name}
@@ -279,7 +291,7 @@ export async function AddApp({
           ) : (
             <ConnectMcpForm
               key="mcp"
-              next={workspace ? "apps" : "account"}
+              next={next}
               appName={null}
               hints={GENERIC_MCP_HINTS}
               signInError={text(params.signin)}
@@ -312,7 +324,7 @@ export async function AddApp({
 
       {fromLink && (
         <ImportAppForm
-          next={workspace ? "apps" : "account"}
+          next={next}
           account={account}
           catalogChoice={catalogChoice}
           prefill={{ specUrl: text(params.spec), docsUrl: text(params.docs), name: text(params.name) }}

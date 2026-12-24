@@ -1,6 +1,7 @@
 import { cookies } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { catalogFor, catalogOrgIds } from "../../../../lib/catalog-owner";
+import { pickPage, savedPage } from "../../../../lib/connect-place";
 import { accountHref, hrefIn } from "../../../../lib/guard";
 import { checkMcpTarget, saveMcpApp } from "../../../../lib/mcp-app-save";
 import { encodeOAuthCredential, exchangeCode, openPending, PENDING_COOKIE, type PendingSignIn } from "../../../../lib/mcp-oauth";
@@ -22,10 +23,10 @@ function back(location: string) {
   return new Response(null, { status: 303, headers: { location, "cache-control": "no-store" } });
 }
 
-function addPage(base: string, p: PendingSignIn, code: Code) {
+function addPage(pick: string, p: PendingSignIn, code: Code) {
   const app = p.appSlug ? `app=${encodeURIComponent(p.appSlug)}` : "from=mcp";
   const q = [app, `signin=${code}`].filter(Boolean).join("&");
-  return `${base}/apps/add?${q}`;
+  return `${pick}?${q}`;
 }
 
 export async function GET(req: Request) {
@@ -44,8 +45,9 @@ export async function GET(req: Request) {
   const workspaces = pending.workspaceId ? await listUserWorkspaces(session.user.id) : [];
   const ws = workspaces.find((w) => w.workspaceId === pending.workspaceId && w.organizationId === acct.organizationId) ?? null;
   const base = ws ? hrefIn(ws) : accountHref(acct);
+  const next = pending.next ?? (ws ? "apps" : "account");
   const again = (result: Code | SignInAgainResult) => back(`${base}/apps/${pending.instanceId}?tab=manage&signin=${result}`);
-  const failTo = (code: Code) => (pending.instanceId ? again(code) : back(addPage(base, pending, code)));
+  const failTo = (code: Code) => (pending.instanceId ? again(code) : back(addPage(pickPage(next, acct, ws), pending, code)));
 
   const state = url.searchParams.get("state");
   if (!state || state !== pending.state) return failTo("expired");
@@ -104,5 +106,5 @@ export async function GET(req: Request) {
     return failTo(result.error.startsWith("This app already has an instance") ? "taken" : "failed");
   }
   revalidatePath("/", "layout");
-  return back(result.redirectTo);
+  return back(savedPage(next, acct, ws, target.alias));
 }

@@ -17,19 +17,11 @@ import { newId } from "../id";
 import { deleteInstances, giveInstance, takeInstance } from "../instance-ops";
 import { syncOfficialCatalog } from "../official-catalog";
 import { CONNECT_HINTS } from "../app-presets";
+import { nextOf, savedPage, workspaceFor } from "../connect-place";
 import { checkSignIn, signInInstance } from "../sign-in-again";
 import { testAppConnection } from "../spec-import";
 
 export type ConnectState = { error?: string; values?: { alias: string; baseUrl: string } };
-
-// Where an instance form came from: Setup and the account's Dokploy
-// Instances page add it to the account only; a workspace page also gives
-// it to that workspace.
-type Next = "setup" | "account" | "apps" | "overview";
-function nextOf(formData: FormData): Next {
-  const n = formData.get("next")?.toString();
-  return n === "setup" || n === "account" || n === "apps" ? n : "overview";
-}
 
 // Dashes or underscores, both fine: people name servers both ways
 // (prod-eu-1, dev_test_2), and the name is only a label agents pass back.
@@ -46,16 +38,13 @@ function pgCode(err: unknown) {
 // on, delete off): without one, the executor allows nothing.
 export async function connectDokployAction(_prev: ConnectState, formData: FormData): Promise<ConnectState> {
   const { user, acct, ws } = await requireOrgOwner();
-  const nx = nextOf(formData);
+  const next = nextOf(formData);
   // From a workspace's pages it also joins that workspace.
-  const toWorkspace = (nx === "apps" || nx === "overview") && ws ? ws : null;
-  const base = ws ? hrefIn(ws) : accountHref(acct);
+  const toWorkspace = workspaceFor(next, ws);
 
   const alias = (formData.get("alias")?.toString() ?? "").trim().toLowerCase();
   const baseUrlRaw = (formData.get("base_url")?.toString() ?? "").trim();
   const apiKey = (formData.get("api_key")?.toString() ?? "").trim();
-  const next =
-    nx === "setup" ? accountHref(acct, "/setup") : nx === "account" || !toWorkspace ? accountHref(acct, "/apps") : nx === "apps" ? `${base}/apps` : base;
   const values = { alias, baseUrl: baseUrlRaw };
 
   if (!alias || !baseUrlRaw || !apiKey) return { error: "Fill in the name, the URL and the API key.", values };
@@ -103,7 +92,7 @@ export async function connectDokployAction(_prev: ConnectState, formData: FormDa
   }
 
   revalidatePath("/", "layout");
-  redirect(`${next}?connected=${encodeURIComponent(alias)}`);
+  redirect(savedPage(next, acct, toWorkspace, alias));
 }
 
 // An instance of any other integration: an app imported from its spec,
@@ -111,8 +100,9 @@ export async function connectDokployAction(_prev: ConnectState, formData: FormDa
 // is checked by the first real call.
 export async function connectAppAction(_prev: ConnectState, formData: FormData): Promise<ConnectState> {
   const { user, acct, ws } = await requireOrgOwner();
+  const next = nextOf(formData);
   // From a workspace's pages the instance also joins that workspace.
-  const toWorkspace = nextOf(formData) === "apps" && ws ? ws : null;
+  const toWorkspace = workspaceFor(next, ws);
 
   const integrationId = formData.get("integration_id")?.toString() ?? "";
   const alias = (formData.get("alias")?.toString() ?? "").trim().toLowerCase();
@@ -127,7 +117,7 @@ export async function connectAppAction(_prev: ConnectState, formData: FormData):
   }
   if (!alias || !baseUrlRaw) return { error: "Fill in the name and the URL.", values };
   if (!ALIAS.test(alias)) {
-    return { error: "Use lowercase letters, numbers, dashes or underscores for the name, for example my-dokploy.", values };
+    return { error: "Use lowercase letters, numbers, dashes or underscores for the name, for example production.", values };
   }
 
   const hints = integ.official ? CONNECT_HINTS[integ.slug] : undefined;
@@ -166,8 +156,7 @@ export async function connectAppAction(_prev: ConnectState, formData: FormData):
   }
 
   revalidatePath("/", "layout");
-  const base = toWorkspace ? hrefIn(toWorkspace) : accountHref(acct);
-  redirect(`${base}/apps?connected=${encodeURIComponent(alias)}`);
+  redirect(savedPage(next, acct, toWorkspace, alias));
 }
 
 // For apps with a known page that needs the key (Umami's /api/me): a typo

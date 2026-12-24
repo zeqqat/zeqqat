@@ -1,6 +1,7 @@
 // The sign-in a browser started for an official app (lib/actions/app-oauth.ts),
 // kept in a sealed cookie until the platform sends the person back.
 
+import type { Next } from "./connect-place";
 import { decryptCredential, encryptCredential } from "./crypto";
 
 export type AppPendingSignIn = {
@@ -9,6 +10,8 @@ export type AppPendingSignIn = {
   userId: string;
   organizationId: string;
   workspaceId: string | null;
+  // The form it started from (lib/connect-place.ts); older cookies lack it.
+  next?: Next;
   alias: string;
   integrationId: string;
   appSlug: string;

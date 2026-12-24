@@ -1,5 +1,16 @@
 [
   {
+    "version": "0.16.0",
+    "date": "2026-12-24",
+    "at": "2026-12-24T11:04:25Z",
+    "changes": [
+      "Getting started is one step now: connect your AI. Then add any app, whenever you want",
+      "No app is needed or treated as the default any more, Dokploy included. Pages, buttons and messages speak of your apps",
+      "An AI connected before any app is told how to add the first one, and can use it without being connected again",
+      "Run your own Zeqqat: choose your own server with just Docker, Coolify or Dokploy"
+    ]
+  },
+  {
     "version": "0.15.5",
     "date": "2026-12-24",
     "at": "2026-12-24T11:02:48Z",

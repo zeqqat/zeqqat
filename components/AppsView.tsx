@@ -243,7 +243,7 @@ export function AppsView({
         <>
           {what && (
             <WhatIsThis open>
-              Each Dokploy you connect is an instance. Your account owns it, and you choose which workspaces can use it.
+              Each app you connect is an instance. Your account owns it, and you choose which workspaces can use it.
             </WhatIsThis>
           )}
           <div className="zq-apps-eye-row">

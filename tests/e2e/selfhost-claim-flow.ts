@@ -3,7 +3,7 @@
 // - with a seed, the first account can only be made with the claim token
 //   and the seeded email (no token, wrong token, wrong email: refused)
 // - claiming brings in the username, the workspace and the Dokploy
-//   instance, so Setup is at step 3 (Connect your agent)
+//   instance, so Setup only asks for their AI
 // - the seed is then removed from the compose's env in Dokploy
 //
 //   pnpm exec tsx tests/e2e/selfhost-claim-flow.ts
@@ -169,8 +169,8 @@ async function main() {
     const given = await db.select().from(schema.workspaceInstance).where(eq(schema.workspaceInstance.workspaceId, wss[0].id));
     assert(given.length === 1, "the workspace uses the instance");
 
-    const { setupStep } = await import("../../lib/setup");
-    assert((await setupStep(own.id)).step === 3, "Setup opens at Connect your agent");
+    const { hasAgent } = await import("../../lib/setup");
+    assert(!own.setupCompletedAt && !(await hasAgent(own.id)), "Setup asks for their AI");
 
     for (let i = 0; i < 50 && composeEnv.includes("ZEQQAT_SEED"); i++) await new Promise((r) => setTimeout(r, 100));
     assert(!composeEnv.includes("ZEQQAT_SEED") && composeEnv.includes("POSTGRES_PASSWORD=abc"), "the seed was taken out of the compose env");

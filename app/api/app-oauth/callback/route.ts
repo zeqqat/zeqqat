@@ -4,6 +4,7 @@ import { eq } from "drizzle-orm";
 import { db } from "../../../../db";
 import { instance, integration } from "../../../../db/schema";
 import { APP_PENDING_COOKIE, openAppPending, type AppPendingSignIn } from "../../../../lib/app-oauth-pending";
+import { pickPage, savedPage } from "../../../../lib/connect-place";
 import { primaryConnection } from "../../../../lib/connections";
 import { encryptCredential } from "../../../../lib/crypto";
 import { accountHref, hrefIn } from "../../../../lib/guard";
@@ -63,9 +64,10 @@ export async function GET(req: Request) {
   const workspaces = pending.workspaceId ? await listUserWorkspaces(session.user.id) : [];
   const ws = workspaces.find((w) => w.workspaceId === pending.workspaceId && w.organizationId === acct.organizationId) ?? null;
   const base = ws ? hrefIn(ws) : accountHref(acct);
+  const next = pending.next ?? (ws ? "apps" : "account");
   const again = (result: Code | SignInAgainResult) => back(`${base}/apps/${pending.instanceId}?tab=manage&signin=${result}`);
   const failTo = (code: Code) =>
-    pending.instanceId ? again(code) : back(`${base}/apps/add?app=${encodeURIComponent(pending.appSlug)}&signin=${code}`);
+    pending.instanceId ? again(code) : back(`${pickPage(next, acct, ws)}?app=${encodeURIComponent(pending.appSlug)}&signin=${code}`);
 
   const app = OAUTH_APPS[pending.appSlug];
   const integ = await db.query.integration.findFirst({ where: eq(integration.id, pending.integrationId) });
@@ -136,5 +138,5 @@ export async function GET(req: Request) {
     const install = githubInstallUrl();
     if (install && !(await hasGithubInstall(credential))) return back(install);
   }
-  return back(`${base}/apps?connected=${encodeURIComponent(pending.alias)}`);
+  return back(savedPage(next, acct, ws, pending.alias));
 }

@@ -197,7 +197,7 @@ export default async function InstanceDetailPage({
         </div>
 
         {integ && (
-          <a className="zq-mu-mrow zq-in-mrow" href={`${base}/dokploy-integrations/${integ.id}`}>
+          <a className="zq-mu-mrow zq-in-mrow" href={`${base}/integrations/${integ.id}`}>
             <div className="zq-mu-mrow-h">
               <span className="zq-mu-mrow-t">
                 <b>Integration</b>
@@ -210,7 +210,7 @@ export default async function InstanceDetailPage({
                   <small>
                     {mine.extra.length > 0 && (
                       <>
-                        This Dokploy has <span className="zq-in-u">{mine.extra.length === 1 ? "1 tool" : `${mine.extra.length} tools`}</span> the
+                        {inst.alias} has <span className="zq-in-u">{mine.extra.length === 1 ? "1 tool" : `${mine.extra.length} tools`}</span> the
                         integration doesn&rsquo;t. {mine.extra.length === 1 ? "It stays" : "They stay"} off until @{integ.orgSlug} reviews{" "}
                         {mine.extra.length === 1 ? "it" : "them"}.{" "}
                       </>
@@ -218,7 +218,7 @@ export default async function InstanceDetailPage({
                     {(mine.missing?.length ?? 0) > 0 && (
                       <>
                         <span className="zq-in-u">{mine.missing!.length === 1 ? "1 tool" : `${mine.missing!.length} tools`}</span> in the integration{" "}
-                        {mine.missing!.length === 1 ? "isn't" : "aren't"} on this Dokploy.
+                        {mine.missing!.length === 1 ? "isn't" : "aren't"} on {inst.alias}.
                       </>
                     )}
                   </small>

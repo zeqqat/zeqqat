@@ -42,7 +42,7 @@ export default async function PermissionsPage({
         Decide what each agent can do<span className="dot">.</span>
       </h1>
       <p className="zq-sub">
-        Set a default for each Dokploy instance, then override it for any agent. Zeqqat checks this on every call, so a
+        Set a default for each app, then override it for any agent. Zeqqat checks this on every call, so a
         change takes effect on the agent&rsquo;s next call.
       </p>
     </>
@@ -53,7 +53,7 @@ export default async function PermissionsPage({
       <div>
         {header}
         <div className="zq-block">
-          <p className="zq-empty">Connect a Dokploy instance first. Its permissions show up here.</p>
+          <p className="zq-empty">Connect an app first. Its permissions show up here.</p>
         </div>
       </div>
     );
@@ -118,7 +118,7 @@ export default async function PermissionsPage({
                   <dd>
                     {KIND_TEXT[k]}
                     <span style={{ display: "block", color: "var(--faint)", marginTop: 4 }}>
-                      {row ? row.names.join(", ") : "No Dokploy tools of this kind yet"}
+                      {row ? row.names.join(", ") : "No tools of this kind yet"}
                     </span>
                   </dd>
                 </div>

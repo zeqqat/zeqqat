@@ -307,7 +307,7 @@ export function McpUrlItemCard({
               <b>{item.people}</b>
             </span>
           )}
-          <span className="zq-mu-ic" title={`${item.instances} Dokploy instance${item.instances === 1 ? "" : "s"}`}>
+          <span className="zq-mu-ic" title={`${item.instances} app${item.instances === 1 ? "" : "s"}`}>
             <Icon name="apps" />
             <b>{item.instances}</b>
           </span>
@@ -368,8 +368,8 @@ export function McpUrlList({ items, newHref, children }: { items: UrlItem[]; new
             </a>
           )}
           <InfoBubble title="MCP URLs" inline>
-            The URLs you give your agents. Paste one into Claude, Cursor or any agent. Each one has its own access: which Dokploy
-            instances it reaches and what it may do there. Team members sign in, and their role narrows it further.
+            The URLs you give your agents. Paste one into Claude, Cursor or any agent. Each one has its own access: which apps
+            it reaches and what it may do there. Team members sign in, and their role narrows it further.
           </InfoBubble>
         </span>
       </div>

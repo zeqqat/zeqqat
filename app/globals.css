@@ -2260,45 +2260,6 @@ a.zq-kpi:hover {
   -webkit-mask-image: url(/logos/dokploy.svg);
 }
 
-/* "which Zeqqat" pill, still used on public and onboarding pages */
-.zq-where {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 11.5px;
-  color: var(--dim);
-  border: 1px solid var(--line2);
-  border-radius: 999px;
-  padding: 4px 10px;
-  white-space: nowrap;
-}
-.zq-where b {
-  color: var(--fg);
-  font-weight: 600;
-}
-.zq-where-tag {
-  font-size: 10px;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--cobalt);
-  border: 1px solid color-mix(in srgb, var(--cobalt) 45%, var(--bg));
-  border-radius: 4px;
-  padding: 1px 5px;
-}
-.zq-where.is-self .zq-where-tag {
-  color: var(--mint);
-  border-color: color-mix(in srgb, var(--mint) 45%, var(--bg));
-}
-@media (max-width: 560px) {
-  .zq-where b {
-    display: none;
-  }
-  /* The "where should Zeqqat run" cards need their label at every width. */
-  .zq-choice .zq-where b {
-    display: inline;
-  }
-}
-
 /* header: account menu on the right */
 .zq-appbar-r {
   display: flex;
@@ -2895,8 +2856,8 @@ button.zq-ws-opt:hover,
 .zq-modal-foot a:hover {
   text-decoration: underline;
 }
-/* "Connect your Dokploy first": shown when a page is held back until the
-   workspace has a Dokploy (lib/setup-gate.ts). */
+/* "Finish setup first": shown when a page is held back
+   (components/AppShell.tsx). */
 .zq-gate {
   max-width: 380px;
 }
@@ -2910,28 +2871,10 @@ button.zq-ws-opt:hover,
   padding: 0 20px;
   flex: none;
 }
-.zq-gate-who {
-  color: var(--fg);
-  font-weight: 600;
-}
 .zq-gate-foot {
   display: flex;
   justify-content: flex-end;
   padding: 16px 20px 18px;
-}
-.zq-h.is-shaking {
-  animation: zq-shake 0.45s ease;
-}
-@keyframes zq-shake {
-  20% { transform: translateX(-7px); }
-  40% { transform: translateX(6px); }
-  60% { transform: translateX(-4px); }
-  80% { transform: translateX(2px); }
-}
-@media (prefers-reduced-motion: reduce) {
-  .zq-h.is-shaking {
-    animation: none;
-  }
 }
 .zq-releases {
   max-width: 680px;
@@ -3362,52 +3305,6 @@ a.zq-rel-v:hover {
   font-weight: 600;
 }
 
-/* onboarding stepper */
-.zq-stepper {
-  display: flex;
-  gap: 6px;
-  flex-wrap: wrap;
-  list-style: none;
-  margin: 0 0 22px;
-  padding: 0;
-  font-size: 11.5px;
-}
-.zq-stepper li {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  color: var(--faint);
-  padding: 5px 10px 5px 6px;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-}
-.zq-stepper .n {
-  width: 18px;
-  height: 18px;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  font-size: 10.5px;
-  border: 1px solid var(--line2);
-}
-.zq-stepper .is-done {
-  color: var(--dim);
-}
-.zq-stepper .is-done .n {
-  background: var(--mint);
-  border-color: var(--mint);
-  color: var(--bg);
-}
-.zq-stepper .is-now {
-  color: var(--fg);
-  border-color: var(--cobalt);
-}
-.zq-stepper .is-now .n {
-  background: var(--cobalt);
-  border-color: var(--cobalt);
-  color: var(--bg);
-}
-
 /* layouts */
 .zq-split {
   display: flex;
@@ -3556,54 +3453,6 @@ a.zq-rel-v:hover {
   font-size: 11.5px;
   color: var(--mint);
   margin: 10px 0 0;
-}
-
-/* hosting choice */
-.zq-choice {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 14px;
-  margin-top: 26px;
-}
-@media (max-width: 720px) {
-  .zq-choice {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-.zq-choice-card {
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  background: var(--panel);
-  padding: 22px;
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-}
-.zq-choice-card form {
-  display: flex;
-}
-.zq-choice-card form .zq-action {
-  flex: 1 1 auto;
-}
-.zq-choice-h {
-  font-family: var(--font-display), sans-serif;
-  font-weight: 800;
-  font-size: 19px;
-  letter-spacing: -0.02em;
-  margin: 0;
-  line-height: 1.2;
-}
-.zq-choice-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  font-size: 12px;
-  color: var(--dim);
-  line-height: 1.55;
-  flex: 1 1 auto;
 }
 
 /* confirm / remove */
@@ -4811,21 +4660,6 @@ button.zq-look:focus-visible {
   gap: 12px;
   font-size: 12px;
 }
-/* A logo + name inside a line of sign-in text ("your [logo] Dokploy.").
-   Uses <b>, not <span>: .zq-signin .zq-card-p span is a block (one line per
-   span), and the mark's own span is reset back to inline here. */
-.zq-signin .zq-card-p .zq-inline-brand {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  font-weight: inherit;
-  color: var(--fg);
-  white-space: nowrap;
-  vertical-align: bottom;
-}
-.zq-signin .zq-card-p .zq-inline-brand .zq-mark-ic {
-  display: inline-block;
-}
 .zq-email-links .zq-link-end {
   margin-left: auto;
 }
@@ -5053,14 +4887,29 @@ button.zq-look:focus-visible {
   align-items: center;
   text-align: center;
 }
-.zq-ob .zq-stepper {
-  justify-content: center;
-}
 .zq-ob-col {
   width: 100%;
   max-width: 460px;
   margin-top: 28px;
   text-align: left;
+}
+/* A workspace with no app yet: the heading in the middle, the list or form
+   under it. */
+.zq-ob-add {
+  width: 100%;
+  max-width: 460px;
+}
+.zq-ob-add > .zq-h,
+.zq-ob-add > .zq-ob-back {
+  text-align: center;
+}
+.zq-ob-add > .zq-add-part {
+  margin-top: 24px;
+  text-align: left;
+}
+.zq-ob-back {
+  margin: 8px 0 0;
+  font-size: 12.5px;
 }
 .zq-ob-refresh {
   text-align: center;
@@ -7192,7 +7041,7 @@ button.zq-look:focus-visible {
   white-space: nowrap;
 }
 
-/* ---------- Dokploy integrations (workspace and account) ---------- */
+/* ---------- Integrations (workspace and account) ---------- */
 .zq .zq-in-card{border:1px solid var(--line);border-radius:12px;background:var(--panel)}
 .zq .zq-in-card + .zq-in-card{margin-top:12px}
 .zq .zq-in-head{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:14px;row-gap:10px;align-items:center;padding:14px 16px;color:var(--fg);text-decoration:none}

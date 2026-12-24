@@ -42,4 +42,8 @@ describe("mayDelete", () => {
     const k = await allowedKinds([inst({ mode: "kinds", perm: { ...NONE, read: true, edit: true } })]);
     expect([...k].sort()).toEqual(["edit", "read"]);
   });
+
+  it("with no app yet, lists what a first app will allow", async () => {
+    expect([...(await allowedKinds([], "admin"))].sort()).toEqual(["create", "edit", "read"]);
+  });
 });

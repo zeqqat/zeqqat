@@ -101,7 +101,7 @@ export default async function AccountSettingsPage({ searchParams }: { searchPara
               counts={[
                 { icon: "workspaces", n: cards.length, title: "Workspaces" },
                 { icon: "people", n: people.length, title: "People" },
-                { icon: "dokploy", n: sum("instances"), title: "Dokploy instances" },
+                { icon: "apps", n: sum("instances"), title: "Apps" },
                 { icon: "url", n: sum("urls"), title: "MCP URLs" },
                 { icon: "policy", n: policies.length, title: "Policies" },
               ]}
@@ -218,11 +218,11 @@ export default async function AccountSettingsPage({ searchParams }: { searchPara
               <div className="zq-mu-mrow">
                 <div className="zq-mu-mrow-h">
                   <span className="zq-mu-mrow-t">
-                    <b>{installs.length ? "Install another Zeqqat" : "Install Zeqqat on your own Dokploy"}</b>
-                    <small>With your account and Dokploy instance already on it.</small>
+                    <b>{installs.length ? "Run another Zeqqat" : "Run your own Zeqqat"}</b>
+                    <small>On your own server, Coolify or Dokploy.</small>
                   </span>
                   <a className="zq-action zq-action-sm zq-mu-mbtn" href={`/${ws.organizationSlug}/self-host`}>
-                    Install
+                    Choose where
                   </a>
                 </div>
               </div>

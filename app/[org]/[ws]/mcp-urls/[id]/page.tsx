@@ -197,11 +197,11 @@ export default async function McpUrlPage({
           <>
             {ws.role === "owner" && (
               <a className="zq-mu-addrow" href={`${base}/apps/add`}>
-                <span aria-hidden="true">+</span>Add a Dokploy instance
+                <span aria-hidden="true">+</span>Add an app
               </a>
             )}
             {groups.length === 0 ? (
-              <p className="zq-empty zq-mu-pad">This workspace has no Dokploy instances yet.</p>
+              <p className="zq-empty zq-mu-pad">This workspace has no apps yet.</p>
             ) : (
               <form action={savePolicyAction}>
                 <input type="hidden" name="connection_id" value={conn.id} />

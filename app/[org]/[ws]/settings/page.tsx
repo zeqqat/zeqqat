@@ -107,7 +107,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
             </div>
             <SettingsCounts
               counts={[
-                { icon: "dokploy", n: card?.instances ?? 0, title: "Dokploy instances" },
+                { icon: "apps", n: card?.instances ?? 0, title: "Apps" },
                 { icon: "url", n: card?.urls ?? 0, title: "MCP URLs" },
                 { icon: "people", n: card?.people ?? 0, title: "People" },
                 { icon: "policy", n: policies.length, title: "Policies used" },

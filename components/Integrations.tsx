@@ -52,7 +52,7 @@ export function KindPills({ kinds }: { kinds: KindCounts }) {
 // The integration's version. When a Dokploy in view runs a newer version, its
 // publisher gets a faint line under the part that changed; a click says it in
 // one line. Everyone else sees the plain version.
-export function IntegrationVersion({ release, newer }: { release: string | null; newer: string | null }) {
+export function IntegrationVersion({ app, release, newer }: { app: string; release: string | null; newer: string | null }) {
   const [said, setSaid] = useState(false);
   if (!release) return null;
   if (!newer) return <span className="zq-vp">{release}</span>;
@@ -63,7 +63,7 @@ export function IntegrationVersion({ release, newer }: { release: string | null;
   const tail = i < 0 ? a.join(".") : a.slice(Math.max(i, 0)).join(".");
   return (
     <>
-      {said && <span className="zq-in-meta" style={{ marginTop: 0 }}>Dokploy {newer} is out</span>}
+      {said && <span className="zq-in-meta" style={{ marginTop: 0 }}>{app} {newer} is out</span>}
       <button
         type="button"
         className="zq-vp"
@@ -301,8 +301,8 @@ export function IntegrationsWhat({ open }: { open: boolean }) {
   const { ws: base } = useBase();
   return (
     <WhatIsThis open={open}>
-      An MCP tool is a Dokploy API endpoint with a description, so your agent knows what it does and when to use it. An
-      integration is all of Dokploy&rsquo;s API endpoints, made into MCP tools. Zeqqat makes API calls to an{" "}
+      An MCP tool is one of an app&rsquo;s API endpoints with a description, so your agent knows what it does and when to use it. An
+      integration is all of that app&rsquo;s API endpoints, made into MCP tools. Zeqqat makes API calls to an{" "}
       <WhatLink href={`${base}/apps?what=1`}>instance</WhatLink> via an integration.
     </WhatIsThis>
   );

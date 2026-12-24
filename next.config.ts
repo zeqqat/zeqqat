@@ -53,6 +53,9 @@ const nextConfig: NextConfig = {
       // The pages called "Dokploy Instances" are now "Apps".
       { source: "/:org/dokploy-instances/:path*", destination: "/:org/apps/:path*", permanent: true },
       { source: "/:org/:ws/dokploy-instances/:path*", destination: "/:org/:ws/apps/:path*", permanent: true },
+      // An integration belongs to any app, not only Dokploy.
+      { source: "/:org/dokploy-integrations/:path*", destination: "/:org/integrations/:path*", permanent: true },
+      { source: "/:org/:ws/dokploy-integrations/:path*", destination: "/:org/:ws/integrations/:path*", permanent: true },
       // The blog moved under /i/blog/<hub> (lib/blog-hubs.ts).
       ...legacyBlogRedirects(),
     ];

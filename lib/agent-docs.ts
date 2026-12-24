@@ -94,7 +94,7 @@ export const AGENT_DOCS: DocSection[] = [
     page: "permissions",
     title: "What a policy is",
     text:
-      "A policy is an explicit list of tools (operationIds) an agent may run. It is owned by an account and written for one integration, so its name reads @username/integration.policy.name, for example @gaita/dokploy.policy.read_plus_deploy. " +
+      "A policy is an explicit list of tools (operationIds) an agent may run. It is owned by an account and written for one integration, so its name reads @username/integration.policy.name, for example @gaita/coolify.policy.read_plus_deploy. " +
       "It is attached to an instance inside an MCP URL, one policy per instance. It works on any instance whose integration has the same spec, whoever imported it. " +
       "Policies can be public: anyone can copy one into their own account. A copy is theirs and never changes when the original does; they get an update note instead. " +
       "A policy records the spec release it was written for; when the spec changes, the dashboard warns the owner to review it.",
@@ -113,7 +113,7 @@ export const AGENT_DOCS: DocSection[] = [
     page: "apps",
     title: "Integrations and instances",
     text:
-      "An integration is a tool set imported from an API spec, owned by an account, for example @zeqqat/dokploy. An instance is one server of that integration with its own credentials, named by the user. " +
+      "An integration is a tool set imported from an API spec, owned by an account, for example @zeqqat/coolify. An instance is one server of that integration with its own credentials, named by the user. " +
       "Each instance uses exactly one tool set, chosen by a person when the instance is added, so an agent never picks whose tools run against a server. " +
       "If an instance name is not found, check the instance names in the context; the user adds instances in the dashboard under Apps.",
   },

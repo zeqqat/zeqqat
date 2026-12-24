@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { and, eq } from "drizzle-orm";
 import { db } from "../../db";
 import { instance, integration } from "../../db/schema";
+import { nextOf, workspaceFor } from "../connect-place";
 import { requireOrgOwner } from "../guard";
 import { OAUTH_APPS } from "../oauth-apps";
 import { startAppSignIn } from "../sign-in-start";
@@ -30,10 +31,12 @@ export async function startAppSignInAction(_prev: ConnectState, formData: FormDa
     where: and(eq(instance.organizationId, acct.organizationId), eq(instance.integrationId, integ.id), eq(instance.alias, alias)),
   });
   if (taken) return { error: `This app already has an instance called "${alias}". Pick another name.`, values };
+  const next = nextOf(formData);
   const to = await startAppSignIn(app, {
     userId: user.id,
     organizationId: acct.organizationId,
-    workspaceId: formData.get("next")?.toString() === "apps" && ws ? ws.workspaceId : null,
+    workspaceId: workspaceFor(next, ws)?.workspaceId ?? null,
+    next,
     alias,
     integrationId: integ.id,
   });

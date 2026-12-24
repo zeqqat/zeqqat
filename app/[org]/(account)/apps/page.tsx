@@ -139,8 +139,8 @@ export default async function AccountInstancesPage({ searchParams }: { searchPar
           ) : null
         }
         appAddSlot={
-          isOwner && app === "dokploy" ? (
-            <a className="zq-action zq-action-primary" href={`${acct}/apps/add?app=dokploy`}>
+          isOwner && app ? (
+            <a className="zq-action zq-action-primary" href={`${acct}/apps/add?app=${encodeURIComponent(app)}`}>
               Add
             </a>
           ) : null

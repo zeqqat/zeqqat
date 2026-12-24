@@ -14,7 +14,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import EmbeddedPostgres from "embedded-postgres";
 import { seedBusy } from "./busy";
-import { APPS_STATE, BUSY_STATE, E2E_BASE_URL, E2E_PORT, FRESH_STATE, STORAGE_STATE } from "./constants";
+import { APPS_STATE, BUSY_STATE, E2E_BASE_URL, E2E_PORT, FRESH_STATE, HALF_STATE, NEW_STATES, STORAGE_STATE } from "./constants";
 
 const PG_PORT = 54329;
 
@@ -106,6 +106,24 @@ async function signInTestUser() {
   await setUp(await writeSession("Apps User", "apps@example.com", APPS_STATE));
   await seedBusy(await writeSession("Busy User", "busy@example.com", BUSY_STATE));
   await writeSession("Fresh User", "fresh@example.com", FRESH_STATE);
+  await writeSession("New Computer", "new-computer@example.com", NEW_STATES.computer);
+  await writeSession("New Phone", "new-phone@example.com", NEW_STATES.phone);
+  await seedHalf(await writeSession("Half User", "half@example.com", HALF_STATE));
+}
+
+// Setup used to connect a Dokploy, then ask for a workspace name. Someone who
+// stopped there has an app and no workspace.
+async function seedHalf(userId: string) {
+  const { db } = await import("../../db");
+  const { instance, integration, organization } = await import("../../db/schema");
+  const { syncOfficialCatalog } = await import("../../lib/official-catalog");
+  const { encryptCredential } = await import("../../lib/crypto");
+  const { newId } = await import("../../lib/id");
+  const { and, eq } = await import("drizzle-orm");
+  await syncOfficialCatalog();
+  const [own] = await db.select({ id: organization.id }).from(organization).where(eq(organization.ownerUserId, userId));
+  const [app] = await db.select({ id: integration.id }).from(integration).where(and(eq(integration.slug, "dokploy"), eq(integration.official, true)));
+  await db.insert(instance).values({ id: newId(), organizationId: own.id, integrationId: app.id, alias: "my-dokploy", baseUrl: "https://dokploy.example.com", credential: encryptCredential("k"), lastStatus: "ok", createdByUserId: userId });
 }
 
 // A loop with a few laps behind it, for tests/e2e/loops.spec.ts.

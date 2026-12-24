@@ -1,11 +1,11 @@
 import "./members.css";
-import { DokployMark } from "./Marks";
 
 // The card at the top of a Settings page (workspace and account): who this
 // is, where it lives, and plain counts. No graphs: this is settings
 // (Gaita, 2026-11-21). Tabs follow it inside the same card.
 
 const PATHS: Record<string, React.ReactNode> = {
+  apps: <path d="M9 3v5M15 3v5M6 8h12v3a6 6 0 0 1-12 0zM12 17v4" />,
   url: (
     <>
       <path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1" />
@@ -34,20 +34,16 @@ const PATHS: Record<string, React.ReactNode> = {
   ),
 };
 
-export type Count = { icon: "dokploy" | keyof typeof PATHS; n: number; title: string };
+export type Count = { icon: keyof typeof PATHS; n: number; title: string };
 
 export function SettingsCounts({ counts }: { counts: Count[] }) {
   return (
     <div className="zq-mu-pl zq-st-nums">
       {counts.map((c) => (
         <span key={c.title} className="zq-acc-num" title={c.title} aria-label={`${c.n} ${c.title}`}>
-          {c.icon === "dokploy" ? (
-            <DokployMark size={13} />
-          ) : (
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              {PATHS[c.icon]}
-            </svg>
-          )}
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            {PATHS[c.icon]}
+          </svg>
           {c.n}
         </span>
       ))}

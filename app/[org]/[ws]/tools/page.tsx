@@ -3,5 +3,5 @@ import { here } from "../../../../lib/guard";
 
 // Tools now live on each integration's page.
 export default async function ToolsPage() {
-  redirect(await here("/dokploy-integrations"));
+  redirect(await here("/integrations"));
 }

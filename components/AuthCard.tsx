@@ -8,7 +8,6 @@ import { getServerSession } from "../lib/session";
 import { homePathFor } from "../lib/workspace";
 import { signInErrorText } from "../lib/sign-in-errors";
 import { SignInButtons } from "./ConsentControls";
-import { DokployMark } from "./Marks";
 import { PublicHeader } from "./PublicHeader";
 
 // Sign in and sign up are the same page: signing in with a new account
@@ -75,17 +74,7 @@ export async function AuthCard({ error, next }: { error?: string; next?: string 
             {setup
               ? "Create the first account. It owns this Zeqqat, and everyone else joins with an invite."
               : passwordOnly
-                ? (
-                  <>
-                    <span>
-                      Talk to your{" "}
-                      <b className="zq-inline-brand">
-                        <DokployMark size={15} />
-                        Dokploy.
-                      </b>
-                    </span>
-                  </>
-                )
+                ? "One connection from your AI to your apps."
                 : "Sign in, or create your account."}
           </p>
           <SignInButtons

@@ -2,11 +2,12 @@ import { and, asc, eq, gt, isNull, ne } from "drizzle-orm";
 import { db } from "../db";
 import { connection, instance, invitation, membership, oauthGrant, organization, user, workspace, workspaceInstance } from "../db/schema";
 import { edition } from "./edition";
+import { newId } from "./id";
+import { giveInstance } from "./instance-ops";
 
-// Setup: the three steps on a person's own account (/<username>/setup):
-// connect a Dokploy, name a workspace (choosing which instances it uses),
-// connect an agent. Until it's done, or until they join someone else's
-// organization through an invite, Setup is the only page that opens.
+// Setup: one step on a person's own account (/<username>/setup), connecting
+// their AI. Until it's done, or until they join someone else's organization
+// through an invite, Setup is the only page that opens.
 
 export async function personalAccountOf(userId: string) {
   const [own] = await db
@@ -26,26 +27,40 @@ export async function joinedElsewhere(userId: string, personalId: string | null)
   return !!row;
 }
 
-// Where the person is in Setup: 1 until the account has an instance, 2
-// until a workspace uses one, 3 until an agent is connected to one of the
-// account's workspaces, then done.
-export async function setupStep(orgId: string): Promise<{ step: 1 | 2 | 3 | 4; workspaceId: string | null; alias: string | null }> {
-  const [inst] = await db.select({ id: instance.id, alias: instance.alias }).from(instance).where(eq(instance.organizationId, orgId)).orderBy(asc(instance.createdAt)).limit(1);
-  if (!inst) return { step: 1, workspaceId: null, alias: null };
-  const [used] = await db
-    .select({ ws: workspaceInstance.workspaceId })
-    .from(workspaceInstance)
-    .innerJoin(workspace, eq(workspace.id, workspaceInstance.workspaceId))
-    .where(eq(workspace.organizationId, orgId))
-    .orderBy(asc(workspace.createdAt))
-    .limit(1);
-  if (!used) return { step: 2, workspaceId: null, alias: inst.alias };
+// An AI is connected to one of the account's workspaces.
+export async function hasAgent(orgId: string): Promise<boolean> {
   const [agent] = await db
     .select({ id: oauthGrant.id })
     .from(oauthGrant)
     .where(and(eq(oauthGrant.organizationId, orgId), isNull(oauthGrant.revokedAt)))
     .limit(1);
-  return { step: agent ? 4 : 3, workspaceId: used.ws, alias: inst.alias };
+  return !!agent;
+}
+
+// The account's first workspace, made here ("default") when it has none, so
+// nobody has to name one before they've seen what it is. An account whose
+// apps are in no workspace yet (Setup used to connect an app, then ask for
+// a workspace name) gets them in this one.
+export async function firstWorkspace(orgId: string): Promise<{ workspaceId: string; workspaceSlug: string }> {
+  const find = () =>
+    db.select({ workspaceId: workspace.id, workspaceSlug: workspace.slug }).from(workspace).where(eq(workspace.organizationId, orgId)).orderBy(asc(workspace.createdAt)).limit(1);
+  let [ws] = await find();
+  if (!ws) {
+    // Two requests at once: the second finds the first one's row.
+    await db.insert(workspace).values({ id: newId(), organizationId: orgId, slug: "default", name: "default", setupCompletedAt: new Date() }).onConflictDoNothing();
+    [ws] = await find();
+  }
+  const [used] = await db
+    .select({ id: workspaceInstance.instanceId })
+    .from(workspaceInstance)
+    .innerJoin(workspace, eq(workspace.id, workspaceInstance.workspaceId))
+    .where(eq(workspace.organizationId, orgId))
+    .limit(1);
+  if (!used) {
+    const mine = await db.select({ id: instance.id }).from(instance).where(eq(instance.organizationId, orgId));
+    for (const i of mine) await giveInstance(db, ws.workspaceId, i.id);
+  }
+  return ws;
 }
 
 export async function finishSetup(orgId: string) {

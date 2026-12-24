@@ -2,6 +2,7 @@
 
 import { useActionState } from "react";
 import { connectDokployAction, type ConnectState } from "../lib/actions/instances";
+import type { Next } from "../lib/connect-place";
 import { KeyInput, noAutofill } from "./KeyInput";
 import { InfoBubble } from "./activity/InfoBubble";
 
@@ -12,7 +13,7 @@ export function ConnectDokployForm({
   next,
   defaultAlias,
 }: {
-  next: "onboarding" | "apps" | "setup" | "account";
+  next: Next;
   defaultAlias: string;
 }) {
   const [state, action, pending] = useActionState<ConnectState, FormData>(connectDokployAction, {});

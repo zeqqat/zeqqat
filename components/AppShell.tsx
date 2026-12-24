@@ -6,16 +6,14 @@ import { authClient } from "../lib/auth-client";
 import { startOverAction, switchToPastUserAction } from "../lib/actions/dev-tools";
 import type { ShellAccount } from "../lib/accounts";
 import { PROFILE_PATH } from "../lib/paths";
-import { openWithoutDokploy } from "../lib/setup-gate";
 import { CreateOrgForm } from "./ConnectionForms";
 import { WorkspaceForm, type InstanceChoice } from "./WorkspaceForm";
 import { BaseContext } from "./DashboardBase";
-import { DokployMark } from "./Marks";
 import { PathSwitch } from "./PathSwitch";
 import { ThemeToggle } from "./ThemeToggle";
 import { VersionPill } from "./VersionPill";
 
-type Pane = "overview" | "loops" | "mcp-urls" | "agents" | "apps" | "dokploy-integrations" | "policies" | "activity" | "members" | "settings";
+type Pane = "overview" | "loops" | "mcp-urls" | "agents" | "apps" | "integrations" | "policies" | "activity" | "members" | "settings";
 
 // Paths are relative to the workspace (/<username>/<workspace>, see
 // lib/paths.ts). `also` lists other paths that belong to the same pane.
@@ -105,8 +103,6 @@ export function AppShell({
   canCreateWorkspace = false,
   initialMenu,
   devTools = null,
-  needsDokploy = false,
-  askAdmin = null,
   setup = null,
   needsAgent = false,
   accountInstances = [],
@@ -128,11 +124,6 @@ export function AppShell({
   canCreateWorkspace?: boolean;
   initialMenu: MenuState;
   devTools?: ShellDevTools;
-  // The workspace has no Dokploy yet and this person is the one to connect
-  // it: every page but the overview and Releases asks for that first.
-  needsDokploy?: boolean;
-  // Set when this person can't connect Dokploy themselves: the admin to ask.
-  askAdmin?: { name: string; username: string | null } | null;
   // Setup (app/[org]/(account)/setup) isn't finished on this person's own
   // account. `locked`: they haven't joined anyone else's organization
   // either, so Setup is the only page that opens.
@@ -170,10 +161,10 @@ export function AppShell({
   const bcRef = useRef<HTMLElement>(null);
   const [gateOpen, setGateOpen] = useState(false);
   // What holds pages back, most important first: Setup (nothing but Setup
-  // opens), then a member's own agent (only the overview), then a
-  // workspace's missing Dokploy (overview and Releases).
-  const gate: "setup" | "agent" | "dokploy" | null = setup?.locked ? "setup" : needsAgent ? "agent" : needsDokploy ? "dokploy" : null;
-  const isOpenPage = (wsRel: string) => (gate === "agent" ? wsRel === "" || under(wsRel, "/releases") : openWithoutDokploy(wsRel));
+  // opens), then a member's own agent (only the overview and Releases). A
+  // workspace with no app yet holds nothing back.
+  const gate: "setup" | "agent" | null = setup?.locked ? "setup" : needsAgent ? "agent" : null;
+  const isOpenPage = (wsRel: string) => wsRel === "" || under(wsRel, "/releases");
   // A held-back page opened by its address (a bookmark, a typed URL): show
   // nothing of it, go to where things start and say why.
   const held =
@@ -195,25 +186,11 @@ export function AppShell({
     setGateOpen(true);
   }
 
-  // Close the modal and point at the form: the heading shakes once and the
-  // first empty field takes focus.
+  // Close the modal and go to where the missing step is.
   function goConnect() {
     setGateOpen(false);
-    if (gate === "setup") {
-      if (pathname !== setup!.href) router.push(setup!.href);
-      return;
-    }
-    if (pathname !== wsBase) {
-      router.push(wsBase);
-      return;
-    }
-    const h = document.getElementById("zq-connect-dokploy");
-    if (h) {
-      h.classList.remove("is-shaking");
-      void h.offsetWidth; // restart the animation if it already ran
-      h.classList.add("is-shaking");
-    }
-    document.querySelector<HTMLInputElement>("#base_url")?.focus();
+    const to = gate === "setup" ? setup!.href : wsBase;
+    if (pathname !== to) router.push(to);
   }
 
   // The menu is open right now, whatever produced that (choice or default).
@@ -586,7 +563,6 @@ export function AppShell({
             </div>
             <div className="zq-new-body">{newModal === "workspace" ? (
                 <WorkspaceForm
-                  mode="new"
                   account={currentAccount.slug}
                   instances={accountInstances}
                   existing={workspaces.map((w) => w.slug)}
@@ -610,19 +586,7 @@ export function AppShell({
           >
             <div className="zq-modal-head">
               <h2 id="zq-gate-t">
-                {gate === "setup" ? (
-                  "Finish setup first"
-                ) : gate === "agent" ? (
-                  "Connect your agent first"
-                ) : askAdmin ? (
-                  <>
-                    <DokployMark size={16} /> Dokploy isn&rsquo;t connected yet
-                  </>
-                ) : (
-                  <>
-                    Connect your <DokployMark size={16} /> Dokploy first
-                  </>
-                )}
+                {gate === "setup" ? "Finish setup first" : "Connect your AI first"}
               </h2>
               <button type="button" className="zq-modal-x" aria-label="Close" onClick={() => setGateOpen(false)}>
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
@@ -631,44 +595,12 @@ export function AppShell({
               </button>
             </div>
             <p className="zq-modal-note zq-gate-note">
-              {gate === "setup" ? (
-                "The rest of Zeqqat opens once setup is done."
-              ) : gate === "agent" ? (
-                "The rest of Zeqqat opens once your agent is connected."
-              ) : (
-              <>
-              {askAdmin && (
-                <>
-                  Ask{" "}
-                  {askAdmin.name || askAdmin.username ? (
-                    <b className="zq-gate-who">
-                      {askAdmin.name}
-                      {askAdmin.username ? ` @${askAdmin.username}` : ""}
-                    </b>
-                  ) : (
-                    "an admin"
-                  )}{" "}
-                  to connect an instance.{" "}
-                </>
-              )}
-              The rest of Zeqqat opens once it&rsquo;s connected.
-              </>
-              )}
+              {gate === "setup" ? "The rest of Zeqqat opens once setup is done." : "The rest of Zeqqat opens once your AI is connected."}
             </p>
             <div className="zq-gate-foot">
-              {gate === "setup" || gate === "agent" ? (
-                <button type="button" className="zq-modal-btn" autoFocus onClick={goConnect}>
-                  {gate === "setup" ? "Continue setup" : "Connect your agent"}
-                </button>
-              ) : askAdmin ? (
-                <button type="button" className="zq-modal-btn" autoFocus onClick={() => setGateOpen(false)}>
-                  OK
-                </button>
-              ) : (
-                <button type="button" className="zq-modal-btn" autoFocus onClick={goConnect}>
-                  Connect Dokploy
-                </button>
-              )}
+              <button type="button" className="zq-modal-btn" autoFocus onClick={goConnect}>
+                {gate === "setup" ? "Continue setup" : "Connect your AI"}
+              </button>
             </div>
           </div>
         </div>

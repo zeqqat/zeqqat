@@ -3,17 +3,16 @@ import { db } from "../db";
 import { instance, integration, organization } from "../db/schema";
 import { MCP_PRESETS } from "./app-presets";
 import type { CatalogOwner } from "./catalog-owner";
+import type { PlaceWorkspace } from "./connect-place";
 import { importSpec, type Tx } from "./catalog-import";
 import { primaryConnection } from "./connections";
 import { encryptCredential } from "./crypto";
-import { accountHref, hrefIn } from "./guard";
 import { newId } from "./id";
 import { giveInstance } from "./instance-ops";
 import type { KeyHint } from "./key-hint";
 import { listMcpTools, McpError, mcpKinds, mcpToolsToOpenApi, openMcpSession, splitMcpUrl } from "./mcp-proxy";
 import { checkHost, ImportError } from "./spec-import";
 import { normalizeSlug } from "./username";
-import type { UserWorkspace } from "./workspace";
 
 // Shared by both ways of adding an app through its MCP server: pasting a
 // key (lib/actions/mcp-apps.ts) and signing in with the app
@@ -81,7 +80,7 @@ export async function saveMcpApp(p: {
   acct: CatalogOwner;
   // Whose catalog a new app goes into; defaults to the account's.
   catalog?: CatalogOwner;
-  toWorkspace: UserWorkspace | null;
+  toWorkspace: PlaceWorkspace | null;
   target: McpTarget;
   nameRaw: string;
   // What goes in the Authorization header now; empty for none.
@@ -89,7 +88,7 @@ export async function saveMcpApp(p: {
   // What's kept (encrypted) for later calls, and what the dashboard shows of it.
   secret: string;
   hint: KeyHint;
-}): Promise<{ error: string } | { redirectTo: string }> {
+}): Promise<{ error: string } | { ok: true }> {
   const { target, acct } = p;
   const { baseUrl, mcpPath, existing, preset, alias } = target;
 
@@ -163,15 +162,12 @@ export async function saveMcpApp(p: {
     console.error("connect MCP app failed", err);
     return { error: `Zeqqat listed ${tools.length} tools but couldn't save them. Nothing was saved; try again in a minute.` };
   }
-  return { redirectTo: savedAt(p, alias) };
+  return { ok: true };
 }
 
 type SaveParams = Parameters<typeof saveMcpApp>[0];
 
 const nameTaken = (alias: string) => `This app already has an instance called "${alias}". Pick another name.`;
-
-const savedAt = (p: SaveParams, alias: string) =>
-  `${p.toWorkspace ? hrefIn(p.toWorkspace) : accountHref(p.acct)}/apps?connected=${encodeURIComponent(alias)}`;
 
 async function insertInstance(tx: Tx, p: SaveParams, i: { instanceId: string; integrationId: string; version: string | null }) {
   await tx.insert(instance).values({
@@ -193,7 +189,7 @@ async function insertInstance(tx: Tx, p: SaveParams, i: { instanceId: string; in
 // An app from Zeqqat's own catalog (Openship). Its tools and their kinds
 // are bundled and reviewed, and every account shares them, so what one
 // person's key may see never changes them: only the instance is saved.
-async function saveOfficialInstance(p: SaveParams & { existing: typeof integration.$inferSelect }): Promise<{ error: string } | { redirectTo: string }> {
+async function saveOfficialInstance(p: SaveParams & { existing: typeof integration.$inferSelect }): Promise<{ error: string } | { ok: true }> {
   const { alias } = p.target;
   try {
     await db.transaction((tx) => insertInstance(tx, p, { instanceId: newId(), integrationId: p.existing.id, version: null }));
@@ -203,5 +199,5 @@ async function saveOfficialInstance(p: SaveParams & { existing: typeof integrati
     console.error("connect app failed", err);
     return { error: `${p.existing.name} accepted the key, but Zeqqat couldn't save it. Nothing was saved; try again in a minute.` };
   }
-  return { redirectTo: savedAt(p, alias) };
+  return { ok: true };
 }

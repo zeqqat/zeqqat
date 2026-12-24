@@ -1,11 +1,10 @@
 import { eq } from "drizzle-orm";
 import { ActivityFeed } from "../../../components/activity/ActivityFeed";
 import { OverviewTiles } from "../../../components/OverviewTiles";
-import { MemberStart, OnboardConnectAgent, OnboardConnectDokploy, SetupChoice } from "../../../components/Onboarding";
+import { ConnectAi, FirstApp, MemberStart } from "../../../components/Onboarding";
 import { db } from "../../../db";
 import { instance } from "../../../db/schema";
 import { listRequests, visibleWorkspaceIds } from "../../../lib/activity";
-import { edition, siteHost } from "../../../lib/edition";
 import { getConnection, primaryConnection } from "../../../lib/connections";
 import { connectionMember, connection } from "../../../db/schema";
 import { and, asc, isNull } from "drizzle-orm";
@@ -18,11 +17,9 @@ import { hasOwnAgent } from "../../../lib/workspace";
 import { inWorkspace } from "../../../lib/instance-scope";
 
 // The overview (/<username>/<workspace>) walks a new user through setup, one screen per missing piece, then
-// becomes the overview: owner without Dokploy → connect Dokploy; anyone
-// without an agent → connect an agent (members skip the Dokploy step, the
-// team already did it); an owner who hasn't answered where to run Zeqqat →
-// that choice; otherwise the overview.
-export default async function OverviewPage() {
+// becomes the overview: anyone without an agent → connect their AI; an owner
+// without any app → pick one; otherwise the overview.
+export default async function OverviewPage({ params }: { params: Record<string, string | string[] | undefined> }) {
   const base = await here();
   const { user, ws } = await requireWorkspace();
   const isOwner = ws.role === "owner";
@@ -36,13 +33,6 @@ export default async function OverviewPage() {
     listConnectedAgents(ws.workspaceId),
   ]);
 
-  // A new organization's owner connects its first Dokploy here; it belongs
-  // to the account and this workspace uses it.
-  if (ws.orgRole === "owner" && instances.length === 0) {
-    const [any] = await db.select({ id: instance.id }).from(instance).where(eq(instance.organizationId, ws.organizationId)).limit(1);
-    if (!any) return <OnboardConnectDokploy />;
-  }
-
   // Owners finish setup once the workspace has any agent; a member's own
   // first run is about connecting their own agent.
   const needsAgent = isOwner ? agents.length === 0 : !(await hasOwnAgent(ws.workspaceId, user.id));
@@ -50,7 +40,7 @@ export default async function OverviewPage() {
     if (isOwner) {
       // The URL to hand out is the workspace's primary connection.
       const conn = await primaryConnection(ws, user.id);
-      return <OnboardConnectAgent mcpUrl={conn.url} alias={instances[0]?.alias ?? null} base={base} />;
+      return <ConnectAi mcpUrl={conn.url} urlId={conn.id} />;
     }
     // A member gets the MCP URL their invite named (connection_member).
     const [given] = await db
@@ -64,8 +54,22 @@ export default async function OverviewPage() {
     return <MemberStart mcpUrl={conn.url} organization={ws.organizationName} base={base} />;
   }
 
-  if (isOwner && !ws.setupCompletedAt && edition() === "cloud") {
-    return <SetupChoice siteHost={siteHost()} agentHost={agents[0]?.host ?? null} />;
+  // Connected, with nothing to reach yet: the next step is an app. The rest of
+  // the workspace is open. The app belongs to the account and this workspace
+  // uses it.
+  if (ws.orgRole === "owner" && instances.length === 0) {
+    const [any] = await db.select({ id: instance.id }).from(instance).where(eq(instance.organizationId, ws.organizationId)).limit(1);
+    if (!any) {
+      return (
+        <FirstApp
+          base={base}
+          account={ws.organizationSlug}
+          organizationId={ws.organizationId}
+          workspace={{ id: ws.workspaceId, slug: ws.workspaceSlug }}
+          params={params}
+        />
+      );
+    }
   }
 
   const viewer = { userId: user.id, ws };

@@ -15,7 +15,7 @@ export default async function AccountIntegrationsPage({ searchParams }: { search
       userId={user.id}
       ids={ids}
       workspaceIds={workspaceIds}
-      base={`${acct}/dokploy-integrations`}
+      base={`${acct}/integrations`}
       empty="No integrations yet."
       account={{ slug: ws.organizationSlug }}
     />

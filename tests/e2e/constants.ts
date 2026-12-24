@@ -6,6 +6,10 @@ export const E2E_BASE_URL = `http://localhost:${E2E_PORT}`;
 export const STORAGE_STATE = join(__dirname, ".auth", "state.json");
 // A second user who hasn't done Setup yet (tests/e2e/setup.spec.ts).
 export const FRESH_STATE = join(__dirname, ".auth", "fresh.json");
+// Two people who walk through Setup, and one who left it before it asked for
+// a workspace name (tests/e2e/setup.spec.ts).
+export const NEW_STATES = { computer: join(__dirname, ".auth", "new-computer.json"), phone: join(__dirname, ".auth", "new-phone.json") };
+export const HALF_STATE = join(__dirname, ".auth", "half.json");
 // Set up like the main one, for tests that connect apps (the main one has none).
 export const APPS_STATE = join(__dirname, ".auth", "apps.json");
 // Eight workspaces, loops, laps and calls (tests/e2e/busy.ts).

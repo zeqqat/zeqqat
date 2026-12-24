@@ -2,6 +2,7 @@
 
 import { useActionState } from "react";
 import { importAppAction, type ImportState } from "../lib/actions/imports";
+import type { Next } from "../lib/connect-place";
 import { CatalogChoice } from "./CatalogChoice";
 
 // Add any app from its OpenAPI spec. The spec link is all Zeqqat needs;
@@ -12,7 +13,7 @@ export function ImportAppForm({
   prefill,
   catalogChoice,
 }: {
-  next: "apps" | "account";
+  next: Next;
   account: string;
   // For the operator: @zeqqat (default) or their own account.
   catalogChoice?: { zeqqat: string; account: string } | null;

@@ -1,4 +1,4 @@
-import { count, eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { cookies, headers } from "next/headers";
 import { AppShell, type MenuState } from "./AppShell";
 import { HttpsBanner, type HttpsBannerMode } from "./HttpsBanner";
@@ -13,7 +13,6 @@ import { edition, siteHost } from "../lib/edition";
 import { canGetCertificate } from "../lib/self-https";
 import { APP_VERSION } from "../lib/version";
 import { requireAccount, requireWorkspace } from "../lib/guard";
-import { firstAdminOf } from "../lib/overview";
 import { accountsFor } from "../lib/accounts";
 import { hasOwnAgent, listUserAccounts, listUserWorkspaces, type UserAccount, type UserWorkspace } from "../lib/workspace";
 import { pendingInvitesFor } from "../lib/setup";
@@ -57,16 +56,6 @@ export async function AppFrame({ level, children }: { level: FrameLevel; childre
   const username = personal?.organizationSlug ?? user.email.split("@")[0];
   const menuCookie = (await cookies()).get("zq_menu")?.value;
   const initialMenu: MenuState = menuCookie === "open" || menuCookie === "closed" ? menuCookie : null;
-  // A workspace with no Dokploy yet opens only the overview and Releases
-  // (lib/setup-gate.ts). An admin is told to connect it; anyone else can't,
-  // so they are told who to ask.
-  let needsDokploy = false;
-  let askAdmin: { name: string; username: string | null } | null = null;
-  if (ws) {
-    const [{ n: instanceCount }] = await db.select({ n: count() }).from(instance).where(inWorkspace(ws.workspaceId));
-    needsDokploy = instanceCount === 0;
-    askAdmin = needsDokploy && ws.role !== "owner" ? ((await firstAdminOf(ws.organizationId, ws.workspaceId)) ?? { name: "", username: null }) : null;
-  }
   // Setup on the person's own account (lib/setup.ts). Until it's done they
   // see only Setup, unless they joined someone else's organization.
   let setup: { href: string; locked: boolean } | null = null;
@@ -97,7 +86,14 @@ export async function AppFrame({ level, children }: { level: FrameLevel; childre
   let httpsMode: HttpsBannerMode | null = null;
   if (edition() !== "cloud" && servedWithoutHttps(await headers())) {
     const isAdmin = ws ? ws.wsRole === "admin" : acct.orgRole === "owner";
-    httpsMode = !canGetCertificate(siteHost()) ? "no-cert" : !isAdmin ? "ask" : needsDokploy ? "connect" : "fix";
+    // Only a connected Dokploy can turn it on from here.
+    const [dokploy] = await db
+      .select({ id: instance.id })
+      .from(instance)
+      .innerJoin(integration, eq(integration.id, instance.integrationId))
+      .where(and(eq(integration.slug, "dokploy"), ws ? inWorkspace(ws.workspaceId) : eq(instance.organizationId, acct.organizationId)))
+      .limit(1);
+    httpsMode = !canGetCertificate(siteHost()) ? "no-cert" : !isAdmin ? "ask" : dokploy ? "fix" : "connect";
   }
 
   // This person's own agents still on an old Zeqqat tool list, wherever
@@ -117,8 +113,6 @@ export async function AppFrame({ level, children }: { level: FrameLevel; childre
         currentWorkspace={ws ? { id: ws.workspaceId, slug: ws.workspaceSlug, name: ws.workspaceName, role: ws.wsRole } : null}
         initialMenu={initialMenu}
         devTools={devTools}
-        needsDokploy={needsDokploy && !setup?.locked}
-        askAdmin={askAdmin}
         setup={setup}
         accountInstances={accountInstances}
         invites={invites}

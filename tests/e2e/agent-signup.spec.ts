@@ -1,4 +1,5 @@
 import { expect, test, type APIRequestContext, type Page } from "@playwright/test";
+import { connectAi } from "./connect-ai";
 import { CLOUD_BASE_URL, INBOX_PORT } from "./constants";
 
 // An AI signs its person up from a pasted prompt, in the browser: a new
@@ -98,3 +99,25 @@ test("cancel, and a link for another account", async ({ page, request }) => {
   await page.getByRole("button", { name: "Switch account" }).click();
   await expect(page.getByPlaceholder("you@example.com")).toHaveValue("someone-else@example.com");
 });
+
+// The other way in: someone signs up on the site by themselves. They
+// connect their AI and are in.
+for (const [device, width, height] of [["phone", 375, 720], ["computer", 1280, 800]] as const) {
+  test(`someone new signs up on a ${device} and connects their AI`, async ({ page, request }, info) => {
+    const email = `alone-${device}-${info.retry}@example.com`;
+    await page.setViewportSize({ width, height });
+    await page.goto("/signup");
+    await page.getByPlaceholder("you@example.com").fill(email);
+    await signIn(page, request, email);
+    await expect(page).toHaveURL(/\/setup$/);
+    await expect(page.getByRole("heading", { name: "Connect your AI" })).toBeVisible();
+    expect(await fits(page)).toBe(true);
+    await connectAi(page, CLOUD_BASE_URL);
+    await expect(page).toHaveURL(/\/default$/, { timeout: 15_000 });
+    // In, and still offered an app, with every page open.
+    await expect(page.getByRole("heading", { name: "Connect your first app" })).toBeVisible();
+    await page.goto(`${new URL(page.url()).pathname}/agents`);
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+    await expect(page.getByRole("main")).toContainText("Test AI");
+  });
+}

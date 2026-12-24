@@ -25,11 +25,11 @@ vi.mock("../../lib/connections", async (importOriginal) => ({
   sunsetNotice: async () => ({ state: "live", text: "", replacementUrl: null }),
 }));
 
-// No database here: the connection reaches nothing, so no run tool is
-// listed.
+// No database here: the connection reaches what a test puts in `reach`.
+let reach: unknown[] = [];
 vi.mock("../../lib/mcp-context", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../../lib/mcp-context")>()),
-  reachableInstances: async () => [],
+  reachableInstances: async () => reach,
 }));
 
 vi.mock("../../lib/mcp-auth", () => ({
@@ -92,8 +92,22 @@ describe("tools/list annotations", async () => {
     expect(typeof a.readOnlyHint === "boolean" || typeof a.destructiveHint === "boolean").toBe(true);
   });
 
-  it("lists only zeqqat_delete when the MCP URL allows nothing (a refused delete shows as blocked)", () => {
-    expect(tools.filter((t) => ["zeqqat_read", "zeqqat_create", "zeqqat_edit", "zeqqat_delete"].includes(t.name)).map((t) => t.name)).toEqual(["zeqqat_delete"]);
+  const run = (list: ListedTool[]) => list.map((t) => t.name).filter((n) => ["zeqqat_read", "zeqqat_create", "zeqqat_edit", "zeqqat_delete"].includes(n));
+
+  it("lists only zeqqat_delete when the MCP URL allows nothing (a refused delete shows as blocked)", async () => {
+    reach = [{ access: { mode: "kinds", perm: { read: false, create: false, edit: false, delete: false } } }];
+    expect(run(await listTools())).toEqual(["zeqqat_delete"]);
+    reach = [];
+  });
+
+  // People connect their AI before any app, and Claude keeps this list until
+  // it's connected again: it has to be right for the first app already.
+  it("lists the same run tools before the first app as after it", async () => {
+    const before = run(await listTools());
+    expect([...before].sort()).toEqual(["zeqqat_create", "zeqqat_delete", "zeqqat_edit", "zeqqat_read"]);
+    reach = [{ access: { mode: "kinds", perm: { read: true, create: true, edit: true, delete: false } } }];
+    expect(run(await listTools())).toEqual(before);
+    reach = [];
   });
 
   it("gives each run tool annotations true to its kind", async () => {

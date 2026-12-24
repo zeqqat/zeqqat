@@ -79,11 +79,8 @@ Copy `SERVICE_REALBASE64_32_ENCRYPTION` somewhere safe now. With a new key, the 
 
 ## Connect your AI and your apps {#connect}
 
-A new Zeqqat opens on a setup page that asks for a Dokploy. Without one, start with your AI instead:
-
-1. Add your address followed by `/mcp`, for example `https://zeqqat.example.com/mcp`, to your AI as a remote MCP server. [Get started](/i/docs/get-started#connect) has the ways to do it.
-2. Your AI opens a sign-in page. Sign in with the account you just made, click **Make my MCP URL**, then allow it. That also finishes setup.
-3. Open Zeqqat again. Its address now ends in your username. Add `/default/apps/add` to it, for example `https://zeqqat.example.com/YOUR-USERNAME/default/apps/add`, and pick **Coolify** or any other app. Until your first app is connected, the menu in your workspace still asks for a Dokploy, so open this page by its address. After that, use **Apps** and **Add**.
+1. After you create the account, Zeqqat asks you to connect your AI. Pick yours and follow the steps on the page.
+2. When it is connected, your workspace opens. Pick your first app there: **Coolify**, or any other. Add more later under **Apps**.
 
 To let your AI work on this same Coolify, paste the address you open Coolify at and an API token:
 

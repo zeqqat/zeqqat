@@ -84,8 +84,6 @@ test("opening the menu is animated", async ({ page }) => {
 });
 
 test("the menu stays the way you left it across pages", async ({ page }) => {
-  // The test user has no Dokploy yet, so Releases and the overview are the
-  // only pages that open (tests/e2e/connect-first.spec.ts).
   const menu = page.getByRole("complementary", { name: "Menu" });
   await page.goto(`${await openFirstWorkspace(page)}/releases`);
   await expect(page).toHaveURL(/\/releases/);

@@ -1,5 +1,5 @@
 import { and, eq, inArray } from "drizzle-orm";
-import { redirect } from "next/navigation";
+import { SelfHostChoice } from "../../../../components/SelfHostChoice";
 import { SelfHostFlow } from "../../../../components/SelfHostFlow";
 import { db } from "../../../../db";
 import { instance, integration, user, workspace, workspaceInstance } from "../../../../db/schema";
@@ -10,9 +10,11 @@ import { personalAccountOf } from "../../../../lib/setup";
 
 const day = (d: Date) => d.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
 
-// Install Zeqqat on your own Dokploy, from the account: Dokploy instances
-// belong to the account, not to a workspace. Owners only.
-export default async function SelfHostPage() {
+// Run your own Zeqqat: pick where. A connected Dokploy gets it with one
+// click (?on=dokploy, components/SelfHostFlow.tsx); Coolify and Docker have
+// their own guides. An install still worth showing (not claimed yet, or
+// claimed this week) opens straight away. Owners only.
+export default async function SelfHostPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const { user: me, acct } = await requireOrgOwner();
   const rows = await db
     .select({
@@ -27,7 +29,12 @@ export default async function SelfHostPage() {
     .innerJoin(integration, eq(integration.id, instance.integrationId))
     .leftJoin(user, eq(user.id, instance.createdByUserId))
     .where(and(eq(instance.organizationId, acct.organizationId), eq(integration.slug, "dokploy")));
-  if (rows.length === 0) redirect(accountHref(acct, "/apps"));
+  const { on } = await searchParams;
+  const here = accountHref(acct, "/self-host");
+  const last = (await installsOf(acct.organizationId)).find((i) => isRecent(i));
+  if (rows.length === 0 || !(on === "dokploy" || (last && on !== "choose"))) {
+    return <SelfHostChoice dokployHref={rows.length ? `${here}?on=dokploy` : accountHref(acct, "/apps/add?app=dokploy")} hasDokploy={rows.length > 0} />;
+  }
 
   const used = await db
     .select({ inst: workspaceInstance.instanceId, ws: workspace.id })
@@ -45,9 +52,6 @@ export default async function SelfHostPage() {
     added: `Added ${day(r.createdAt)}${r.addedBy ? ` by ${r.addedBy}` : ""}`,
     workspaces: used.filter((x) => x.inst === r.id).length,
   }));
-  // The latest install still worth showing: not claimed yet, or claimed in
-  // the last 7 days (Settings has the rest).
-  const last = (await installsOf(acct.organizationId)).find((i) => isRecent(i));
   const saved = last
     ? {
         installId: last.id,
@@ -65,6 +69,11 @@ export default async function SelfHostPage() {
     : null;
   return (
     <>
+      <p className="zq-ob-back" style={{ margin: "0 0 14px" }}>
+        <a className="zq-textlink" href={`${here}?on=choose`}>
+          Run it somewhere else
+        </a>
+      </p>
       <SelfHostFlow
         saved={saved}
         instances={instances}

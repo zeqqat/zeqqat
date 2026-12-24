@@ -416,7 +416,7 @@ export const TOOLS = [
     title: "Check an address",
     annotations: { title: "Check an address", readOnlyHint: true, openWorldHint: true },
     description:
-      "Check from the internet (where Zeqqat runs, not from your sandbox) whether an address loads, or whether a port on a Dokploy server is open. Use it before telling a user something is live, and to explain why it isn't. address returns live, certificate_not_ready (retry in a minute), error_page (wired wrong), unreachable (the cloud firewall blocks it) or not_found. instance plus port (22, 80, 443 or 3000) says open or closed." +
+      "Check from the internet (where Zeqqat runs, not from your sandbox) whether an address loads, or whether a port on a connected server is open. Use it before telling a user something is live, and to explain why it isn't. address returns live, certificate_not_ready (retry in a minute), error_page (wired wrong), unreachable (the cloud firewall blocks it) or not_found. instance plus port (22, 80, 443 or 3000) says open or closed; it needs a connected Dokploy, which knows its server's address." +
       CONTEXT_HINT,
     inputSchema: {
       type: "object",
@@ -580,6 +580,8 @@ export function resultContext(context: ZeqqatContext): ZeqqatContext {
       toolCount: g.toolCount,
       instances: g.instances.map((i) => ({ name: i.name })),
     })),
+    // With nothing connected, how to add the first app is the one thing to know.
+    ...(context.integrations.length === 0 && context.missing ? { missing: context.missing } : {}),
     more: MORE,
     notice: context.notice,
   };
@@ -594,7 +596,7 @@ export function contextLine(context: ZeqqatContext): string {
         .map((g) => `${g.title} (${g.name}, ${g.toolCount} tools)${g.instances.length ? ` on ${g.instances.map((i) => i.name).join(", ")}` : ""}`)
         .join("; ")
     : "no integrations";
-  return `Zeqqat: @${a.username}, workspace ${a.workspace.name}${url}. Reaches ${reach}. ${context.more ?? MORE}`;
+  return `Zeqqat: @${a.username}, workspace ${a.workspace.name}${url}. Reaches ${reach}. ${context.integrations.length === 0 && context.missing ? `${context.missing} ` : ""}${context.more ?? MORE}`;
 }
 
 async function handleToolsCall(base: McpContext, id: unknown, params: any) {
@@ -749,7 +751,7 @@ export async function serveSunset(request: Request, message: string) {
 // kinds they may use somewhere on this MCP URL, plus zeqqat_delete always
 // (a refused delete is logged as blocked, see RUN_TOOLS).
 async function listTools(ctx: McpContext) {
-  const kinds = await allowedKinds(await reachableInstances(ctx));
+  const kinds = await allowedKinds(await reachableInstances(ctx), ctx.callerRole);
   const hidden = new Set(RUN_KINDS.filter((k) => k !== "delete" && !kinds.has(k)).map((k) => RUN_TOOL[k]));
   const icons = mcpIcons();
   return TOOLS.filter((t) => !hidden.has(t.name)).map((t) => ({ ...t, icons }));

@@ -14,5 +14,5 @@ export default async function AccountIntegrationPage({
   const [{ id }, sp] = await Promise.all([params, searchParams]);
   const { ids, workspaceIds } = await accountScope(user.id, ws);
   mustInclude(ids, id);
-  return <IntegrationDetail userId={user.id} integrationId={id} workspaceIds={workspaceIds} base={`${acct}/dokploy-integrations`} params={sp} />;
+  return <IntegrationDetail userId={user.id} integrationId={id} workspaceIds={workspaceIds} base={`${acct}/integrations`} params={sp} />;
 }

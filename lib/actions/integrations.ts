@@ -54,8 +54,8 @@ export async function updateToolAction(id: string, summary: string, kind: string
       ...(kind !== e.kind ? { kind, kindSource: "accepted" } : {}),
     })
     .where(eq(apiEndpoint.id, id));
-  revalidatePath(`${base}/dokploy-integrations`, "layout");
-  revalidatePath(`${acct}/dokploy-integrations`, "layout");
+  revalidatePath(`${base}/integrations`, "layout");
+  revalidatePath(`${acct}/integrations`, "layout");
   return { ok: true };
 }
 

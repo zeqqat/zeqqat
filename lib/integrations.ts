@@ -4,7 +4,7 @@ import { apiEndpoint, instance, integration, integrationApiSpecSnapshot, organiz
 import { inWorkspaces } from "./instance-scope";
 import { compareOps, type SpecOp } from "./instance-spec";
 
-// The Dokploy integrations pages: which integrations a workspace (or a whole
+// The integrations pages: which integrations a workspace (or a whole
 // account) uses, one integration's tools, and how each instance's own API
 // compares with it. An integration is reached through instances, so a
 // workspace sees the integrations of its own instances; the account level
@@ -21,6 +21,7 @@ export type IntegrationCard = {
   orgSlug: string;
   slug: string;
   name: string;
+  logoUrl: string | null;
   release: string | null;
   toolCount: number;
   kinds: KindCounts;
@@ -45,7 +46,7 @@ export async function integrationCards(ids: string[]): Promise<IntegrationCard[]
   if (ids.length === 0) return [];
   const [rows, counts, releases] = await Promise.all([
     db
-      .select({ id: integration.id, orgId: integration.organizationId, orgSlug: organization.slug, slug: integration.slug, name: integration.name })
+      .select({ id: integration.id, orgId: integration.organizationId, orgSlug: organization.slug, slug: integration.slug, name: integration.name, logoUrl: integration.logoUrl })
       .from(integration)
       .innerJoin(organization, eq(organization.id, integration.organizationId))
       .where(inArray(integration.id, ids)),

@@ -2,6 +2,7 @@
 
 import { useActionState, useState } from "react";
 import { connectMcpAppAction, type McpConnectState, startMcpSignInAction } from "../lib/actions/mcp-apps";
+import type { Next } from "../lib/connect-place";
 import type { ConnectHints } from "../lib/app-presets";
 import { CatalogChoice } from "./CatalogChoice";
 import { KeyInput, noAutofill } from "./KeyInput";
@@ -27,7 +28,7 @@ export function ConnectMcpForm({
   signInError,
   catalogChoice,
 }: {
-  next: "apps" | "account";
+  next: Next;
   // Null for a new app from any MCP link.
   appName: string | null;
   integrationId?: string;

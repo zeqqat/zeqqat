@@ -133,9 +133,9 @@ async function main() {
     const bad = await connect("bad", url, "opsh_pat_nope");
     assert("error" in bad && /refused the key/.test(bad.error), "a wrong token is refused and nothing is saved");
     const ok = await connect("production", url, full);
-    assert("redirectTo" in ok, `a token connects it${"error" in ok ? `: ${ok.error}` : ""}`);
+    assert("ok" in ok, `a token connects it${"error" in ok ? `: ${ok.error}` : ""}`);
     // The MCP link itself, or a page of the dashboard, works as the address.
-    if (readOnly) assert("redirectTo" in (await connect("reader", `${url}/api/mcp`, readOnly)), "so does a read-only token, with the MCP link pasted");
+    if (readOnly) assert("ok" in (await connect("reader", `${url}/api/mcp`, readOnly)), "so does a read-only token, with the MCP link pasted");
     const again = await connect("production", `${url}/settings`, full);
     assert("error" in again && /already has an instance/.test(again.error), "one name can't be used twice");
     assert((await tools()).length === before, "what a token may see never changes the shared tools");

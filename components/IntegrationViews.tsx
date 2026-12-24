@@ -2,7 +2,7 @@ import { CountHead } from "./AccountPages";
 import { here } from "../lib/guard";
 import { CrumbLast } from "./AppShell";
 import { IntegrationVersion, KindPills, ToolFinder, IntegrationsWhat } from "./Integrations";
-import { DokployMark } from "./Marks";
+import { IntegrationMark } from "./Marks";
 import { normalizeBaseUrl } from "../lib/dokploy-check";
 import { reviewableOrgIds } from "../lib/feedback";
 import {
@@ -17,8 +17,8 @@ import {
   type Kind,
 } from "../lib/integrations";
 
-// Shared by the workspace pages (/<username>/<workspace>/dokploy-integrations)
-// and the account pages (/<username>/dokploy-integrations): the same cards and the same
+// Shared by the workspace pages (/<username>/<workspace>/integrations)
+// and the account pages (/<username>/integrations): the same cards and the same
 // integration page, with the instances of the workspaces in scope.
 
 function newest(versions: (string | null)[]): string | null {
@@ -27,7 +27,7 @@ function newest(versions: (string | null)[]): string | null {
   return best;
 }
 
-// A newer Dokploy among the instances in view, for the publisher's version line.
+// A newer version of the app among the instances in view, for the publisher's version line.
 function newerThan(release: string | null, instances: InstanceCompare[]): string | null {
   const v = newest(instances.map((i) => i.version));
   return v && (compareVersions(v, release) ?? 0) > 0 ? v : null;
@@ -37,7 +37,7 @@ function Head({ card, href, newer }: { card: IntegrationCard; href?: string; new
   const inner = (
     <>
       <span className="zq-in-mark">
-        <DokployMark size={24} />
+        <IntegrationMark slug={card.slug} name={card.name} logo={card.logoUrl} size={24} />
       </span>
       <span className="zq-in-x">
         <span className="zq-in-l1">
@@ -45,7 +45,7 @@ function Head({ card, href, newer }: { card: IntegrationCard; href?: string; new
             @{card.orgSlug}/{card.slug}
           </span>
           <span className="zq-in-sp" />
-          <IntegrationVersion release={card.release} newer={newer} />
+          <IntegrationVersion app={card.name} release={card.release} newer={newer} />
         </span>
         <span className="zq-in-meta">{card.toolCount} tools</span>
       </span>
@@ -87,7 +87,6 @@ export async function IntegrationList({
   return (
     <div>
       {account && (
-        // No "Add integration": everyone uses @zeqqat/dokploy for now.
         <CountHead n={cards.length} one="integration" many="integrations">
           {null}
         </CountHead>
@@ -108,17 +107,17 @@ export async function IntegrationList({
 
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
-function compareLine(i: InstanceCompare, release: string | null, publisher: string) {
+function compareLine(i: InstanceCompare, app: string, release: string | null, publisher: string) {
   const c = compareVersions(i.version, release);
   const rel = c === 1 ? "is newer than" : c === -1 ? "is older than" : c === 0 ? "is the same version as" : null;
   const extra = i.extra?.length ?? 0;
   const missing = i.missing?.length ?? 0;
   if (i.extra && extra === 0 && missing === 0) {
-    return c === 0 ? <>Same Dokploy version as the integration ({release}), so the same tools</> : <>Same tools as the integration</>;
+    return c === 0 ? <>Same {app} version as the integration ({release}), so the same tools</> : <>Same tools as the integration</>;
   }
   return (
     <>
-      {rel && i.version && release ? `This Dokploy (${i.version}) ${rel} the integration (${release}).` : null}
+      {rel && i.version && release ? `${i.alias} (${i.version}) ${rel} the integration (${release}).` : null}
       {extra > 0 && (
         <>
           {" "}
@@ -129,8 +128,7 @@ function compareLine(i: InstanceCompare, release: string | null, publisher: stri
       {missing > 0 && (
         <>
           {" "}
-          <span className="zq-in-u">{plural(missing, "tool", "tools")}</span> in the integration {missing === 1 ? "isn't" : "aren't"} on this
-          Dokploy.
+          <span className="zq-in-u">{plural(missing, "tool", "tools")}</span> in the integration {missing === 1 ? "isn't" : "aren't"} on {i.alias}.
         </>
       )}
     </>
@@ -171,7 +169,7 @@ export async function IntegrationDetail({
   const tab: Tab = tabParam === "instances" || tabParam === "about" || (tabParam === "new" && publisher) ? tabParam : "tools";
   const tools = tab === "tools" ? await integrationTools(integrationId, q, kinds) : null;
 
-  // Tools the publisher's own Dokploys serve that the integration doesn't have yet.
+  // Tools the publisher's own instances serve that the integration doesn't have yet.
   const newOps = new Map<string, { method: string; on: string[] }>();
   if (publisher) {
     for (const i of instances) for (const o of i.extra ?? []) {
@@ -197,7 +195,7 @@ export async function IntegrationDetail({
         <div className="zq-in-note">
           <span>
             <span className="zq-in-u">{plural(newOps.size, "new tool", "new tools")}</span>
-            {newFrom ? ` from Dokploy ${newFrom}` : ""} {newOps.size === 1 ? "is" : "are"} here, not activated. Review{" "}
+            {newFrom ? ` from ${card.name} ${newFrom}` : ""} {newOps.size === 1 ? "is" : "are"} here, not activated. Review{" "}
             {newOps.size === 1 ? "it" : "them"} first
           </span>
           <a href={`${base}/${integrationId}?tab=new`}>Review ›</a>
@@ -217,12 +215,12 @@ export async function IntegrationDetail({
 
       {tab === "instances" &&
         (instances.length === 0 ? (
-          <div className="zq-in-none">No Dokploy instance uses this integration here.</div>
+          <div className="zq-in-none">No instance uses this integration here.</div>
         ) : (
           instances.map((i) => (
             <div className="zq-in-inst" key={i.id}>
               <span className="zq-in-imk">
-                <DokployMark size={18} />
+                <IntegrationMark slug={card.slug} name={card.name} logo={card.logoUrl} size={18} />
               </span>
               <span className="zq-in-ihd">
                 <span className="zq-in-l1">
@@ -233,17 +231,20 @@ export async function IntegrationDetail({
                 <span className="zq-in-is">{i.workspaceName}</span>
               </span>
               <span className="zq-in-cmp">
-                {compareLine(i, card.release, card.orgSlug)}
+                {compareLine(i, card.name, card.release, card.orgSlug)}
                 {(i.missing?.length ?? 0) > 0 && (compareVersions(i.version, card.release) ?? 0) < 0 && (
                   <span className="zq-in-act">
                     <a className="zq-action zq-action-sm" href={`${wsHome}/apps/${i.id}?tab=manage`}>
-                      Update Dokploy
+                      Update {card.name}
                     </a>
                   </span>
                 )}
-                <a className="zq-in-spec" href={`${normalizeBaseUrl(i.baseUrl) ?? i.baseUrl}/api/settings.getOpenApiDocument`} target="_blank" rel="noopener noreferrer">
-                  This Dokploy&rsquo;s API spec ↗
-                </a>
+                {/* Dokploy serves its own API spec at this address. */}
+                {card.slug === "dokploy" && (
+                  <a className="zq-in-spec" href={`${normalizeBaseUrl(i.baseUrl) ?? i.baseUrl}/api/settings.getOpenApiDocument`} target="_blank" rel="noopener noreferrer">
+                    Its API spec ↗
+                  </a>
+                )}
               </span>
             </div>
           ))
@@ -290,7 +291,7 @@ export async function IntegrationDetail({
                 <b>Built from</b>
                 <small>
                   <a className="zq-in-spec" style={{ margin: 0 }} href={`${base}/${integrationId}/spec`} target="_blank" rel="noopener noreferrer">
-                    {card.release ? `Dokploy ${card.release}'s API spec` : "The API spec"} ↗
+                    {card.release ? `${card.name} ${card.release}'s API spec` : "The API spec"} ↗
                   </a>
                 </small>
               </span>

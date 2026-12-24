@@ -9,7 +9,7 @@ test.beforeEach(async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
 });
 
-test("the name line in the account menu opens the profile page, even before Dokploy is connected", async ({ page }) => {
+test("the name line in the account menu opens the profile page, even before any app is connected", async ({ page }) => {
   await openFirstWorkspace(page);
   await page.getByRole("button", { name: "Account menu" }).click();
   const id = page.locator(".zq-pop-user");

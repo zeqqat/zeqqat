@@ -60,7 +60,7 @@ export function NewWorkspaceButton({ account, instances, existing }: { account: 
       </button>
       {open && (
         <Modal title={`New workspace in @${account}`} onClose={() => setOpen(false)}>
-          <WorkspaceForm mode="new" account={account} instances={instances} existing={existing} checked={instances.length === 1 ? [instances[0].id] : []} />
+          <WorkspaceForm account={account} instances={instances} existing={existing} checked={instances.length === 1 ? [instances[0].id] : []} />
         </Modal>
       )}
     </>

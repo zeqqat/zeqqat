@@ -2,7 +2,7 @@ import { IntegrationList } from "../../../../components/IntegrationViews";
 import { here, requireWorkspace } from "../../../../lib/guard";
 import { workspaceScope } from "../../../../lib/integration-scope";
 
-// The integrations this workspace's Dokploy instances use. An integration is
+// The integrations this workspace's instances use. An integration is
 // the list of tools that reach an instance, so it shows no instance names:
 // several instances can use the same one.
 export default async function WorkspaceIntegrationsPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
@@ -16,8 +16,8 @@ export default async function WorkspaceIntegrationsPage({ searchParams }: { sear
       userId={user.id}
       ids={ids}
       workspaceIds={workspaceIds}
-      base={`${base}/dokploy-integrations`}
-      empty={`No Dokploy instance is available in ${ws.workspaceName} yet.`}
+      base={`${base}/integrations`}
+      empty={`No app is connected in ${ws.workspaceName} yet.`}
     />
   );
 }

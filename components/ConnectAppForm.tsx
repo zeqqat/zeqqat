@@ -3,6 +3,7 @@
 import { useActionState, useState } from "react";
 import { startAppSignInAction } from "../lib/actions/app-oauth";
 import { connectAppAction, type ConnectState } from "../lib/actions/instances";
+import type { Next } from "../lib/connect-place";
 import type { ConnectHints } from "../lib/app-presets";
 import { KeyInput, noAutofill } from "./KeyInput";
 
@@ -25,7 +26,7 @@ export function ConnectAppForm({
   signIn,
   signInError,
 }: {
-  next: "apps" | "account";
+  next: Next;
   integrationId: string;
   appName: string;
   defaultBaseUrl: string | null;

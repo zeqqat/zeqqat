@@ -11,7 +11,6 @@ import { hrefIn, requireOrgOwner, requireOwner, requireUser, requireWorkspaceOrg
 import { accountBase, isReservedWorkspaceSlug, wsBase } from "../paths";
 import { newId } from "../id";
 import { giveInstance } from "../instance-ops";
-import { personalAccountOf } from "../setup";
 import { transferWorkspace } from "../transfer";
 import { isReserved, isValidOrgSlug, normalizeSlug } from "../username";
 import { heldByOldUsername } from "../username-alias";
@@ -110,9 +109,7 @@ async function freeSlug(organizationId: string, base: string, except?: string) {
 }
 
 // A new workspace plus the account's instances ticked for it.
-// `fromSetup`: the account's first workspace, which still asks where Zeqqat
-// should run (cloud); later ones don't.
-async function makeWorkspace(organizationId: string, formData: FormData, fromSetup = false): Promise<{ error: string } | { id: string; slug: string }> {
+async function makeWorkspace(organizationId: string, formData: FormData): Promise<{ error: string } | { id: string; slug: string }> {
   const name = (formData.get("name")?.toString() ?? "").trim();
   const base = toSlug(name);
   if (!name || !base) return { error: "Give the workspace a name, for example production." };
@@ -121,28 +118,14 @@ async function makeWorkspace(organizationId: string, formData: FormData, fromSet
   const mine = ids.length
     ? await db.select({ id: instance.id }).from(instance).where(and(eq(instance.organizationId, organizationId), inArray(instance.id, ids)))
     : [];
-  if (fromSetup && !mine.length) return { error: "A workspace needs a Dokploy instance. Tick one, or connect another." };
   const slug = await freeSlug(organizationId, base);
   const id = newId();
   await db.transaction(async (tx) => {
-    await tx.insert(workspace).values({ id, organizationId, slug, name: name.slice(0, 60), setupCompletedAt: fromSetup ? null : new Date() });
+    await tx.insert(workspace).values({ id, organizationId, slug, name: name.slice(0, 60), setupCompletedAt: new Date() });
     for (const m of mine) await giveInstance(tx, id, m.id);
   });
   return { id, slug };
 }
-
-// Setup, step 2: name the workspace and choose the instances it uses.
-export async function setupWorkspaceAction(_prev: FormState, formData: FormData): Promise<FormState> {
-  const u = await requireUser();
-  const own = await personalAccountOf(u.id);
-  if (!own) redirect("/signin");
-  const made = await makeWorkspace(own.id, formData, true);
-  if ("error" in made) return made;
-  await setCurrent(own.id, made.id);
-  revalidatePath("/", "layout");
-  redirect(`/${own.slug}/setup`);
-}
-
 
 // A new organization, owned by whoever creates it. Its first workspace is
 // made from its page, like any other.
@@ -191,16 +174,6 @@ export async function deleteWorkspaceAction(formData: FormData) {
   await setCurrent(ws.organizationId, next.id);
   // The workspace's own pages are gone: on to the next one.
   redirect(wsBase(ws.organizationSlug, next.slug) + "/settings?deleted=1");
-}
-
-// The "keep using this site or self-host" screen after first setup. Both
-// answers are equal; either one just marks the question as answered.
-export async function completeSetupAction(formData: FormData) {
-  const { ws } = await requireOwner();
-  const choice = formData.get("choice")?.toString();
-  await db.update(workspace).set({ setupCompletedAt: new Date() }).where(eq(workspace.id, ws.workspaceId));
-  // Self-host lives on the account: Dokploy instances belong to it.
-  redirect(choice === "self-host" ? `/${ws.organizationSlug}/self-host` : hrefIn(ws, ""));
 }
 
 // Moves this workspace (instances, connections, policies it uses) from

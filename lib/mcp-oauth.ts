@@ -11,6 +11,7 @@ import { and, eq, sql } from "drizzle-orm";
 import { db } from "../db";
 import { instance, integration } from "../db/schema";
 import { decryptCredential, encryptCredential, type EncryptedCredential } from "./crypto";
+import type { Next } from "./connect-place";
 import { checkHost } from "./spec-import";
 import { lookAtAccount } from "./oauth-account";
 import { oauthClient, type OAuthProvider } from "./oauth-apps";
@@ -406,6 +407,8 @@ export type PendingSignIn = {
   userId: string;
   organizationId: string;
   workspaceId: string | null;
+  // The form it started from (lib/connect-place.ts); older cookies lack it.
+  next?: Next;
   alias: string;
   mcpUrl: string;
   name: string;
