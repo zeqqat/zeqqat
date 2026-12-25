@@ -29,7 +29,9 @@ async function database(port: number): Promise<{ url: string; stop: () => Promis
     return {
       url: url.toString(),
       stop: async () => {
-        await admin.query(`drop database if exists ${name} with (force)`).catch(() => {});
+        // Not forced: cutting a connection that is still closing would crash
+        // the script. One left behind goes with the tests' Postgres.
+        await admin.query(`drop database if exists ${name}`).catch(() => {});
         await admin.end();
       },
     };
@@ -116,7 +118,7 @@ export async function openFlow(p: { port: number; slug: string; url: string; key
     const lap = async (steps: unknown[], vars: Record<string, { value: string; about: string }>) => {
       const { createLoop } = await import("../../lib/loops/store");
       const { parseDefinition } = await import("../../lib/loops/definition");
-      const { startRun, startWorkflowPoller, waitFor, stepRunsOf } = await import("../../lib/workflows/engine");
+      const { approve, startRun, startWorkflowPoller, waitFor, stepRunsOf } = await import("../../lib/workflows/engine");
       const parsed = parseDefinition(
         { trigger: { type: "manual" }, steps: [{ id: "make", title: "Make it", type: "workflow", about: "Makes one and waits for it.", steps }], vars, kpi: { name: "Made", aim: "up" } },
         "growth",
@@ -129,6 +131,10 @@ export async function openFlow(p: { port: number; slug: string; url: string; key
       // Runs the polls that are due, as a server does from its start.
       startWorkflowPoller();
       const started = await startRun(ctx, { loopId: loop.id, lapId, stepId: step.id, steps: step.steps!, onFailure: "cascade", picks: {}, scope: { now: new Date(), lap: 1, vars: Object.fromEntries(Object.entries(vars).map(([k, v]) => [k, v.value])), steps: {} } as Parameters<typeof startRun>[1]["scope"] });
+      // The first call of a kind that changes something waits for a yes.
+      const asked = await waitFor(started.id, 20_000);
+      assert(asked.status === "needs_ok" && asked.question && !(await stepRunsOf(started.id)).length, "a loop asks before its first paid call, and sends nothing until then", asked);
+      assert(await approve(ctx, asked), "the person says yes");
       const ended = await waitFor(started.id, 40_000);
       const runs = await stepRunsOf(started.id);
       assert(ended.status === "done", "the workflow finishes by itself", { status: ended.status, error: ended.error, runs });
