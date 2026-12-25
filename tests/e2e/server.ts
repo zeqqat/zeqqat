@@ -55,6 +55,19 @@ async function main() {
     GOOGLE_CLIENT_SECRET: "e2e",
     // Test runs are not installs: never ping zeqqat.com from CI.
     ZEQQAT_TELEMETRY: "0",
+    // Paying Zeqqat is on, with keys that open nothing and services that
+    // aren't there: these tests only look at its pages. The money and the work
+    // are tested in studio-flow.ts.
+    ZEQQAT_PAID: "1",
+    ZEQQAT_PAID_PROVIDER: "vercel",
+    ZEQQAT_PAID_VERCEL_KEY: "e2e",
+    ZEQQAT_PAID_VERCEL_URL: "http://127.0.0.1:9",
+    ZEQQAT_PAID_MARGIN: "25",
+    ZEQQAT_PAID_TOPUPS: "5,10",
+    ZEQQAT_PAYSTACK_SECRET_KEY: "sk_test_e2e",
+    ZEQQAT_PAYSTACK_URL: "http://127.0.0.1:9",
+    ZEQQAT_PAYSTACK_CURRENCY: "KES",
+    ZEQQAT_PAYSTACK_PER_DOLLAR: "130",
   };
   Object.assign(process.env, env);
 

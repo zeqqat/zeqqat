@@ -6,6 +6,7 @@ import { removeAppAction } from "../lib/actions/integrations";
 import { CONNECT_HINTS, GENERIC_MCP_HINTS, MCP_PRESETS } from "../lib/app-presets";
 import type { Next } from "../lib/connect-place";
 import { zeqqatCatalogFor } from "../lib/catalog-owner";
+import { paid, STUDIO_SLUG } from "../lib/paid/settings";
 import { getServerSession } from "../lib/session";
 import { githubInstallUrl, OAUTH_APPS, oauthClient } from "../lib/oauth-apps";
 import { ConnectAppForm } from "./ConnectAppForm";
@@ -72,7 +73,7 @@ export async function AddApp({
   const zeqqat = session?.user ? await zeqqatCatalogFor(session.user.id, organizationId) : null;
   const catalogs = zeqqat ? [organizationId, zeqqat.organizationId] : [organizationId];
   const catalogChoice = zeqqat ? { zeqqat: zeqqat.organizationSlug, account } : null;
-  const [apps, mine, given] = await Promise.all([
+  const [everyApp, mine, given] = await Promise.all([
     db
       .select({
         id: integration.id,
@@ -99,6 +100,9 @@ export async function AddApp({
       ? db.select({ instanceId: workspaceInstance.instanceId }).from(workspaceInstance).where(eq(workspaceInstance.workspaceId, workspace.id))
       : Promise.resolve([]),
   ]);
+
+  // Zeqqat Studio is only there while this Zeqqat takes payments.
+  const apps = everyApp.filter((a) => !(a.official && a.slug === STUDIO_SLUG) || paid());
 
   const fromLink = canImport && params.from === "link";
   // A new app from its MCP link adds to the account's catalog and connects

@@ -202,6 +202,20 @@ need an org on zeqqat.com, not a local one (planned, not built).
   `pnpm exec tsx tests/e2e/openrouter-flow.ts` and
   `pnpm exec tsx tests/e2e/vercel-ai-gateway-flow.ts` run both apps against
   stand-ins, a loop included.
+- **Paid by Zeqqat** (`lib/paid`, `catalog/zeqqat_studio`): a balance per
+  account, filled on Paystack, that pays for the tools of
+  `@zeqqat/zeqqat_studio` (makeVideo, makeImage, makeVoiceover, getWork,
+  getBalance). Off unless `ZEQQAT_PAID=1` and every setting is there
+  (`settings.ts`, `.env.example`); then the app, the Balance page and the
+  Paystack routes don't exist. `ledger.ts` is the only code that changes a
+  balance: money is set aside before the provider is asked, and work ends
+  once, charged or given back. `products.ts` holds what is sold, with which
+  model, and the providers' prices: update them when they change. People pick
+  a result, never a model: selling access to the providers' APIs is against
+  their terms. The executor hands its calls to `studio.ts`; nothing of the
+  person's own keys is involved. `paystack.ts` believes only what Paystack
+  answers when asked. `pnpm exec tsx tests/e2e/studio-flow.ts` runs all of it
+  against stand-ins.
 - **Signing in with GitHub or Google** (`lib/oauth-apps.ts`,
   `lib/actions/app-oauth.ts`, `app/api/app-oauth/callback/route.ts`):
   Zeqqat is the OAuth client, registered once by the operator (env:

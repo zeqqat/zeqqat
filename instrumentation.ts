@@ -26,6 +26,10 @@ export async function register() {
       // Files apps made are kept for a day (lib/made-files.ts).
       const { startMadeFileCleanup } = await import("./lib/made-files");
       startMadeFileCleanup();
+      // Paid by Zeqqat, off unless its settings are there (lib/paid).
+      const { paid, readPaidSettings } = await import("./lib/paid/settings");
+      if (paid()) (await import("./lib/paid/studio")).startStudio();
+      else if (process.env.ZEQQAT_PAID === "1") console.error("[zeqqat] ZEQQAT_PAID is on, but paying Zeqqat stays off until these are set:", (readPaidSettings() as { wrong?: string[] }).wrong?.join("; "));
     } catch (err) {
       await telemetry.startTelemetry("startup");
       throw err;

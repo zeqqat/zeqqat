@@ -1,0 +1,445 @@
+{
+ "openapi": "3.1.0",
+ "info": {
+  "title": "Zeqqat Studio",
+  "version": "2026-12-25",
+  "description": "Zeqqat's own tools for making videos, images and voiceovers, paid from the account's balance. They run inside Zeqqat (lib/paid/studio.ts); the paths are only names."
+ },
+ "servers": [
+  {
+   "url": "https://zeqqat.com"
+  }
+ ],
+ "paths": {
+  "/studio/makeVideo": {
+   "post": {
+    "operationId": "makeVideo",
+    "summary": "Make a video from a text prompt or a starting picture",
+    "description": "Generate a video with sound, at 1080p. This starts it and answers with an id; it takes a few minutes. Then call getWork with that id until its status is done. Costs money: it is paid from the person's Zeqqat balance, and refused when that is too low. getBalance has the prices. Work that fails costs nothing.",
+    "tags": [
+     "Make"
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "prompt": {
+          "type": "string",
+          "description": "What happens in the video: scene, movement, camera, sound, and any words spoken."
+         },
+         "quality": {
+          "type": "string",
+          "enum": [
+           "standard",
+           "best"
+          ],
+          "description": "standard unless the person asks for the best. best costs about three times as much."
+         },
+         "seconds": {
+          "type": "integer",
+          "enum": [
+           4,
+           6,
+           8
+          ],
+          "description": "8 when left out."
+         },
+         "shape": {
+          "type": "string",
+          "enum": [
+           "16:9",
+           "9:16"
+          ],
+          "description": "16:9 when left out. 9:16 is upright, for phones."
+         },
+         "image": {
+          "type": "string",
+          "format": "uri",
+          "description": "Link to a picture the video starts from. A link from makeImage works."
+         }
+        },
+        "required": [
+         "prompt"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "id": {
+           "type": "string",
+           "description": "For getWork."
+          },
+          "status": {
+           "type": "string",
+           "enum": [
+            "working",
+            "done"
+           ]
+          },
+          "links": {
+           "type": "array",
+           "items": {
+            "type": "object",
+            "properties": {
+             "url": {
+              "type": "string"
+             },
+             "mediaType": {
+              "type": "string"
+             }
+            }
+           }
+          },
+          "linksUntil": {
+           "type": "string"
+          },
+          "charged": {
+           "type": "string"
+          },
+          "left": {
+           "type": "string",
+           "description": "What is left on the balance."
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/studio/makeImage": {
+   "post": {
+    "operationId": "makeImage",
+    "summary": "Make an image, or change or combine given ones",
+    "description": "Generate a picture from words, or edit and combine the pictures in images. It answers with a link, or with an id to ask getWork about. Costs money: it is paid from the person's Zeqqat balance, and refused when that is too low. getBalance has the prices. Work that fails costs nothing.",
+    "tags": [
+     "Make"
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "prompt": {
+          "type": "string",
+          "description": "What the picture shows, or what to change in the given ones. Words to write in it go in quotes."
+         },
+         "shape": {
+          "type": "string",
+          "enum": [
+           "1:1",
+           "16:9",
+           "9:16",
+           "4:3",
+           "3:4"
+          ]
+         },
+         "images": {
+          "type": "array",
+          "maxItems": 4,
+          "items": {
+           "type": "string",
+           "format": "uri"
+          },
+          "description": "Links to pictures to change or combine."
+         }
+        },
+        "required": [
+         "prompt"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "id": {
+           "type": "string",
+           "description": "For getWork."
+          },
+          "status": {
+           "type": "string",
+           "enum": [
+            "working",
+            "done"
+           ]
+          },
+          "links": {
+           "type": "array",
+           "items": {
+            "type": "object",
+            "properties": {
+             "url": {
+              "type": "string"
+             },
+             "mediaType": {
+              "type": "string"
+             }
+            }
+           }
+          },
+          "linksUntil": {
+           "type": "string"
+          },
+          "charged": {
+           "type": "string"
+          },
+          "left": {
+           "type": "string",
+           "description": "What is left on the balance."
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/studio/makeVoiceover": {
+   "post": {
+    "operationId": "makeVoiceover",
+    "summary": "Make a voiceover: text to speech, as an mp3",
+    "description": "Read a text out loud in one of five voices (narration, text to speech). It answers with a link to an mp3, or with an id to ask getWork about. Costs money: it is paid from the person's Zeqqat balance, and refused when that is too low. getBalance has the prices. Work that fails costs nothing.",
+    "tags": [
+     "Make"
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "text": {
+          "type": "string",
+          "maxLength": 4000,
+          "description": "What is read out, exactly as written."
+         },
+         "voice": {
+          "type": "string",
+          "enum": [
+           "warm_woman",
+           "bright_woman",
+           "calm_man",
+           "deep_man",
+           "british_man"
+          ],
+          "description": "warm_woman when left out."
+         }
+        },
+        "required": [
+         "text"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "id": {
+           "type": "string",
+           "description": "For getWork."
+          },
+          "status": {
+           "type": "string",
+           "enum": [
+            "working",
+            "done"
+           ]
+          },
+          "links": {
+           "type": "array",
+           "items": {
+            "type": "object",
+            "properties": {
+             "url": {
+              "type": "string"
+             },
+             "mediaType": {
+              "type": "string"
+             }
+            }
+           }
+          },
+          "linksUntil": {
+           "type": "string"
+          },
+          "charged": {
+           "type": "string"
+          },
+          "left": {
+           "type": "string",
+           "description": "What is left on the balance."
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/studio/getWork": {
+   "post": {
+    "operationId": "getWork",
+    "summary": "See if a video, image or voiceover is done, and get its link",
+    "description": "Give the id that makeVideo, makeImage or makeVoiceover answered with. status is working or done; done comes with the links and what it cost. Free to call.",
+    "tags": [
+     "Make"
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "id": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "id"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "id": {
+           "type": "string",
+           "description": "For getWork."
+          },
+          "status": {
+           "type": "string",
+           "enum": [
+            "working",
+            "done"
+           ]
+          },
+          "links": {
+           "type": "array",
+           "items": {
+            "type": "object",
+            "properties": {
+             "url": {
+              "type": "string"
+             },
+             "mediaType": {
+              "type": "string"
+             }
+            }
+           }
+          },
+          "linksUntil": {
+           "type": "string"
+          },
+          "charged": {
+           "type": "string"
+          },
+          "left": {
+           "type": "string",
+           "description": "What is left on the balance."
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/studio/getBalance": {
+   "post": {
+    "operationId": "getBalance",
+    "summary": "See what is left on the Zeqqat balance, and the prices",
+    "description": "What can still be spent, what is set aside for work being made, and what each thing costs at most. Free to call.",
+    "tags": [
+     "Balance"
+    ],
+    "requestBody": {
+     "required": false,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {}
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "left": {
+           "type": "string"
+          },
+          "setAside": {
+           "type": "string"
+          },
+          "prices": {
+           "type": "array",
+           "items": {
+            "type": "object",
+            "properties": {
+             "what": {
+              "type": "string"
+             },
+             "price": {
+              "type": "string"
+             }
+            }
+           }
+          },
+          "addMoney": {
+           "type": "string"
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  }
+ }
+}

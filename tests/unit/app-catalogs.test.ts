@@ -27,7 +27,7 @@ const count = (spec: { paths: Record<string, object> }) =>
     0,
   );
 
-describe.each(["coolify", "openship", "github", "google_analytics", "search_console", "openrouter", "vercel_ai_gateway"])("bundled %s catalog", (slug) => {
+describe.each(["coolify", "openship", "github", "google_analytics", "search_console", "openrouter", "vercel_ai_gateway", "zeqqat_studio"])("bundled %s catalog", (slug) => {
   const c = load(slug);
 
   it("imports every operation with no document-level warnings", () => {

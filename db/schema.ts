@@ -1,6 +1,7 @@
 import { sql } from "drizzle-orm";
 import {
   type AnyPgColumn,
+  bigint,
   boolean,
   check,
   customType,
@@ -773,6 +774,89 @@ export const madeFile = pgTable("made_file", {
 }, (t) => [
   index("made_file_expires_idx").on(t.expiresAt),
   index("made_file_workspace_idx").on(t.workspaceId, t.createdAt),
+]);
+
+// ---------- Paid by Zeqqat (lib/paid) ----------
+
+// Money is counted in millionths of a US dollar, as whole numbers. None of
+// these rows hang on the account's own row: what was paid and spent stays on
+// record when an account is deleted.
+const micros = (name: string) => bigint(name, { mode: "number" });
+
+// What an account has left to spend, and what is set aside for work that
+// is still being made. Changed only by lib/paid/ledger.ts.
+export const paidBalance = pgTable("paid_balance", {
+  organizationId: uuid("organization_id").primaryKey(),
+  available: micros("available_micros").notNull().default(0),
+  held: micros("held_micros").notNull().default(0),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+}, (t) => [check("paid_balance_held_check", sql`${t.held} >= 0`)]);
+
+// A payment into the balance, made on Paystack.
+export const paidTopup = pgTable("paid_topup", {
+  id: uuid("id").primaryKey(),
+  organizationId: uuid("organization_id").notNull(),
+  userId: uuid("user_id").notNull(),
+  // Ours, sent to Paystack, so one payment is never counted twice.
+  reference: text("reference").notNull().unique(),
+  credit: micros("credit_micros").notNull(),
+  // What is paid, in the currency's smallest unit (cents).
+  payAmount: integer("pay_amount").notNull(),
+  currency: text("currency").notNull(),
+  status: text("status").notNull(), // started | paid | reversed
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  paidAt: timestamp("paid_at", { withTimezone: true }),
+}, (t) => [
+  check("paid_topup_status_check", sql`${t.status} in ('started','paid','reversed')`),
+  index("paid_topup_org_idx").on(t.organizationId, t.createdAt),
+]);
+
+// One video, image or voiceover, from the money set aside to its links.
+export const paidWork = pgTable("paid_work", {
+  id: uuid("id").primaryKey(),
+  organizationId: uuid("organization_id").notNull(),
+  workspaceId: uuid("workspace_id").notNull(),
+  instanceId: uuid("instance_id").notNull(),
+  userId: uuid("user_id"),
+  kind: text("kind").notNull(), // video | image | voice
+  // What was made, in words: "8-second video, best".
+  title: text("title").notNull(),
+  provider: text("provider").notNull(), // vercel | openrouter
+  model: text("model").notNull(),
+  // The provider's own job, once it has one.
+  jobId: text("job_id"),
+  // starting (asked, no answer yet) | working | done | failed
+  status: text("status").notNull(),
+  hold: micros("hold_micros").notNull(),
+  // What the provider took, and what the person paid. Set when it ends.
+  cost: micros("cost_micros"),
+  charged: micros("charged_micros"),
+  links: jsonb("links").$type<{ url: string; mediaType?: string }[]>(),
+  linksUntil: timestamp("links_until", { withTimezone: true }),
+  error: text("error"),
+  nextCheckAt: timestamp("next_check_at", { withTimezone: true }).notNull().defaultNow(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  finishedAt: timestamp("finished_at", { withTimezone: true }),
+}, (t) => [
+  check("paid_work_status_check", sql`${t.status} in ('starting','working','done','failed')`),
+  index("paid_work_open_idx").on(t.nextCheckAt).where(sql`${t.status} in ('starting','working')`),
+  index("paid_work_org_idx").on(t.organizationId, t.createdAt),
+]);
+
+// Every change to what an account owns, never edited. Added up it is
+// always available + held.
+export const paidEntry = pgTable("paid_entry", {
+  id: uuid("id").primaryKey(),
+  organizationId: uuid("organization_id").notNull(),
+  kind: text("kind").notNull(), // topup | reversal | work
+  // The payment or the work it is for: at most one entry of a kind for each.
+  forId: uuid("for_id").notNull(),
+  amount: micros("amount_micros").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+}, (t) => [
+  check("paid_entry_kind_check", sql`${t.kind} in ('topup','reversal','work')`),
+  unique("paid_entry_once").on(t.kind, t.forId),
+  index("paid_entry_org_idx").on(t.organizationId, t.createdAt),
 ]);
 
 // ---------- The log ----------

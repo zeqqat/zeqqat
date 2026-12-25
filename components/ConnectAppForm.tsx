@@ -45,6 +45,7 @@ export function ConnectAppForm({
   const pending = saving || starting;
   const error = state.error ?? (signInError ? SIGN_IN_ERRORS[signInError] : undefined);
   // Google's apps take no key at all; GitHub's takes one as a fallback.
+  const nothing = hints?.nothingToPaste;
   const keyless = Boolean(signIn) && !hints?.keyLabel;
   const byToken = /token/i.test(hints?.keyLabel ?? "");
   return (
@@ -97,7 +98,8 @@ export function ConnectAppForm({
           )}
         </div>
       )}
-      {!keyless && !hints?.fixedUrl && (
+      {nothing && <p className="zq-help">{nothing}</p>}
+      {!keyless && !nothing && !hints?.fixedUrl && (
       <div className="zq-field">
         <label className="zq-label" htmlFor="base_url">
           {hints?.urlLabel ?? "API URL"}
@@ -115,7 +117,7 @@ export function ConnectAppForm({
         <p className="zq-help">{hints?.urlHelp ?? "Where the API answers. Filled in from the spec when it says."}</p>
       </div>
       )}
-      {!keyless && (
+      {!keyless && !nothing && (
       <div className="zq-field">
         <label className="zq-label" htmlFor="api_key">
           {hints?.keyLabel ?? "API key or token"}

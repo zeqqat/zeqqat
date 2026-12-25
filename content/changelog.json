@@ -1,5 +1,13 @@
 [
   {
+    "version": "0.18.0",
+    "date": "2026-12-25",
+    "at": "2026-12-25T16:50:55Z",
+    "changes": [
+      "For whoever runs a Zeqqat: Zeqqat Studio lets people make videos, images and voiceovers from a balance they fill by card or M-Pesa. It is off until you set it up, see .env.example"
+    ]
+  },
+  {
     "version": "0.17.0",
     "date": "2026-12-25",
     "at": "2026-12-25T09:08:57Z",

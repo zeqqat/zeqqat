@@ -13,10 +13,12 @@ import { CONNECTION_MESSAGES, normalizeBaseUrl, testDokployConnection } from "..
 import { primaryConnection } from "../connections";
 import { catalogOrgIds } from "../catalog-owner";
 import { accountHref, hrefIn, requireAccount, requireOrgOwner, requireOwner, requireWorkspaceOrgOwner } from "../guard";
+import { publicUrl } from "../env";
 import { newId } from "../id";
 import { deleteInstances, giveInstance, takeInstance } from "../instance-ops";
 import { syncOfficialCatalog } from "../official-catalog";
 import { CONNECT_HINTS } from "../app-presets";
+import { paid, STUDIO_SLUG } from "../paid/settings";
 import { nextOf, savedPage, workspaceFor } from "../connect-place";
 import { checkSignIn, signInInstance } from "../sign-in-again";
 import { testAppConnection } from "../spec-import";
@@ -109,7 +111,10 @@ export async function connectAppAction(_prev: ConnectState, formData: FormData):
   const apiKey = (formData.get("api_key")?.toString() ?? "").trim();
 
   const integ = await db.query.integration.findFirst({ where: eq(integration.id, integrationId) });
-  const fixedUrl = integ?.official ? CONNECT_HINTS[integ.slug]?.fixedUrl : undefined;
+  // Zeqqat's own paid app has no address and no key to check.
+  const studio = Boolean(integ?.official) && integ?.slug === STUDIO_SLUG;
+  if (studio && !paid()) return { error: "Paying through Zeqqat is switched off here." };
+  const fixedUrl = studio ? publicUrl() : integ?.official ? CONNECT_HINTS[integ.slug]?.fixedUrl : undefined;
   const baseUrlRaw = fixedUrl ?? (formData.get("base_url")?.toString() ?? "").trim();
   const values = { alias, baseUrl: fixedUrl ? "" : baseUrlRaw };
   if (!integ || (!integ.official && !(await catalogOrgIds(user.id, acct.organizationId)).includes(integ.organizationId))) {
@@ -124,7 +129,7 @@ export async function connectAppAction(_prev: ConnectState, formData: FormData):
   // "https://umami.example.com/api" would double the /api every tool adds
   // (and Coolify's /api/v1).
   const trimmed = hints?.checkPath?.startsWith("/api/") ? baseUrlRaw.replace(/\/api(\/v1)?\/?$/, "") : baseUrlRaw;
-  const result = await testAppConnection(trimmed);
+  const result = studio ? { status: "ok" as const, baseUrl: trimmed, message: "" } : await testAppConnection(trimmed);
   if (result.status !== "ok") return { error: result.message, values };
   if (hints?.checkPath) {
     if (!apiKey) return { error: `Paste the ${integ.name} API key.`, values };

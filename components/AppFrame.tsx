@@ -21,6 +21,7 @@ import { showSelfHostMenu } from "../lib/selfhost-installs";
 import { accountBase, wsBase } from "../lib/paths";
 
 import { inWorkspace } from "../lib/instance-scope";
+import { paid } from "../lib/paid/settings";
 // The signed-in frame (top bar, side menu, Connect Dokploy gate) around
 // every dashboard page. `level` is which menu shows: a workspace's pages,
 // an account's own pages, or your profile (workspace menu, never gated).
@@ -117,6 +118,7 @@ export async function AppFrame({ level, children }: { level: FrameLevel; childre
         accountInstances={accountInstances}
         invites={invites}
         selfHost={selfHost}
+        balance={paid() !== null}
         needsAgent={needsAgent}
         level={ws ? level : "account"}
         wsBase={ws ? wsBase(ws.organizationSlug, ws.workspaceSlug) : accountBase(acct.organizationSlug)}

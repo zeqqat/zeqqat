@@ -1,0 +1,11 @@
+{
+  "slug": "zeqqat_studio",
+  "name": "Zeqqat Studio",
+  "nameFrom": "operationId",
+  "sourceUrl": null,
+  "release": "2026-12-25",
+  "spec": "openapi.json",
+  "kinds": "kinds.json",
+  "logo": "/logos/zeqqat.svg",
+  "docsUrl": "https://zeqqat.com/i/docs"
+}

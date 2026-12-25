@@ -23,9 +23,12 @@ import { importSpec, moveIntegration, sha256, type ImportSummary, type Tx } from
 import { edition } from "./edition";
 import { newId } from "./id";
 import type { KindMap } from "./importer/openapi";
+import { paid, STUDIO_SLUG } from "./paid/settings";
 
 export const OFFICIAL_ORG_SLUG = "zeqqat";
 const OFFICIAL_INTEGRATIONS = ["dokploy", "umami", "coolify", "openship", "github", "google_analytics", "search_console", "openrouter", "vercel_ai_gateway"];
+// Only on a Zeqqat that takes payments (lib/paid/settings.ts).
+const officialIntegrations = () => (paid() ? [...OFFICIAL_INTEGRATIONS, STUDIO_SLUG] : OFFICIAL_INTEGRATIONS);
 const CATALOG_DIR = join(process.cwd(), "catalog");
 // Any constant works; it only has to be the same for every replica.
 const LOCK_KEY = 7_311_002_026;
@@ -159,7 +162,7 @@ async function loadBundled(slug: string) {
 }
 
 export async function syncOfficialCatalog(): Promise<ImportSummary[]> {
-  const bundles = await Promise.all(OFFICIAL_INTEGRATIONS.map(loadBundled));
+  const bundles = await Promise.all(officialIntegrations().map(loadBundled));
   return db.transaction(async (tx) => {
     await tx.execute(sql`select pg_advisory_xact_lock(${LOCK_KEY})`);
     const orgId = await ensureOfficialOrg(tx);

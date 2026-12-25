@@ -17,6 +17,8 @@ import { allowedExtraOrigin } from "./oauth-apps";
 import { newId } from "./id";
 import { callMcpTool, McpError, McpNotSent } from "./mcp-proxy";
 import { RelayError, relayToolCall } from "./local-relay";
+import { STUDIO_REF } from "./paid/settings";
+import { runStudio } from "./paid/studio";
 import { REDACTED, scrubSecrets } from "./scrub";
 import { HandleMinter, resolveHandles } from "./secret-handles";
 
@@ -447,6 +449,24 @@ export async function runEndpoint(
   if (!resolved.ok) {
     await logCall(ctx, { ...base, outcome: "blocked", durationMs: Date.now() - start, errorMessage: `Not sent: ${resolved.error}` });
     return toolError(`Not sent: ${resolved.error}`);
+  }
+
+  // Zeqqat's own paid tools: no address and no key of the person's. They get
+  // the inputs as the agent sent them, so no secret ends up in a prompt.
+  if (integrationRef(endpoint.orgSlug, endpoint.integrationSlug) === STUDIO_REF) {
+    const callId = await logCall(ctx, { ...base, outcome: "running", durationMs: 0 });
+    const r = await runStudio(
+      { organizationId: inst.organizationId, organizationSlug: ctx.organizationSlug, workspaceId: ctx.workspaceId, instanceId: inst.id, userId: ctx.userId },
+      endpoint.name,
+      params.inputs,
+    ).catch((err): Awaited<ReturnType<typeof runStudio>> => {
+      console.error("[zeqqat] studio:", err);
+      return { ok: false, text: "Zeqqat hit an error of its own. Look at the balance and the history before trying again.", sent: "maybe" };
+    });
+    await finishCall(callId, { outcome: r.ok ? "ok" : "error", durationMs: Date.now() - start, ...(r.ok ? { responseBody: r.data } : { errorMessage: r.text }) });
+    if (!r.ok) return toolError(r.text, r.sent ? { sent: r.sent } : {});
+    void reportFirstToolCall({ userId: ctx.userId, oauthClientId: ctx.oauthClientId, integration: STUDIO_REF, kind: endpoint.kind });
+    return toolOk(r.data, cutJson(r.notes.map((n) => `${n}\n`).join(""), r.data));
   }
 
   // A server on someone's own computer: the call goes down that computer's

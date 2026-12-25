@@ -1,0 +1,30 @@
+{
+  "integration": "zeqqat_studio",
+  "specSha256": "4b15222ae2c69ca2033303ac98fbfa0d539a76804128df3a2380b02eb36609fb",
+  "definitions": {
+    "read": "Changes nothing and costs nothing.",
+    "create": "Makes something new, paid from the balance."
+  },
+  "kinds": {
+    "makeVideo": {
+      "kind": "create",
+      "reason": "Makes something, which is paid from the account's balance."
+    },
+    "makeImage": {
+      "kind": "create",
+      "reason": "Makes something, which is paid from the account's balance."
+    },
+    "makeVoiceover": {
+      "kind": "create",
+      "reason": "Makes something, which is paid from the account's balance."
+    },
+    "getWork": {
+      "kind": "read",
+      "reason": "Only asks how work is doing."
+    },
+    "getBalance": {
+      "kind": "read",
+      "reason": "Only reads the balance."
+    }
+  }
+}

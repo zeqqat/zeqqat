@@ -45,6 +45,9 @@ const ACCOUNT_ITEMS: { label: string; href: string; icon?: React.ReactNode }[] =
   { label: "Settings", href: "/settings" },
 ];
 
+const SELF_HOST_ITEM: (typeof ACCOUNT_ITEMS)[number] = { label: "Self-host", href: "/self-host" };
+const BALANCE_ITEM: (typeof ACCOUNT_ITEMS)[number] = { label: "Balance", href: "/balance" };
+
 // Pages outside the menu that still get a name in the top bar, relative to
 // the workspace.
 const OTHER_PAGES: Record<string, string> = {
@@ -108,6 +111,7 @@ export function AppShell({
   accountInstances = [],
   invites = [],
   selfHost = false,
+  balance = false,
   level = "workspace",
   wsBase,
   accountBase,
@@ -138,6 +142,8 @@ export function AppShell({
   // The account menu shows Self-host while a Zeqqat installed from here
   // waits to be claimed, and for 7 days after (lib/selfhost-installs.ts).
   selfHost?: boolean;
+  // This Zeqqat takes payments, so the account has a Balance page.
+  balance?: boolean;
   // Which menu shows (components/AppFrame.tsx).
   level?: "workspace" | "account" | "profile";
   wsBase: string; // /<username>/<workspace>
@@ -330,7 +336,7 @@ export function AppShell({
       : ITEMS.find((item) => (item.href === "" ? rel === "" : [item.href, ...(item.also ?? [])].some((h) => under(rel, h))));
   const otherHref = rel === null ? undefined : Object.keys(OTHER_PAGES).find((h) => under(rel, h));
   const accountPage =
-    accRel === null ? undefined : [...ACCOUNT_ITEMS, { label: "Self-host", href: "/self-host" }].find((i) => (i.href === "" ? accRel === "" : under(accRel, i.href)));
+    accRel === null ? undefined : [...ACCOUNT_ITEMS, SELF_HOST_ITEM, BALANCE_ITEM].find((i) => (i.href === "" ? accRel === "" : under(accRel, i.href)));
   const page = atAccount
     ? accountPage
       ? { href: accountBase + accountPage.href, label: accountPage.label }
@@ -487,7 +493,7 @@ export function AppShell({
                     Setup
                   </a>
                 )}
-                {(selfHost ? [...ACCOUNT_ITEMS.slice(0, 4), { label: "Self-host", href: "/self-host" }, ...ACCOUNT_ITEMS.slice(4)] : ACCOUNT_ITEMS).map((item) => {
+                {[...ACCOUNT_ITEMS.slice(0, 4), ...(balance ? [BALANCE_ITEM] : []), ...(selfHost ? [SELF_HOST_ITEM] : []), ...ACCOUNT_ITEMS.slice(4)].map((item) => {
                   const isActive = pathname !== setup?.href && accountPage?.href === item.href;
                   const locked = gate === "setup";
                   return (

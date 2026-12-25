@@ -18,6 +18,9 @@ export type ConnectHints = {
   // The API has one address for everyone (GitHub's), so the form asks for
   // no URL and saves this one.
   fixedUrl?: string;
+  // Nothing to paste: said in place of the fields (Zeqqat Studio, paid from
+  // the account's balance).
+  nothingToPaste?: string;
 };
 
 export const CONNECT_HINTS: Record<string, ConnectHints> = {
@@ -82,6 +85,16 @@ export const CONNECT_HINTS: Record<string, ConnectHints> = {
     checkPath: "/user",
     fixedUrl: "https://api.github.com",
   },
+  zeqqat_studio: {
+    urlLabel: "",
+    urlPlaceholder: "",
+    urlHelp: "",
+    keyLabel: "",
+    keyPlaceholder: "",
+    keyHelp: "",
+    row: "Videos, images and voiceovers, paid from your Zeqqat balance",
+    nothingToPaste: "No key and no other account: what you make is paid from your Zeqqat balance, and it stops when the balance runs out.",
+  },
   vercel_ai_gateway: {
     urlLabel: "Vercel AI Gateway address",
     urlPlaceholder: "https://ai-gateway.vercel.sh",
@@ -138,6 +151,7 @@ export const APP_ABOUT: Record<string, string> = {
   search_console: "Google search clicks, queries and indexing",
   vercel_ai_gateway: "Make videos, images, voices and music",
   openrouter: "Video, voice, image and text models with one key",
+  zeqqat_studio: "Make videos, images and voiceovers, paid from your Zeqqat balance",
 };
 
 // Apps reached through their MCP server (lib/mcp-proxy.ts) that the list
