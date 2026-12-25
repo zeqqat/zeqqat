@@ -1,5 +1,15 @@
 [
   {
+    "version": "0.17.0",
+    "date": "2026-12-25",
+    "at": "2026-12-25T09:08:57Z",
+    "changes": [
+      "New apps: Vercel AI Gateway and OpenRouter. Your AI and your loops can make videos, images and voices, and get a link back",
+      "OpenRouter connects by signing in or with a key, Vercel AI Gateway with a key",
+      "Files these apps make open from a private link for 24 hours"
+    ]
+  },
+  {
     "version": "0.16.2",
     "date": "2026-12-24",
     "at": "2026-12-24T15:01:41Z",
