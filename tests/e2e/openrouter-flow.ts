@@ -147,7 +147,7 @@ async function main() {
     const steps = await flow.lap(
       [
         { id: "start", calls: "openrouter.createImagesJobs", inputs: { model: "google/gemini-nano-banana-3", prompt: "{{vars.idea}}" }, outputs: { id: "id" } },
-        { id: "wait", calls: "openrouter.listImagesJobs", inputs: { jobId: "{{steps.start.id}}" }, poll: { until: 'result.status != "pending" && result.status != "in_progress"', every_s: 5, for_s: 60 }, outputs: { status: "status", link: "urls.0", cost: "usage.cost" } },
+        { id: "wait", calls: "openrouter.listImagesJobs", inputs: { jobId: "{{steps.make.start.id}}" }, poll: { until: 'result.status != "pending" && result.status != "in_progress"', every_s: 5, for_s: 60 }, outputs: { status: "status", link: "urls.0", cost: "usage.cost" } },
       ],
       { idea: { value: "A blue kettle", about: "What to draw" } },
     );

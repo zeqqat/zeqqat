@@ -185,7 +185,7 @@ async function main() {
     const steps = await flow.lap(
       [
         { id: "start", calls: "vercel_ai_gateway.makeVideo", inputs: { model: "google/veo-3.1-generate-001", prompt: "{{vars.idea}}", duration: 4 }, outputs: { id: "jobId" } },
-        { id: "wait", calls: "vercel_ai_gateway.getVideo", inputs: { jobId: "{{steps.start.id}}", model: "google/veo-3.1-generate-001" }, poll: { until: 'result.status != "pending"', every_s: 5, for_s: 60 }, outputs: { status: "status", link: "videos.0.url" } },
+        { id: "wait", calls: "vercel_ai_gateway.getVideo", inputs: { jobId: "{{steps.make.start.id}}", model: "google/veo-3.1-generate-001" }, poll: { until: 'result.status != "pending"', every_s: 5, for_s: 60 }, outputs: { status: "status", link: "videos.0.url" } },
       ],
       { idea: { value: "A blue kettle", about: "What to film" } },
     );

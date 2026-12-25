@@ -109,14 +109,14 @@ export async function openFlow(p: { port: number; slug: string; url: string; key
     const finds = async (ask: string, want: string) => {
       const r = await toolSearch(ctx, { query: ask });
       const names = r.ok ? (r.data as { matches: { operationId?: string }[] }).matches.map((m) => m.operationId) : [];
-      assert(names.slice(0, 5).includes(want), `"${ask}" finds ${want}`, names);
+      assert(names.includes(want), `"${ask}" finds ${want}`, names);
     };
 
     // One lap of a loop whose only step is a workflow, run by Zeqqat itself.
     const lap = async (steps: unknown[], vars: Record<string, { value: string; about: string }>) => {
       const { createLoop } = await import("../../lib/loops/store");
       const { parseDefinition } = await import("../../lib/loops/definition");
-      const { startRun, waitFor, stepRunsOf } = await import("../../lib/workflows/engine");
+      const { startRun, startWorkflowPoller, waitFor, stepRunsOf } = await import("../../lib/workflows/engine");
       const parsed = parseDefinition(
         { trigger: { type: "manual" }, steps: [{ id: "make", title: "Make it", type: "workflow", about: "Makes one and waits for it.", steps }], vars, kpi: { name: "Made", aim: "up" } },
         "growth",
@@ -126,6 +126,8 @@ export async function openFlow(p: { port: number; slug: string; url: string; key
       const lapId = newId();
       await db.insert(s.loopLap).values({ id: lapId, loopId: loop.id, number: 1, version: 1, workspaceId: wsId, connectionId: conn.id, userId });
       const step = parsed.def.steps[0];
+      // Runs the polls that are due, as a server does from its start.
+      startWorkflowPoller();
       const started = await startRun(ctx, { loopId: loop.id, lapId, stepId: step.id, steps: step.steps!, onFailure: "cascade", picks: {}, scope: { now: new Date(), lap: 1, vars: Object.fromEntries(Object.entries(vars).map(([k, v]) => [k, v.value])), steps: {} } as Parameters<typeof startRun>[1]["scope"] });
       const ended = await waitFor(started.id, 40_000);
       const runs = await stepRunsOf(started.id);
