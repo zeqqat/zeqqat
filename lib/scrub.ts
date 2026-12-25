@@ -177,14 +177,22 @@ function scrubString(input: string, redact: Redact): string {
 const plainName = (v: unknown): v is string => typeof v === "string" && /^[A-Za-z_][\w.:/-]*$/.test(v) && v.length <= 128 && !looksRandom(v) && scrubString(v, redactAll) === v;
 
 // `names` are the fields an app uses for names, not secrets
-// (lib/integration-rules.ts), such as Openship's `key` of a job.
-export function scrubSecrets<T>(value: T, depth = 0, redact: Redact = redactAll, names: readonly string[] = []): T {
+// (lib/integration-rules.ts), such as Openship's `key` of a job. `open` says
+// which fields the app is known to use for something else than a secret, so
+// their values pass as they are: a count of tokens, a link to a finished file.
+export function scrubSecrets<T>(
+  value: T,
+  depth = 0,
+  redact: Redact = redactAll,
+  names: readonly string[] = [],
+  open?: (field: string, value: unknown) => boolean,
+): T {
   if (depth > 12) return value;
 
   if (typeof value === "string") return scrubString(value, redact) as T;
 
   if (Array.isArray(value)) {
-    return value.map((item) => scrubSecrets(item, depth + 1, redact, names)) as T;
+    return value.map((item) => scrubSecrets(item, depth + 1, redact, names, open)) as T;
   }
 
   if (value && typeof value === "object") {
@@ -205,7 +213,7 @@ export function scrubSecrets<T>(value: T, depth = 0, redact: Redact = redactAll,
           v !== "" && !alreadyRedacted(v) && !isPlaceholder(v) && !isMask(v) && (isSecretName(variable) || looksRandom(v)) ? redact(v) : scrubString(v, redact);
         continue;
       }
-      if (names.includes(key) && plainName(item)) {
+      if ((names.includes(key) && plainName(item)) || open?.(key, item)) {
         out[key] = item;
         continue;
       }
@@ -214,7 +222,7 @@ export function scrubSecrets<T>(value: T, depth = 0, redact: Redact = redactAll,
         isSecretName(key) && item !== null && item !== "" &&
         (typeof item === "string" || typeof item === "number") &&
         !(typeof item === "string" && (alreadyRedacted(item) || isPlaceholder(item)));
-      out[key] = hide ? redact(String(item)) : scrubSecrets(item, depth + 1, redact, names);
+      out[key] = hide ? redact(String(item)) : scrubSecrets(item, depth + 1, redact, names, open);
     }
     return out as T;
   }

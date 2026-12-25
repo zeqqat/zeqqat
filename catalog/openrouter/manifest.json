@@ -1,0 +1,11 @@
+{
+  "slug": "openrouter",
+  "name": "OpenRouter",
+  "nameFrom": "operationId",
+  "sourceUrl": "https://github.com/OpenRouterTeam/typescript-sdk/blob/6065f2e87c1cc22b9a82f9a50e2c03cf690c73bb/.speakeasy/in.openapi.yaml",
+  "release": "2026-12-24",
+  "spec": "openapi.json",
+  "kinds": "kinds.json",
+  "logo": "/logos/openrouter.svg",
+  "docsUrl": "https://openrouter.ai/docs/api_reference/overview"
+}

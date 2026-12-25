@@ -12,7 +12,7 @@ import {
   sealPending,
   type PendingSignIn,
 } from "./mcp-oauth";
-import { appCallbackUrl, oauthClient, type OAuthApp } from "./oauth-apps";
+import { appCallbackUrl, oauthClient, signInLink, type OAuthApp } from "./oauth-apps";
 
 // Sending a person off to sign in with an app, from a server action: the
 // sign-in in progress goes into a sealed cookie and this returns the address
@@ -23,7 +23,7 @@ import { appCallbackUrl, oauthClient, type OAuthApp } from "./oauth-apps";
 const cookieOptions = (redirectUri: string, path: string, maxAge: number) =>
   ({ httpOnly: true, secure: redirectUri.startsWith("https:"), sameSite: "lax", path, maxAge }) as const;
 
-// GitHub or Google (lib/oauth-apps.ts). Null when this Zeqqat has no client
+// GitHub, Google or OpenRouter (lib/oauth-apps.ts). Null when this Zeqqat has no client
 // set up with the platform.
 export async function startAppSignIn(
   app: OAuthApp,
@@ -40,18 +40,7 @@ export async function startAppSignIn(
     cookieOptions(redirectUri, "/api/app-oauth", APP_MAX_AGE_S),
   );
 
-  const u = new URL(app.authorizeUrl);
-  u.searchParams.set("response_type", "code");
-  u.searchParams.set("client_id", client.clientId);
-  u.searchParams.set("redirect_uri", redirectUri);
-  u.searchParams.set("state", state);
-  if (app.scopes.length) u.searchParams.set("scope", app.scopes.join(" "));
-  if (pkce) {
-    u.searchParams.set("code_challenge", pkce.challenge);
-    u.searchParams.set("code_challenge_method", "S256");
-  }
-  for (const [k, v] of Object.entries(app.authorizeParams)) u.searchParams.set(k, v);
-  return u.toString();
+  return signInLink(app, { clientId: client.clientId, redirectUri, state, challenge: pkce?.challenge ?? null });
 }
 
 // An app's own MCP server: finds its sign-in from the link and registers

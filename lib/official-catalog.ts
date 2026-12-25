@@ -25,7 +25,7 @@ import { newId } from "./id";
 import type { KindMap } from "./importer/openapi";
 
 export const OFFICIAL_ORG_SLUG = "zeqqat";
-const OFFICIAL_INTEGRATIONS = ["dokploy", "umami", "coolify", "openship", "github", "google_analytics", "search_console"];
+const OFFICIAL_INTEGRATIONS = ["dokploy", "umami", "coolify", "openship", "github", "google_analytics", "search_console", "openrouter", "vercel_ai_gateway"];
 const CATALOG_DIR = join(process.cwd(), "catalog");
 // Any constant works; it only has to be the same for every replica.
 const LOCK_KEY = 7_311_002_026;

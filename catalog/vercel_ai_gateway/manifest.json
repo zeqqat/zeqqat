@@ -1,0 +1,11 @@
+{
+  "slug": "vercel_ai_gateway",
+  "name": "Vercel AI Gateway",
+  "nameFrom": "operationId",
+  "sourceUrl": "https://github.com/vercel/ai/tree/5c5b6c36ce27dcc1ef5fbe9b3120d04bbdd6abfa/packages/gateway/src",
+  "release": "2026-12-24",
+  "spec": "openapi.json",
+  "kinds": "kinds.json",
+  "logo": "/logos/vercel.svg",
+  "docsUrl": "https://vercel.com/docs/ai-gateway"
+}

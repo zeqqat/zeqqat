@@ -3,6 +3,7 @@ import {
   type AnyPgColumn,
   boolean,
   check,
+  customType,
   index,
   integer,
   jsonb,
@@ -749,6 +750,29 @@ export const secretHandle = pgTable("secret_handle", {
   expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
 }, (t) => [
   index("secret_handle_expires_idx").on(t.expiresAt),
+]);
+
+const bytea = customType<{ data: Buffer }>({ dataType: () => "bytea" });
+
+// A file an app made and handed over inside its answer (a picture, a voice),
+// kept for a day behind a link (lib/made-files.ts). Only a hash of the
+// link's token is stored, so the table alone opens nothing.
+export const madeFile = pgTable("made_file", {
+  tokenHash: text("token_hash").primaryKey(),
+  workspaceId: uuid("workspace_id")
+    .notNull()
+    .references(() => workspace.id, { onDelete: "cascade" }),
+  instanceId: uuid("instance_id")
+    .notNull()
+    .references(() => instance.id, { onDelete: "cascade" }),
+  mediaType: text("media_type").notNull(),
+  size: integer("size").notNull(),
+  bytes: bytea("bytes").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+}, (t) => [
+  index("made_file_expires_idx").on(t.expiresAt),
+  index("made_file_workspace_idx").on(t.workspaceId, t.createdAt),
 ]);
 
 // ---------- The log ----------

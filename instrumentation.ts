@@ -23,6 +23,9 @@ export async function register() {
       // Goes on with workflow runs a restart cut off, and polls that are due.
       const { startWorkflowPoller } = await import("./lib/workflows/engine");
       startWorkflowPoller();
+      // Files apps made are kept for a day (lib/made-files.ts).
+      const { startMadeFileCleanup } = await import("./lib/made-files");
+      startMadeFileCleanup();
     } catch (err) {
       await telemetry.startTelemetry("startup");
       throw err;

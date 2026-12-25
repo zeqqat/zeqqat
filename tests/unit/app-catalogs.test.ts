@@ -9,7 +9,7 @@ import { explainError } from "../../lib/integration-rules";
 import { serverHeaders } from "../../lib/mcp-proxy";
 import { allowedExtraOrigin, OAUTH_APPS } from "../../lib/oauth-apps";
 
-// Coolify, Openship, GitHub, Google Analytics and Search Console, bundled under
+// Coolify, Openship, GitHub, Google Analytics, Search Console, OpenRouter and Vercel AI Gateway, bundled under
 // catalog/<slug>/ like Dokploy and Umami (lib/official-catalog.ts).
 function load(slug: string) {
   const dir = join(__dirname, "../../catalog", slug);
@@ -27,7 +27,7 @@ const count = (spec: { paths: Record<string, object> }) =>
     0,
   );
 
-describe.each(["coolify", "openship", "github", "google_analytics", "search_console"])("bundled %s catalog", (slug) => {
+describe.each(["coolify", "openship", "github", "google_analytics", "search_console", "openrouter", "vercel_ai_gateway"])("bundled %s catalog", (slug) => {
   const c = load(slug);
 
   it("imports every operation with no document-level warnings", () => {

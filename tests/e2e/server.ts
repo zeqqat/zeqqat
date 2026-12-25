@@ -14,9 +14,9 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import EmbeddedPostgres from "embedded-postgres";
 import { seedBusy } from "./busy";
-import { APPS_STATE, BUSY_STATE, E2E_BASE_URL, E2E_PORT, FRESH_STATE, HALF_STATE, NEW_STATES, STORAGE_STATE } from "./constants";
+import { APPS_STATE, BUSY_STATE, E2E_BASE_URL, E2E_PORT, E2E_POSTGRES, FRESH_STATE, HALF_STATE, NEW_STATES, STORAGE_STATE } from "./constants";
 
-const PG_PORT = 54329;
+const PG_PORT = Number(new URL(E2E_POSTGRES).port);
 
 async function main() {
   // Postgres refuses to run as root, and its own user must reach the folder.
@@ -46,7 +46,7 @@ async function main() {
   process.on("SIGTERM", shutdown);
 
   const env = {
-    DATABASE_URL: `postgresql://postgres:postgres@localhost:${PG_PORT}/zeqqat`,
+    DATABASE_URL: E2E_POSTGRES,
     ZEQQAT_PUBLIC_URL: E2E_BASE_URL,
     BETTER_AUTH_SECRET: randomBytes(32).toString("base64"),
     ZEQQAT_ENCRYPTION_KEY: randomBytes(32).toString("base64"),

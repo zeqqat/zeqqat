@@ -82,6 +82,28 @@ export const CONNECT_HINTS: Record<string, ConnectHints> = {
     checkPath: "/user",
     fixedUrl: "https://api.github.com",
   },
+  vercel_ai_gateway: {
+    urlLabel: "Vercel AI Gateway address",
+    urlPlaceholder: "https://ai-gateway.vercel.sh",
+    urlHelp: "The same for everyone, filled in for you.",
+    keyLabel: "API key",
+    keyPlaceholder: "vck_...",
+    keyHelp: "In Vercel: AI Gateway, API Keys, Create key. Turn on the budget there: videos, images and voices cost money, and Vercel refuses calls once the key has spent it. Sent as a Bearer token. Encrypted, never shown again.",
+    row: "An API key from your Vercel account",
+    checkPath: "/v1/credits",
+    fixedUrl: "https://ai-gateway.vercel.sh",
+  },
+  openrouter: {
+    urlLabel: "OpenRouter address",
+    urlPlaceholder: "https://openrouter.ai",
+    urlHelp: "The same for everyone, filled in for you.",
+    keyLabel: "API key",
+    keyPlaceholder: "sk-or-v1-...",
+    keyHelp: "Only if you'd rather not sign in. In OpenRouter: API Keys, Create. Give the key a credit limit there: videos, images and voices cost money, and that limit is the most this app can ever spend. Sent as a Bearer token. Encrypted, never shown again.",
+    row: "Sign in with OpenRouter, or an API key",
+    checkPath: "/api/v1/key",
+    fixedUrl: "https://openrouter.ai",
+  },
   google_analytics: {
     urlLabel: "",
     urlPlaceholder: "",
@@ -114,6 +136,8 @@ export const APP_ABOUT: Record<string, string> = {
   github: "Repositories, issues, pull requests and Actions",
   google_analytics: "Traffic and conversion reports",
   search_console: "Google search clicks, queries and indexing",
+  vercel_ai_gateway: "Make videos, images, voices and music",
+  openrouter: "Video, voice, image and text models with one key",
 };
 
 // Apps reached through their MCP server (lib/mcp-proxy.ts) that the list

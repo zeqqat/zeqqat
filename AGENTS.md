@@ -177,6 +177,31 @@ need an org on zeqqat.com, not a local one (planned, not built).
   stores `//host/path` as the path, and the executor sends to that host
   only for the `@zeqqat` copy and only to hosts listed in
   `lib/oauth-apps.ts` (`extraOrigins`).
+- **OpenRouter** (`catalog/openrouter/`, 202 tools) is OpenRouter's own
+  OpenAPI file, slimmed by `scripts/openrouter-catalog.mjs`. Videos, images
+  and voices are jobs: a create tool starts one, a read tool polls it, and the
+  finished file is a link OpenRouter keeps for 24 hours. People sign in with
+  OpenRouter, which gives Zeqqat a key of theirs (`givesKey` in
+  `lib/oauth-apps.ts`), or paste one. Anything that makes a key or lifts a
+  spending limit counts as delete.
+- **Vercel AI Gateway** (`catalog/vercel_ai_gateway/`, 11 tools) publishes no
+  OpenAPI file, so its tools are Zeqqat's own: `makeVideo`, `makeImage`,
+  `makeVoiceover`... `catalog/vercel_ai_gateway/rules.ts` turns their inputs
+  into the gateway's requests (the model in a header; Google's image models
+  through chat completions) and every answer into one small shape. The wire
+  format is `packages/gateway` in github.com/vercel/ai. No text models on
+  purpose. Key only: Vercel's sign-in can carry a right to use the gateway,
+  but only for apps it let into a private beta.
+- **Each person's own account** pays for both. Zeqqat has no key of its own
+  in either, and neither app is ever given one.
+- **Files an app makes** (`lib/made-files.ts`, `made_file`,
+  `app/files/[name]`): an app that writes a picture or a sound into its answer
+  gets it kept for a day and replaced by a link (`files` in its rules), before
+  anything logs or reads the answer. The link needs no sign-in; only a hash of
+  it is stored. At most 500 MB a workspace, oldest out first.
+  `pnpm exec tsx tests/e2e/openrouter-flow.ts` and
+  `pnpm exec tsx tests/e2e/vercel-ai-gateway-flow.ts` run both apps against
+  stand-ins, a loop included.
 - **Signing in with GitHub or Google** (`lib/oauth-apps.ts`,
   `lib/actions/app-oauth.ts`, `app/api/app-oauth/callback/route.ts`):
   Zeqqat is the OAuth client, registered once by the operator (env:
@@ -206,7 +231,7 @@ need an org on zeqqat.com, not a local one (planned, not built).
   `x-posthog-mcp-mode: tools` there, since PostHog's server otherwise
   lists one command-line tool instead of its tools.
 - **Field labels** for apps Zeqqat knows (Umami, OpenSEO, PostHog,
-  Coolify, Openship, GitHub, Google) live in `lib/app-presets.ts`; any other app
+  Coolify, Openship, GitHub, Google, OpenRouter, Vercel AI Gateway) live in `lib/app-presets.ts`; any other app
   gets the generic form.
 
 **Apps reached through MCP** (`lib/mcp-proxy.ts`). OpenSEO has no REST

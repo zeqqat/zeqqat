@@ -5,7 +5,9 @@ import { callLog, instance, integrationApiSpecSnapshot } from "../db/schema";
 import { endpointNames, findEndpoint, findEndpoints, integrationRef } from "./catalog";
 import { cutJson, cutTextEnds } from "./trim";
 import { applyRules, explainError, pagedToolFor, rulesFor } from "./integration-rules";
+import { answerOf } from "./answer";
 import { capJson } from "./call-log";
+import { FileKeeper } from "./made-files";
 import type { McpContext } from "./mcp-auth";
 import { dashboardUrl, reachableInstances } from "./mcp-context";
 import { accessFor, toolAllowed, type InstanceAccess } from "./policies";
@@ -454,8 +456,16 @@ export async function runEndpoint(
   }
 
   const scheme = endpoint.credentialScheme as { type: string; in?: string; name?: string };
-  const { url, body, contentType } = buildRequest(inst.baseUrl, endpoint, resolved.inputs);
-  const shown = buildRequest(inst.baseUrl, endpoint, params.inputs);
+  const rules = rulesFor(integrationRef(endpoint.orgSlug, endpoint.integrationSlug));
+  const prepared = rules?.prepare?.(endpoint.name, resolved.inputs) ?? { inputs: resolved.inputs };
+  const preparedShown = rules?.prepare?.(endpoint.name, params.inputs) ?? { inputs: params.inputs };
+  if ("refuse" in prepared || "refuse" in preparedShown) {
+    const why = "refuse" in prepared ? prepared.refuse : (preparedShown as { refuse: string }).refuse;
+    await logCall(ctx, { ...base, outcome: "error", durationMs: Date.now() - start, errorMessage: `Not sent: ${why}` });
+    return toolError(`Not sent: ${why}`);
+  }
+  const { url, body, contentType } = buildRequest(inst.baseUrl, { ...endpoint, path: prepared.path ?? endpoint.path }, prepared.inputs);
+  const shown = buildRequest(inst.baseUrl, { ...endpoint, path: preparedShown.path ?? endpoint.path }, preparedShown.inputs);
   if (!staysOnInstance(url, inst.baseUrl) && !allowedExtraOrigin(endpoint.orgSlug, endpoint.integrationSlug, url)) {
     await logCall(ctx, { ...base, outcome: "blocked", durationMs: Date.now() - start, errorMessage: "tool path leaves the instance's host" });
     return toolError("Not sent: this tool's path points away from the instance's address.");
@@ -463,6 +473,7 @@ export async function runEndpoint(
   // Some APIs (GitHub) refuse requests without a User-Agent.
   const headers = new Headers({ "user-agent": "Zeqqat" });
   if (contentType) headers.set("content-type", contentType);
+  for (const [name, value] of Object.entries(prepared.headers ?? {})) headers.set(name, value);
   // A signed-in instance sends its access token, refreshed when it runs out.
   let secret: string;
   try {
@@ -484,22 +495,24 @@ export async function runEndpoint(
   });
 
   const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), endpoint.bodyEncoding === "mcp" ? 120_000 : 30_000);
+  const timeout = setTimeout(() => controller.abort(), rules?.timeoutMs?.(endpoint.name) ?? (endpoint.bodyEncoding === "mcp" ? 120_000 : 30_000));
   try {
     // An MCP tool goes out as tools/call in its own MCP session; a tool
     // error (isError) counts as a failed call like an HTTP error.
     const res =
       endpoint.bodyEncoding === "mcp"
         ? await callMcpTool(url.toString(), headers, endpoint.name, mcpArguments(resolved.inputs, endpoint.pathParams), controller.signal).then(
-            (r) => ({ ok: r.ok, status: r.ok ? r.status : r.status >= 400 ? r.status : 422, text: async () => r.text }),
+            (r) => ({ ok: r.ok, status: r.ok ? r.status : r.status >= 400 ? r.status : 422, answer: { text: r.text, file: null } }),
           )
         : await fetch(url.toString(), {
             method: endpoint.method,
             headers,
             body,
             signal: controller.signal,
-          });
-    const text = await res.text();
+          }).then(async (r) => ({ ok: r.ok, status: r.status, answer: await answerOf(r) }));
+    const { file } = res.answer;
+    // A file is said by its type and size, never read out as text.
+    const text = file ? JSON.stringify({ file, note: rules?.fileAdvice?.(endpoint.name) ?? "The app answered with a file. Zeqqat can't pass files on, so only its type and size are here." }) : res.answer.text;
     const durationMs = Date.now() - start;
 
     // Scrubbed before it reaches the agent, never after — whatever is
@@ -509,10 +522,29 @@ export async function runEndpoint(
     // Each secret becomes a handle the agent can pass back without seeing
     // it. Errors get handles too: a failed call can still carry a value.
     const minter = new HandleMinter();
-    const scrubbedText = scrubSecrets(text, 0, minter.redact);
-    const parsed = safeJson(text);
+    let parsed = safeJson(text);
     const ref = integrationRef(endpoint.orgSlug, endpoint.integrationSlug);
-    const scrubbedParsed = parsed !== undefined ? scrubSecrets(parsed, 0, minter.redact, rulesFor(ref)?.names) : undefined;
+    // Files inside the answer are kept and linked first of all: a picture is
+    // millions of characters, and none of what follows should read them.
+    if (res.ok && parsed !== undefined && rules?.files) {
+      const keeper = new FileKeeper();
+      parsed = rules.files(endpoint.name, parsed, keeper.keep);
+      try {
+        await keeper.save({ workspaceId: ctx.workspaceId, instanceId: inst.id });
+      } catch (err) {
+        console.error("[zeqqat] couldn't keep a file an app made:", err);
+        const why = `${inst.alias} made the file, but Zeqqat couldn't keep it, so there is no link.`;
+        await finishCall(callId, { outcome: "error", httpStatus: res.status, durationMs, errorMessage: why });
+        return toolError(`${why} It may have been paid for. Tell the user before trying again.`, { sent: "maybe", httpStatus: res.status });
+      }
+    }
+    const scrubbedParsed =
+      parsed !== undefined
+        ? scrubSecrets(parsed, 0, minter.redact, rules?.names, rules?.open && ((field, value) => rules.open!(endpoint.name, field, value)))
+        : undefined;
+    // Only an answer that isn't JSON is passed on as text. Scrubbing the
+    // text of a JSON one too would hide what `open` lets through.
+    const scrubbedText = parsed == null ? scrubSecrets(text, 0, minter.redact) : "";
     await minter.persist(ctx.connectionId, inst.id);
     const handleNote = filledNote(resolved.used) + (minter.count > 0 ? `${HANDLE_NOTE}\n` : "");
 

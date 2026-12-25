@@ -1,5 +1,5 @@
 // Official apps connected by signing in with the platform that runs them
-// (GitHub, Google), not by pasting a key. Zeqqat is the OAuth client: the
+// (GitHub, Google, OpenRouter), not by pasting a key. Zeqqat is the OAuth client: the
 // operator registers it once with the platform and sets its client ID and
 // secret in the environment (content/docs/self-host.md). The person connecting
 // only clicks "Sign in with ..." and approves.
@@ -8,11 +8,16 @@
 // that sign-in only says who you are. This one gives Zeqqat a token to call
 // the app's API for you, with the access you approve on the platform's page.
 //
-// The token is kept like any signed-in instance (lib/mcp-oauth.ts), with
+// OpenRouter needs no client: anyone may send a person there, and the
+// sign-in hands back an ordinary API key on that person's own account
+// (`givesKey`), so what runs is paid with their credits, never Zeqqat's. It
+// is saved exactly like a pasted key.
+//
+// The others' token is kept like any signed-in instance (lib/mcp-oauth.ts), with
 // `provider` set so the client secret is read from the environment when it
 // is refreshed, never stored with the token.
 
-export type OAuthProvider = "github" | "google";
+export type OAuthProvider = "github" | "google" | "openrouter";
 
 export type OAuthApp = {
   slug: string;
@@ -30,6 +35,8 @@ export type OAuthApp = {
   // Added to the sign-in link as is.
   authorizeParams: Record<string, string>;
   pkce: boolean;
+  // The code is traded for an API key at tokenUrl, not for a token.
+  givesKey?: boolean;
 };
 
 const GOOGLE_AUTH = {
@@ -74,6 +81,19 @@ export const OAUTH_APPS: Record<string, OAuthApp> = {
     // and URL inspection only need read.
     scopes: ["https://www.googleapis.com/auth/webmasters"],
   },
+  openrouter: {
+    slug: "openrouter",
+    provider: "openrouter",
+    label: "OpenRouter",
+    baseUrl: "https://openrouter.ai",
+    extraOrigins: [],
+    authorizeUrl: "https://openrouter.ai/auth",
+    tokenUrl: "https://openrouter.ai/api/v1/auth/keys",
+    scopes: [],
+    authorizeParams: { key_label: "Zeqqat" },
+    pkce: true,
+    givesKey: true,
+  },
 };
 
 const env = (name: string) => process.env[name]?.trim() || undefined;
@@ -81,6 +101,7 @@ const env = (name: string) => process.env[name]?.trim() || undefined;
 // The client Zeqqat signs in as. Google falls back to the client Zeqqat's
 // own "Sign in with Google" uses, so one Google Cloud client can do both.
 export function oauthClient(provider: OAuthProvider): { clientId: string; clientSecret: string } | null {
+  if (provider === "openrouter") return { clientId: "", clientSecret: "" };
   const id =
     provider === "github" ? env("ZEQQAT_GITHUB_APP_CLIENT_ID") : (env("ZEQQAT_GOOGLE_APPS_CLIENT_ID") ?? env("GOOGLE_CLIENT_ID"));
   const secret =
@@ -107,6 +128,43 @@ export function oauthAppFor(orgSlug: string, integrationSlug: string, official: 
 export function allowedExtraOrigin(orgSlug: string, integrationSlug: string, url: URL): boolean {
   if (orgSlug !== "zeqqat") return false;
   return (OAUTH_APPS[integrationSlug]?.extraOrigins ?? []).includes(url.origin);
+}
+
+// Where the person is sent to sign in. OpenRouter has names of its own for
+// the address it sends them back to, and asks for nothing else.
+export function signInLink(app: OAuthApp, p: { clientId: string; redirectUri: string; state: string; challenge: string | null }): string {
+  const u = new URL(app.authorizeUrl);
+  if (app.givesKey) {
+    u.searchParams.set("callback_url", p.redirectUri);
+  } else {
+    u.searchParams.set("response_type", "code");
+    u.searchParams.set("client_id", p.clientId);
+    u.searchParams.set("redirect_uri", p.redirectUri);
+    if (app.scopes.length) u.searchParams.set("scope", app.scopes.join(" "));
+  }
+  u.searchParams.set("state", p.state);
+  if (p.challenge) {
+    u.searchParams.set("code_challenge", p.challenge);
+    u.searchParams.set("code_challenge_method", "S256");
+  }
+  for (const [k, v] of Object.entries(app.authorizeParams)) u.searchParams.set(k, v);
+  return u.toString();
+}
+
+// Trades the code of a `givesKey` app for the key. Throws with the status
+// only: the answer could hold the key.
+export async function exchangeForKey(app: OAuthApp, p: { code: string; verifier: string }): Promise<string> {
+  const res = await fetch(app.tokenUrl, {
+    method: "POST",
+    headers: { "content-type": "application/json", accept: "application/json", "user-agent": "Zeqqat" },
+    body: JSON.stringify({ code: p.code, code_verifier: p.verifier, code_challenge_method: "S256" }),
+    redirect: "error",
+    signal: AbortSignal.timeout(15_000),
+  });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  const { key } = (await res.json()) as { key?: unknown };
+  if (typeof key !== "string" || !key.trim()) throw new Error("no key in the answer");
+  return key.trim();
 }
 
 export function appCallbackUrl(): string {

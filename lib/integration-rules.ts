@@ -7,19 +7,41 @@
 // engine: it knows nothing about any app, only how to run the rules an
 // integration has. An integration with no rules file passes through as is.
 //
-// Rules only ever change what the agent reads. The call log keeps the
-// app's full, untrimmed response.
+// Rules change what the agent reads; the call log keeps the app's full,
+// untrimmed response. The one that changes what is sent is `prepare`.
 
 import { dokployRules } from "../catalog/dokploy/rules";
 import { githubRules } from "../catalog/github/rules";
 import { googleAnalyticsRules } from "../catalog/google_analytics/rules";
+import { openrouterRules } from "../catalog/openrouter/rules";
 import { openshipRules } from "../catalog/openship/rules";
 import { searchConsoleRules } from "../catalog/search_console/rules";
 import { umamiRules } from "../catalog/umami/rules";
+import { vercelAiGatewayRules } from "../catalog/vercel_ai_gateway/rules";
+import type { KeepFile } from "./made-files";
 
 export type Trimmed = { data: unknown; notes: string[] };
 
+// What goes out for a call: the inputs, and where the app needs them, its own
+// path and extra headers. `refuse` stops the call and says why.
+export type Prepared = { inputs: Record<string, unknown>; path?: string; headers?: Record<string, string> } | { refuse: string };
+
 export type IntegrationRules = {
+  // Changes a call right before it goes out: into the request the app expects,
+  // for tools Zeqqat shaped itself, or away from a default whose answer an
+  // agent can't use (a sound as raw bytes when a link can be asked for). The
+  // call's page shows what was really sent.
+  prepare?: (tool: string, inputs: Record<string, unknown>) => Prepared;
+  // How long a call may take, for tools that work while the caller waits.
+  // Not set: 30 seconds.
+  timeoutMs?: (tool: string) => number | undefined;
+  // Takes the files an app writes out inside its answer (a picture as base64)
+  // and puts a link in their place (lib/made-files.ts). Runs before anything
+  // else reads the answer, so neither the log nor the agent gets the file.
+  files?: (tool: string, data: unknown, keep: KeepFile) => unknown;
+  // What to do instead, when a tool answers with nothing but a file (a video,
+  // a sound): those are never passed on.
+  fileAdvice?: (tool: string) => string | undefined;
   // Swaps the app's own words for plain ones (e.g. Dokploy's status
   // words), before any trim. Returns the data unchanged when nothing applies.
   reword?: (tool: string, data: unknown) => unknown;
@@ -35,6 +57,9 @@ export type IntegrationRules = {
   // Fields this app uses for names, though they go by a word that usually
   // means a secret (a job's `key`), so they aren't hidden (lib/scrub.ts).
   names?: string[];
+  // Is this field something else than a secret here, whatever its name or
+  // value looks like (a count of tokens, a link to a finished file)?
+  open?: (tool: string, field: string, value: unknown) => boolean;
   // Says in plain words what an error from the app means and what to do
   // next. Returns undefined to pass the app's own error on unchanged.
   explainError?: (tool: string, status: number, body: unknown) => string | undefined;
@@ -47,8 +72,10 @@ const RULES: Record<string, IntegrationRules> = {
   "@zeqqat/umami": umamiRules,
   "@zeqqat/github": githubRules,
   "@zeqqat/openship": openshipRules,
+  "@zeqqat/openrouter": openrouterRules,
   "@zeqqat/google_analytics": googleAnalyticsRules,
   "@zeqqat/search_console": searchConsoleRules,
+  "@zeqqat/vercel_ai_gateway": vercelAiGatewayRules,
 };
 
 export function rulesFor(integration: string): IntegrationRules | undefined {

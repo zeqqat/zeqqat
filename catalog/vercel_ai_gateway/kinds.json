@@ -1,0 +1,39 @@
+{
+  "integration": "vercel_ai_gateway",
+  "specSha256": "819945f1c35598c854bce3371e58281c7a32d854530c5bca7e60f34640512aa7",
+  "definitions": {
+    "read": "Changes nothing and costs nothing.",
+    "create": "Makes something new, which spends credits."
+  },
+  "kinds": {
+    "listVideoModels": "read",
+    "listImageModels": "read",
+    "listVoiceModels": "read",
+    "makeVideo": {
+      "kind": "create",
+      "reason": "Runs a model, which spends the account's credits."
+    },
+    "getVideo": {
+      "kind": "read",
+      "reason": "A POST that only asks how a job is doing."
+    },
+    "makeImage": {
+      "kind": "create",
+      "reason": "Runs a model, which spends the account's credits."
+    },
+    "makeVoiceover": {
+      "kind": "create",
+      "reason": "Runs a model, which spends the account's credits."
+    },
+    "makeMusic": {
+      "kind": "create",
+      "reason": "Runs a model, which spends the account's credits."
+    },
+    "makeSoundEffect": {
+      "kind": "create",
+      "reason": "Runs a model, which spends the account's credits."
+    },
+    "getCredits": "read",
+    "getGeneration": "read"
+  }
+}

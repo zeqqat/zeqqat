@@ -16,7 +16,8 @@ const SIGN_IN_ERRORS: Record<string, string> = {
 
 // An instance of an imported app: where it lives and the key Zeqqat sends.
 // Apps that GitHub or Google run are connected by signing in instead
-// (lib/oauth-apps.ts); GitHub still takes a token for those who prefer one.
+// (lib/oauth-apps.ts); GitHub still takes a token, and OpenRouter a key, for
+// those who prefer one.
 export function ConnectAppForm({
   next,
   integrationId,
@@ -45,6 +46,7 @@ export function ConnectAppForm({
   const error = state.error ?? (signInError ? SIGN_IN_ERRORS[signInError] : undefined);
   // Google's apps take no key at all; GitHub's takes one as a fallback.
   const keyless = Boolean(signIn) && !hints?.keyLabel;
+  const byToken = /token/i.test(hints?.keyLabel ?? "");
   return (
     <form className="zq-panel-box" action={action} style={{ maxWidth: 640 }}>
       <input type="hidden" name="next" value={next} />
@@ -90,7 +92,7 @@ export function ConnectAppForm({
           </p>
           {!keyless && (
             <p className="zq-label" style={{ marginTop: 18 }}>
-              Or use a token
+              Or use {byToken ? "a token" : "an API key"}
             </p>
           )}
         </div>
@@ -136,7 +138,7 @@ export function ConnectAppForm({
       {!keyless && (
         <div className="zq-row-actions" style={{ marginTop: 4 }}>
           <button type="submit" onClick={() => setTried("key")} className={signIn ? "zq-action" : "zq-action zq-action-primary"} disabled={pending}>
-            {saving ? "Checking..." : signIn ? "Save with token" : "Save"}
+            {saving ? "Checking..." : signIn ? `Save with ${byToken ? "token" : "key"}` : "Save"}
           </button>
         </div>
       )}

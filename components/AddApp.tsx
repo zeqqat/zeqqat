@@ -29,6 +29,7 @@ const ACCESS_LINE: Record<string, string> = {
   google_analytics: "You approve read-only access to your Google Analytics reports and settings. No key to copy.",
   search_console:
     "You approve access to your Search Console sites: search performance, URL inspection, and adding sitemaps. No key to copy.",
+  openrouter: "You approve on OpenRouter, and it makes a key for Zeqqat on your own account. What runs is paid with your credits. No key to copy.",
 };
 
 const text = (v: Params[string]) => (typeof v === "string" ? v : undefined);
@@ -133,7 +134,7 @@ export async function AddApp({
     !workspace && canConnect && !!picked && !picked.official && picked.organizationId === organizationId && !mine.some((i) => i.appSlug === picked?.slug);
   const hintsFor = (a: { slug: string; official: boolean; mcpPath: string | null }) =>
     a.official || a.mcpPath ? CONNECT_HINTS[a.slug] : undefined;
-  // Official apps that GitHub or Google run are connected by signing in.
+  // Official apps connected by signing in (lib/oauth-apps.ts).
   const signInFor = (a: { slug: string; official: boolean }) => {
     const app = a.official ? OAUTH_APPS[a.slug] : undefined;
     if (!app) return undefined;

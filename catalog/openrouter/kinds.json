@@ -1,0 +1,346 @@
+{
+  "integration": "openrouter",
+  "specSha256": "b1d486b402ce708b25705adc325872fd61c0c62cd323fbbb53061c387253c80e",
+  "definitions": {
+    "read": "Changes nothing and costs nothing.",
+    "create": "Adds something new, or runs a model, which spends credits.",
+    "edit": "Changes something that exists, or sends a message out.",
+    "delete": "Removes something, hands out a key, or can lift a limit on spending or access."
+  },
+  "kinds": {
+    "activatePrivateEndpoint": "edit",
+    "bulkAddWorkspaceMembers": {
+      "kind": "edit",
+      "reason": "Changes who is in an existing workspace."
+    },
+    "bulkAssignKeysToGuardrail": {
+      "kind": "delete",
+      "reason": "Replaces the limits that a key or member had with this guardrail's."
+    },
+    "bulkAssignMembersToGuardrail": {
+      "kind": "delete",
+      "reason": "Replaces the limits that a key or member had with this guardrail's."
+    },
+    "bulkRemoveWorkspaceMembers": {
+      "kind": "delete",
+      "reason": "Takes people's access away."
+    },
+    "bulkUnassignKeysFromGuardrail": {
+      "kind": "delete",
+      "reason": "Can raise, loosen or switch off a limit on spending or on what keys and members may use."
+    },
+    "bulkUnassignMembersFromGuardrail": {
+      "kind": "delete",
+      "reason": "Can raise, loosen or switch off a limit on spending or on what keys and members may use."
+    },
+    "cancelBatch": {
+      "kind": "edit",
+      "reason": "Stops a running batch; finished answers stay."
+    },
+    "changeApiKeyPolicyAssignment": {
+      "kind": "delete",
+      "reason": "Can raise, loosen or switch off a limit on spending or on what keys and members may use."
+    },
+    "changeMemberPolicyAssignment": {
+      "kind": "delete",
+      "reason": "Can raise, loosen or switch off a limit on spending or on what keys and members may use."
+    },
+    "copyVaultSecretsToIntern": "edit",
+    "createAccountPolicy": "create",
+    "createApiKeyTag": "create",
+    "createAudioSpeech": {
+      "kind": "create",
+      "reason": "Makes a new file and spends credits. The key's own credit limit on OpenRouter is what caps the spending."
+    },
+    "createAudioSpeechJobs": {
+      "kind": "create",
+      "reason": "Makes a new file and spends credits. The key's own credit limit on OpenRouter is what caps the spending."
+    },
+    "createAudioTranscriptions": {
+      "kind": "create",
+      "reason": "Runs a model and spends credits. The key's own credit limit on OpenRouter is what caps the spending."
+    },
+    "createBYOKKey": "create",
+    "createBatches": {
+      "kind": "create",
+      "reason": "Runs a model and spends credits. The key's own credit limit on OpenRouter is what caps the spending."
+    },
+    "createBudgetPolicy": "create",
+    "createCapacityPolicy": "create",
+    "createDecisions": {
+      "kind": "create",
+      "reason": "Runs a model and spends credits. The key's own credit limit on OpenRouter is what caps the spending."
+    },
+    "createEmbeddings": {
+      "kind": "create",
+      "reason": "Runs a model and spends credits. The key's own credit limit on OpenRouter is what caps the spending."
+    },
+    "createExternalUser": "create",
+    "createGuardrail": "create",
+    "createImages": {
+      "kind": "create",
+      "reason": "Makes a new file and spends credits. The key's own credit limit on OpenRouter is what caps the spending."
+    },
+    "createImagesJobs": {
+      "kind": "create",
+      "reason": "Makes a new file and spends credits. The key's own credit limit on OpenRouter is what caps the spending."
+    },
+    "createKeys": {
+      "kind": "delete",
+      "reason": "Hands out a new key that can spend the account's credits."
+    },
+    "createModelAvailabilityPolicy": "create",
+    "createModerationPolicy": "create",
+    "createObservabilityDestination": "create",
+    "createPresetsChatCompletions": {
+      "kind": "create",
+      "reason": "Saves a preset; runs no model."
+    },
+    "createPresetsMessages": {
+      "kind": "create",
+      "reason": "Saves a preset; runs no model."
+    },
+    "createPresetsResponses": {
+      "kind": "create",
+      "reason": "Saves a preset; runs no model."
+    },
+    "createPrivateEndpoint": "create",
+    "createPrivateProvider": "create",
+    "createRerank": {
+      "kind": "create",
+      "reason": "Runs a model and spends credits. The key's own credit limit on OpenRouter is what caps the spending."
+    },
+    "createResponses": {
+      "kind": "create",
+      "reason": "Runs a model and spends credits. The key's own credit limit on OpenRouter is what caps the spending."
+    },
+    "createScimGroupMapping": {
+      "kind": "delete",
+      "reason": "Gives a whole group of people roles or access."
+    },
+    "createScimOrganizationRoleMapping": {
+      "kind": "delete",
+      "reason": "Gives a whole group of people roles or access."
+    },
+    "createScimSyncJob": "edit",
+    "createShadowRule": "create",
+    "createSystemone": {
+      "kind": "create",
+      "reason": "Runs a model and spends credits. The key's own credit limit on OpenRouter is what caps the spending."
+    },
+    "createVideos": {
+      "kind": "create",
+      "reason": "Makes a new file and spends credits. The key's own credit limit on OpenRouter is what caps the spending."
+    },
+    "createWorkspace": "create",
+    "deleteAccountPolicy": "delete",
+    "deleteApiKeyTag": "delete",
+    "deleteBYOKKey": "delete",
+    "deleteBatch": "delete",
+    "deleteBudgetPolicy": "delete",
+    "deleteCapacityPolicy": "delete",
+    "deleteExternalUser": "delete",
+    "deleteFile": "delete",
+    "deleteGuardrail": "delete",
+    "deleteInternVaultSecret": "delete",
+    "deleteKeys": "delete",
+    "deleteModelAvailabilityPolicy": "delete",
+    "deleteModerationPolicy": "delete",
+    "deleteObservabilityDestination": "delete",
+    "deletePreset": "delete",
+    "deletePrivateEndpoint": "delete",
+    "deletePrivateProvider": "delete",
+    "deleteProviderRoutingConfig": "delete",
+    "deleteScimGroupMapping": "delete",
+    "deleteScimGroupPolicyOptOut": "delete",
+    "deleteScimOrganizationRoleMapping": "delete",
+    "deleteShadowRule": "delete",
+    "deleteVaultSecret": "delete",
+    "deleteWorkspace": "delete",
+    "deleteWorkspaceBudget": "delete",
+    "disablePrivateEndpoint": "edit",
+    "downloadContainerFileContent": "read",
+    "downloadFileContent": "read",
+    "enablePrivateEndpoint": "edit",
+    "getAnalyticsMeta": "read",
+    "getApiKeyPolicyAssignment": "read",
+    "getApiKeyTag": "read",
+    "getAppRankings": "read",
+    "getBYOKKey": "read",
+    "getBatchResults": "read",
+    "getBatches": "read",
+    "getBenchmarks": "read",
+    "getBudgetPolicy": "read",
+    "getCapacityPolicy": "read",
+    "getContainerFile": "read",
+    "getCredits": "read",
+    "getCurrentKey": "read",
+    "getExternalUser": "read",
+    "getFileMetadata": "read",
+    "getFilesUsage": "read",
+    "getGeneration": "read",
+    "getGuardrail": "read",
+    "getKey": "read",
+    "getMemberPolicyAssignment": "read",
+    "getModel": "read",
+    "getModelAvailabilityPolicy": "read",
+    "getModels": "read",
+    "getModerationPolicy": "read",
+    "getObservabilityDestination": "read",
+    "getOrganizationSettings": "read",
+    "getPreset": "read",
+    "getPresetVersion": "read",
+    "getPrivateEndpoint": "read",
+    "getPrivateProvider": "read",
+    "getProviderRoutingConfig": "read",
+    "getRankingsDaily": "read",
+    "getScimGroupMapping": "read",
+    "getScimGroupPolicyAssignment": "read",
+    "getScimSyncJob": "read",
+    "getSessionCost": "read",
+    "getShadowRule": "read",
+    "getSpeechModel": "read",
+    "getTaskClassifications": "read",
+    "getTool": "read",
+    "getTranscriptionModel": "read",
+    "getUserActivity": "read",
+    "getVideos": "read",
+    "getWorkspace": "read",
+    "getWorkspaceBudget": "read",
+    "list": "read",
+    "listAccountPolicies": "read",
+    "listApiKeyTags": "read",
+    "listAudioSpeechJobs": "read",
+    "listBYOKKeys": "read",
+    "listBatches": "read",
+    "listBudgetPolicies": "read",
+    "listCapacityPolicies": "read",
+    "listContainerFiles": "read",
+    "listEmbeddingsModels": "read",
+    "listEndpoints": "read",
+    "listEndpointsZdr": "read",
+    "listExternalUsers": "read",
+    "listFiles": "read",
+    "listGenerationContent": "read",
+    "listGuardrailKeyAssignments": "read",
+    "listGuardrailMemberAssignments": "read",
+    "listGuardrails": "read",
+    "listImageModelEndpoints": "read",
+    "listImageModels": "read",
+    "listImagesJobs": "read",
+    "listInternConnections": "read",
+    "listInternEffectiveVaultSecrets": "read",
+    "listInternVaultSecrets": "read",
+    "listKeyAssignments": "read",
+    "listMemberAssignments": "read",
+    "listModelAvailabilityPolicies": "read",
+    "listModelsCount": "read",
+    "listModelsUser": "read",
+    "listModerationPolicies": "read",
+    "listObservabilityDestinations": "read",
+    "listOrganizationMembers": "read",
+    "listPresetVersions": "read",
+    "listPresets": "read",
+    "listPrivateEndpoints": "read",
+    "listPrivateProviders": "read",
+    "listProviderRoutingConfigs": "read",
+    "listProviders": "read",
+    "listRerankModels": "read",
+    "listScimGroupMappings": "read",
+    "listScimGroupPolicyAssignments": "read",
+    "listScimGroupPolicyOptOuts": "read",
+    "listScimGroups": "read",
+    "listScimOrganizationRoleMappings": "read",
+    "listShadowRuleTargets": "read",
+    "listShadowRules": "read",
+    "listSpeechModels": "read",
+    "listTools": "read",
+    "listTranscriptionModels": "read",
+    "listVaultSecrets": "read",
+    "listVideosContent": "read",
+    "listVideosModels": "read",
+    "listWorkspaceBudgets": "read",
+    "listWorkspaceMembers": "read",
+    "listWorkspaces": "read",
+    "promoteContainerFile": "create",
+    "queryAnalytics": {
+      "kind": "read",
+      "reason": "A POST that only reads."
+    },
+    "restorePreset": "edit",
+    "sendChatCompletionRequest": {
+      "kind": "create",
+      "reason": "Runs a model and spends credits. The key's own credit limit on OpenRouter is what caps the spending."
+    },
+    "storeInternVaultSecret": {
+      "kind": "edit",
+      "reason": "Saves over a secret of the same name."
+    },
+    "storeVaultSecret": {
+      "kind": "edit",
+      "reason": "Saves over a secret of the same name."
+    },
+    "submitGenerationFeedback": {
+      "kind": "edit",
+      "reason": "Sends a message to OpenRouter."
+    },
+    "submitProductFeedback": {
+      "kind": "edit",
+      "reason": "Sends a message to OpenRouter."
+    },
+    "updateAccountPolicy": {
+      "kind": "delete",
+      "reason": "Can raise, loosen or switch off a limit on spending or on what keys and members may use."
+    },
+    "updateApiKeyTag": "edit",
+    "updateBYOKKey": "edit",
+    "updateBudgetPolicy": {
+      "kind": "delete",
+      "reason": "Can raise, loosen or switch off a limit on spending or on what keys and members may use."
+    },
+    "updateCapacityPolicy": {
+      "kind": "delete",
+      "reason": "Can raise, loosen or switch off a limit on spending or on what keys and members may use."
+    },
+    "updateExternalUser": "edit",
+    "updateGuardrail": {
+      "kind": "delete",
+      "reason": "Can raise, loosen or switch off a limit on spending or on what keys and members may use."
+    },
+    "updateKeys": {
+      "kind": "delete",
+      "reason": "Can raise or remove a key's credit limit, the cap on what an AI may spend."
+    },
+    "updateModelAvailabilityPolicy": {
+      "kind": "delete",
+      "reason": "Can raise, loosen or switch off a limit on spending or on what keys and members may use."
+    },
+    "updateModerationPolicy": {
+      "kind": "delete",
+      "reason": "Can raise, loosen or switch off a limit on spending or on what keys and members may use."
+    },
+    "updateObservabilityDestination": "edit",
+    "updateOrganizationSettings": {
+      "kind": "delete",
+      "reason": "Account-wide security and spending settings."
+    },
+    "updatePrivateEndpoint": "edit",
+    "updatePrivateProvider": "edit",
+    "updateProviderRoutingConfig": "edit",
+    "updateScimGroupMapping": {
+      "kind": "delete",
+      "reason": "Gives a whole group of people roles or access."
+    },
+    "updateScimGroupPolicyAssignment": {
+      "kind": "delete",
+      "reason": "Can raise, loosen or switch off a limit on spending or on what keys and members may use."
+    },
+    "updateShadowRule": "edit",
+    "updateWorkspace": "edit",
+    "upsertWorkspaceBudget": {
+      "kind": "delete",
+      "reason": "Can raise, loosen or switch off a limit on spending or on what keys and members may use."
+    },
+    "validatePrivateEndpoint": "edit"
+  }
+}

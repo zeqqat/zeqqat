@@ -1,0 +1,811 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Vercel AI Gateway: video, image and voice",
+    "version": "2026-12-24",
+    "description": "Written by Zeqqat: Vercel publishes no OpenAPI file for AI Gateway. The tools are named for what they make; catalog/vercel_ai_gateway/rules.ts turns their inputs into the gateway's own requests. A path's #part only tells two tools at one address apart and is never sent."
+  },
+  "servers": [
+    {
+      "url": "https://ai-gateway.vercel.sh"
+    }
+  ],
+  "security": [
+    {
+      "apiKey": []
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "apiKey": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "An AI Gateway API key."
+      }
+    }
+  },
+  "paths": {
+    "/v1/models#video": {
+      "get": {
+        "operationId": "listVideoModels",
+        "summary": "List video models with what each can do and its price",
+        "description": "Every video model on Vercel AI Gateway (Veo, Kling, Seedance, Wan, Grok and more): text to video, image to video, lengths, resolutions, shapes, sound, and the price a second. Free to call.",
+        "tags": [
+          "Models"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "models": {
+                      "type": "array",
+                      "items": {
+                        "type": "object"
+                      },
+                      "description": "Newest first."
+                    },
+                    "others": {
+                      "type": "object",
+                      "description": "The rest, by id only."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/models#image": {
+      "get": {
+        "operationId": "listImageModels",
+        "summary": "List image models with prices",
+        "description": "Every image model on Vercel AI Gateway (Nano Banana, GPT Image, Flux, Seedream, Recraft, Grok and more) with the price of an image. Free to call.",
+        "tags": [
+          "Models"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "models": {
+                      "type": "array",
+                      "items": {
+                        "type": "object"
+                      },
+                      "description": "Newest first."
+                    },
+                    "others": {
+                      "type": "object",
+                      "description": "The rest, by id only."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/models#voice": {
+      "get": {
+        "operationId": "listVoiceModels",
+        "summary": "List voice, music and sound effect models with prices",
+        "description": "Every text to speech, music and sound effect model on Vercel AI Gateway (ElevenLabs, OpenAI, Google, Microsoft and more) with prices. Free to call.",
+        "tags": [
+          "Models"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "models": {
+                      "type": "array",
+                      "items": {
+                        "type": "object"
+                      },
+                      "description": "Newest first."
+                    },
+                    "others": {
+                      "type": "object",
+                      "description": "The rest, by id only."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v4/ai/video-model/start": {
+      "post": {
+        "operationId": "makeVideo",
+        "summary": "Make a video from a text prompt, an image or references",
+        "description": "Generate a video. This only starts the job and answers with a jobId; the video takes minutes. Then call getVideo with that jobId and the same model until its status is completed. Use it for text to video, image to video (image, lastImage) and videos with given characters or objects (references). Costs money: it is paid with the credits of the Vercel account this key belongs to. The account needs at least $10 of credits for videos.",
+        "tags": [
+          "Video"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "model": {
+                    "type": "string",
+                    "description": "A model's id from listVideoModels, such as google/veo-3.1-generate-001."
+                  },
+                  "prompt": {
+                    "type": "string",
+                    "description": "What happens in the video: scene, movement, camera, sound."
+                  },
+                  "duration": {
+                    "type": "number",
+                    "description": "Seconds. Each model lists the lengths it takes."
+                  },
+                  "aspectRatio": {
+                    "type": "string",
+                    "description": "Such as 16:9, 9:16 or 1:1."
+                  },
+                  "resolution": {
+                    "type": "string",
+                    "description": "480p, 720p, 1080p or 4k, or exact pixels such as 1280x720. Higher costs more."
+                  },
+                  "generateAudio": {
+                    "type": "boolean",
+                    "description": "Whether the video has sound, for models that can."
+                  },
+                  "image": {
+                    "type": "string",
+                    "description": "Link to the image the video starts from.",
+                    "format": "uri"
+                  },
+                  "lastImage": {
+                    "type": "string",
+                    "description": "Link to the image the video ends on. Not every model takes it.",
+                    "format": "uri"
+                  },
+                  "references": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "format": "uri"
+                    },
+                    "description": "Links to images or videos of characters, objects or a style to use. Models with reference-to-video only."
+                  },
+                  "seed": {
+                    "type": "number",
+                    "description": "The same seed and prompt give a similar video."
+                  },
+                  "providerOptions": {
+                    "type": "object",
+                    "description": "Settings only one maker has, under its name, such as {\"elevenlabs\": {...}}. Most calls need none.",
+                    "additionalProperties": true
+                  }
+                },
+                "required": [
+                  "model",
+                  "prompt"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "jobId": {
+                      "type": "string",
+                      "description": "Send it to getVideo."
+                    },
+                    "status": {
+                      "type": "string",
+                      "description": "pending"
+                    },
+                    "ignored": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "description": "Settings the model didn't use."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v4/ai/video-model/status": {
+      "post": {
+        "operationId": "getVideo",
+        "summary": "Check a video that was started, and get its link when it is done",
+        "description": "The state of a makeVideo job: pending, completed (with a link in videos) or error. Changes nothing and costs nothing. In a workflow, poll it until status isn't pending.",
+        "tags": [
+          "Video"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "jobId": {
+                    "type": "string",
+                    "description": "From makeVideo."
+                  },
+                  "model": {
+                    "type": "string",
+                    "description": "The same model makeVideo had."
+                  }
+                },
+                "required": [
+                  "jobId",
+                  "model"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "description": "pending, completed, error or cancelled."
+                    },
+                    "videos": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "url": {
+                            "type": "string",
+                            "description": "Opens without a sign-in, for a day."
+                          },
+                          "mediaType": {
+                            "type": "string",
+                            "description": "Such as image/png or audio/mpeg."
+                          },
+                          "size": {
+                            "type": "number",
+                            "description": "Bytes."
+                          },
+                          "expiresAt": {
+                            "type": "string",
+                            "description": "When the link stops working."
+                          }
+                        }
+                      }
+                    },
+                    "error": {
+                      "type": "string",
+                      "description": "Why no video was made."
+                    },
+                    "costUsd": {
+                      "type": "number",
+                      "description": "What it cost, when Vercel says so."
+                    },
+                    "generationId": {
+                      "type": "string",
+                      "description": "For getGeneration."
+                    },
+                    "ignored": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "description": "Settings the model didn't use."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v4/ai/image-model": {
+      "post": {
+        "operationId": "makeImage",
+        "summary": "Make an image from a text prompt, or edit and combine images",
+        "description": "Generate a picture, or change one: send links in images and say what to change. Answers with a link once the image is made, usually within a minute. Costs money: it is paid with the credits of the Vercel account this key belongs to.",
+        "tags": [
+          "Image"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "model": {
+                    "type": "string",
+                    "description": "A model's id from listImageModels, such as google/gemini-nano-banana-3 or openai/gpt-image-2.6-flare."
+                  },
+                  "prompt": {
+                    "type": "string",
+                    "description": "What to draw, or what to change in the given images."
+                  },
+                  "images": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "format": "uri"
+                    },
+                    "description": "Links to images to edit, combine or take as a reference."
+                  },
+                  "aspectRatio": {
+                    "type": "string",
+                    "description": "Such as 1:1, 16:9 or 9:16. Not every model takes it; OpenAI's take size."
+                  },
+                  "size": {
+                    "type": "string",
+                    "description": "1K, 2K or 4K for Google's models; pixels such as 1024x1536 for the others."
+                  },
+                  "n": {
+                    "type": "number",
+                    "description": "How many images. Each is paid for. Google's models make one."
+                  },
+                  "seed": {
+                    "type": "number",
+                    "description": "The same seed and prompt give a similar image."
+                  },
+                  "providerOptions": {
+                    "type": "object",
+                    "description": "Settings only one maker has, under its name, such as {\"elevenlabs\": {...}}. Most calls need none.",
+                    "additionalProperties": true
+                  }
+                },
+                "required": [
+                  "model",
+                  "prompt"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "images": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "url": {
+                            "type": "string",
+                            "description": "Opens without a sign-in, for a day."
+                          },
+                          "mediaType": {
+                            "type": "string",
+                            "description": "Such as image/png or audio/mpeg."
+                          },
+                          "size": {
+                            "type": "number",
+                            "description": "Bytes."
+                          },
+                          "expiresAt": {
+                            "type": "string",
+                            "description": "When the link stops working."
+                          }
+                        }
+                      }
+                    },
+                    "text": {
+                      "type": "string",
+                      "description": "What the model said, if anything."
+                    },
+                    "costUsd": {
+                      "type": "number",
+                      "description": "What it cost, when Vercel says so."
+                    },
+                    "generationId": {
+                      "type": "string",
+                      "description": "For getGeneration."
+                    },
+                    "ignored": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "description": "Settings the model didn't use."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v4/ai/speech-model#voiceover": {
+      "post": {
+        "operationId": "makeVoiceover",
+        "summary": "Turn text into speech: a voiceover or narration",
+        "description": "Text to speech: reads a text out loud in a chosen voice and answers with a link to the sound. For voiceovers, narration and audio versions. Costs money: it is paid with the credits of the Vercel account this key belongs to.",
+        "tags": [
+          "Voice"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "model": {
+                    "type": "string",
+                    "description": "A voice model's id from listVoiceModels, such as elevenlabs/eleven-v4 or openai/tts-1."
+                  },
+                  "text": {
+                    "type": "string",
+                    "description": "The words to say. ElevenLabs v3 and v4 also read directions in brackets, such as [whispers]."
+                  },
+                  "voice": {
+                    "type": "string",
+                    "description": "A voice that model has, such as alloy (OpenAI), Kore (Google), en-US-Harper (Microsoft) or an ElevenLabs voice id. Some models need one."
+                  },
+                  "format": {
+                    "type": "string",
+                    "description": "mp3 or wav. Left out, the model picks: most give mp3, Google wav."
+                  },
+                  "instructions": {
+                    "type": "string",
+                    "description": "How to say it, such as warm and slow. Some models only."
+                  },
+                  "speed": {
+                    "type": "number",
+                    "description": "1 is normal."
+                  },
+                  "language": {
+                    "type": "string",
+                    "description": "The text's language, such as en or sw. Some models only."
+                  },
+                  "providerOptions": {
+                    "type": "object",
+                    "description": "Settings only one maker has, under its name, such as {\"elevenlabs\": {...}}. Most calls need none.",
+                    "additionalProperties": true
+                  }
+                },
+                "required": [
+                  "model",
+                  "text"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "url": {
+                      "type": "string",
+                      "description": "Opens without a sign-in, for a day."
+                    },
+                    "mediaType": {
+                      "type": "string",
+                      "description": "Such as image/png or audio/mpeg."
+                    },
+                    "size": {
+                      "type": "number",
+                      "description": "Bytes."
+                    },
+                    "expiresAt": {
+                      "type": "string",
+                      "description": "When the link stops working."
+                    },
+                    "costUsd": {
+                      "type": "number",
+                      "description": "What it cost, when Vercel says so."
+                    },
+                    "generationId": {
+                      "type": "string",
+                      "description": "For getGeneration."
+                    },
+                    "ignored": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "description": "Settings the model didn't use."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v4/ai/speech-model#music": {
+      "post": {
+        "operationId": "makeMusic",
+        "summary": "Make music from a description",
+        "description": "Generates a song or a background track and answers with a link to it. Costs money: it is paid with the credits of the Vercel account this key belongs to.",
+        "tags": [
+          "Voice"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "description": {
+                    "type": "string",
+                    "description": "Style, mood, instruments, and any lyrics."
+                  },
+                  "seconds": {
+                    "type": "number",
+                    "description": "How long. Paid by the second."
+                  },
+                  "instrumental": {
+                    "type": "boolean",
+                    "description": "No singing."
+                  },
+                  "model": {
+                    "type": "string",
+                    "description": "elevenlabs/music-v2.5 unless given."
+                  },
+                  "providerOptions": {
+                    "type": "object",
+                    "description": "Settings only one maker has, under its name, such as {\"elevenlabs\": {...}}. Most calls need none.",
+                    "additionalProperties": true
+                  }
+                },
+                "required": [
+                  "description"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "url": {
+                      "type": "string",
+                      "description": "Opens without a sign-in, for a day."
+                    },
+                    "mediaType": {
+                      "type": "string",
+                      "description": "Such as image/png or audio/mpeg."
+                    },
+                    "size": {
+                      "type": "number",
+                      "description": "Bytes."
+                    },
+                    "expiresAt": {
+                      "type": "string",
+                      "description": "When the link stops working."
+                    },
+                    "costUsd": {
+                      "type": "number",
+                      "description": "What it cost, when Vercel says so."
+                    },
+                    "generationId": {
+                      "type": "string",
+                      "description": "For getGeneration."
+                    },
+                    "ignored": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "description": "Settings the model didn't use."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v4/ai/speech-model#sound-effect": {
+      "post": {
+        "operationId": "makeSoundEffect",
+        "summary": "Make a sound effect from a description",
+        "description": "Generates a short sound, such as rain or a door closing, and answers with a link to it. Costs money: it is paid with the credits of the Vercel account this key belongs to.",
+        "tags": [
+          "Voice"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "description": {
+                    "type": "string",
+                    "description": "The sound, in words."
+                  },
+                  "seconds": {
+                    "type": "number",
+                    "description": "How long. Paid by the second."
+                  },
+                  "loop": {
+                    "type": "boolean",
+                    "description": "Repeats without a gap."
+                  },
+                  "model": {
+                    "type": "string",
+                    "description": "elevenlabs/sound-effects-v2 unless given."
+                  },
+                  "providerOptions": {
+                    "type": "object",
+                    "description": "Settings only one maker has, under its name, such as {\"elevenlabs\": {...}}. Most calls need none.",
+                    "additionalProperties": true
+                  }
+                },
+                "required": [
+                  "description"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "url": {
+                      "type": "string",
+                      "description": "Opens without a sign-in, for a day."
+                    },
+                    "mediaType": {
+                      "type": "string",
+                      "description": "Such as image/png or audio/mpeg."
+                    },
+                    "size": {
+                      "type": "number",
+                      "description": "Bytes."
+                    },
+                    "expiresAt": {
+                      "type": "string",
+                      "description": "When the link stops working."
+                    },
+                    "costUsd": {
+                      "type": "number",
+                      "description": "What it cost, when Vercel says so."
+                    },
+                    "generationId": {
+                      "type": "string",
+                      "description": "For getGeneration."
+                    },
+                    "ignored": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "description": "Settings the model didn't use."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/credits": {
+      "get": {
+        "operationId": "getCredits",
+        "summary": "See the credits left on the Vercel account",
+        "description": "The AI Gateway credits left, and how much was ever used. In US dollars.",
+        "tags": [
+          "Account"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "balance": {
+                      "type": "string",
+                      "description": "Dollars left."
+                    },
+                    "total_used": {
+                      "type": "string",
+                      "description": "Dollars used."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/generation": {
+      "get": {
+        "operationId": "getGeneration",
+        "summary": "See what one image, voice or video cost",
+        "description": "Cost, model, provider and time of one generation, by the generationId another tool gave.",
+        "tags": [
+          "Account"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "query",
+            "required": true,
+            "description": "The generationId, such as gen_01ARZ3...",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

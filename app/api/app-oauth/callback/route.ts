@@ -9,15 +9,16 @@ import { primaryConnection } from "../../../../lib/connections";
 import { encryptCredential } from "../../../../lib/crypto";
 import { accountHref, hrefIn } from "../../../../lib/guard";
 import { newId } from "../../../../lib/id";
+import { keyHint, type KeyHint } from "../../../../lib/key-hint";
 import { giveInstance } from "../../../../lib/instance-ops";
 import { encodeOAuthCredential, exchangeAppCode, type OAuthCredential } from "../../../../lib/mcp-oauth";
-import { githubInstallUrl, OAUTH_APPS } from "../../../../lib/oauth-apps";
+import { exchangeForKey, githubInstallUrl, OAUTH_APPS } from "../../../../lib/oauth-apps";
 import { lookAtAccount } from "../../../../lib/oauth-account";
 import { saveSignInAgain, signInInstance, type SignInAgainResult } from "../../../../lib/sign-in-again";
 import { getServerSession } from "../../../../lib/session";
 import { listUserAccounts, listUserWorkspaces } from "../../../../lib/workspace";
 
-// Where GitHub or Google sends the person back after "Sign in with ..." on
+// Where GitHub, Google or OpenRouter sends the person back after "Sign in with ..." on
 // an official app (lib/actions/app-oauth.ts). It checks the sign-in is the
 // one this browser started, for the same person, who still owns the
 // account, trades the code for tokens and saves the instance with them, or
@@ -73,27 +74,36 @@ export async function GET(req: Request) {
   const integ = await db.query.integration.findFirst({ where: eq(integration.id, pending.integrationId) });
   if (!app || !integ?.official || integ.slug !== app.slug) return failTo("failed");
 
+  // Said first: OpenRouter leaves the state out when someone says no.
+  if (url.searchParams.get("error")) return failTo("denied");
   const state = url.searchParams.get("state");
   if (!state || state !== pending.state) return failTo("expired");
-  if (url.searchParams.get("error")) return failTo("denied");
   const code = url.searchParams.get("code");
   if (!code) return failTo("failed");
 
-  let credential: OAuthCredential;
+  // What is kept: an app's key as it is, or a sign-in's token. Nothing of a
+  // token is shown; the page says it was a sign-in.
+  let credential: OAuthCredential | null = null;
+  let key = "";
   try {
-    credential = await exchangeAppCode({
-      provider: app.provider,
-      tokenEndpoint: app.tokenUrl,
-      code,
-      redirectUri: pending.redirectUri,
-      verifier: pending.verifier,
-    });
+    if (app.givesKey) key = await exchangeForKey(app, { code, verifier: pending.verifier });
+    else {
+      credential = await exchangeAppCode({
+        provider: app.provider,
+        tokenEndpoint: app.tokenUrl,
+        code,
+        redirectUri: pending.redirectUri,
+        verifier: pending.verifier,
+      });
+    }
   } catch (err) {
     console.error(`${app.label} sign-in: code exchange failed`, err instanceof Error ? err.message : err);
     return failTo("failed");
   }
 
   if (pending.instanceId) {
+    // An app that gives a key has its key replaced instead.
+    if (!credential) return failTo("failed");
     const inst = await signInInstance(acct.organizationId, pending.instanceId);
     if (!inst || inst.by !== "app" || inst.appSlug !== app.slug) return failTo("failed");
     const result = await saveSignInAgain(inst, credential, { anyAccount: pending.anyAccount === true });
@@ -102,8 +112,12 @@ export async function GET(req: Request) {
   }
 
   // Remembered, so signing in again later can tell if it's another account.
-  const look = await lookAtAccount(app.slug, credential.accessToken);
-  if (look.status === "ok") credential.account = look.ids;
+  if (credential) {
+    const look = await lookAtAccount(app.slug, credential.accessToken);
+    if (look.status === "ok") credential.account = look.ids;
+  }
+  const secret = credential ? encodeOAuthCredential(credential) : key;
+  const hint: KeyHint = credential ? { start: "", end: "" } : keyHint(key);
 
   const instanceId = newId();
   try {
@@ -114,9 +128,8 @@ export async function GET(req: Request) {
         integrationId: integ.id,
         alias: pending.alias,
         baseUrl: app.baseUrl,
-        credential: encryptCredential(encodeOAuthCredential(credential)),
-        // Nothing of a token is shown; the page says it was a sign-in.
-        keyHint: { start: "", end: "" },
+        credential: encryptCredential(secret),
+        keyHint: hint,
         lastValidatedAt: new Date(),
         lastStatus: "ok",
         createdByUserId: session.user.id,
@@ -134,7 +147,7 @@ export async function GET(req: Request) {
 
   // A GitHub App reaches only the repositories it is installed on, so a
   // first-time user goes straight to pick them.
-  if (app.provider === "github") {
+  if (app.provider === "github" && credential) {
     const install = githubInstallUrl();
     if (install && !(await hasGithubInstall(credential))) return back(install);
   }
