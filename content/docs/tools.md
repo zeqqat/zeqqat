@@ -35,6 +35,8 @@ If a required input is missing, the call fails and lists what is missing.
 
 Search, describe and run each take a `reason`: one line saying what you asked for. Calls with the same reason are grouped into one request in Activity, so you read your history as things you asked for, not as a list of API calls. A call without a reason is refused.
 
+An agent can also say which `model` it runs on, and Activity shows it next to the agent. MCP has no way to check that, so read it as what the agent reported. It stays empty when the agent doesn't know.
+
 ## Context on every result {#context}
 
 Each result starts with the account, the workspace, the MCP URL and the instances it reaches, plus any notice you should know about, such as an MCP URL that is about to be turned off. `zeqqat_whoami` adds who is connected, dashboard links and the Zeqqat version, so the agent can tell you when your install is behind.

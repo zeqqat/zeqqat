@@ -78,6 +78,11 @@ export function RequestCard({ card, linked, heading, base }: { card: Card; linke
           <span className="zq-rc-via">
             via <AgentMark host={card.agent.host} size={13} />
             <b>{agentName(card.agent.host)}</b>
+            {card.model && (
+              <span className="zq-rc-model" title="Reported by the agent">
+                {card.model}
+              </span>
+            )}
           </span>
           <Strip states={card.states} />
           <Tally states={card.states} lookups={card.lookups} />

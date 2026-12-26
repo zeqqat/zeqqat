@@ -623,7 +623,12 @@ items until all of them fit, and says so.
 `zeqqat_search`, `zeqqat_describe` and the run tools require a one-line
 `reason` (what the user asked for, worded the same on every call for one
 request); without it the call is refused and nothing is logged. whoami,
-policy and docs take it optionally. `lib/requests.ts` groups calls into an
+policy and docs take it optionally. Search, describe and
+the run tools also take an optional `model`: the LLM the agent says it runs
+on (`normalizeModel`, `agent_request.model`). MCP names the app, never the
+LLM, so it is a label shown as reported, never used for access; its
+description names no model, because models repeat names they read.
+`lib/requests.ts` groups calls into an
 `agent_request` row by person + agent (OAuth client) + exact reason within
 30 minutes (public connections: by connection), not by MCP session, so one
 request can span connections. `call_log` is append-only: a call to an app is

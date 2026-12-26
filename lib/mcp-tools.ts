@@ -659,6 +659,8 @@ function activityCard(c: RequestCard, base: string) {
     reason: c.reason,
     by: activityPerson(c),
     agent: agentName(c.agent.host),
+    // What the agent said, not something Zeqqat checked.
+    model: c.model,
     startedAt: c.startedAt,
     lastAt: c.lastAt,
     calls: c.states.length,
@@ -703,7 +705,7 @@ export async function toolActivity(ctx: Ctx, args: { limit?: number; request?: s
     const request = activityCard(found.card, base);
     const calls = found.calls.filter((c) => !c.lookup).map(activityCall);
     const lines = calls.map((c) => `${c.at} ${c.tool} on ${c.instance ?? "?"}: ${c.state}${c.error ? ` (${c.error})` : ""}`);
-    const text = `"${request.reason}" by ${request.by} via ${request.agent}. ${calls.length} call(s).\n${lines.join("\n")}\nOpen it: ${request.link}`;
+    const text = `"${request.reason}" by ${request.by} via ${request.agent}${request.model ? ` (model it reported: ${request.model})` : ""}. ${calls.length} call(s).\n${lines.join("\n")}\nOpen it: ${request.link}`;
     return logged(ctx, TOOL_NAMES.activity, requestArgs, toolOk({ request, calls }, text));
   }
 
@@ -714,7 +716,7 @@ export async function toolActivity(ctx: Ctx, args: { limit?: number; request?: s
   const requests = cards.map((c) => activityCard(c, base));
   const text = requests.length
     ? requests
-        .map((r) => `${r.lastAt} "${r.reason}" by ${r.by} via ${r.agent}: ${r.calls} call(s)${r.blocked ? `, ${r.blocked} blocked` : ""}${r.failed ? `, ${r.failed} failed` : ""}${r.chat ? `, same chat as ${r.chat.requests - 1} other request(s) (chat ${r.chat.label})` : ""}. id ${r.id}, open it: ${r.link}`)
+        .map((r) => `${r.lastAt} "${r.reason}" by ${r.by} via ${r.agent}${r.model ? ` (model it reported: ${r.model})` : ""}: ${r.calls} call(s)${r.blocked ? `, ${r.blocked} blocked` : ""}${r.failed ? `, ${r.failed} failed` : ""}${r.chat ? `, same chat as ${r.chat.requests - 1} other request(s) (chat ${r.chat.label})` : ""}. id ${r.id}, open it: ${r.link}`)
         .join("\n") + `\nAll activity: ${base}/activity`
     : `No activity in this workspace yet. All activity: ${base}/activity`;
   return logged(ctx, TOOL_NAMES.activity, requestArgs, toolOk({ requests, link: `${base}/activity` }, text));

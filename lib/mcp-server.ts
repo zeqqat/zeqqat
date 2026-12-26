@@ -5,7 +5,7 @@ import type { McpContext } from "./mcp-auth";
 import { allowedKinds, buildContext, reachableInstances, type ZeqqatContext } from "./mcp-context";
 import { rateLimit } from "./rate-limit";
 import { CHAT_HEADER, chatIdFrom, newChatId } from "./chat-session";
-import { normalizeReason, REASON_DESCRIPTION, REASON_MISSING, REASON_REQUIRED, resolveRequest } from "./requests";
+import { MODEL_DESCRIPTION, normalizeModel, normalizeReason, REASON_DESCRIPTION, REASON_MISSING, REASON_REQUIRED, resolveRequest } from "./requests";
 import { builtinAction } from "./tool-names";
 import {
   OLD_RUN_NAME,
@@ -84,6 +84,8 @@ const CONTEXT_HINT = " If you haven't seen the Zeqqat context in this conversati
 // On search, describe and run it is required (lib/requests.ts); on the
 // others it is optional and only groups the call into the request.
 const REASON = { type: "string", description: REASON_DESCRIPTION } as const;
+// Next to the reason on search, describe and the run tools: which LLM.
+const MODEL = { type: "string", description: MODEL_DESCRIPTION } as const;
 const REASON_OPTIONAL = {
   type: "string",
   description:
@@ -238,6 +240,7 @@ const RUN_TOOLS = RUN_KINDS.map((kind) => ({
           "The tool's inputs, matching its input schema. Secret values go in as handles ({{zq_secret_...}} from a result or zeqqat_secret), never typed out",
       },
       reason: REASON,
+      model: MODEL,
     },
     required: ["name", "instance", "reason"],
   },
@@ -265,6 +268,7 @@ export const TOOLS = [
         query: { type: "string", description: 'e.g. "deploy", "logs", "stop"' },
         limit: { type: "integer", minimum: 1, maximum: 25 },
         reason: REASON,
+        model: MODEL,
       },
       required: ["query", "reason"],
     },
@@ -283,6 +287,7 @@ export const TOOLS = [
         name: { type: "string", description: "operationId from zeqqat_search, e.g. application.deploy" },
         instance: { type: "string", description: "Optional instance name from the context" },
         reason: REASON,
+        model: MODEL,
       },
       required: ["name", "reason"],
     },
@@ -625,6 +630,7 @@ async function handleToolsCall(base: McpContext, id: unknown, params: any) {
           connectionId: base.connectionId,
           reason,
           chatId: base.chatId,
+          model: normalizeModel(args.model),
         })
       : null;
   // What the agent runs while it has a lap open belongs to that lap.

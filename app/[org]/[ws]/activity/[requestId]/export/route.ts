@@ -20,6 +20,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ req
       reason: card.reason,
       person: card.person ? { name: card.person.name, username: card.person.username } : null,
       agent: card.agent.host,
+      modelReportedByAgent: card.model,
       startedAt: card.startedAt,
       lastCallAt: card.lastAt,
     },

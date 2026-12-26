@@ -1,0 +1,1 @@
+ALTER TABLE "agent_request" ADD COLUMN "model" text;

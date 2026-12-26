@@ -302,6 +302,13 @@
       "when": 1798192800000,
       "tag": "0042_paid_by_zeqqat",
       "breakpoints": true
+    },
+    {
+      "idx": 43,
+      "version": "7",
+      "when": 1798270060525,
+      "tag": "0043_lush_kang",
+      "breakpoints": true
     }
   ]
 }

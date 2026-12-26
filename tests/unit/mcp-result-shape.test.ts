@@ -231,7 +231,7 @@ describe("TOOLS", () => {
   it("keeps the tool list small", () => {
     // zeqqat_loop is about 3,400 of it: how to write a loop is served by its
     // action "guide", not listed here.
-    expect(JSON.stringify(TOOLS).length).toBeLessThan(28_000);
+    expect(JSON.stringify(TOOLS).length).toBeLessThan(28_500);
   });
 
   it("every description except whoami's points to zeqqat_whoami", () => {

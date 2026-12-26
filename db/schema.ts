@@ -881,6 +881,10 @@ export const agentRequest = pgTable("agent_request", {
   // from one chat with the agent, even when the agent changed its reason.
   // Null for agents that never send it back.
   chatId: text("chat_id"),
+  // The LLM the agent says it runs on (lib/requests.ts). Its own claim, so
+  // only ever a label: nothing is allowed or refused because of it. Null
+  // when the agent didn't say. The latest answer wins within a request.
+  model: text("model"),
   startedAt: timestamp("started_at", { withTimezone: true }).notNull().defaultNow(),
   lastCallAt: timestamp("last_call_at", { withTimezone: true }).notNull().defaultNow(),
 }, (t) => [

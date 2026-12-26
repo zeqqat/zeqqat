@@ -1,5 +1,14 @@
 [
   {
+    "version": "0.19.0",
+    "date": "2026-12-26",
+    "at": "2026-12-26T07:31:55Z",
+    "changes": [
+      "Activity shows which AI model an agent says it runs on, next to the agent. It stays empty when the agent doesn't know",
+      "Agents get a new optional field for it, so reconnect Zeqqat in your agent to start seeing it"
+    ]
+  },
+  {
     "version": "0.18.0",
     "date": "2026-12-25",
     "at": "2026-12-25T16:50:55Z",

@@ -221,12 +221,15 @@ async function main() {
   await tool("zeqqat_edit", { name: "application.redeploy", instance: "dokploy-production", inputs: { applicationId: "kq3Vx9_mT2" }, reason: R1 });
 
   const R2 = "Check which services are running on staging";
-  await tool("zeqqat_read", { name: "project.all", instance: "dokploy-staging", inputs: {}, reason: R2 });
+  await tool("zeqqat_read", { name: "project.all", instance: "dokploy-staging", inputs: {}, reason: R2, model: "deepseek-v4-flash" });
+  await tool("zeqqat_search", { query: "project", reason: R2 }); // says nothing: the model stays
 
   const rows = await db.select().from(schema.callLog);
   const requests = await db.select().from(schema.agentRequest);
   const run = rows.find((r) => r.toolName.endsWith("application_one"))!;
   if (requests.length !== 2) throw new Error(`expected 2 requests, got ${requests.length}`);
+  if (requests.find((r) => r.reason === R2)?.model !== "deepseek-v4-flash") throw new Error("the reported model was not kept");
+  if (requests.find((r) => r.reason === R1)?.model !== null) throw new Error("a request got a model nobody reported");
   if (rows.some((r) => r.outcome === "running")) throw new Error("a call was left running");
   if (!run.outboundRequest || JSON.stringify(run.outboundRequest).includes("dokploy-test-key")) throw new Error("outbound request missing or leaked the key");
   if (JSON.stringify(run.responseBody).includes("s3cr3t-pa55")) throw new Error("a secret reached the log");

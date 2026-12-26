@@ -3819,6 +3819,13 @@ a.zq-rel-v:hover {
 .zq-rc-via b {
   color: var(--fg);
   font-weight: 500;
+  white-space: nowrap;
+}
+.zq-rc-model {
+  max-width: 180px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .zq-tally {
   margin-left: auto;

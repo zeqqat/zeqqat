@@ -34,6 +34,25 @@ export function normalizeReason(raw: unknown): string | null {
   return cleaned.length > MAX_REASON_CHARS ? `${cleaned.slice(0, MAX_REASON_CHARS - 1)}…` : cleaned;
 }
 
+export const MAX_MODEL_CHARS = 60;
+
+// No example name on purpose: a model that isn't told what it is tends to
+// repeat whichever name it last read.
+export const MODEL_DESCRIPTION =
+  "Optional. The LLM you run as, as your system prompt names it; omit if it does not.";
+
+const NOT_A_MODEL = /^(unknown|unsure|not sure|none|null|undefined|n\/?a|model|llm|ai|assistant|an? (ai|llm|language) (model|assistant)|(large )?language model)\.?$/i;
+
+// The agent's answer as a short label, or null when it isn't one. MCP never
+// says which LLM is behind an agent, so this is the only place it can come
+// from, and it is a claim, not proof. Pure, so it is tested directly.
+export function normalizeModel(raw: unknown): string | null {
+  if (typeof raw !== "string") return null;
+  const cleaned = scrubSecrets(raw.replace(/[\u0000-\u001f\u007f]/g, " ").replace(/\s+/g, " ").trim());
+  if (!cleaned || NOT_A_MODEL.test(cleaned)) return null;
+  return cleaned.length > MAX_MODEL_CHARS ? `${cleaned.slice(0, MAX_MODEL_CHARS - 1)}…` : cleaned;
+}
+
 // The request this call belongs to: the open one with the same person,
 // agent and reason, or a new one. Public connections have no person, so
 // they group by connection instead.
@@ -43,6 +62,7 @@ export async function resolveRequest(params: {
   connectionId: string;
   reason: string;
   chatId?: string | null;
+  model?: string | null;
 }): Promise<string> {
   const since = new Date(Date.now() - REQUEST_WINDOW_MS);
   const who = params.userId
@@ -60,7 +80,7 @@ export async function resolveRequest(params: {
   if (open) {
     await db
       .update(agentRequest)
-      .set({ lastCallAt: new Date(), ...(params.chatId && !open.chatId ? { chatId: params.chatId } : {}) })
+      .set({ lastCallAt: new Date(), ...(params.chatId && !open.chatId ? { chatId: params.chatId } : {}), ...(params.model ? { model: params.model } : {}) })
       .where(eq(agentRequest.id, open.id));
     return open.id;
   }
@@ -73,6 +93,7 @@ export async function resolveRequest(params: {
     connectionId: params.userId ? null : params.connectionId,
     reason: params.reason,
     chatId: params.chatId ?? null,
+    model: params.model ?? null,
   });
   return id;
 }

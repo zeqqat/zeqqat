@@ -13,7 +13,7 @@ import {
   tallyParts,
 } from "../../lib/activity-format";
 import { buildCard, type ActivityCall } from "../../lib/activity";
-import { normalizeReason, REASON_REQUIRED } from "../../lib/requests";
+import { MODEL_DESCRIPTION, normalizeModel, normalizeReason, REASON_REQUIRED } from "../../lib/requests";
 import { describeOutbound } from "../../lib/executor";
 import { TOOLS } from "../../lib/mcp-server";
 import { builtinAction } from "../../lib/tool-names";
@@ -89,6 +89,25 @@ describe("the reason", () => {
     expect(normalizeReason("x".repeat(500))!.length).toBe(300);
     const scrubbed = normalizeReason("deploy with ghp_abcdefghijklmnopqrstuvwxyz0123456789AB")!;
     expect(scrubbed).not.toContain("ghp_abcdefghijklmnopqrstuvwxyz0123456789AB");
+  });
+});
+
+describe("the model an agent reports", () => {
+  it("is optional, on search, describe, every run tool and loops (which had it first)", () => {
+    const withModel = TOOLS.filter((t) => "model" in (t.inputSchema as { properties: Record<string, unknown> }).properties);
+    expect(withModel.map((t) => builtinAction(t.name)).sort()).toEqual(["create", "delete", "describe", "edit", "loop", "read", "search"]);
+    for (const t of withModel) expect((t.inputSchema as { required?: string[] }).required ?? []).not.toContain("model");
+  });
+
+  it("is a short label, and a non-answer counts as not saying", () => {
+    expect(normalizeModel("  deepseek-v4 \n flash ")).toBe("deepseek-v4 flash");
+    for (const none of ["", "  ", "unknown", "N/A", "Not sure", "an AI model", "language model", 5, null, undefined]) expect(normalizeModel(none)).toBeNull();
+    expect(normalizeModel("x".repeat(200))!.length).toBe(60);
+    expect(normalizeModel("ghp_abcdefghijklmnopqrstuvwxyz0123456789AB")).not.toContain("ghp_abcdefghijklmnopqrstuvwxyz");
+  });
+
+  it("never names a model in its description, which agents would repeat", () => {
+    expect(MODEL_DESCRIPTION).not.toMatch(/claude|gpt|gemini|deepseek|opus|sonnet|grok|qwen|llama/i);
   });
 });
 
