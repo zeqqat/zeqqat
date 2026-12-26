@@ -123,3 +123,5 @@ export function activityFilterLabel(f: ActivityFilter): string | null {
 // Remembers whether the calls-per-hour chart on Activity is hidden.
 export const CHART_COOKIE = "zq_calls_chart";
 
+// Stored when an agent says it isn't told which LLM it runs on.
+export const UNKNOWN_MODEL = "unknown";

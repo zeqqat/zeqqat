@@ -1,5 +1,6 @@
 import type { RequestCard as Card } from "../../lib/activity";
 import { publicUrl } from "../../lib/env";
+import { UNKNOWN_MODEL } from "../../lib/activity-format";
 import { AgentMark, agentName } from "../Marks";
 import { Avatar, Strip, Tally } from "./Parts";
 import { Pills } from "./Pills";
@@ -80,7 +81,7 @@ export function RequestCard({ card, linked, heading, base }: { card: Card; linke
             <b>{agentName(card.agent.host)}</b>
             {card.model && (
               <span className="zq-rc-model" title="Reported by the agent">
-                {card.model}
+                {card.model === UNKNOWN_MODEL ? "model unknown" : card.model}
               </span>
             )}
           </span>

@@ -35,7 +35,7 @@ If a required input is missing, the call fails and lists what is missing.
 
 Search, describe and run each take a `reason`: one line saying what you asked for. Calls with the same reason are grouped into one request in Activity, so you read your history as things you asked for, not as a list of API calls. A call without a reason is refused.
 
-An agent can also say which `model` it runs on, and Activity shows it next to the agent. MCP has no way to check that, so read it as what the agent reported. It stays empty when the agent doesn't know.
+They also ask which `model` the agent runs on, and Activity shows it next to the agent. MCP has no way to check that, so read it as what the agent reported. An agent that isn't told its model says `unknown`.
 
 ## Context on every result {#context}
 

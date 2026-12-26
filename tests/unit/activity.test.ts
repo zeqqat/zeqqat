@@ -93,15 +93,16 @@ describe("the reason", () => {
 });
 
 describe("the model an agent reports", () => {
-  it("is optional, on search, describe, every run tool and loops (which had it first)", () => {
+  it("is required on search, describe and every run tool (loops ask for it their own way)", () => {
     const withModel = TOOLS.filter((t) => "model" in (t.inputSchema as { properties: Record<string, unknown> }).properties);
     expect(withModel.map((t) => builtinAction(t.name)).sort()).toEqual(["create", "delete", "describe", "edit", "loop", "read", "search"]);
-    for (const t of withModel) expect((t.inputSchema as { required?: string[] }).required ?? []).not.toContain("model");
+    for (const t of withModel) expect(((t.inputSchema as { required?: string[] }).required ?? []).includes("model")).toBe(builtinAction(t.name) !== "loop");
   });
 
-  it("is a short label, and a non-answer counts as not saying", () => {
+  it("is a short label, unknown when the agent does not know, null when it said nothing", () => {
     expect(normalizeModel("  deepseek-v4 \n flash ")).toBe("deepseek-v4 flash");
-    for (const none of ["", "  ", "unknown", "N/A", "Not sure", "an AI model", "language model", 5, null, undefined]) expect(normalizeModel(none)).toBeNull();
+    for (const none of ["", "  ", 5, null, undefined]) expect(normalizeModel(none)).toBeNull();
+    for (const vague of ["Unknown", "N/A", "Not sure", "an AI model", "language model"]) expect(normalizeModel(vague)).toBe("unknown");
     expect(normalizeModel("x".repeat(200))!.length).toBe(60);
     expect(normalizeModel("ghp_abcdefghijklmnopqrstuvwxyz0123456789AB")).not.toContain("ghp_abcdefghijklmnopqrstuvwxyz");
   });

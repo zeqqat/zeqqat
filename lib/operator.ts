@@ -90,6 +90,13 @@ export async function installs(limit: number) {
     lastSeenAt: r.lastSeenAt.toISOString(),
     pings: r.pingCount,
     active: r.lastSeenAt >= ago(7),
+    // One of our own builds (ZEQQAT_TEST_INSTALL=1), not someone else's.
+    test: r.test,
+    status: r.status,
+    // What the install says it reached. Null: its version can't say yet.
+    apps: r.usageAt ? (r.apps ?? []) : null,
+    agentConnected: r.usageAt ? (r.agent ?? false) : null,
+    calls7d: r.usageAt ? r.calls7d : null,
   }));
 }
 

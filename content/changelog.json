@@ -1,5 +1,13 @@
 [
   {
+    "version": "0.19.1",
+    "date": "2026-12-26",
+    "at": "2026-12-26T07:55:23Z",
+    "changes": [
+      "Agents are now asked which AI model they run on with every request, and say unknown when they aren't told. Agents with an older tool list keep working"
+    ]
+  },
+  {
     "version": "0.19.0",
     "date": "2026-12-26",
     "at": "2026-12-26T07:31:55Z",

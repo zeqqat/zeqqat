@@ -101,7 +101,7 @@ function spec() {
       "/installs": op(
         "installs",
         "Self-hosted installs that pinged, most recent first",
-        rowsOf({ install: { type: "string" }, version: { type: "string" }, firstSeenAt: { type: "string" }, lastSeenAt: { type: "string" }, pings: { type: "integer" }, active: { type: "boolean" } }),
+        rowsOf({ install: { type: "string" }, version: { type: "string" }, firstSeenAt: { type: "string" }, lastSeenAt: { type: "string" }, pings: { type: "integer" }, active: { type: "boolean" }, test: { type: "boolean" }, status: { type: "string" }, apps: { type: "array", items: { type: "string" }, nullable: true }, agentConnected: { type: "boolean", nullable: true }, calls7d: { type: "string", nullable: true } }),
         [intParam("limit", "How many, default 25", 100)],
       ),
       "/versions": op("versions", "Versions active self-hosted installs run, with how many run each", rowsOf({ version: { type: "string" }, installs: { type: "integer" } })),

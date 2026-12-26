@@ -222,7 +222,7 @@ async function main() {
 
   const R2 = "Check which services are running on staging";
   await tool("zeqqat_read", { name: "project.all", instance: "dokploy-staging", inputs: {}, reason: R2, model: "deepseek-v4-flash" });
-  await tool("zeqqat_search", { query: "project", reason: R2 }); // says nothing: the model stays
+  await tool("zeqqat_search", { query: "project", reason: R2, model: "unknown" }); // a known model is never replaced by "unknown"
 
   const rows = await db.select().from(schema.callLog);
   const requests = await db.select().from(schema.agentRequest);

@@ -1,6 +1,7 @@
 import { and, desc, eq, gt, isNull } from "drizzle-orm";
 import { db } from "../db";
 import { agentRequest } from "../db/schema";
+import { UNKNOWN_MODEL } from "./activity-format";
 import { newId } from "./id";
 import { scrubSecrets } from "./scrub";
 
@@ -39,17 +40,21 @@ export const MAX_MODEL_CHARS = 60;
 // No example name on purpose: a model that isn't told what it is tends to
 // repeat whichever name it last read.
 export const MODEL_DESCRIPTION =
-  "Optional. The LLM you run as, as your system prompt names it; omit if it does not.";
+  "Required. The LLM you run as, as named in your system prompt, else \"unknown\". Never guess.";
 
 const NOT_A_MODEL = /^(unknown|unsure|not sure|none|null|undefined|n\/?a|model|llm|ai|assistant|an? (ai|llm|language) (model|assistant)|(large )?language model)\.?$/i;
 
-// The agent's answer as a short label, or null when it isn't one. MCP never
+// The agent's answer as a short label: "unknown" when it says it doesn't
+// know, null when it said nothing. The schema requires the field, but a call
+// without it still runs: agents keep an old tool list until someone
+// reconnects them, and a label is no reason to stop their work. MCP never
 // says which LLM is behind an agent, so this is the only place it can come
 // from, and it is a claim, not proof. Pure, so it is tested directly.
 export function normalizeModel(raw: unknown): string | null {
   if (typeof raw !== "string") return null;
   const cleaned = scrubSecrets(raw.replace(/[\u0000-\u001f\u007f]/g, " ").replace(/\s+/g, " ").trim());
-  if (!cleaned || NOT_A_MODEL.test(cleaned)) return null;
+  if (!cleaned) return null;
+  if (NOT_A_MODEL.test(cleaned)) return UNKNOWN_MODEL;
   return cleaned.length > MAX_MODEL_CHARS ? `${cleaned.slice(0, MAX_MODEL_CHARS - 1)}…` : cleaned;
 }
 
@@ -71,7 +76,7 @@ export async function resolveRequest(params: {
   const client = params.oauthClientId ? eq(agentRequest.oauthClientId, params.oauthClientId) : isNull(agentRequest.oauthClientId);
 
   const [open] = await db
-    .select({ id: agentRequest.id, chatId: agentRequest.chatId })
+    .select({ id: agentRequest.id, chatId: agentRequest.chatId, model: agentRequest.model })
     .from(agentRequest)
     .where(and(who, client, eq(agentRequest.reason, params.reason), gt(agentRequest.lastCallAt, since)))
     .orderBy(desc(agentRequest.lastCallAt))
@@ -80,7 +85,7 @@ export async function resolveRequest(params: {
   if (open) {
     await db
       .update(agentRequest)
-      .set({ lastCallAt: new Date(), ...(params.chatId && !open.chatId ? { chatId: params.chatId } : {}), ...(params.model ? { model: params.model } : {}) })
+      .set({ lastCallAt: new Date(), ...(params.chatId && !open.chatId ? { chatId: params.chatId } : {}), ...(params.model && (params.model !== UNKNOWN_MODEL || !open.model) ? { model: params.model } : {}) })
       .where(eq(agentRequest.id, open.id));
     return open.id;
   }

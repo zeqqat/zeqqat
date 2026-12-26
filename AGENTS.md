@@ -624,8 +624,8 @@ items until all of them fit, and says so.
 `reason` (what the user asked for, worded the same on every call for one
 request); without it the call is refused and nothing is logged. whoami,
 policy and docs take it optionally. Search, describe and
-the run tools also take an optional `model`: the LLM the agent says it runs
-on (`normalizeModel`, `agent_request.model`). MCP names the app, never the
+the run tools also ask for `model` (required in the schema, but a call without
+it still runs, for agents on an old list): the LLM the agent says it runs on (`normalizeModel`, `agent_request.model`). MCP names the app, never the
 LLM, so it is a label shown as reported, never used for access; its
 description names no model, because models repeat names they read.
 `lib/requests.ts` groups calls into an
