@@ -1,5 +1,13 @@
 [
   {
+    "version": "0.19.2",
+    "date": "2026-12-27",
+    "at": "2026-12-27T14:28:58Z",
+    "changes": [
+      "Privacy page: how your Google data is stored, shared and protected, how long it is kept, and how to delete it"
+    ]
+  },
+  {
     "version": "0.19.1",
     "date": "2026-12-26",
     "at": "2026-12-26T07:55:23Z",

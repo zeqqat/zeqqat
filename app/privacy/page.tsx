@@ -4,12 +4,13 @@ import { pageMeta } from "../../lib/seo";
 
 export const metadata: Metadata = pageMeta({
   title: "Privacy",
-  description: "What zeqqat.com stores, what it never shows an AI agent, and what stays on your own server when you self-host Zeqqat.",
+  description: "What zeqqat.com stores, how it is protected and shared, how long it is kept, and how to delete it.",
   path: "/privacy",
 });
 
-// Plain-language privacy notice for the hosted zeqqat.com. A self-hosted
-// install keeps everything on its own server and is governed by whoever runs it.
+// Plain-language privacy notice for the hosted zeqqat.com only. The Google
+// section answers Google's OAuth review point by point: what is accessed,
+// stored, shared, how it is protected, how long it is kept, how to delete it.
 export default function Privacy() {
   return (
     <div className="zq">
@@ -20,9 +21,7 @@ export default function Privacy() {
           Privacy<span className="dot">.</span>
         </h1>
         <p className="zq-sub">
-          This covers the hosted service at zeqqat.com. If you self-host Zeqqat, your data stays on your own server
-          and this page does not apply to it. The one thing it sends us is an{" "}
-          <a href="/i/docs/self-host#ping">anonymous install ping</a>, which you can turn off.
+          This covers the hosted service at zeqqat.com.
         </p>
 
         <section className="zq-block">
@@ -67,18 +66,31 @@ export default function Privacy() {
           <ul className="zq-steps">
             <li>
               When you connect Google Analytics or Search Console, you sign in with Google and approve read-only access
-              to your Analytics reports and access to Search Console for your verified sites. Zeqqat keeps the sign-in
-              token, encrypted, and nothing else from your Google account.
+              to your Analytics reports and access to Search Console for your verified sites. Zeqqat reads your Google
+              data only when an AI app or a loop you set up calls one of these apps&rsquo; tools, and only to answer
+              that call for you.
             </li>
             <li>
-              Zeqqat reads your Google data only when an AI agent you connected calls one of these apps&rsquo; tools,
-              and only to answer that call for you. The request and response appear in your Activity log, which only
-              you and the members of your account can see.
+              <b>What we store.</b> We store your Google sign-in token in encrypted form. Your Activity log keeps a copy
+              of the results Zeqqat provides to your AI app, with secrets removed, and your loops keep the results of
+              their runs. These may include data from your Google account.
             </li>
             <li>
-              We do not sell Google data, share it with anyone else, use it for advertising, or use it to train AI
-              models. People at Zeqqat do not read it, except with your permission, for security, or where the law
-              requires it.
+              <b>How your data is shared.</b> Your Google data is provided to the AI app you connect, at your request.
+              Loops you set up can also pass data between the apps you choose, at your direction. We do not sell your
+              Google data, use it for advertising, or use it to train AI models.
+            </li>
+            <li>
+              <b>How we protect your data.</b> Sign-in tokens and keys are encrypted using AES-256, and data is sent over
+              HTTPS. Your Activity log is available only to members of your account. We access your Google data only with
+              your permission, for security purposes, or to comply with the law, and we will notify you each time, as
+              permitted by law.
+            </li>
+            <li>
+              <b>How long we keep your data.</b> We keep your data for as long as you have an account. You can disconnect
+              Google at any time, which deletes your sign-in token. Your past activity remains available in your
+              Activity log. Deleting your organization or account deletes all the data in it. To delete your account,
+              email <a href="mailto:gaita@zeqqat.com">gaita@zeqqat.com</a>.
             </li>
             <li>
               Zeqqat&rsquo;s use and transfer of information received from Google APIs follows the{" "}
@@ -87,10 +99,7 @@ export default function Privacy() {
               </a>
               , including the Limited Use requirements.
             </li>
-            <li>
-              You can remove the connection in Zeqqat at any time, which deletes the stored token, and you can also
-              revoke Zeqqat&rsquo;s access in your Google Account settings.
-            </li>
+            <li>You can also revoke Zeqqat&rsquo;s access in your Google Account settings.</li>
           </ul>
         </section>
 
@@ -99,8 +108,8 @@ export default function Privacy() {
           <ul className="zq-steps">
             <li>You can remove any connected app and its keys from the dashboard at any time.</li>
             <li>
-              To delete your account and its data, or for any privacy question, open an issue at
-              github.com/zeqqat/zeqqat or report it privately through the repository&rsquo;s Security tab.
+              To delete your account and its data, or for any privacy question, email{" "}
+              <a href="mailto:gaita@zeqqat.com">gaita@zeqqat.com</a>.
             </li>
           </ul>
         </section>
