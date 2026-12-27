@@ -3,6 +3,7 @@ main_domain = "${domain}"
 postgres_password = "${password:32}"
 auth_secret = "${base64:32}"
 encryption_key = "${base64:32}"
+setup_token = "${password:32}"
 
 [config]
 [[config.domains]]
@@ -15,6 +16,8 @@ ZEQQAT_PUBLIC_URL = "https://${main_domain}"
 POSTGRES_PASSWORD = "${postgres_password}"
 BETTER_AUTH_SECRET = "${auth_secret}"
 ZEQQAT_ENCRYPTION_KEY = "${encryption_key}"
+# The first account needs this token: copy it from here into the sign-up form.
+ZEQQAT_SETUP_TOKEN = "${setup_token}"
 # Sign-in is email and password, nothing to set up: the first account you
 # create owns this Zeqqat. To also offer GitHub or Google, set
 # ENABLED_AUTH_PROVIDERS (for example password,github) and that provider's

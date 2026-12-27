@@ -63,13 +63,13 @@ cp .env.example .env    # fill in the values
 docker compose up -d
 ```
 
-Uncomment the `ports` lines in `docker-compose.yml` to reach it on port 3000, and put a web server that handles HTTPS, such as Caddy, in front of it. Then open your address, create the first account (it owns this Zeqqat) and connect your AI. The full walkthrough is at [zeqqat.com/i/docs/self-host](https://zeqqat.com/i/docs/self-host).
+Uncomment the `ports` lines in `docker-compose.yml` to reach it on port 3000, and put a web server that handles HTTPS, such as Caddy, in front of it. Then open your address, create the first account with your setup token (it owns this Zeqqat) and connect your AI. The full walkthrough is at [zeqqat.com/i/docs/self-host](https://zeqqat.com/i/docs/self-host).
 
 ### On Coolify
 
-1. Add a **Docker Compose** resource and paste [`deploy/coolify/docker-compose.yml`](deploy/coolify/docker-compose.yml). Coolify generates the password and keys.
+1. Add a **Docker Compose** resource and paste [`deploy/coolify/docker-compose.yml`](deploy/coolify/docker-compose.yml). Coolify generates the passwords and keys.
 2. In **Domains**, set your own domain with `https`, then deploy.
-3. Open that address, create the first account (it owns this Zeqqat) and connect your AI.
+3. Copy `SERVICE_PASSWORD_SETUP` from **Environment Variables**, open that address, create the first account with it as the setup token (it owns this Zeqqat) and connect your AI.
 
 The full walkthrough, with updates and backups, is at [zeqqat.com/i/docs/self-host-coolify](https://zeqqat.com/i/docs/self-host-coolify).
 
@@ -78,7 +78,7 @@ The full walkthrough, with updates and backups, is at [zeqqat.com/i/docs/self-ho
 1. Create a **Docker Compose** service from this repository, or paste [`docker-compose.yml`](docker-compose.yml).
 2. Set the environment variables listed under Configuration below.
 3. In Domains, click **Generate** for a free address that already points at your server (or use your own domain), and add it to the `zeqqat` service on port **3000** with HTTPS on. Deploy.
-4. Open that address, create the first account (it owns this Zeqqat) and connect your AI.
+4. Open that address, create the first account with your setup token (it owns this Zeqqat) and connect your AI.
 
 ### Connect an agent
 
@@ -100,6 +100,7 @@ On Coolify, the four required values are filled in for you.
 | `POSTGRES_PASSWORD` | yes | Password for the bundled Postgres, letters and numbers only: `openssl rand -hex 24` |
 | `BETTER_AUTH_SECRET` | yes | Session secret: `openssl rand -base64 32` |
 | `ZEQQAT_ENCRYPTION_KEY` | yes | Encrypts stored API keys: `openssl rand -base64 32`. Keep it safe, a new key makes stored keys unreadable |
+| `ZEQQAT_SETUP_TOKEN` | recommended | The first account can only be made with it, using a password: `openssl rand -hex 24`. Without it, the first person to open the address owns the install |
 | `ENABLED_AUTH_PROVIDERS` | no | Any of `password`, `github`, `google` and `email`, comma separated. Default `password`: the first account you create owns the install, and everyone else joins with an invite link |
 | `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` | for GitHub sign-in | A GitHub OAuth app with callback `<your URL>/api/auth/callback/github` |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | for Google sign-in | A Google OAuth client with redirect URI `<your URL>/api/auth/callback/google` |

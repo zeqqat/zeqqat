@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import { signInProviders } from "../lib/auth-providers";
 import { edition } from "../lib/edition";
-import { hasNoUsers } from "../lib/password-auth";
+import { awaitingSetupToken, hasNoUsers } from "../lib/password-auth";
 import { awaitingClaim } from "../lib/seed-claim";
 import { safeNext } from "../lib/next-path";
 import { getServerSession } from "../lib/session";
@@ -58,6 +58,11 @@ export async function AuthCard({ error, next }: { error?: string; next?: string 
     );
   }
 
+  // ZEQQAT_SETUP_TOKEN is set and nobody owns this install yet: only a
+  // password account made with the token can (lib/setup-token.ts).
+  const needsToken = await awaitingSetupToken();
+  const tokenNoPassword = needsToken && !signInProviders.includes("password");
+
   const errorURL = `/signin${target ? `?next=${encodeURIComponent(target)}` : ""}`;
   return (
     <div className="zq">
@@ -69,21 +74,26 @@ export async function AuthCard({ error, next }: { error?: string; next?: string 
               Z
             </span>
           </div>
-          <h1 className="zq-card-h">{setup ? "Set up your Zeqqat" : "Welcome to Zeqqat"}</h1>
+          <h1 className="zq-card-h">{setup || needsToken ? "Set up your Zeqqat" : "Welcome to Zeqqat"}</h1>
           <p className="zq-card-p">
-            {setup
-              ? "Create the first account. It owns this Zeqqat, and everyone else joins with an invite."
-              : passwordOnly
-                ? "One connection from your AI to your apps."
-                : "Sign in, or create your account."}
+            {tokenNoPassword
+              ? "The first account is made with the setup token and a password. Add password to ENABLED_AUTH_PROVIDERS, restart, and open this page again."
+              : setup
+                ? "Create the first account. It owns this Zeqqat, and everyone else joins with an invite."
+                : passwordOnly
+                  ? "One connection from your AI to your apps."
+                  : "Sign in, or create your account."}
           </p>
-          <SignInButtons
-            providers={signInProviders}
-            callbackURL={target || "/signin"}
-            errorCallbackURL={errorURL}
-            error={signInErrorText(error)}
-            passwordMode={setup ? "setup" : "signin"}
-          />
+          {!tokenNoPassword && (
+            <SignInButtons
+              providers={needsToken ? ["password"] : signInProviders}
+              callbackURL={target || "/signin"}
+              errorCallbackURL={errorURL}
+              error={signInErrorText(error)}
+              passwordMode={setup ? "setup" : "signin"}
+              setupToken={needsToken}
+            />
+          )}
           {/* Self-hosters accepted the license when they installed, so the
               terms line is for zeqqat.com only. */}
           {edition() === "cloud" && (

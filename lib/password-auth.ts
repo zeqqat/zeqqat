@@ -3,10 +3,16 @@ import { db } from "../db";
 import { account, user } from "../db/schema";
 import { findOpenInvite, hasOpenInviteFor } from "./invites";
 import { claimAllowed, currentSeed } from "./seed-claim";
+import { setupToken, setupTokenMatches } from "./setup-token";
 
 // Password accounts on a self-hosted install. Nobody can sign themselves up
 // except the very first person (who deployed it and owns it); everyone
 // after joins through an invite link from an owner.
+
+// True while the owner account still has to be made with the setup token.
+export async function awaitingSetupToken(): Promise<boolean> {
+  return !!setupToken() && !currentSeed() && (await hasNoUsers());
+}
 
 export async function hasNoUsers(): Promise<boolean> {
   const [row] = await db.select({ n: sql<number>`count(*)::int` }).from(user);
@@ -14,11 +20,19 @@ export async function hasNoUsers(): Promise<boolean> {
 }
 
 // A fresh install made from zeqqat.com carries a seed: then the first
-// account is only the one claimed with its link (lib/seed-claim.ts).
-export async function passwordSignUpAllowed(email: string, inviteToken: string | null, claimToken: string | null = null): Promise<boolean> {
+// account is only the one claimed with its link (lib/seed-claim.ts). One
+// with ZEQQAT_SETUP_TOKEN set asks for that token (lib/setup-token.ts).
+export async function passwordSignUpAllowed(
+  email: string,
+  inviteToken: string | null,
+  claimToken: string | null = null,
+  setup: string | null = null,
+): Promise<boolean> {
   if (await hasNoUsers()) {
     const seed = currentSeed();
-    return seed ? claimAllowed(seed, email, claimToken) : true;
+    if (seed) return claimAllowed(seed, email, claimToken);
+    const expected = setupToken();
+    return expected ? setupTokenMatches(expected, setup) : true;
   }
   if (!inviteToken) return false;
   const invite = await findOpenInvite(inviteToken);
@@ -31,9 +45,10 @@ export async function passwordSignUpAllowed(email: string, inviteToken: string |
 // must vouch for the email, or anyone could claim an invite by putting that
 // address on their own GitHub account. The first account
 // of a seeded install is only the claimed one, which signs up with a
-// password, so these routes can't take it.
+// password, so these routes can't take it. The same goes for an install
+// with a setup token: these sign-ins have nowhere to send it.
 export async function socialSignUpAllowed(email: string, emailVerified: boolean): Promise<boolean> {
-  if (await hasNoUsers()) return !currentSeed();
+  if (await hasNoUsers()) return !currentSeed() && !setupToken();
   return emailVerified && hasOpenInviteFor(email);
 }
 

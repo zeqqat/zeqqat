@@ -24,7 +24,9 @@ own connect form, its version, updating a Zeqqat that runs on it).
   (`lib/mailer.ts`: `MAIL_FROM` plus `RESEND_API_KEY` or `SMTP_URL`).
   **Password is self-hosted only** (never on zeqqat.com) and the
   self-hosted default: the first account signs itself up and owns the
-  install, then a password account can only be created from an invite link
+  install (with `ZEQQAT_SETUP_TOKEN` set, only by sending that token in
+  `x-zeqqat-setup`, and only with a password: `lib/setup-token.ts`), then a
+  password account can only be created from an invite link
   for that exact email (`x-zeqqat-invite` header, `lib/password-auth.ts`).
   Reset: emailed link with a mailer, else the install's owner (its first
   account) makes one on the Team page (`lib/actions/password.ts`).
@@ -1247,10 +1249,18 @@ without a `live` check.
 
 <!-- BEGIN:nextjs-agent-rules -->
 
-# This is NOT the Next.js you know
+## This is NOT the Next.js you know
 
 This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
 
 This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
 
 <!-- END:nextjs-agent-rules -->
+
+<!-- BEGIN:nextjs-agent-upgrade -->
+
+## Next.js upgrade reminders
+
+Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
+
+<!-- END:nextjs-agent-upgrade -->

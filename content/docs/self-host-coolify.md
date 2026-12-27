@@ -15,14 +15,14 @@ You need a Coolify server and a domain or subdomain you can point at it. You don
 3. Paste the file below and click **Create service**.
 4. Open **Domains**. Coolify has already put a generated `http` address there. Open the menu at the end of its row and choose **Edit**. Set **Protocol** to `https` and **Domain** to yours, leave the rest as it is, and click **Save**.
 5. Click **Deploy** and wait until both containers are running. The first start takes a minute or two.
-6. Open your domain and create the first account. That account owns the install, so do this right after the deploy.
+6. In **Environment Variables**, copy `SERVICE_PASSWORD_SETUP`. Open your domain, paste it as the setup token and create the first account. That account owns the install, and nobody can make it without the token.
 
 ```yaml
 # Zeqqat for Coolify. Paste it as a Docker Compose resource.
 # Guide: https://zeqqat.com/i/docs/self-host-coolify
 #
 # Coolify fills in every SERVICE_ value: the address from the domain you set,
-# and a password and two keys it generates once and keeps.
+# and the passwords and keys it generates once and keeps.
 services:
   zeqqat:
     image: ghcr.io/zeqqat/zeqqat:${ZEQQAT_VERSION:-latest}
@@ -35,6 +35,7 @@ services:
       - DATABASE_URL=postgresql://zeqqat:${SERVICE_PASSWORD_POSTGRES}@postgres:5432/zeqqat
       - BETTER_AUTH_SECRET=${SERVICE_REALBASE64_32_AUTH}
       - ZEQQAT_ENCRYPTION_KEY=${SERVICE_REALBASE64_32_ENCRYPTION}
+      - ZEQQAT_SETUP_TOKEN=${SERVICE_PASSWORD_SETUP}
     healthcheck:
       test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3000/api/health"]
       interval: 30s
@@ -73,6 +74,7 @@ You can see these under **Environment Variables** after you create the service. 
 | `SERVICE_URL_ZEQQAT` | Your install's address. It follows the domain you set, so change it in **Domains**, not here |
 | `SERVICE_PASSWORD_POSTGRES` | The password of the bundled Postgres. Postgres only reads it on its first start, so don't change it later |
 | `SERVICE_REALBASE64_32_AUTH` | Signs people's sessions. A new value signs everyone out |
+| `SERVICE_PASSWORD_SETUP` | The setup token. The first account needs it, and after that it does nothing |
 | `SERVICE_REALBASE64_32_ENCRYPTION` | Encrypts the API keys you store in Zeqqat |
 
 Copy `SERVICE_REALBASE64_32_ENCRYPTION` somewhere safe now. With a new key, the stored API keys can't be read and you have to add them again.

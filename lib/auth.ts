@@ -10,12 +10,13 @@ import { flippedUrl, usesFlippedScheme } from "./auth-scheme";
 import { edition } from "./edition";
 import { newId } from "./id";
 import { mailerConfigured, passwordResetMail, sendMail, signInCodeMail } from "./mailer";
-import { passwordSignUpAllowed, socialSignUpAllowed } from "./password-auth";
+import { awaitingSetupToken, passwordSignUpAllowed, socialSignUpAllowed } from "./password-auth";
 import { findOpenInvite, joinInvite } from "./invites";
 import { runSignupTransaction } from "./signup";
 import { applySeed, claimAllowed, currentSeed, requestOrigin } from "./seed-claim";
 import { claimOrigin } from "./own-domains";
 import { CLAIM_HEADER } from "./selfhost-seed";
+import { SETUP_TOKEN_HEADER } from "./setup-token";
 
 export { signInProviders } from "./auth-providers";
 
@@ -143,7 +144,11 @@ const authFor = (baseURL: string | undefined) => betterAuth({
           if (ctx?.path === "/sign-up/email") {
             const token = ctx.headers?.get("x-zeqqat-invite") ?? null;
             const claim = ctx.headers?.get(CLAIM_HEADER) ?? null;
-            if (!passwordEnabled || !(await passwordSignUpAllowed(user.email, token, claim))) {
+            const setup = ctx.headers?.get(SETUP_TOKEN_HEADER) ?? null;
+            if (!passwordEnabled || !(await passwordSignUpAllowed(user.email, token, claim, setup))) {
+              if (passwordEnabled && (await awaitingSetupToken())) {
+                throw new APIError("FORBIDDEN", { code: "setup_token_wrong", message: "The setup token is missing or wrong." });
+              }
               throw new APIError("FORBIDDEN", { code: "signups_closed", message: "Sign-ups are closed. Ask an owner for an invite." });
             }
             return;

@@ -26,7 +26,7 @@ cd zeqqat
 cp .env.example .env
 ```
 
-2. In `.env`, set the four values marked as needed in [Settings](#settings). `ZEQQAT_PUBLIC_URL` is your domain, for example `https://zeqqat.example.com`.
+2. In `.env`, set the four values marked as needed in [Settings](#settings), and `ZEQQAT_SETUP_TOKEN` so nobody else can create the first account. `ZEQQAT_PUBLIC_URL` is your domain, for example `https://zeqqat.example.com`.
 3. In `docker-compose.yml`, uncomment `ports` and the line under it, and change that line to `- "127.0.0.1:3000:3000"`. Only the server itself can then reach that port.
 4. Start it:
 
@@ -42,7 +42,7 @@ zeqqat.example.com {
 }
 ```
 
-6. Open your address, create the first account (it owns the install) and [connect your AI](/i/docs/get-started#connect).
+6. Open your address, create the first account with your setup token (it owns the install) and [connect your AI](/i/docs/get-started#connect).
 
 To try it on your own computer first, keep `ZEQQAT_PUBLIC_URL=http://localhost:3000` and skip step 5. AI apps that run in the cloud, such as Claude on the web, can't reach it there.
 
@@ -69,7 +69,7 @@ Open [the Zeqqat template](https://dokploy.com/templates/zeqqat) in Dokploy and 
 1. In Dokploy, create a **Docker Compose** service from `https://github.com/zeqqat/zeqqat`, or paste its `docker-compose.yml`.
 2. Set the variables below.
 3. In **Domains**, click **Generate** for a free address that points at your server, or use your own domain. Point it at the `zeqqat` service, port `3000`, with HTTPS on.
-4. Deploy, open the address and create the first account.
+4. Deploy, open the address and create the first account with your setup token.
 
 ## Settings {#settings}
 
@@ -79,6 +79,7 @@ Open [the Zeqqat template](https://dokploy.com/templates/zeqqat) in Dokploy and 
 | `POSTGRES_PASSWORD` | yes | Password for the bundled Postgres, letters and numbers only: `openssl rand -hex 24` |
 | `BETTER_AUTH_SECRET` | yes | Session secret: `openssl rand -base64 32` |
 | `ZEQQAT_ENCRYPTION_KEY` | yes | Encrypts stored API keys: `openssl rand -base64 32` |
+| `ZEQQAT_SETUP_TOKEN` | recommended | The first account can only be made with it, using a password: `openssl rand -hex 24`. Without it, the first person to open the address owns the install |
 | `ENABLED_AUTH_PROVIDERS` | no | Any of `password`, `github`, `google`, `email`. Default `password` |
 | `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` | for GitHub sign-in | A GitHub OAuth app |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | for Google sign-in | A Google OAuth client |

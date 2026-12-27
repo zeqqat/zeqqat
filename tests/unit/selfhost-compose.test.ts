@@ -21,7 +21,7 @@ describe("self-host compose", () => {
   // in ${...} in the compose file: a variable the file doesn't name never
   // reaches the app. The seed missed this once, so the claim never showed.
   it("passes every variable the one-button install sets into the app", () => {
-    for (const v of ["ZEQQAT_PUBLIC_URL", "POSTGRES_PASSWORD", "BETTER_AUTH_SECRET", "ZEQQAT_ENCRYPTION_KEY", "ZEQQAT_SEED"]) {
+    for (const v of ["ZEQQAT_PUBLIC_URL", "POSTGRES_PASSWORD", "BETTER_AUTH_SECRET", "ZEQQAT_ENCRYPTION_KEY", "ZEQQAT_SEED", "ZEQQAT_SETUP_TOKEN"]) {
       expect(SELFHOST_COMPOSE).toContain(`\${${v}`);
     }
     expect(SELFHOST_COMPOSE).toMatch(/^\s+ZEQQAT_SEED: \$\{ZEQQAT_SEED:-\}$/m);
@@ -65,5 +65,9 @@ describe("Coolify compose", () => {
   // SERVICE_BASE64_ is random text, not base64.
   it("asks Coolify for a real 32 byte encryption key", () => {
     expect(file).toContain("ZEQQAT_ENCRYPTION_KEY=${SERVICE_REALBASE64_32_ENCRYPTION}");
+  });
+
+  it("has Coolify make the setup token for the first account", () => {
+    expect(file).toContain("ZEQQAT_SETUP_TOKEN=${SERVICE_PASSWORD_SETUP}");
   });
 });

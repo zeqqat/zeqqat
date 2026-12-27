@@ -1,5 +1,14 @@
 [
   {
+    "version": "0.20.0",
+    "date": "2026-12-27",
+    "at": "2026-12-27T20:06:25Z",
+    "changes": [
+      "Self-hosted: set ZEQQAT_SETUP_TOKEN and the first account, which owns the install, can only be made with that token. Without it, nothing changes",
+      "The Coolify and Dokploy files in the repo now make a setup token for new installs"
+    ]
+  },
+  {
     "version": "0.19.2",
     "date": "2026-12-27",
     "at": "2026-12-27T14:28:58Z",

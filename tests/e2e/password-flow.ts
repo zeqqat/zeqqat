@@ -1,5 +1,7 @@
 // Email and password sign-in on a self-hosted install, through Better Auth's
 // real API against a throwaway Postgres:
+// - with ZEQQAT_SETUP_TOKEN set, only someone with the token makes the
+//   first account, by any sign-in method
 // - the first account creates itself (no verified email needed) and owns
 //   the install; after that, sign-ups are closed
 // - an invite link lets exactly its email create an account
@@ -61,9 +63,30 @@ async function main() {
     const { sha256Hex, randomToken } = await import("../../lib/oauth-crypto");
     const { resetLinkActionFor } = await testResetHelper();
 
+    // 0. A setup token holds the first account back from anyone without it.
+    process.env.ZEQQAT_SETUP_TOKEN = "setup-token-for-this-test";
+    const { passwordSignUpAllowed, socialSignUpAllowed, awaitingSetupToken } = await import("../../lib/password-auth");
+    const first = { name: "Eve", email: "eve@acme.test", password: "correct-horse-2" };
+    assert(await awaitingSetupToken(), "a fresh install with a setup token waits for it");
+    assert((await refused(auth.api.signUpEmail({ body: first }))) === "setup_token_wrong", "no token: refused");
+    assert(
+      (await refused(auth.api.signUpEmail({ body: first, headers: new Headers({ "x-zeqqat-setup": "nope" }) }))) === "setup_token_wrong",
+      "a wrong token: refused",
+    );
+    assert((await db.select().from(schema.user)).length === 0, "and no account was left behind");
+    assert(!(await socialSignUpAllowed("eve@acme.test", true)), "Google, GitHub and email codes can't make the first account either");
+    assert(await passwordSignUpAllowed("owner@acme.test", null, null, "setup-token-for-this-test"), "the right token is let in");
+
     // 1. First account: creates itself, owns the install, no verified email.
-    const owner = await auth.api.signUpEmail({ body: { name: "Owner", email: "owner@acme.test", password: "correct-horse-1" } });
-    assert(owner.user?.id, "first account signs up with a password");
+    const owner = await auth.api.signUpEmail({
+      body: { name: "Owner", email: "owner@acme.test", password: "correct-horse-1" },
+      headers: new Headers({ "x-zeqqat-setup": "setup-token-for-this-test" }),
+    });
+    assert(owner.user?.id, "first account signs up with a password and the setup token");
+    assert(!(await awaitingSetupToken()), "once it exists, nobody is asked for the token");
+    const again = await refused(auth.api.signUpEmail({ body: first, headers: new Headers({ "x-zeqqat-setup": "setup-token-for-this-test" }) }));
+    assert(again === "signups_closed", "the token doesn't make a second account");
+    delete process.env.ZEQQAT_SETUP_TOKEN;
     const [ownerRow] = await db.select().from(schema.user).where(eq(schema.user.id, owner.user.id));
     assert(ownerRow && ownerRow.emailVerified === false, "its email is not marked verified (self-hosted doesn't check)");
     const own = await db.select().from(schema.organization).where(eq(schema.organization.ownerUserId, owner.user.id));
