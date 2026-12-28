@@ -178,6 +178,9 @@ export async function registerClient(server: SignInServer, redirectUri: string):
     body: JSON.stringify({
       client_name: "Zeqqat",
       client_uri: "https://zeqqat.com",
+      // Shown on the app's Allow page. Always zeqqat.com's copy, since a
+      // self-hosted install may not be reachable from there.
+      logo_uri: "https://zeqqat.com/zeqqat-square-512.png",
       redirect_uris: [redirectUri],
       grant_types: ["authorization_code", "refresh_token"],
       response_types: ["code"],

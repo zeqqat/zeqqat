@@ -3,18 +3,18 @@
   "name": "io.github.zeqqat/zeqqat",
   "title": "Zeqqat",
   "description": "One connection from your AI to your apps: it sets the rules, keeps the keys and logs every call.",
-  "version": "0.22.0",
+  "version": "0.22.1",
   "websiteUrl": "https://zeqqat.com",
   "icons": [
     {
-      "src": "https://zeqqat.com/zeqqat.svg",
+      "src": "https://zeqqat.com/zeqqat-square.svg",
       "mimeType": "image/svg+xml",
       "sizes": [
         "any"
       ]
     },
     {
-      "src": "https://zeqqat.com/zeqqat-256.png",
+      "src": "https://zeqqat.com/zeqqat-square-256.png",
       "mimeType": "image/png",
       "sizes": [
         "256x256"

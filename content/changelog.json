@@ -1,5 +1,14 @@
 [
   {
+    "version": "0.22.1",
+    "date": "2026-12-28",
+    "at": "2026-12-28T07:18:46Z",
+    "changes": [
+      "When you connect an app by signing in, its Allow page can now show Zeqqat's logo",
+      "Zeqqat's logo no longer shows white corners in apps that put it on a white tile"
+    ]
+  },
+  {
     "version": "0.22.0",
     "date": "2026-12-28",
     "at": "2026-12-28T06:44:22Z",

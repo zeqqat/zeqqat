@@ -93,7 +93,7 @@ describe("signing in to an MCP server", () => {
 
     const client = await registerClient(s, "https://zeqqat.example/api/mcp-oauth/callback");
     expect(client).toEqual({ clientId: "client-1", clientSecret: null });
-    expect(seen.register).toMatchObject({ token_endpoint_auth_method: "none", redirect_uris: ["https://zeqqat.example/api/mcp-oauth/callback"] });
+    expect(seen.register).toMatchObject({ logo_uri: "https://zeqqat.com/zeqqat-square-512.png", token_endpoint_auth_method: "none", redirect_uris: ["https://zeqqat.example/api/mcp-oauth/callback"] });
 
     const pkce = newPkce();
     challenge = pkce.challenge;
