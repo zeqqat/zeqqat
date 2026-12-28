@@ -34,6 +34,7 @@ import { noteClientInfo, recordAgentEvent } from "./agent-live";
 import { acceptsEventStream, agentLabel, behindNotice, noteCurrentTools, rememberToolsSeen, seenKeyFor, shouldAnnounce, startOnCurrentTools, toolParts, toolsFingerprint, withListChanged } from "./tools-changed";
 import { publicUrl } from "./env";
 import { APP_VERSION } from "./version";
+import { SUPPORTED_LEGACY_VERSIONS, SUPPORTED_MODERN_VERSIONS } from "./mcp-versions";
 
 // The MCP JSON-RPC handler behind every connection URL
 // (/<org>/mcp/<name>/<id>). The route resolves who is calling (or answers
@@ -69,8 +70,6 @@ function siteUrl() {
     return "https://zeqqat.com";
   }
 }
-const SUPPORTED_MODERN_VERSIONS = ["2026-07-28"];
-const SUPPORTED_LEGACY_VERSIONS = ["2025-11-25"];
 
 // Claude Code cuts server instructions (and each tool description) at
 // 2,048 characters; stay under it.

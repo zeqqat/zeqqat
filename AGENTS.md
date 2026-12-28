@@ -728,6 +728,18 @@ site, one per blog post). Sign-in, password, invite and consent pages are
 noindex. Blog posts never name the author's own hostnames, projects or
 databases.
 
+**Being found by agents (ARD).** `lib/ai-catalog.ts` builds what Agentic
+Resource Discovery registries read (spec 1.0,
+github.com/ards-project/ard-spec): one document at
+`/.well-known/ai-catalog.json` and `/.well-known/ard.json` (the spec
+prefers the first, Chrome's Lighthouse audit the second), with Zeqqat's MCP
+server and its skill. The server's entry points to its MCP Server Card at
+`/mcp/server-card`, which takes its name, description and version from
+`server.json`. zeqqat.com only: a self-hosted install answers 404 (`proxy.ts`).
+The front page's `Link` header points there. `representativeQueries` are what
+registries match a search on: only things Zeqqat does today, 2 to 5 an entry.
+No `Agentmap:` line in robots.txt: it adds nothing to the well-known paths.
+
 **Agent docs** live in `lib/agent-docs.ts`: `zeqqat_docs` ranks them with
 Postgres full-text search, and they're public at `/docs/agents/<page>`
 (each passage links to its `#section`).

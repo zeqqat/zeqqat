@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { connectionRoute, internalMcpPath, MCP_INTERNAL_PREFIX, parseConnectionPath } from "./lib/connection-paths";
+import { CATALOG_LINK, DISCOVERY_PATHS } from "./lib/discovery-paths";
 import { GA_CONNECT_ORIGINS, gaMeasurementId } from "./lib/google-analytics";
 import { placeOf } from "./lib/paths";
 import { isRecordedPage } from "./lib/umami-pages";
@@ -76,7 +77,7 @@ function selfHostedOnly(path: string): NextResponse | null {
     return new NextResponse("User-agent: *\nDisallow: /\n", { headers: { "content-type": "text/plain" } });
   }
   const site = ["/blog", "/i/blog", "/i/mcp-gateway", "/i/mcp-servers", "/i/why-zeqqat", "/i/who-its-for"];
-  if (path === "/sitemap.xml" || path === "/rss.xml" || site.some((p) => path === p || path.startsWith(`${p}/`))) {
+  if (path === "/sitemap.xml" || path === "/rss.xml" || DISCOVERY_PATHS.includes(path) || site.some((p) => path === p || path.startsWith(`${p}/`))) {
     return new NextResponse(null, { status: 404 });
   }
   return null;
@@ -104,6 +105,8 @@ function withCsp(request: NextRequest) {
 
   const response = NextResponse.next({ request: { headers: requestHeaders } });
   response.headers.set("content-security-policy", csp);
+  // The front page points AI registries at the catalog (lib/ai-catalog.ts).
+  if (path === "/" && process.env.ZEQQAT_EDITION === "cloud") response.headers.append("link", CATALOG_LINK);
   return response;
 }
 

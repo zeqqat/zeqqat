@@ -1,4 +1,5 @@
 import { SITE_URL } from "../../lib/blog";
+import { CATALOG_PATH } from "../../lib/discovery-paths";
 import { allDocs } from "../../lib/docs";
 import { DIRECTORY_PATH, REQUESTABLE } from "../../lib/mcp-directory";
 
@@ -14,6 +15,7 @@ export function GET() {
 ## Start here
 
 - [Connect yourself](${SITE_URL}/auth.md): for an AI that can run commands, how to sign its person in or up and connect to ${SITE_URL}/mcp
+- [AI Catalog](${SITE_URL}${CATALOG_PATH}): Zeqqat's MCP server and skill as JSON, for agents and registries that read Agentic Resource Discovery (ARD)
 - [Run your own](${SITE_URL}/i/docs/self-host.md): for an AI installing Zeqqat on a person's server, the steps, and the [setup token](${SITE_URL}/i/docs/self-host#setup-token) its first account needs
 - [One connection](${SITE_URL}/i/mcp-gateway): the steps for each AI to connect to ${SITE_URL}/mcp, no app needed first
 - [Umami MCP server](${SITE_URL}/i/mcp-servers/umami): self-hosted Umami analytics through Zeqqat, a self-hosted alternative to a Google Analytics MCP

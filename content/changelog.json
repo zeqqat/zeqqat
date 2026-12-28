@@ -1,5 +1,13 @@
 [
   {
+    "version": "0.23.0",
+    "date": "2026-12-28",
+    "at": "2026-12-28T13:18:52Z",
+    "changes": [
+      "AI apps and registries that search for tools can now find Zeqqat: zeqqat.com publishes an AI Catalog (Agentic Resource Discovery) and an MCP Server Card"
+    ]
+  },
+  {
     "version": "0.22.2",
     "date": "2026-12-28",
     "at": "2026-12-28T07:30:22Z",
