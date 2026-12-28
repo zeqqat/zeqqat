@@ -62,7 +62,7 @@ There are three ways to install it on Dokploy. All of them give you the same Zeq
 
 ### From the template {#template}
 
-Open [the Zeqqat template](https://dokploy.com/templates/zeqqat) in Dokploy and deploy it. Its image tag says 0.1.0, which always gets the latest [release](/releases). Open the `zeqqat` service's logs, copy the [setup token](#setup-token) and create the first account with it.
+Open [the Zeqqat template](https://dokploy.com/templates/zeqqat) in Dokploy and deploy it. It installs the latest [release](/releases). Open the `zeqqat` service's logs, copy the [setup token](#setup-token) and create the first account with it.
 
 ### As a Docker Compose service {#compose}
 

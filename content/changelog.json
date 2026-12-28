@@ -1,5 +1,13 @@
 [
   {
+    "version": "0.22.2",
+    "date": "2026-12-28",
+    "at": "2026-12-28T07:30:22Z",
+    "changes": [
+      "The self-host guide says what Dokploy's template installs: the latest release"
+    ]
+  },
+  {
     "version": "0.22.1",
     "date": "2026-12-28",
     "at": "2026-12-28T07:18:46Z",
