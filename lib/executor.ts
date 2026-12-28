@@ -484,8 +484,9 @@ export async function runEndpoint(
     await logCall(ctx, { ...base, outcome: "error", durationMs: Date.now() - start, errorMessage: `Not sent: ${why}` });
     return toolError(`Not sent: ${why}`);
   }
-  const { url, body, contentType } = buildRequest(inst.baseUrl, { ...endpoint, path: prepared.path ?? endpoint.path }, prepared.inputs);
-  const shown = buildRequest(inst.baseUrl, { ...endpoint, path: preparedShown.path ?? endpoint.path }, preparedShown.inputs);
+  const sentName = rules?.sendAs?.(endpoint.name) ?? endpoint.name;
+  const { url, body, contentType } = buildRequest(inst.baseUrl, { ...endpoint, name: sentName, path: prepared.path ?? endpoint.path }, prepared.inputs);
+  const shown = buildRequest(inst.baseUrl, { ...endpoint, name: sentName, path: preparedShown.path ?? endpoint.path }, preparedShown.inputs);
   if (!staysOnInstance(url, inst.baseUrl) && !allowedExtraOrigin(endpoint.orgSlug, endpoint.integrationSlug, url)) {
     await logCall(ctx, { ...base, outcome: "blocked", durationMs: Date.now() - start, errorMessage: "tool path leaves the instance's host" });
     return toolError("Not sent: this tool's path points away from the instance's address.");
@@ -521,7 +522,7 @@ export async function runEndpoint(
     // error (isError) counts as a failed call like an HTTP error.
     const res =
       endpoint.bodyEncoding === "mcp"
-        ? await callMcpTool(url.toString(), headers, endpoint.name, mcpArguments(resolved.inputs, endpoint.pathParams), controller.signal).then(
+        ? await callMcpTool(url.toString(), headers, sentName, mcpArguments(prepared.inputs, endpoint.pathParams), controller.signal).then(
             (r) => ({ ok: r.ok, status: r.ok ? r.status : r.status >= 400 ? r.status : 422, answer: { text: r.text, file: null } }),
           )
         : await fetch(url.toString(), {

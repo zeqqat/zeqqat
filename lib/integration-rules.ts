@@ -13,6 +13,7 @@
 import { dokployRules } from "../catalog/dokploy/rules";
 import { githubRules } from "../catalog/github/rules";
 import { googleAnalyticsRules } from "../catalog/google_analytics/rules";
+import { monidRules } from "../catalog/monid/rules";
 import { openrouterRules } from "../catalog/openrouter/rules";
 import { openshipRules } from "../catalog/openship/rules";
 import { searchConsoleRules } from "../catalog/search_console/rules";
@@ -32,6 +33,9 @@ export type IntegrationRules = {
   // agent can't use (a sound as raw bytes when a link can be asked for). The
   // call's page shows what was really sent.
   prepare?: (tool: string, inputs: Record<string, unknown>) => Prepared;
+  // The name the app's MCP server knows a tool by, where Zeqqat offers one of
+  // its tools as two (Monid's monid_run_delete is its monid_run).
+  sendAs?: (tool: string) => string;
   // How long a call may take, for tools that work while the caller waits.
   // Not set: 30 seconds.
   timeoutMs?: (tool: string) => number | undefined;
@@ -71,6 +75,7 @@ const RULES: Record<string, IntegrationRules> = {
   "@zeqqat/dokploy": dokployRules,
   "@zeqqat/umami": umamiRules,
   "@zeqqat/github": githubRules,
+  "@zeqqat/monid": monidRules,
   "@zeqqat/openship": openshipRules,
   "@zeqqat/openrouter": openrouterRules,
   "@zeqqat/google_analytics": googleAnalyticsRules,

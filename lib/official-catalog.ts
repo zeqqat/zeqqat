@@ -26,7 +26,7 @@ import type { KindMap } from "./importer/openapi";
 import { paid, STUDIO_SLUG } from "./paid/settings";
 
 export const OFFICIAL_ORG_SLUG = "zeqqat";
-const OFFICIAL_INTEGRATIONS = ["dokploy", "umami", "coolify", "openship", "github", "google_analytics", "search_console", "openrouter", "vercel_ai_gateway"];
+const OFFICIAL_INTEGRATIONS = ["dokploy", "umami", "coolify", "openship", "github", "google_analytics", "search_console", "openrouter", "vercel_ai_gateway", "monid"];
 // Only on a Zeqqat that takes payments (lib/paid/settings.ts).
 const officialIntegrations = () => (paid() ? [...OFFICIAL_INTEGRATIONS, STUDIO_SLUG] : OFFICIAL_INTEGRATIONS);
 const CATALOG_DIR = join(process.cwd(), "catalog");

@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 import { CONNECT_HINTS, MCP_PRESETS } from "../../lib/app-presets";
 import { buildRequest, staysOnInstance } from "../../lib/executor";
 import { convertOpenApi, KINDS, type KindMap } from "../../lib/importer/openapi";
-import { explainError } from "../../lib/integration-rules";
+import { applyRules, explainError, rulesFor } from "../../lib/integration-rules";
 import { serverHeaders } from "../../lib/mcp-proxy";
 import { allowedExtraOrigin, OAUTH_APPS } from "../../lib/oauth-apps";
 
@@ -27,7 +27,7 @@ const count = (spec: { paths: Record<string, object> }) =>
     0,
   );
 
-describe.each(["coolify", "openship", "github", "google_analytics", "search_console", "openrouter", "vercel_ai_gateway", "zeqqat_studio"])("bundled %s catalog", (slug) => {
+describe.each(["coolify", "openship", "github", "google_analytics", "search_console", "openrouter", "vercel_ai_gateway", "zeqqat_studio", "monid"])("bundled %s catalog", (slug) => {
   const c = load(slug);
 
   it("imports every operation with no document-level warnings", () => {
@@ -216,5 +216,43 @@ describe("PostHog", () => {
     expect(serverHeaders("https://mcp.posthog.com/mcp")).toEqual({ "x-posthog-mcp-mode": "tools" });
     expect(serverHeaders("https://mcp-eu.posthog.com/mcp")).toEqual({ "x-posthog-mcp-mode": "tools" });
     expect(serverHeaders("https://seo.example.com/mcp")).toEqual({});
+  });
+});
+
+describe("Monid", () => {
+  const { byName, endpoints } = load("monid");
+  const rules = rulesFor("@zeqqat/monid")!;
+  const run = (tool: string, endpoint: string) => rules.prepare!(tool, { provider: "x", endpoint });
+
+  it("sends every tool to Monid's MCP server", () => {
+    for (const e of endpoints) {
+      expect(e.bodyEncoding).toBe("mcp");
+      expect(e.path).toBe("/v1");
+    }
+    expect(CONNECT_HINTS.monid.signIn).toBe(true);
+  });
+
+  it("runs anything that doesn't delete with monid_run", () => {
+    for (const p of ["/twitter/search-posts", "/free/x/search", "/apidojo/tweet-scraper", "/news/press-releases", "/remove-background", "/github/releases"]) {
+      expect(run("monid_run", p)).toEqual({ inputs: { provider: "x", endpoint: p } });
+    }
+    expect(byName.get("monid_run")?.kind).toBe("create");
+  });
+
+  it("keeps endpoints that delete behind a delete tool", () => {
+    for (const p of ["/videos/delete", "/release-inboxes/{id}", "/release-numbers/abc", "/monitors/{monitorId}/release", "/machines/{id}/delete", "/videos/%64elete"]) {
+      expect(run("monid_run", p)).toHaveProperty("refuse");
+      expect(run("monid_run_delete", p)).toHaveProperty("inputs");
+    }
+    expect(byName.get("monid_run_delete")?.kind).toBe("delete");
+    expect(byName.get("monid_release_resource")?.kind).toBe("delete");
+    expect(rules.sendAs!("monid_run_delete")).toBe("monid_run");
+    expect(rules.sendAs!("monid_balance")).toBe("monid_balance");
+  });
+
+  it("says how to read a result that is too long", () => {
+    const long = { runId: "01ABC", output: { text: "x".repeat(9000) } };
+    expect(applyRules("@zeqqat/monid", "monid_run", long).notes[0]).toMatch(/runId 01ABC, outputOffset 0/);
+    expect(applyRules("@zeqqat/monid", "monid_run", { runId: "01ABC", output: {} }).notes).toEqual([]);
   });
 });

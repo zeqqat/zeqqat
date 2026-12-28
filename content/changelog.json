@@ -1,5 +1,14 @@
 [
   {
+    "version": "0.22.0",
+    "date": "2026-12-28",
+    "at": "2026-12-28T06:44:22Z",
+    "changes": [
+      "New app: Monid. Sign in with your Monid account, and your AI and your loops can search social media, scrape the web, find people and companies, and more, paid from your Monid wallet",
+      "Monid endpoints that delete or release something are a separate tool, off until you turn deletes on"
+    ]
+  },
+  {
     "version": "0.21.0",
     "date": "2026-12-28",
     "at": "2026-12-28T06:37:39Z",

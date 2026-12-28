@@ -1,0 +1,12 @@
+{
+  "slug": "monid",
+  "name": "Monid",
+  "nameFrom": "operationId",
+  "sourceUrl": "https://docs.monid.ai/guide/quickstart-mcp.html",
+  "release": "2026-12-28",
+  "spec": "openapi.json",
+  "kinds": "kinds.json",
+  "logo": "/logos/monid.svg",
+  "docsUrl": "https://docs.monid.ai",
+  "mcpPath": "/v1"
+}

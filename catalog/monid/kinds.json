@@ -1,0 +1,31 @@
+{
+ "integration": "monid",
+ "specSha256": "b4784eb8c4fa129d3b664441b80fc634a1590575bf121c2053183340eb2489cc",
+ "definitions": {
+  "read": "Looks through Monid's catalog, or at runs, the wallet and what the workspace owns. Free, changes nothing.",
+  "create": "Runs an endpoint, paid from the Monid wallet, or makes a link to fill the wallet.",
+  "edit": "Stops a run, or sends a message to Monid.",
+  "delete": "Deletes something or gives it up for good."
+ },
+ "kinds": {
+  "monid_discover": "read",
+  "monid_inspect": "read",
+  "monid_run": "create",
+  "monid_run_delete": "delete",
+  "monid_get_run": "read",
+  "monid_list_runs": "read",
+  "monid_stop_run": "edit",
+  "monid_balance": "read",
+  "monid_topup": "create",
+  "monid_promo_codes": "read",
+  "monid_redeem_promo_code": "create",
+  "monid_list_workspaces": "read",
+  "monid_list_resources": "read",
+  "monid_get_resource": "read",
+  "monid_get_resource_external": "read",
+  "monid_list_resource_events": "read",
+  "monid_release_resource": "delete",
+  "monid_dispute": "edit",
+  "monid_feedback": "edit"
+ }
+}

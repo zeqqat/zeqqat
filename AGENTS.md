@@ -170,6 +170,12 @@ need an org on zeqqat.com, not a local one (planned, not built).
   code to run count as deletes. `catalog/openship/rules.ts` explains its
   error codes. `pnpm exec tsx tests/e2e/openship-flow.ts` runs it against a
   stand-in, or a real one with `OPENSHIP_URL` and `OPENSHIP_TOKEN`.
+- **Monid** (`catalog/monid/`, 19 tools, `manifest.mcpPath` `/v1`) is reached
+  through its own MCP server, like Openship; people sign in with their Monid
+  account and pay from its wallet. Its one `monid_run` runs thousands of
+  endpoints, so Zeqqat offers it twice: `monid_run` (create), and
+  `monid_run_delete` (delete) for the endpoints with delete or release in
+  their path, sent on as `monid_run` (`sendAs` in its rules).
 - **GitHub** (`catalog/github/`, 1307 endpoints) is GitHub's REST
   description (github/rest-api-description), slimmed: examples, long
   descriptions and unused schemas dropped, tags set to GitHub's category.
@@ -249,7 +255,7 @@ need an org on zeqqat.com, not a local one (planned, not built).
   `x-posthog-mcp-mode: tools` there, since PostHog's server otherwise
   lists one command-line tool instead of its tools.
 - **Field labels** for apps Zeqqat knows (Umami, OpenSEO, PostHog,
-  Coolify, Openship, GitHub, Google, OpenRouter, Vercel AI Gateway) live in `lib/app-presets.ts`; any other app
+  Coolify, Openship, Monid, GitHub, Google, OpenRouter, Vercel AI Gateway) live in `lib/app-presets.ts`; any other app
   gets the generic form.
 
 **Apps reached through MCP** (`lib/mcp-proxy.ts`). OpenSEO has no REST

@@ -89,7 +89,7 @@ export function ConnectMcpForm({
           type="url"
           required
           placeholder={hints.urlPlaceholder}
-          defaultValue={state.values?.mcpUrl ?? defaultMcpUrl ?? ""}
+          defaultValue={state.values?.mcpUrl ?? hints.fixedUrl ?? defaultMcpUrl ?? ""}
           {...noAutofill}
         />
         <p className="zq-help">{hints.urlHelp}</p>
@@ -100,7 +100,9 @@ export function ConnectMcpForm({
             {starting ? "Opening the sign-in..." : `Sign in with ${app}`}
           </button>
           <p className="zq-help">
-            Works with {app}&apos;s cloud and with your own install: Zeqqat signs in at the MCP link above. No key to copy.
+            {hints.fixedUrl
+              ? `You approve Zeqqat on ${app}, on your own account. No key to copy.`
+              : `Works with ${app}'s cloud and with your own install: Zeqqat signs in at the MCP link above. No key to copy.`}
           </p>
           <p className="zq-label" style={{ marginTop: 18 }}>
             Or use an API key
