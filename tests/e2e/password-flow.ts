@@ -1,6 +1,6 @@
 // Email and password sign-in on a self-hosted install, through Better Auth's
 // real API against a throwaway Postgres:
-// - with ZEQQAT_SETUP_TOKEN set, only someone with the token makes the
+// - only someone with the setup token (set, or made by the install) makes the
 //   first account, by any sign-in method
 // - the first account creates itself (no verified email needed) and owns
 //   the install; after that, sign-ups are closed
@@ -64,17 +64,30 @@ async function main() {
     const { resetLinkActionFor } = await testResetHelper();
 
     // 0. A setup token holds the first account back from anyone without it.
-    process.env.ZEQQAT_SETUP_TOKEN = "setup-token-for-this-test";
+    delete process.env.ZEQQAT_SETUP_TOKEN;
     const { passwordSignUpAllowed, socialSignUpAllowed, awaitingSetupToken } = await import("../../lib/password-auth");
     const first = { name: "Eve", email: "eve@acme.test", password: "correct-horse-2" };
-    assert(await awaitingSetupToken(), "a fresh install with a setup token waits for it");
+    assert(await awaitingSetupToken(), "a fresh install waits for its setup token, even with none set");
+    assert((await refused(auth.api.signUpEmail({ body: first }))) === "setup_token_wrong", "none set, no token: refused");
+    const lines: string[] = [];
+    const log = console.log;
+    console.log = (...a: unknown[]) => void lines.push(a.join(" "));
+    const { logSetupToken } = await import("../../lib/setup-token-log");
+    const { setupToken } = await import("../../lib/setup-token");
+    await logSetupToken().finally(() => (console.log = log));
+    const made = /Setup token: ([0-9a-f]{32})$/m.exec(lines.join("\n"))?.[1] ?? null;
+    assert(made && made === setupToken(), "the log shows the one it made");
+    assert(await passwordSignUpAllowed("owner@acme.test", null, null, made), "and that one is let in");
+    process.env.ZEQQAT_SETUP_TOKEN = "setup-token-for-this-test";
+    assert(!(await passwordSignUpAllowed("owner@acme.test", null, null, made)), "once one is set, only that one counts");
     assert((await refused(auth.api.signUpEmail({ body: first }))) === "setup_token_wrong", "no token: refused");
     assert(
       (await refused(auth.api.signUpEmail({ body: first, headers: new Headers({ "x-zeqqat-setup": "nope" }) }))) === "setup_token_wrong",
       "a wrong token: refused",
     );
     assert((await db.select().from(schema.user)).length === 0, "and no account was left behind");
-    assert(!(await socialSignUpAllowed("eve@acme.test", true)), "Google, GitHub and email codes can't make the first account either");
+    assert(!(await socialSignUpAllowed("eve@acme.test", true)), "Google, GitHub and email codes can't make the first account without it");
+    assert(await socialSignUpAllowed("eve@acme.test", true, "setup-token-for-this-test"), "but can with it");
     assert(await passwordSignUpAllowed("owner@acme.test", null, null, "setup-token-for-this-test"), "the right token is let in");
 
     // 1. First account: creates itself, owns the install, no verified email.

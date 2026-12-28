@@ -17,6 +17,8 @@ https://zeqqat.com/<username>/mcp/<name>/<id>
 
 Self-hosted installs use their own domain in place of zeqqat.com. Sign-in is OAuth 2.1; each token works only on the MCP URL it was issued for. The `mcp.json` in this plugin carries a placeholder URL: replace it with the MCP URL from the dashboard.
 
+A new self-hosted install has no owner yet. Its first account needs the install's setup token: `ZEQQAT_SETUP_TOKEN` in its settings or, if that isn't set, the `Setup token:` line in its logs. Tell the person where it is and that the sign-in page asks for it once. Never ask for it in the chat.
+
 ## The flow
 
 1. Call `zeqqat_whoami` first. It returns the context: the account that owns the MCP URL, the workspace, the apps this MCP URL reaches, their instances, and what is allowed on each.

@@ -16,7 +16,7 @@ import { runSignupTransaction } from "./signup";
 import { applySeed, claimAllowed, currentSeed, requestOrigin } from "./seed-claim";
 import { claimOrigin } from "./own-domains";
 import { CLAIM_HEADER } from "./selfhost-seed";
-import { SETUP_TOKEN_HEADER } from "./setup-token";
+import { SETUP_TOKEN_HEADER, setupTokenCookie } from "./setup-token";
 
 export { signInProviders } from "./auth-providers";
 
@@ -161,7 +161,7 @@ const authFor = (baseURL: string | undefined) => betterAuth({
           // passwords. zeqqat.com stays open to anyone. Only sign-ins count
           // (they come with a request path); accounts the app makes itself
           // don't.
-          if (edition() !== "cloud" && ctx?.path && !(await socialSignUpAllowed(user.email, !!user.emailVerified))) {
+          if (edition() !== "cloud" && ctx?.path && !(await socialSignUpAllowed(user.email, !!user.emailVerified, setupTokenCookie(ctx.headers)))) {
             throw new APIError("FORBIDDEN", { code: "signups_closed", message: "Sign-ups are closed. Ask an owner for an invite." });
           }
         },

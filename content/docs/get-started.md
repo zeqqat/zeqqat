@@ -12,7 +12,7 @@ You need an AI that speaks MCP. Claude, Claude Code, ChatGPT, Cursor, Gemini, An
 
 ## 1. Sign up {#sign-up}
 
-Create an account at [zeqqat.com/signup](https://zeqqat.com/signup). If you run your own Zeqqat, open its address instead. The first account on a self-hosted install owns it.
+Create an account at [zeqqat.com/signup](https://zeqqat.com/signup). If you run your own Zeqqat, open its address instead. The first account on a self-hosted install owns it, and needs the install's [setup token](/i/docs/self-host#setup-token).
 
 ## 2. Connect your AI {#connect}
 
@@ -22,7 +22,7 @@ If your AI can run commands (Claude Code, Cursor, Codex), paste this into it:
 Connect to Zeqqat at https://zeqqat.com/mcp. Follow https://zeqqat.com/auth.md to sign me in.
 ```
 
-It asks for your email and gives you a link and a short code. Open the link, sign in, type the code and press **Allow**. Your AI connects itself. On your own install, use your own address in both places. You can skip step 1: if you have no account yet, that page makes it.
+It asks for your email and gives you a link and a short code. Open the link, sign in, type the code and press **Allow**. Your AI connects itself. On your own install, use your own address in both places. You can skip step 1: if you have no account yet, that page makes it. The first account on your own install also needs its [setup token](/i/docs/self-host#setup-token), and your AI tells you where to find it.
 
 Zeqqat never asks you to give your AI a password or a code from your email. If an AI asks for one, don't.
 

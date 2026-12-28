@@ -35,3 +35,16 @@ describe("what the AI is told", () => {
     expect(md).not.toMatch(/\u2014/);
   });
 });
+
+describe("/auth.md on an install nobody owns", () => {
+  it("tells the AI about the setup token and where it is", () => {
+    expect(authMd("https://z.example", "log")).toContain("grep 'Setup token'");
+    expect(authMd("https://z.example", "settings")).toContain("`ZEQQAT_SETUP_TOKEN`");
+    expect(authMd("https://z.example", "claim")).toContain("**Self-host** page");
+    for (const place of ["log", "settings", "claim"] as const) expect(authMd("https://z.example", place)).toContain("Never ask for it in the chat");
+  });
+
+  it("leaves that section out once it has an owner", () => {
+    expect(authMd("https://z.example")).not.toContain("Nobody owns this Zeqqat yet");
+  });
+});

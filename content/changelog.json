@@ -1,5 +1,15 @@
 [
   {
+    "version": "0.21.0",
+    "date": "2026-12-28",
+    "at": "2026-12-28T06:37:39Z",
+    "changes": [
+      "Every self-hosted install now has a setup token. If ZEQQAT_SETUP_TOKEN isn't set, Zeqqat makes one and prints it in its log until the first account exists. Installs that already have an account don't change",
+      "The setup token works with Google, GitHub and email sign-in too, not only with a password",
+      "/auth.md, the docs and zeqqat_docs tell your AI about the setup token, so it can say where to find it before you need it"
+    ]
+  },
+  {
     "version": "0.20.0",
     "date": "2026-12-27",
     "at": "2026-12-27T20:06:25Z",

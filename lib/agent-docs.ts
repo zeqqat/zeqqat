@@ -137,6 +137,15 @@ export const AGENT_DOCS: DocSection[] = [
       "HTTP errors from the instance are passed through with the status code; secrets in responses are removed before you see them.",
   },
   {
+    id: "setup-token",
+    page: "self-host",
+    title: "Self-hosting and the setup token",
+    text:
+      "A person can run Zeqqat on their own server with Docker, Coolify or Dokploy. A new self-hosted install has no owner until someone makes the first account, and that takes its setup token, so a stranger can't take it first. " +
+      "The token is the value of ZEQQAT_SETUP_TOKEN in the install's settings. If that isn't set, Zeqqat makes one and prints it in its log at every start, on the line that says Setup token, until the first account exists: docker compose logs zeqqat | grep 'Setup token'. Installed from zeqqat.com, it is on the person's Self-host page there. " +
+      "The person pastes it into the sign-in page once. Never ask for it in the chat and don't print it: say where it is. After the first account it does nothing, and everyone else joins with an invite.",
+  },
+  {
     id: "secret-handles",
     page: "secrets",
     title: "Secret handles",

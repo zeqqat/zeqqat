@@ -28,6 +28,7 @@ function req(path: string, scheme: "http" | "https", opts: { body?: unknown; coo
     "x-forwarded-host": host,
     origin: `${scheme}://${host}`,
     "content-type": "application/json",
+    "x-zeqqat-setup": "setup-token-for-this-test",
   });
   if (opts.cookie) headers.set("cookie", opts.cookie);
   // Inside the container, Next sees the plain internal address; only the
@@ -66,6 +67,7 @@ async function main() {
       // What the Dokploy template sets, while Dokploy serves plain http.
       ZEQQAT_PUBLIC_URL: `https://${HOST}`,
       BETTER_AUTH_SECRET: "test-secret-test-secret-test-secret-00",
+      ZEQQAT_SETUP_TOKEN: "setup-token-for-this-test",
     });
     const { migrate } = await import("drizzle-orm/node-postgres/migrator");
     const { db } = await import("../../db");

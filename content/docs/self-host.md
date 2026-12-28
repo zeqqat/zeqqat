@@ -26,7 +26,7 @@ cd zeqqat
 cp .env.example .env
 ```
 
-2. In `.env`, set the four values marked as needed in [Settings](#settings), and `ZEQQAT_SETUP_TOKEN` so nobody else can create the first account. `ZEQQAT_PUBLIC_URL` is your domain, for example `https://zeqqat.example.com`.
+2. In `.env`, set the four values marked as needed in [Settings](#settings), and `ZEQQAT_SETUP_TOKEN` to a value of your own (without it, Zeqqat makes a [setup token](#setup-token) and prints it in its log). `ZEQQAT_PUBLIC_URL` is your domain, for example `https://zeqqat.example.com`.
 3. In `docker-compose.yml`, uncomment `ports` and the line under it, and change that line to `- "127.0.0.1:3000:3000"`. Only the server itself can then reach that port.
 4. Start it:
 
@@ -62,7 +62,7 @@ There are three ways to install it on Dokploy. All of them give you the same Zeq
 
 ### From the template {#template}
 
-Open [the Zeqqat template](https://dokploy.com/templates/zeqqat) in Dokploy and deploy it. It is still pinned to version 0.1.0, so change the image tag to the latest [release](/releases) and redeploy.
+Open [the Zeqqat template](https://dokploy.com/templates/zeqqat) in Dokploy and deploy it. Its image tag says 0.1.0, which always gets the latest [release](/releases). Open the `zeqqat` service's logs, copy the [setup token](#setup-token) and create the first account with it.
 
 ### As a Docker Compose service {#compose}
 
@@ -70,6 +70,27 @@ Open [the Zeqqat template](https://dokploy.com/templates/zeqqat) in Dokploy and 
 2. Set the variables below.
 3. In **Domains**, click **Generate** for a free address that points at your server, or use your own domain. Point it at the `zeqqat` service, port `3000`, with HTTPS on.
 4. Deploy, open the address and create the first account with your setup token.
+
+## The setup token {#setup-token}
+
+The first account on an install owns it. To make sure that is you and not a stranger who found the address first, creating it takes a setup token. Every new install has one:
+
+| How you installed it | Where the token is |
+| --- | --- |
+| You set `ZEQQAT_SETUP_TOKEN` | The value you set |
+| Coolify, with the file from the guide | `SERVICE_PASSWORD_SETUP` under **Environment Variables** |
+| From zeqqat.com | Your **Self-host** page on zeqqat.com. The claim link fills it in |
+| Anything else | The `zeqqat` container's log, on the line that says `Setup token:` |
+
+With Docker Compose, this shows it:
+
+```bash
+docker compose logs zeqqat | grep 'Setup token'
+```
+
+You paste it into the sign-in page once. After the first account exists the token does nothing, Zeqqat stops printing it, and everyone else joins with an [invite](#team). Installs that already have an account never ask for it.
+
+If an AI sets Zeqqat up for you, it tells you where the token is. Paste it into the page yourself, not into the chat.
 
 ## Settings {#settings}
 
@@ -79,7 +100,7 @@ Open [the Zeqqat template](https://dokploy.com/templates/zeqqat) in Dokploy and 
 | `POSTGRES_PASSWORD` | yes | Password for the bundled Postgres, letters and numbers only: `openssl rand -hex 24` |
 | `BETTER_AUTH_SECRET` | yes | Session secret: `openssl rand -base64 32` |
 | `ZEQQAT_ENCRYPTION_KEY` | yes | Encrypts stored API keys: `openssl rand -base64 32` |
-| `ZEQQAT_SETUP_TOKEN` | recommended | The first account can only be made with it, using a password: `openssl rand -hex 24`. Without it, the first person to open the address owns the install |
+| `ZEQQAT_SETUP_TOKEN` | no | The [setup token](#setup-token) the first account needs: `openssl rand -hex 24`. Without it, Zeqqat makes one and prints it in its log |
 | `ENABLED_AUTH_PROVIDERS` | no | Any of `password`, `github`, `google`, `email`. Default `password` |
 | `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` | for GitHub sign-in | A GitHub OAuth app |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | for Google sign-in | A Google OAuth client |
@@ -95,7 +116,7 @@ Agents such as Claude need an `https` address. On your own server, the web serve
 
 ## Invite your team {#team}
 
-The first account owns the install. Everyone else joins with an invite link from the **Members** page. That holds for every sign-in method: with Google, GitHub or email codes turned on, only the first person and people with an open invite can make an account. An invite matched this way needs an email the provider has verified. Without a mail server, that page is also where the owner makes a password reset link.
+The first account owns the install. Everyone else joins with an invite link from the **Members** page. That holds for every sign-in method: with Google, GitHub or email codes turned on, only the first person, with the setup token, and people with an open invite can make an account. An invite matched this way needs an email the provider has verified. Without a mail server, that page is also where the owner makes a password reset link.
 
 ## Updates and backups {#updates}
 

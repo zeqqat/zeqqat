@@ -24,8 +24,10 @@ own connect form, its version, updating a Zeqqat that runs on it).
   (`lib/mailer.ts`: `MAIL_FROM` plus `RESEND_API_KEY` or `SMTP_URL`).
   **Password is self-hosted only** (never on zeqqat.com) and the
   self-hosted default: the first account signs itself up and owns the
-  install (with `ZEQQAT_SETUP_TOKEN` set, only by sending that token in
-  `x-zeqqat-setup`, and only with a password: `lib/setup-token.ts`), then a
+  install, always with the setup token (`lib/setup-token.ts`:
+  `ZEQQAT_SETUP_TOKEN`, or one the install makes and logs on start; sent in
+  `x-zeqqat-setup`, or the `zq_setup` cookie for the other sign-ins;
+  `/auth.md` tells an AI where it is), then a
   password account can only be created from an invite link
   for that exact email (`x-zeqqat-invite` header, `lib/password-auth.ts`).
   Reset: emailed link with a mailer, else the install's owner (its first

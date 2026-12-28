@@ -20,6 +20,9 @@ export async function register() {
       await applyPresetKinds().catch((err) => console.error("[zeqqat] correcting app tool kinds failed:", err));
       const { backfillKeyHints } = await import("./lib/key-hint-backfill");
       await backfillKeyHints().catch((err) => console.error("[zeqqat] key hint backfill failed:", err));
+      // While nobody owns this install, say in the log what its first account needs.
+      const { logSetupToken } = await import("./lib/setup-token-log");
+      await logSetupToken().catch((err) => console.error("[zeqqat] couldn't check for an owner:", err));
       // Goes on with workflow runs a restart cut off, and polls that are due.
       const { startWorkflowPoller } = await import("./lib/workflows/engine");
       startWorkflowPoller();

@@ -1,14 +1,17 @@
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { signInProviders } from "../lib/auth-providers";
 import { edition } from "../lib/edition";
 import { awaitingSetupToken, hasNoUsers } from "../lib/password-auth";
 import { awaitingClaim } from "../lib/seed-claim";
 import { safeNext } from "../lib/next-path";
+import { setupToken, setupTokenCookie, setupTokenMatches, setupTokenPlace } from "../lib/setup-token";
 import { getServerSession } from "../lib/session";
 import { homePathFor } from "../lib/workspace";
 import { signInErrorText } from "../lib/sign-in-errors";
 import { SignInButtons } from "./ConsentControls";
 import { PublicHeader } from "./PublicHeader";
+import { SetupTokenForm } from "./SetupTokenForm";
 
 // Sign in and sign up are the same page: signing in with a new account
 // creates it. The landing page explains the product, so this card carries
@@ -58,10 +61,12 @@ export async function AuthCard({ error, next }: { error?: string; next?: string 
     );
   }
 
-  // ZEQQAT_SETUP_TOKEN is set and nobody owns this install yet: only a
-  // password account made with the token can (lib/setup-token.ts).
+  // Nobody owns this install yet: the first account needs the setup token
+  // (lib/setup-token.ts). The password form asks for it; with no password
+  // sign-in, it is asked for first and remembered in a cookie.
   const needsToken = await awaitingSetupToken();
-  const tokenNoPassword = needsToken && !signInProviders.includes("password");
+  const expected = needsToken && !signInProviders.includes("password") ? setupToken() : null;
+  const askFirst = !!expected && !setupTokenMatches(expected, setupTokenCookie(await headers()));
 
   const errorURL = `/signin${target ? `?next=${encodeURIComponent(target)}` : ""}`;
   return (
@@ -76,22 +81,22 @@ export async function AuthCard({ error, next }: { error?: string; next?: string 
           </div>
           <h1 className="zq-card-h">{setup || needsToken ? "Set up your Zeqqat" : "Welcome to Zeqqat"}</h1>
           <p className="zq-card-p">
-            {tokenNoPassword
-              ? "The first account is made with the setup token and a password. Add password to ENABLED_AUTH_PROVIDERS, restart, and open this page again."
-              : setup
-                ? "Create the first account. It owns this Zeqqat, and everyone else joins with an invite."
-                : passwordOnly
-                  ? "One connection from your AI to your apps."
-                  : "Sign in, or create your account."}
+            {setup || needsToken
+              ? "Create the first account. It owns this Zeqqat, and everyone else joins with an invite."
+              : passwordOnly
+                ? "One connection from your AI to your apps."
+                : "Sign in, or create your account."}
           </p>
-          {!tokenNoPassword && (
+          {askFirst ? (
+            <SetupTokenForm place={setupTokenPlace()} />
+          ) : (
             <SignInButtons
-              providers={needsToken ? ["password"] : signInProviders}
+              providers={setup ? ["password"] : signInProviders}
               callbackURL={target || "/signin"}
               errorCallbackURL={errorURL}
               error={signInErrorText(error)}
               passwordMode={setup ? "setup" : "signin"}
-              setupToken={needsToken}
+              setupTokenPlace={needsToken ? setupTokenPlace() : undefined}
             />
           )}
           {/* Self-hosters accepted the license when they installed, so the

@@ -14,6 +14,7 @@ export function GET() {
 ## Start here
 
 - [Connect yourself](${SITE_URL}/auth.md): for an AI that can run commands, how to sign its person in or up and connect to ${SITE_URL}/mcp
+- [Run your own](${SITE_URL}/i/docs/self-host.md): for an AI installing Zeqqat on a person's server, the steps, and the [setup token](${SITE_URL}/i/docs/self-host#setup-token) its first account needs
 - [One connection](${SITE_URL}/i/mcp-gateway): the steps for each AI to connect to ${SITE_URL}/mcp, no app needed first
 - [Umami MCP server](${SITE_URL}/i/mcp-servers/umami): self-hosted Umami analytics through Zeqqat, a self-hosted alternative to a Google Analytics MCP
 - [OpenSEO MCP server](${SITE_URL}/i/mcp-servers/openseo): OpenSEO through Zeqqat, Search Console, keywords, rankings and site audits in one SEO MCP

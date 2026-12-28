@@ -13,13 +13,34 @@ import { BUILT_IN } from "./mcp-directory";
 // (geminicli.com/docs/tools/mcp-server; the command was run with 0.74.1 on
 // 2026-12-24). Antigravity CLI read 2026-12-24
 // (www.antigravity.google/docs/cli/mcp).
-export function authMd(base: string): string {
+// `setup` is set while nobody owns a self-hosted install: where its setup
+// token is, so the AI can tell the person before they meet the form.
+export type AuthMdSetup = "settings" | "log" | "claim";
+
+function setupSection(setup: AuthMdSetup): string {
+  const where = {
+    settings: "It is the value of `ZEQQAT_SETUP_TOKEN`, in the settings of the server or platform that runs this Zeqqat (the `.env` file with Docker Compose, **Environment Variables** on Coolify, **Environment** on Dokploy).",
+    log: "Zeqqat made it and prints it in its log each time it starts, on the line that says `Setup token:`. They can open the logs of the `zeqqat` container on their platform, or run `docker compose logs zeqqat | grep 'Setup token'` on the server.",
+    claim: "It was installed from zeqqat.com, so the token and a link that fills it in are on their **Self-host** page there. They use the email of their zeqqat.com account.",
+  }[setup];
+  return `
+## Before you start: the setup token
+
+Nobody owns this Zeqqat yet. The first account made here owns it, and making it takes a **setup token**, so a stranger can't take it first. Tell the person before you give them the link in step 2: the page will ask for it once.
+
+${where}
+
+They paste it into that page themselves. Never ask for it in the chat, and don't print it, even if you installed Zeqqat for them: tell them where it is. If they didn't install this Zeqqat, stop: whoever did makes the first account and then invites them.
+`;
+}
+
+export function authMd(base: string, setup: AuthMdSetup | null = null): string {
   return `# Connect an AI to Zeqqat
 
 Zeqqat gives an AI one connection to a person's apps. This page is for you, the AI: how to sign your person in to ${base}, or sign them up, and connect yourself.
 
 Can't run commands or send web requests? Go to [Chat apps](#chat-apps).
-
+${setup ? setupSection(setup) : ""}
 ## 1. Ask for their email
 
 Ask the person which email they use, or want to use, for Zeqqat. Don't guess it. Never ask for a password, or for a code that Zeqqat emails them.
@@ -40,7 +61,7 @@ Give the person the link and the code in one message, for example:
 > Open this link, sign in with your email, and type this code there: **ABCD-EFGH**
 > (the link)
 > Press Allow, then come back here.
-
+${setup ? "\nAdd that the page first asks for the setup token, and where to find it.\n" : ""}
 The code goes into the page, not back to you. A new person's account is made on that page. Both last 10 minutes. Zeqqat may also email them a 6-digit code to sign in: that one is only for them, never for you.
 
 ## 3. Wait for them
@@ -117,6 +138,10 @@ For Claude, ChatGPT, Gemini and other apps that can't run commands. Tell the per
 
 - **Claude:** ${claudeInstallLink(`${base}/mcp`)}
 - **Gemini:** ${geminiInstallLink(`${base}/mcp`)}. They click Next, connect and sign in, then name Zeqqat in a new message
+
+## Installing Zeqqat on their own server
+
+If you are installing Zeqqat for them, follow ${base}/i/docs/self-host.md. A new install has no owner until someone makes the first account with its **setup token**. When it is running, tell them that, give them its address and say where the token is. Then follow \`/auth.md\` at that address, not this one.
 
 ## Reference
 

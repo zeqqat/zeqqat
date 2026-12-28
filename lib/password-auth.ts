@@ -20,8 +20,8 @@ export async function hasNoUsers(): Promise<boolean> {
 }
 
 // A fresh install made from zeqqat.com carries a seed: then the first
-// account is only the one claimed with its link (lib/seed-claim.ts). One
-// with ZEQQAT_SETUP_TOKEN set asks for that token (lib/setup-token.ts).
+// account is only the one claimed with its link (lib/seed-claim.ts). Any
+// other asks for its setup token (lib/setup-token.ts).
 export async function passwordSignUpAllowed(
   email: string,
   inviteToken: string | null,
@@ -45,10 +45,14 @@ export async function passwordSignUpAllowed(
 // must vouch for the email, or anyone could claim an invite by putting that
 // address on their own GitHub account. The first account
 // of a seeded install is only the claimed one, which signs up with a
-// password, so these routes can't take it. The same goes for an install
-// with a setup token: these sign-ins have nowhere to send it.
-export async function socialSignUpAllowed(email: string, emailVerified: boolean): Promise<boolean> {
-  if (await hasNoUsers()) return !currentSeed() && !setupToken();
+// password, so these routes can't take it. On any other
+// install they need the setup token, kept in a cookie by the sign-in page.
+export async function socialSignUpAllowed(email: string, emailVerified: boolean, setup: string | null = null): Promise<boolean> {
+  if (await hasNoUsers()) {
+    if (currentSeed()) return false;
+    const expected = setupToken();
+    return expected ? setupTokenMatches(expected, setup) : true;
+  }
   return emailVerified && hasOpenInviteFor(email);
 }
 

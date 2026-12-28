@@ -100,7 +100,7 @@ On Coolify, the four required values are filled in for you.
 | `POSTGRES_PASSWORD` | yes | Password for the bundled Postgres, letters and numbers only: `openssl rand -hex 24` |
 | `BETTER_AUTH_SECRET` | yes | Session secret: `openssl rand -base64 32` |
 | `ZEQQAT_ENCRYPTION_KEY` | yes | Encrypts stored API keys: `openssl rand -base64 32`. Keep it safe, a new key makes stored keys unreadable |
-| `ZEQQAT_SETUP_TOKEN` | recommended | The first account can only be made with it, using a password: `openssl rand -hex 24`. Without it, the first person to open the address owns the install |
+| `ZEQQAT_SETUP_TOKEN` | no | The setup token the first account needs: `openssl rand -hex 24`. Without it, Zeqqat makes one and prints it in its log, on the line that says `Setup token:` |
 | `ENABLED_AUTH_PROVIDERS` | no | Any of `password`, `github`, `google` and `email`, comma separated. Default `password`: the first account you create owns the install, and everyone else joins with an invite link |
 | `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` | for GitHub sign-in | A GitHub OAuth app with callback `<your URL>/api/auth/callback/github` |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | for Google sign-in | A Google OAuth client with redirect URI `<your URL>/api/auth/callback/google` |

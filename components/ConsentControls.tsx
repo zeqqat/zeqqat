@@ -1,5 +1,7 @@
 "use client";
 
+import type { SetupTokenPlace } from "../lib/setup-token";
+import { SETUP_TOKEN_HINT } from "./SetupTokenForm";
 import { PasswordInput } from "./PasswordInput";
 import { useState } from "react";
 import { useFormStatus } from "react-dom";
@@ -50,7 +52,7 @@ export function SignInButtons({
   claimName,
   claimToken,
   claimFrom,
-  setupToken = false,
+  setupTokenPlace,
   email,
 }: {
   providers: SignInProvider[];
@@ -69,8 +71,8 @@ export function SignInButtons({
   // Where the setup token can be copied when it isn't in the link (the
   // owner's Self-host page on zeqqat.com).
   claimFrom?: string;
-  // "setup" on an install with ZEQQAT_SETUP_TOKEN: ask for it.
-  setupToken?: boolean;
+  // "setup": ask for the setup token, and say where it is.
+  setupTokenPlace?: SetupTokenPlace;
 }) {
   const [busy, setBusy] = useState<SignInProvider | null>(null);
   const social = providers.filter((p): p is Social => p !== "email" && p !== "password");
@@ -133,7 +135,7 @@ export function SignInButtons({
             claimName={claimName}
             claimToken={claimToken}
             claimFrom={claimFrom}
-            setupToken={setupToken}
+            setupTokenPlace={setupTokenPlace}
             locked={busy !== null && busy !== "password"}
             onBusy={(b) => setBusy(b ? "password" : null)}
           />
@@ -285,7 +287,7 @@ const PASSWORD_ERRORS: Record<string, string> = {
   USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL: "That email already has an account. Sign in instead.",
   PASSWORD_TOO_SHORT: "Use at least 10 characters.",
   PASSWORD_TOO_LONG: "That password is too long.",
-  setup_token_wrong: "That setup token isn't right. Check ZEQQAT_SETUP_TOKEN and try again.",
+  setup_token_wrong: "That setup token isn't right. Check it and try again.",
   signups_closed: "Sign-ups are closed. Ask an owner of this Zeqqat for an invite.",
 };
 
@@ -307,7 +309,7 @@ function PasswordForm({
   claimName,
   claimToken,
   claimFrom,
-  setupToken = false,
+  setupTokenPlace,
   locked,
   onBusy,
 }: {
@@ -319,7 +321,7 @@ function PasswordForm({
   claimName?: string;
   claimToken?: string;
   claimFrom?: string;
-  setupToken?: boolean;
+  setupTokenPlace?: SetupTokenPlace;
   locked: boolean;
   onBusy: (b: boolean) => void;
 }) {
@@ -336,8 +338,8 @@ function PasswordForm({
   const claiming = mode === "claim";
   const [token, setToken] = useState(claimToken ?? "");
   const tokenFixed = claiming && !!claimToken;
-  // The token from this install's own environment (lib/setup-token.ts).
-  const withSetupToken = mode === "setup" && setupToken;
+  // The install's own setup token (lib/setup-token.ts).
+  const withSetupToken = mode === "setup" && !!setupTokenPlace;
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -385,7 +387,7 @@ function PasswordForm({
             onChange={(e) => setToken(e.target.value)}
             disabled={pending || locked}
           />
-          <span className="zq-field-h">It&apos;s ZEQQAT_SETUP_TOKEN, in the settings of the server or platform that runs this Zeqqat.</span>
+          <span className="zq-field-h">{SETUP_TOKEN_HINT[setupTokenPlace]}</span>
         </>
       )}
       {creating && !claiming && (

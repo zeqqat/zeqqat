@@ -34,7 +34,7 @@ services:
       MAIL_FROM: ${MAIL_FROM:-}
       RESEND_API_KEY: ${RESEND_API_KEY:-}
       SMTP_URL: ${SMTP_URL:-}
-      # When set, the first account (the owner) can only be made with it.
+      # The first account (the owner) needs it. Empty: made and printed in the log.
       ZEQQAT_SETUP_TOKEN: ${ZEQQAT_SETUP_TOKEN:-}
       # Anonymous install ping (README, "Anonymous install ping"). 0 turns it off.
       ZEQQAT_TELEMETRY: ${ZEQQAT_TELEMETRY:-1}
