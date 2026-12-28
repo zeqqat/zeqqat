@@ -10,7 +10,7 @@ Once your AI is connected, everything it can do comes from the apps you add. An 
 
 Open **Apps** in your workspace and press **Add**. Pick the app, then give its address and a key, or sign in, depending on the app. Paste keys there, never in a chat with your AI.
 
-Ready to add: GitHub, Google Analytics, Search Console, Coolify, Dokploy, Openship, Umami, OpenSEO and Monid. The [MCP servers page](https://zeqqat.com/i/mcp-servers) has a page for most of them, with where to find its key.
+Ready to add: GitHub, Google Analytics, Search Console, Coolify, Dokploy, Openship, Umami, OpenSEO, Monid and Treg. The [MCP servers page](https://zeqqat.com/i/mcp-servers) has a page for most of them, with where to find its key.
 
 An app that isn't listed can be added from its OpenAPI spec (below) or from the link to its MCP server.
 

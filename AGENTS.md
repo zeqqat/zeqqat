@@ -176,6 +176,15 @@ need an org on zeqqat.com, not a local one (planned, not built).
   endpoints, so Zeqqat offers it twice: `monid_run` (create), and
   `monid_run_delete` (delete) for the endpoints with delete or release in
   their path, sent on as `monid_run` (`sendAs` in its rules).
+- **Treg** (`catalog/treg/`, 14 tools, `manifest.mcpPath` `/mcp/`) is the same
+  kind of app: its own MCP server, the person's own Treg account and balance.
+  Its one `call` also writes to accounts people connected to Treg, so Zeqqat
+  offers it three times: `call` (create), `call_edit` and `call_delete`.
+  `callKind` in its rules decides from the endpoint's id, and from the method
+  for a team's own tools. Its descriptions are Zeqqat's words, and none of
+  Treg's code is in here: its license doesn't allow that in a hosted service.
+  Treg answers a failed call like one that worked, so `failed` in its rules
+  says which failed; a pasted key is checked with `balance` (`keyCheck`).
 - **GitHub** (`catalog/github/`, 1307 endpoints) is GitHub's REST
   description (github/rest-api-description), slimmed: examples, long
   descriptions and unused schemas dropped, tags set to GitHub's category.
@@ -255,7 +264,7 @@ need an org on zeqqat.com, not a local one (planned, not built).
   `x-posthog-mcp-mode: tools` there, since PostHog's server otherwise
   lists one command-line tool instead of its tools.
 - **Field labels** for apps Zeqqat knows (Umami, OpenSEO, PostHog,
-  Coolify, Openship, Monid, GitHub, Google, OpenRouter, Vercel AI Gateway) live in `lib/app-presets.ts`; any other app
+  Coolify, Openship, Monid, Treg, GitHub, Google, OpenRouter, Vercel AI Gateway) live in `lib/app-presets.ts`; any other app
   gets the generic form.
 
 **Apps reached through MCP** (`lib/mcp-proxy.ts`). OpenSEO has no REST

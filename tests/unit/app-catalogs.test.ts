@@ -27,7 +27,7 @@ const count = (spec: { paths: Record<string, object> }) =>
     0,
   );
 
-describe.each(["coolify", "openship", "github", "google_analytics", "search_console", "openrouter", "vercel_ai_gateway", "zeqqat_studio", "monid"])("bundled %s catalog", (slug) => {
+describe.each(["coolify", "openship", "github", "google_analytics", "search_console", "openrouter", "vercel_ai_gateway", "zeqqat_studio", "monid", "treg"])("bundled %s catalog", (slug) => {
   const c = load(slug);
 
   it("imports every operation with no document-level warnings", () => {
@@ -254,5 +254,103 @@ describe("Monid", () => {
     const long = { runId: "01ABC", output: { text: "x".repeat(9000) } };
     expect(applyRules("@zeqqat/monid", "monid_run", long).notes[0]).toMatch(/runId 01ABC, outputOffset 0/);
     expect(applyRules("@zeqqat/monid", "monid_run", { runId: "01ABC", output: {} }).notes).toEqual([]);
+  });
+});
+
+describe("Treg", () => {
+  const { byName, endpoints } = load("treg");
+  const rules = rulesFor("@zeqqat/treg")!;
+  const run = (tool: string, inputs: string | Record<string, unknown>) => rules.prepare!(tool, typeof inputs === "string" ? { endpoint_id: inputs } : inputs);
+  const runs = (tool: string, inputs: string | Record<string, unknown>) => expect(run(tool, inputs), JSON.stringify(inputs)).toHaveProperty("inputs");
+  const refuses = (tool: string, inputs: string | Record<string, unknown>, instead: string) =>
+    expect((run(tool, inputs) as { refuse?: string }).refuse, JSON.stringify(inputs)).toMatch(new RegExp(`Run it with ${instead} `));
+
+  it("sends every tool to Treg's MCP server, all three run tools as call", () => {
+    for (const e of endpoints) {
+      expect(e.bodyEncoding).toBe("mcp");
+      expect(e.path).toBe("/mcp/");
+    }
+    expect(["call", "call_edit", "call_delete"].map((t) => [byName.get(t)?.kind, rules.sendAs!(t)])).toEqual([
+      ["create", "call"],
+      ["edit", "call"],
+      ["delete", "call"],
+    ]);
+    expect(rules.sendAs!("call_result")).toBe("call_result");
+    expect(CONNECT_HINTS.treg.signIn).toBe(true);
+  });
+
+  it("looks things up and makes new things with call", () => {
+    for (const id of [
+      "tavily.search",
+      "tavily.search:free",
+      "crawl4ai.github.repo.releases",
+      "justoneapi.imdb-title-release-expectation-query-v1",
+      "dataforseo.business-data-google-my-business-updates-task-post",
+      "tikhub.tiktok-web-fetch-post-comment-reply",
+      "justoneapi.douyin-share-url-transfer-v1",
+      "openrouter.black-forest-labs-flux-video-edit",
+      "x.x.post.create",
+      "tavily.search?q=how to delete a post",
+      "render/v1/services",
+    ]) {
+      runs("call", id);
+    }
+    runs("call", { endpoint_id: "tavily.search", params: { query: "delete" } });
+    runs("call", { endpoint_id: "diffbot.crawl-manage", params: { name: "a", delete: 0 } });
+  });
+
+  it("keeps changes and messages behind an edit tool", () => {
+    for (const id of ["slack.slack.message.send", "facebook.post-update", "google-tag-manager.version-publish", "google-business-profile.review.reply", "google-analytics.analyticsadmin-properties-patch", "youtube.youtube-videos-update"]) {
+      refuses("call", id, "call_edit");
+      runs("call_edit", id);
+    }
+    // What a team's own tool does with a body can't be told from outside.
+    refuses("call", { endpoint_id: "stripe/v1/refunds", body: {} }, "call_edit");
+    refuses("call", { endpoint_id: "render/v1/services/1", method: "patch" }, "call_edit");
+  });
+
+  it("keeps what deletes behind a delete tool", () => {
+    for (const inputs of [
+      "x.delete-posts",
+      "youtube.youtube-videos-delete",
+      "google-business-profile.v4-reviews-deletereply",
+      "sumble.organization_lists.set_deleted",
+      "agentline.numbers.release",
+      "slack/chat.delete?channel=1",
+      "slack/chat%2Edelete",
+      { endpoint_id: "render/v1/services/1", method: "DELETE" },
+      { endpoint_id: "render/v1/services/1", method: "delete " },
+      { endpoint_id: "google/v1/files/1", method: "POST", headers: { "X-HTTP-Method-Override": "DELETE" } },
+      { endpoint_id: "diffbot.crawl-manage", params: { name: "a", delete: 1 } },
+      { endpoint_id: "x.update-rules", body: { delete: { ids: ["1"] } } },
+    ]) {
+      refuses("call", inputs, "call_delete");
+      refuses("call_edit", inputs, "call_delete");
+      runs("call_delete", inputs);
+    }
+  });
+
+  it("tells a failed call from one that worked", () => {
+    const failed = (tool: string, data: unknown) => rules.failed!(tool, data);
+    expect(failed("call", { status: 200, body: { error: "the provider's own field" }, error: null })).toBeUndefined();
+    expect(failed("call", { status: 402, body: { detail: "insufficient balance" } })).toBe(402);
+    expect(failed("call", { status: 503, body: {} })).toBe(503);
+    expect(failed("call", { status: 200, upstream_failed: "40501" })).toBe(422);
+    expect(failed("call", { error: "unknown endpoint 'x'" })).toBe(422);
+    expect(failed("call", { status: 404, result_state: "empty" })).toBeUndefined();
+    expect(failed("task_status", { state: "failed", call_id: "1", error: "no" })).toBeUndefined();
+    expect(failed("task_status", { state: "error", call_id: "1", error: "no" })).toBe(422);
+    expect(failed("balance", { detail: "invalid token", hint: "reconnect" })).toBe(422);
+    expect(failed("balance", { team: "acme", balance_usd: 1, error: null, detail: null })).toBeUndefined();
+  });
+
+  it("says what to do next", () => {
+    const notes = (tool: string, data: unknown) => applyRules("@zeqqat/treg", tool, data).notes.join();
+    expect(notes("call", { call_id: "ab12", body: "x".repeat(9000) })).toMatch(/call_id ab12, offset 0/);
+    expect(notes("call", { call_id: "ab12", body: "x" })).toBe("");
+    expect(notes("call", { body: { binary: true, content_type: "audio/mpeg" } })).toMatch(/answers with a link/);
+    expect(applyRules("@zeqqat/treg", "call", { status: 200, hint: null }).data).toEqual({ status: 200 });
+    expect(explainError("@zeqqat/treg", "call", 402, {})).toMatch(/balance is too low/);
+    expect(explainError("@zeqqat/treg", "call", 422, { hint: "Use q." })).toBe("Use q.");
   });
 });

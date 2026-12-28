@@ -1,0 +1,12 @@
+{
+  "slug": "treg",
+  "name": "Treg",
+  "nameFrom": "operationId",
+  "sourceUrl": "https://treg.to/connectors/claude",
+  "release": "2026-12-28",
+  "spec": "openapi.json",
+  "kinds": "kinds.json",
+  "logo": "/logos/treg.svg",
+  "docsUrl": "https://treg.to/connectors/claude",
+  "mcpPath": "/mcp/"
+}

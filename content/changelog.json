@@ -1,5 +1,15 @@
 [
   {
+    "version": "0.24.0",
+    "date": "2026-12-28",
+    "at": "2026-12-28T21:20:08Z",
+    "changes": [
+      "New app: Treg. Sign in with your Treg account, and your AI and your loops can look up SEO data, search the web and social media, find companies and people, and make images and video, paid from your Treg balance",
+      "Treg endpoints that change something or send a message, and ones that delete, are separate tools, so an MCP URL with edits or deletes off can't run them",
+      "A call that Treg refused or that failed at the provider is logged as failed, with what to do next"
+    ]
+  },
+  {
     "version": "0.23.0",
     "date": "2026-12-28",
     "at": "2026-12-28T13:18:52Z",

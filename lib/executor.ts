@@ -559,6 +559,10 @@ export async function runEndpoint(
         return toolError(`${why} It may have been paid for. Tell the user before trying again.`, { sent: "maybe", httpStatus: res.status });
       }
     }
+    // Some apps say no inside an answer that looks fine (`failed` in the rules).
+    const saidNo = res.ok && parsed !== undefined ? rules?.failed?.(endpoint.name, parsed) : undefined;
+    const ok = res.ok && saidNo === undefined;
+    const status = saidNo ?? res.status;
     const scrubbedParsed =
       parsed !== undefined
         ? scrubSecrets(parsed, 0, minter.redact, rules?.names, rules?.open && ((field, value) => rules.open!(endpoint.name, field, value)))
@@ -570,22 +574,22 @@ export async function runEndpoint(
     const handleNote = filledNote(resolved.used) + (minter.count > 0 ? `${HANDLE_NOTE}\n` : "");
 
     await finishCall(callId, {
-      outcome: res.ok ? "ok" : "error",
-      httpStatus: res.status,
+      outcome: ok ? "ok" : "error",
+      httpStatus: status,
       durationMs,
       responseBody: scrubbedParsed ?? scrubbedText,
     });
 
-    if (!res.ok) {
+    if (!ok) {
       // Prefer the parsed body: field-name redaction only works on objects, so
       // raw JSON text can still carry {"password":"..."} through.
-      const errBody = scrubbedParsed !== undefined ? JSON.stringify(scrubbedParsed) : scrubbedText;
+      const errBody = scrubbedParsed !== undefined ? JSON.stringify(saidNo !== undefined && rules?.reword ? rules.reword(endpoint.name, scrubbedParsed) : scrubbedParsed) : scrubbedText;
       // The integration's rules may say what the error means in plain words
       // (lib/integration-rules.ts); the app's own answer still follows.
       const plain =
         (res.status === 401 ? await afterRefusedSignIn(ctx, inst, secret) : null) ??
-        explainError(ref, endpoint.name, res.status, scrubbedParsed ?? scrubbedText);
-      return toolError(`${handleNote}${plain ? `${plain}\n` : ""}${inst.alias} returned HTTP ${res.status}: ${errBody.slice(0, 500)}`, { sent: sentByStatus(res.status), httpStatus: res.status });
+        explainError(ref, endpoint.name, status, scrubbedParsed ?? scrubbedText);
+      return toolError(`${handleNote}${plain ? `${plain}\n` : ""}${inst.alias} returned HTTP ${status}: ${errBody.slice(0, 500)}`, { sent: sentByStatus(status), httpStatus: status });
     }
 
     // The person's first call that worked goes to zeqqat.com's Umami, once

@@ -17,6 +17,7 @@ import { monidRules } from "../catalog/monid/rules";
 import { openrouterRules } from "../catalog/openrouter/rules";
 import { openshipRules } from "../catalog/openship/rules";
 import { searchConsoleRules } from "../catalog/search_console/rules";
+import { tregRules } from "../catalog/treg/rules";
 import { umamiRules } from "../catalog/umami/rules";
 import { vercelAiGatewayRules } from "../catalog/vercel_ai_gateway/rules";
 import type { KeepFile } from "./made-files";
@@ -36,6 +37,14 @@ export type IntegrationRules = {
   // The name the app's MCP server knows a tool by, where Zeqqat offers one of
   // its tools as two (Monid's monid_run_delete is its monid_run).
   sendAs?: (tool: string) => string;
+  // For an app that answers a refused or failed call like one that worked,
+  // with the error inside (Treg): the HTTP status that says how it failed, or
+  // undefined when it did work. Without it such a call would be logged as
+  // done, and a loop would go on as if it were.
+  failed?: (tool: string, data: unknown) => number | undefined;
+  // A free tool to run once before a key is saved, for an app whose MCP server
+  // lists its tools for any key, a wrong one too.
+  keyCheck?: string;
   // How long a call may take, for tools that work while the caller waits.
   // Not set: 30 seconds.
   timeoutMs?: (tool: string) => number | undefined;
@@ -76,6 +85,7 @@ const RULES: Record<string, IntegrationRules> = {
   "@zeqqat/umami": umamiRules,
   "@zeqqat/github": githubRules,
   "@zeqqat/monid": monidRules,
+  "@zeqqat/treg": tregRules,
   "@zeqqat/openship": openshipRules,
   "@zeqqat/openrouter": openrouterRules,
   "@zeqqat/google_analytics": googleAnalyticsRules,

@@ -2,6 +2,7 @@ import { and, eq, inArray, or } from "drizzle-orm";
 import { db } from "../db";
 import { instance, integration, organization } from "../db/schema";
 import { MCP_PRESETS } from "./app-presets";
+import { integrationRef } from "./catalog";
 import type { CatalogOwner } from "./catalog-owner";
 import type { PlaceWorkspace } from "./connect-place";
 import { importSpec, type Tx } from "./catalog-import";
@@ -9,8 +10,9 @@ import { primaryConnection } from "./connections";
 import { encryptCredential } from "./crypto";
 import { newId } from "./id";
 import { giveInstance } from "./instance-ops";
+import { rulesFor } from "./integration-rules";
 import type { KeyHint } from "./key-hint";
-import { listMcpTools, McpError, mcpKinds, mcpToolsToOpenApi, openMcpSession, splitMcpUrl } from "./mcp-proxy";
+import { callMcpTool, listMcpTools, McpError, mcpKinds, mcpToolsToOpenApi, openMcpSession, splitMcpUrl } from "./mcp-proxy";
 import { checkHost, ImportError } from "./spec-import";
 import { normalizeSlug } from "./username";
 
@@ -100,6 +102,8 @@ export async function saveMcpApp(p: {
     const session = await openMcpSession(`${baseUrl}${mcpPath}`, headers);
     serverInfo = session.serverInfo;
     tools = await listMcpTools(session);
+    const refused = existing?.official ? await keyRefused(existing, `${baseUrl}${mcpPath}`, headers) : null;
+    if (refused) return { error: refused };
   } catch (err) {
     if (err instanceof McpError) return { error: err.message };
     return { error: `Couldn't reach ${new URL(baseUrl).host}. Check the MCP link.` };
@@ -163,6 +167,24 @@ export async function saveMcpApp(p: {
     return { error: `Zeqqat listed ${tools.length} tools but couldn't save them. Nothing was saved; try again in a minute.` };
   }
   return { ok: true };
+}
+
+// Runs the app's free check (keyCheck in its rules), for a server that lists
+// its tools for any key. Says why the key was refused, or null when it works.
+async function keyRefused(app: typeof integration.$inferSelect, url: string, headers: Headers): Promise<string | null> {
+  const rules = rulesFor(integrationRef("zeqqat", app.slug));
+  if (!rules?.keyCheck) return null;
+  const r = await callMcpTool(url, headers, rules.keyCheck, {});
+  let data: unknown = null;
+  try {
+    data = JSON.parse(r.text);
+  } catch {
+    // not JSON; only r.ok says
+  }
+  if (r.ok && rules.failed?.(rules.keyCheck, data) === undefined) return null;
+  const d = (data ?? {}) as { error?: unknown; detail?: unknown };
+  const why = [d.error, d.detail].find((v) => typeof v === "string");
+  return `${app.name} refused the key${why ? `: ${String(why).slice(0, 200)}` : ""}. Check the key.`;
 }
 
 type SaveParams = Parameters<typeof saveMcpApp>[0];

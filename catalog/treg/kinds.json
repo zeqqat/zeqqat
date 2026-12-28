@@ -1,0 +1,26 @@
+{
+ "integration": "treg",
+ "specSha256": "cbf100b132b35fe81588120bedf263a0402c6dfcd0e94b14ed20813cd2e15f31",
+ "definitions": {
+  "read": "Looks through Treg's catalog, or at jobs, past calls, the balance and what the team has there.",
+  "create": "Runs an endpoint, paid from the Treg balance.",
+  "edit": "Runs an endpoint that changes something or sends a message, or sends a message to Treg.",
+  "delete": "Runs an endpoint that deletes something or gives it up for good."
+ },
+ "kinds": {
+  "catalog_search": "read",
+  "catalog_get": "read",
+  "call": "create",
+  "call_edit": "edit",
+  "call_delete": "delete",
+  "task_status": "read",
+  "call_result": "read",
+  "balance": "read",
+  "my_tools": "read",
+  "resources_list": "read",
+  "catalog_request": "edit",
+  "feedback": "edit",
+  "review": "edit",
+  "mark": "edit"
+ }
+}
