@@ -7,6 +7,6 @@
   "spec": "openapi.json",
   "kinds": "kinds.json",
   "logo": "/logos/treg.svg",
-  "docsUrl": "https://treg.to/connectors/claude",
+  "docsUrl": "https://github.com/superdesigndev/treg",
   "mcpPath": "/mcp/"
 }
