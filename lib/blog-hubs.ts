@@ -68,6 +68,7 @@ export const POST_HUB: Record<string, string> = {
   "search-console-mcp": "mcp-gateways",
   "dokploy-mcp-directly-vs-gateway": "mcp-gateways",
   "how-to-host-an-mcp-server-on-a-vps": "mcp-gateways",
+  "how-to-get-ai-agents-to-find-your-product": "mcp-gateways",
   "self-hosted-claude": "mcp-gateways",
   "best-mcp-gateways": "mcp-gateways",
   "zapier-mcp-vs-zeqqat": "mcp-gateways",
