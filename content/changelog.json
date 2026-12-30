@@ -1,5 +1,14 @@
 [
   {
+    "version": "0.24.4",
+    "date": "2026-12-30",
+    "at": "2026-12-30T16:56:09Z",
+    "changes": [
+      "Blog: how to see what your AI can reach in your apps, with the video in it",
+      "Blog: What Is MCP now says when Claude can run a tool without asking"
+    ]
+  },
+  {
     "version": "0.24.3",
     "date": "2026-12-30",
     "at": "2026-12-30T16:00:18Z",
