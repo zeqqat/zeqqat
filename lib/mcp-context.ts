@@ -4,9 +4,12 @@ import { apiEndpoint, connectionGrant, instance, integration, organization, user
 import { integrationRef } from "./catalog";
 import { releaseStatus } from "./changelog";
 import { connectionUrl, ROLE_CAP, type CallerRole } from "./connections";
+import { decryptCredential, type EncryptedCredential } from "./crypto";
 import { publicUrl } from "./env";
 import type { McpContext } from "./mcp-auth";
 import { BUILT_IN } from "./mcp-directory";
+import { decodeOAuthCredential } from "./mcp-oauth";
+import { YOUTUBE_SLUG } from "./oauth-apps";
 import { wsBase } from "./paths";
 import { accessFor, accessSummary, type InstanceAccess } from "./policies";
 
@@ -20,6 +23,9 @@ import { inWorkspace } from "./instance-scope";
 
 export type ContextInstance = {
   name: string;
+  // Who the instance is signed in as, where a sign-in is for one thing (a
+  // YouTube channel), so an AI with two never publishes to the wrong one.
+  account?: string;
   // The policy attached to this instance on this connection (its canonical
   // name), or null when the connection allows tools by kind instead.
   policy?: string | null;
@@ -93,6 +99,7 @@ export type ReachableInstance = {
   integrationSlug: string;
   integrationTitle: string;
   integrationOrgSlug: string;
+  account?: string;
   access: InstanceAccess;
 };
 
@@ -127,6 +134,7 @@ export async function reachableInstances(
     .select({
       id: instance.id,
       alias: instance.alias,
+      credential: instance.credential,
       integrationId: integration.id,
       integrationSlug: integration.slug,
       integrationTitle: integration.name,
@@ -139,8 +147,21 @@ export async function reachableInstances(
     .where(and(eq(connectionGrant.connectionId, ctx.connectionId), inWorkspace(ctx.workspaceId)))
     .orderBy(asc(integration.slug), asc(instance.alias));
   return Promise.all(
-    rows.map(async (r) => ({ ...r, access: await accessFor(ctx.connectionId, r.id, ctx.callerRole) })),
+    rows.map(async ({ credential, ...r }) => {
+      const account = accountName(r.integrationSlug, credential);
+      return { ...r, ...(account ? { account } : {}), access: await accessFor(ctx.connectionId, r.id, ctx.callerRole) };
+    }),
   );
+}
+
+// Only YouTube's sign-in is for one named thing, so no other key is opened.
+function accountName(slug: string, credential: EncryptedCredential): string | undefined {
+  if (slug !== YOUTUBE_SLUG) return undefined;
+  try {
+    return decodeOAuthCredential(decryptCredential(credential))?.accountName;
+  } catch {
+    return undefined;
+  }
 }
 
 // Tool count and categories per integration id: live endpoints only
@@ -195,6 +216,7 @@ export function contextFrom(
     };
     entry.instances.push({
       name: i.alias,
+      ...(i.account ? { account: i.account } : {}),
       policy: i.access.mode === "policy" ? i.access.policy.canonical : null,
       policySummary: accessSummary(i.access),
     });

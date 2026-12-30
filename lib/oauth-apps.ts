@@ -91,6 +91,9 @@ export const OAUTH_APPS: Record<string, OAuthApp> = {
     provider: "youtube",
     baseUrl: "https://youtube.googleapis.com",
     extraOrigins: [],
+    // Google asks which channel every time: one account can have several,
+    // and each gets an instance of its own.
+    authorizeParams: { ...GOOGLE_AUTH.authorizeParams, prompt: "select_account consent" },
     // One permission for all of it: reading the channel, uploading, changing
     // and deleting videos. Google has none that changes but can't delete;
     // delete stays off in Zeqqat until someone allows it.

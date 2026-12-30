@@ -136,6 +136,10 @@ async function main() {
     const data = (r: Awaited<ReturnType<typeof run>>) => (r.ok ? r.data : {}) as Record<string, unknown>;
     const lastLog = async () => (await db.select().from(s.callLog).orderBy(desc(s.callLog.createdAt)).limit(1))[0];
 
+    const { contextFrom, reachableInstances } = await import("../../lib/mcp-context");
+    const seen = contextFrom(ctx as unknown as Parameters<typeof contextFrom>[0], await reachableInstances(ctx)).integrations[0].instances[0];
+    check("the AI sees which channel an instance is", seen.name === "kitchen" && seen.account === "Ann's kitchen (@annskitchen)" && !JSON.stringify(seen).includes("ya29"), seen);
+
     let r = await run("channels.list", "read", {});
     check("the channel can be read, its uploads playlist too", r.ok && JSON.stringify(r.data).includes("UUuAXFkgsw1L7xaCfnd5JJOw"), r);
 
