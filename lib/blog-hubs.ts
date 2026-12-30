@@ -83,6 +83,7 @@ export const POST_HUB: Record<string, string> = {
   "contextforge-vs-zeqqat": "mcp-gateways",
 
   "mcp-security": "mcp-security",
+  "what-can-your-ai-access": "mcp-security",
   "mcp-authentication-vs-authorization": "mcp-security",
   "ai-agent-dokploy-api-key": "mcp-security",
   "claude-dokploy-secrets": "mcp-security",

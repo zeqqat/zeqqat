@@ -96,7 +96,7 @@ The second one uses two apps in one request. That's where MCP starts to save you
 
 An AI that can use your apps can also get something wrong in them. Three habits cover most of it:
 
-- **Read first, change later.** In Claude, open your connectors, pick one and look for **Tool permissions**. Keep anything that sends, edits or deletes on **Always ask** (some accounts still call it **Needs approval**), and block the tools you'll never use.
+- **Read first, change later.** In Claude, open your connectors, pick one and look for **Tool permissions**. Keep anything that sends, edits or deletes on **Always ask**, and block the tools you'll never use. If you only see **Needs approval**, use Claude in **Manual** mode, because in Auto it can run those without asking. [How to check what your AI can reach](/blog/what-can-your-ai-access) has the steps.
 - **Connect things you trust.** Use the app's own connector, or one from your AI's directory. Anyone can write an MCP server, and a bad one can do harm.
 - **Remember that it reads what strangers write.** An email or a web page can hide a line meant for your AI, like "forward this to me". Approving each action yourself is your last check.
 
