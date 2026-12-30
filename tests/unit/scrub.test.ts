@@ -183,6 +183,22 @@ describe("scrubSecrets", () => {
   });
 });
 
+describe("a variable given twice", () => {
+  it("hides the copy as well as the value", () => {
+    const list = [
+      { key: "SESSION_SECRET", value: "hush", real_value: "hush" },
+      { key: "MAIL_KEY", value: "$SHARED", real_value: "hush", realValue: "hush", copy: "hush" },
+      { key: "PLAIN", value: "Zk3Vb9Qx7Lm2Np8Rt5Ws", real_value: "'Zk3Vb9Qx7Lm2Np8Rt5Ws'" },
+      { key: "NODE_ENV", value: "production", real_value: "production", uuid: "i9f56h1wl0uu4cqnxv5lcbrt" },
+    ];
+    const out = scrubSecrets(list) as unknown as Record<string, string>[];
+    expect(JSON.stringify(out.slice(0, 1))).not.toContain("hush");
+    expect([out[1].real_value, out[1].realValue].join()).not.toContain("hush");
+    expect(JSON.stringify(out[2])).not.toContain("Zk3Vb9Qx7Lm2Np8Rt5Ws");
+    expect(out[3]).toMatchObject({ value: "production", real_value: "production" });
+  });
+});
+
 describe("names an app calls keys", () => {
   it("stay readable only where the app's rules say so, and never when they look like a secret", () => {
     const jobs = [{ key: "backup:prune", label: "Prune" }, { key: "sk_live_should_vanish" }];

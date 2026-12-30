@@ -199,7 +199,8 @@ export function scrubSecrets<T>(
     const out: Record<string, unknown> = {};
     // One environment variable as { key, value }, the way Coolify, Openship
     // and others list them: `key` is its name, and says whether the value
-    // is a secret.
+    // is a secret. Coolify gives the value twice, the second time as
+    // real_value, so every field that is a copy of it is treated the same.
     const pair = value as { key?: unknown; value?: unknown };
     const variable = plainName(pair.key) && typeof pair.value === "string" ? pair.key : null;
     for (const [key, item] of Object.entries(value)) {
@@ -207,8 +208,8 @@ export function scrubSecrets<T>(
         out[key] = item;
         continue;
       }
-      if (variable !== null && key === "value") {
-        const v = item as string;
+      if (variable !== null && typeof item === "string" && (key === "value" || /(^|_)value$|Value$/.test(key) || (item !== "" && item === pair.value))) {
+        const v = item;
         out[key] =
           v !== "" && !alreadyRedacted(v) && !isPlaceholder(v) && !isMask(v) && (isSecretName(variable) || looksRandom(v)) ? redact(v) : scrubString(v, redact);
         continue;
