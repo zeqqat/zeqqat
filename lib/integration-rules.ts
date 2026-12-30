@@ -20,6 +20,7 @@ import { searchConsoleRules } from "../catalog/search_console/rules";
 import { tregRules } from "../catalog/treg/rules";
 import { umamiRules } from "../catalog/umami/rules";
 import { vercelAiGatewayRules } from "../catalog/vercel_ai_gateway/rules";
+import { youtubeRules } from "../catalog/youtube/rules";
 import type { KeepFile } from "./made-files";
 
 export type Trimmed = { data: unknown; notes: string[] };
@@ -28,12 +29,20 @@ export type Trimmed = { data: unknown; notes: string[] };
 // path and extra headers. `refuse` stops the call and says why.
 export type Prepared = { inputs: Record<string, unknown>; path?: string; headers?: Record<string, string> } | { refuse: string };
 
+// For a tool that takes more than one request to the app (YouTube's upload
+// starts at a link). It gets what the request would have carried.
+export type RunCall = { instanceId: string; baseUrl: string; secret: string; signal: AbortSignal };
+export type Ran = { status: number; data: unknown };
+
 export type IntegrationRules = {
   // Changes a call right before it goes out: into the request the app expects,
   // for tools Zeqqat shaped itself, or away from a default whose answer an
   // agent can't use (a sound as raw bytes when a link can be asked for). The
   // call's page shows what was really sent.
   prepare?: (tool: string, inputs: Record<string, unknown>) => Prepared;
+  // Runs a tool itself, in place of the one request the executor would send.
+  // Everything around it stays the executor's: policy, log, scrubbing, errors.
+  run?: (tool: string) => ((tool: string, inputs: Record<string, unknown>, call: RunCall) => Promise<Ran>) | undefined;
   // The name the app's MCP server knows a tool by, where Zeqqat offers one of
   // its tools as two (Monid's monid_run_delete is its monid_run).
   sendAs?: (tool: string) => string;
@@ -91,6 +100,7 @@ const RULES: Record<string, IntegrationRules> = {
   "@zeqqat/google_analytics": googleAnalyticsRules,
   "@zeqqat/search_console": searchConsoleRules,
   "@zeqqat/vercel_ai_gateway": vercelAiGatewayRules,
+  "@zeqqat/youtube": youtubeRules,
 };
 
 export function rulesFor(integration: string): IntegrationRules | undefined {

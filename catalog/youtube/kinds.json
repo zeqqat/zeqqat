@@ -1,0 +1,27 @@
+{
+ "integration": "youtube",
+ "specSha256": "45d9f41932aef743fd317773d8aa2c4396306abaad03af5f921cc3880d9f45d6",
+ "definitions": {
+  "read": "Reads the channel, its videos and their numbers. Changes nothing.",
+  "create": "Uploads a new video.",
+  "edit": "Changes a video that exists: its words, its thumbnail or who can see it.",
+  "delete": "Removes a video for good."
+ },
+ "kinds": {
+  "channels.list": "read",
+  "playlistItems.list": "read",
+  "thumbnails.set": {
+   "kind": "edit",
+   "reason": "Replaces the picture of a video that exists."
+  },
+  "uploads.get": "read",
+  "videoCategories.list": "read",
+  "videos.delete": "delete",
+  "videos.insert": "create",
+  "videos.list": "read",
+  "videos.update": {
+   "kind": "edit",
+   "reason": "Also what publishes a private video."
+  }
+ }
+}

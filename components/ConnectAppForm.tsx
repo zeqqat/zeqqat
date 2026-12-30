@@ -12,6 +12,7 @@ const SIGN_IN_ERRORS: Record<string, string> = {
   expired: "That sign-in took too long or was started elsewhere. Start it again.",
   taken: "This app already has an instance with that name. Pick another name and sign in again.",
   failed: "Signing in didn't finish, so nothing was saved. Try again.",
+  no_channel: "That Google account has no YouTube channel, so nothing was saved. Sign in with the account that has one.",
 };
 
 // An instance of an imported app: where it lives and the key Zeqqat sends.

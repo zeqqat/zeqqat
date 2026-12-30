@@ -5,6 +5,7 @@ import { callLog, instance, integrationApiSpecSnapshot } from "../db/schema";
 import { endpointNames, findEndpoint, findEndpoints, integrationRef } from "./catalog";
 import { cutJson, cutTextEnds } from "./trim";
 import { applyRules, explainError, pagedToolFor, rulesFor } from "./integration-rules";
+import { NotSent } from "./not-sent";
 import { answerOf } from "./answer";
 import { capJson } from "./call-log";
 import { FileKeeper } from "./made-files";
@@ -79,7 +80,7 @@ export function sentByStatus(status: number): "refused" | "maybe" {
 // certificate. Anything else (a timeout, a dropped connection) may have
 // arrived.
 export function neverLeft(err: unknown): boolean {
-  if (err instanceof McpNotSent) return true;
+  if (err instanceof McpNotSent || err instanceof NotSent) return true;
   const code = String((err as { cause?: { code?: string }; code?: string })?.cause?.code ?? (err as { code?: string })?.code ?? "");
   return /^(ENOTFOUND|EAI_AGAIN|ECONNREFUSED|EHOSTUNREACH|ENETUNREACH|UND_ERR_CONNECT_TIMEOUT|CERT_|DEPTH_ZERO|SELF_SIGNED|UNABLE_TO|ERR_TLS)/.test(code);
 }
@@ -520,8 +521,13 @@ export async function runEndpoint(
   try {
     // An MCP tool goes out as tools/call in its own MCP session; a tool
     // error (isError) counts as a failed call like an HTTP error.
-    const res =
-      endpoint.bodyEncoding === "mcp"
+    // A tool that takes several requests has its app's rules run it.
+    const own = rules?.run?.(endpoint.name);
+    const res = own
+      ? await own(endpoint.name, prepared.inputs, { instanceId: inst.id, baseUrl: inst.baseUrl, secret, signal: controller.signal }).then(
+          (r) => ({ ok: r.status < 400, status: r.status, answer: { text: JSON.stringify(r.data ?? null), file: null } }),
+        )
+      : endpoint.bodyEncoding === "mcp"
         ? await callMcpTool(url.toString(), headers, sentName, mcpArguments(prepared.inputs, endpoint.pathParams), controller.signal).then(
             (r) => ({ ok: r.ok, status: r.ok ? r.status : r.status >= 400 ? r.status : 422, answer: { text: r.text, file: null } }),
           )
@@ -611,6 +617,7 @@ export async function runEndpoint(
     const durationMs = Date.now() - start;
     const message = scrubSecrets(err instanceof Error ? err.message : String(err));
     await finishCall(callId, { outcome: "error", durationMs, errorMessage: message });
+    if (err instanceof NotSent) return toolError(message);
     // An MCP server that answered with an error said no; anything else that
     // wasn't stopped on the way out may have arrived.
     const said =

@@ -1,0 +1,596 @@
+{
+ "openapi": "3.0.3",
+ "info": {
+  "title": "YouTube",
+  "version": "v3",
+  "description": "Built by Zeqqat from Google's API discovery document: youtube v3 rev 20261222. Uploads, updates and thumbnails are Zeqqat's own shape."
+ },
+ "servers": [
+  {
+   "url": "https://youtube.googleapis.com"
+  }
+ ],
+ "paths": {
+  "/youtube/v3/channels": {
+   "get": {
+    "operationId": "channels.list",
+    "summary": "Your channel: name, subscribers, views, and where its videos are listed",
+    "description": "The signed-in person's own channel when neither id nor forHandle is given. statistics has the subscriber, view and video counts. contentDetails.relatedPlaylists.uploads is the playlist that holds every video of the channel: pass it to playlistItems.list.",
+    "tags": [
+     "channels"
+    ],
+    "parameters": [
+     {
+      "name": "part",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      },
+      "description": "Comma separated. Leave it out for what is usually wanted: snippet,contentDetails,statistics"
+     },
+     {
+      "name": "mine",
+      "in": "query",
+      "schema": {
+       "type": "boolean"
+      },
+      "description": "Indicates whether to return only channels owned by the authenticated user. Set this parameter to `true` to instruct the API to only return channels owned by the authenticated user."
+     },
+     {
+      "name": "id",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      },
+      "description": "Specifies a comma-separated list of the YouTube channel ID(s) for the resource(s) that are being retrieved. A single request can specify up to 50 channel IDs."
+     },
+     {
+      "name": "forHandle",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      },
+      "description": "Specifies a YouTube handle, thereby requesting the channel associated with that handle. The string can optionally begin with the `@` symbol. For example, specify `GoogleDevelopers` or `@GoogleDevelopers` for the Google for Developers channel."
+     },
+     {
+      "name": "maxResults",
+      "in": "query",
+      "schema": {
+       "type": "integer",
+       "default": 5,
+       "minimum": 0,
+       "maximum": 50
+      },
+      "description": "Specifies the maximum number of items that should be returned in the result set. Acceptable values are `0` to `50`, inclusive. The default value is `5`."
+     },
+     {
+      "name": "pageToken",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      },
+      "description": "Identifies a specific page in the result set that should be returned. In an API response, the `nextPageToken` property identifies the next page that can be retrieved."
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "description": "items, one per thing found"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "google": []
+     }
+    ]
+   }
+  },
+  "/youtube/v3/playlistItems": {
+   "get": {
+    "operationId": "playlistItems.list",
+    "summary": "List a channel's videos, newest first, or any playlist's",
+    "description": "For a channel's own videos, private ones included, pass the uploads playlist from channels.list. For views and likes, pass the video ids (contentDetails.videoId) to videos.list.",
+    "tags": [
+     "playlistItems"
+    ],
+    "parameters": [
+     {
+      "name": "part",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      },
+      "description": "Comma separated. Leave it out for what is usually wanted: snippet,contentDetails,status"
+     },
+     {
+      "name": "playlistId",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      },
+      "description": "Specifies the unique ID of the playlist for which you want to retrieve playlist items. Specify exactly one filter parameter (`id` or `playlistId`). Unsupported playlist types (such as watch history or watch later) return an empty list.",
+      "required": true
+     },
+     {
+      "name": "videoId",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      },
+      "description": "Specifies that the request returns only playlist items that contain the specified video. Applies only when `playlistId` is specified; ignored when `id` is specified."
+     },
+     {
+      "name": "maxResults",
+      "in": "query",
+      "schema": {
+       "type": "integer",
+       "default": 5,
+       "minimum": 0,
+       "maximum": 50
+      },
+      "description": "Specifies the maximum number of items returned in the result set. Acceptable values are `0` to `50`, inclusive. The default value is `5`. Applies only when `playlistId` is specified; ignored when `id` is specified."
+     },
+     {
+      "name": "pageToken",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      },
+      "description": "Identifies a specific page in the result set to return. In an API response, the `nextPageToken` and `prevPageToken` properties identify other pages that can be retrieved. Applies only when `playlistId` is specified; ignored when `id` is specified."
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "description": "items, one per thing found"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "google": []
+     }
+    ]
+   }
+  },
+  "/youtube/v3/videos": {
+   "get": {
+    "operationId": "videos.list",
+    "summary": "Views, likes, comments, title and status of videos",
+    "description": "Up to 50 videos at once. statistics has views, likes and comments; status says private, unlisted or public; processingDetails says whether YouTube has finished working on an upload.",
+    "tags": [
+     "videos"
+    ],
+    "parameters": [
+     {
+      "name": "part",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      },
+      "description": "Comma separated. Leave it out for what is usually wanted: snippet,contentDetails,status,statistics,processingDetails"
+     },
+     {
+      "name": "id",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      },
+      "description": "Specifies a comma-separated list of YouTube video IDs (up to 50 IDs per request). Specify exactly one of `chart`, `id`, or `myRating`. Invalid or inaccessible video IDs are omitted from `items`.",
+      "required": true
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "description": "items, one per thing found"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "google": []
+     }
+    ]
+   },
+   "delete": {
+    "operationId": "videos.delete",
+    "summary": "Delete a video for good",
+    "description": "Removes the video from YouTube with its views, likes and comments. It can't be undone. To only hide a video, make it private with videos.update.",
+    "tags": [
+     "videos"
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "description": "The video's id."
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "Deleted"
+     }
+    },
+    "security": [
+     {
+      "google": []
+     }
+    ]
+   },
+   "put": {
+    "operationId": "videos.update",
+    "summary": "Change a video's title, description, tags, or who can see it",
+    "description": "Only what you send changes; everything else about the video stays as it is. Publish a private video by sending privacyStatus public, only when the person asked for that: it shows it to everyone at once.",
+    "tags": [
+     "videos"
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "id"
+        ],
+        "properties": {
+         "id": {
+          "type": "string",
+          "description": "The video's id."
+         },
+         "title": {
+          "type": "string",
+          "maxLength": 100,
+          "description": "At most 100 characters, without < or >."
+         },
+         "privacyStatus": {
+          "type": "string",
+          "enum": [
+           "private",
+           "unlisted",
+           "public"
+          ],
+          "description": "Who can see it."
+         },
+         "description": {
+          "type": "string",
+          "description": "At most 5,000 characters, without < or >. Lines starting with times from 00:00 become chapters."
+         },
+         "tags": {
+          "type": "array",
+          "items": {
+           "type": "string"
+          },
+          "description": "At most 500 characters together."
+         },
+         "categoryId": {
+          "type": "string",
+          "description": "From videoCategories.list, for example 28 for Science & Technology."
+         },
+         "defaultLanguage": {
+          "type": "string",
+          "description": "The language of the text in the `video` resource's `snippet.title` and `snippet.description` properties, for example en."
+         },
+         "publishAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Publish by itself at this time, for example 2027-01-05T09:00:00+03:00. Only with privacyStatus private, on a video that was never public."
+         },
+         "selfDeclaredMadeForKids": {
+          "type": "boolean",
+          "description": "Whether the video is made for kids. Ask the person if they haven't said."
+         },
+         "containsSyntheticMedia": {
+          "type": "boolean",
+          "description": "The person's own statement that the video has realistic altered or synthetic content. Only send it when they said so; YouTube's rules say when it is needed."
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "description": "The video as it is now: videoId, url, title, privacyStatus"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "google": []
+     }
+    ]
+   }
+  },
+  "/youtube/v3/videoCategories": {
+   "get": {
+    "operationId": "videoCategories.list",
+    "summary": "Video categories and their ids",
+    "description": "The categories a video can have in a country, with the id that videos.insert and videos.update take as categoryId.",
+    "tags": [
+     "videoCategories"
+    ],
+    "parameters": [
+     {
+      "name": "part",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      },
+      "description": "Comma separated. Leave it out for what is usually wanted: snippet"
+     },
+     {
+      "name": "regionCode",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      },
+      "description": "Instructs the API to return the list of video categories available in the specified country. The parameter value is an ISO 3166-1 alpha-2 country code. Specify exactly one filter parameter (`id` or `regionCode`).",
+      "required": true
+     },
+     {
+      "name": "hl",
+      "in": "query",
+      "schema": {
+       "type": "string",
+       "default": "en-US"
+      },
+      "description": "Specifies the language used for text values in the API response, such as `snippet.title`. Supported values are the language codes returned by `i18nLanguages.list`. The default value is `en-US`."
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "description": "items, one per thing found"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "google": []
+     }
+    ]
+   }
+  },
+  "/upload/youtube/v3/videos": {
+   "post": {
+    "operationId": "videos.insert",
+    "summary": "Upload a video to YouTube, from a file you have or from a link",
+    "description": "Uploads to the signed-in person's channel. Two ways to give the file. 1. You have it (the person gave it to you, or it is on the computer you work on): leave videoUrl out. The answer has an address for this one video and the command that sends the file there. 2. It is online: pass videoUrl, an https link that opens the file itself (mp4, mov, webm and the like, up to 2 GB) without a sign-in, not a page that shows it. Zeqqat passes it on and keeps no copy. Answers with state done and the video's id and link, or with an uploadId: then call uploads.get until state is done. Lost the answer? Send the same inputs again: that finds the upload under way and never starts a second one. privacyStatus must be the person's own choice: public shows it to everyone at once. Private is the safe one to start with. YouTube takes 100 uploads a day for everyone on this Zeqqat together.",
+    "tags": [
+     "videos"
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "title",
+         "privacyStatus"
+        ],
+        "properties": {
+         "videoUrl": {
+          "type": "string",
+          "description": "An https link that opens the video file itself. Leave it out when you have the file."
+         },
+         "title": {
+          "type": "string",
+          "maxLength": 100,
+          "description": "At most 100 characters, without < or >."
+         },
+         "privacyStatus": {
+          "type": "string",
+          "enum": [
+           "private",
+           "unlisted",
+           "public"
+          ],
+          "description": "Who can see it. YouTube makes a video public when nobody says, so it has to be said."
+         },
+         "description": {
+          "type": "string",
+          "description": "At most 5,000 characters, without < or >. Lines starting with times from 00:00 become chapters."
+         },
+         "tags": {
+          "type": "array",
+          "items": {
+           "type": "string"
+          },
+          "description": "At most 500 characters together."
+         },
+         "categoryId": {
+          "type": "string",
+          "description": "From videoCategories.list, for example 28 for Science & Technology."
+         },
+         "defaultLanguage": {
+          "type": "string",
+          "description": "The language of the text in the `video` resource's `snippet.title` and `snippet.description` properties, for example en."
+         },
+         "publishAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Publish by itself at this time, for example 2027-01-05T09:00:00+03:00. Only with privacyStatus private, on a video that was never public."
+         },
+         "selfDeclaredMadeForKids": {
+          "type": "boolean",
+          "description": "Whether the video is made for kids. Ask the person if they haven't said."
+         },
+         "containsSyntheticMedia": {
+          "type": "boolean",
+          "description": "The person's own statement that the video has realistic altered or synthetic content. Only send it when they said so; YouTube's rules say when it is needed."
+         },
+         "notifySubscribers": {
+          "type": "boolean",
+          "description": "Tell subscribers about it. YouTube does when this is left out."
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "description": "state (waiting_for_file, uploading or done), uploadId; uploadTo and command while it waits for the file; once done: videoId, url, privacyStatus"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "google": []
+     }
+    ]
+   }
+  },
+  "/upload/youtube/v3/videos#progress": {
+   "get": {
+    "operationId": "uploads.get",
+    "summary": "How an upload is going, and its video once it is done",
+    "description": "For the uploadId that videos.insert gave. For an upload from a link it waits up to 45 seconds for the end. In a workflow, poll until: result.state == \"done\". Zeqqat remembers an upload for a day.",
+    "tags": [
+     "videos"
+    ],
+    "parameters": [
+     {
+      "name": "uploadId",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "description": "From videos.insert."
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "description": "state (waiting_for_file, uploading or done), and once done: videoId, url, privacyStatus"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "google": []
+     }
+    ]
+   }
+  },
+  "/upload/youtube/v3/thumbnails/set": {
+   "post": {
+    "operationId": "thumbnails.set",
+    "summary": "Set a video's thumbnail from a link to a picture",
+    "description": "Zeqqat fetches the picture from imageUrl and gives it to YouTube. JPEG or PNG, 1280x720 or larger, up to 50 MB, with an https link that opens the picture itself. The channel's phone number must be verified on YouTube. For a Short, wait until videos.list says processingDetails.processingStatus is succeeded.",
+    "tags": [
+     "thumbnails"
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "videoId",
+         "imageUrl"
+        ],
+        "properties": {
+         "videoId": {
+          "type": "string",
+          "description": "The video's id."
+         },
+         "imageUrl": {
+          "type": "string",
+          "description": "An https link that opens the JPEG or PNG itself."
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "description": "The thumbnail's sizes with their links"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "google": []
+     }
+    ]
+   }
+  }
+ },
+ "components": {
+  "securitySchemes": {
+   "google": {
+    "type": "oauth2",
+    "flows": {
+     "authorizationCode": {
+      "authorizationUrl": "https://accounts.google.com/o/oauth2/v2/auth",
+      "tokenUrl": "https://oauth2.googleapis.com/token",
+      "scopes": {}
+     }
+    }
+   }
+  }
+ }
+}

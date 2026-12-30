@@ -18,6 +18,7 @@ export function SignInRow({
   instanceId,
   base,
   label,
+  as,
   ended,
   canEdit,
   result,
@@ -25,6 +26,8 @@ export function SignInRow({
   instanceId: string;
   base?: "account";
   label: string;
+  // Who that is, when the sign-in is for one account (a YouTube channel).
+  as?: string;
   // The app no longer accepts the sign-in Zeqqat has.
   ended: boolean;
   canEdit: boolean;
@@ -46,7 +49,7 @@ export function SignInRow({
                 <span className="zq-ip-amber">{label} stopped accepting this sign-in.</span> Use the same account as before
               </>
             ) : (
-              `Signed in with ${label}`
+              `Signed in with ${label}${as ? ` as ${as}` : ""}`
             )}
           </small>
         </span>

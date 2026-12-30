@@ -157,6 +157,15 @@ export const CONNECT_HINTS: Record<string, ConnectHints> = {
     keyHelp: "",
     row: "Sign in with Google",
   },
+  youtube: {
+    urlLabel: "",
+    urlPlaceholder: "",
+    urlHelp: "",
+    keyLabel: "",
+    keyPlaceholder: "",
+    keyHelp: "",
+    row: "Sign in with Google, then pick a channel",
+  },
 };
 
 // The line under an app's name on the Apps page: what the app does, in a
@@ -176,6 +185,7 @@ export const APP_ABOUT: Record<string, string> = {
   vercel_ai_gateway: "Make videos, images, voices and music",
   openrouter: "Video, voice, image and text models with one key",
   zeqqat_studio: "Make videos, images and voiceovers, paid from your Zeqqat balance",
+  youtube: "Upload videos, change them and read their numbers",
 };
 
 // Apps reached through their MCP server (lib/mcp-proxy.ts) that the list

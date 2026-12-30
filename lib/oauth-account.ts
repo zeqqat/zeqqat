@@ -12,16 +12,27 @@ type Json = Record<string, unknown>;
 const list = (v: unknown, key: string): string[] =>
   (Array.isArray(v) ? v : []).map((x) => (x as Json | null)?.[key]).filter((x): x is string => typeof x === "string");
 
-const LOOKUPS: Record<string, { url: string; ids: (body: Json) => string[] }> = {
+type Lookup = { url: string; ids: (body: Json) => string[]; name?: (body: Json) => string | undefined };
+const LOOKUPS: Record<string, Lookup> = {
   github: { url: "https://api.github.com/user", ids: (b) => (b.id === undefined ? [] : [String(b.id)]) },
   google_analytics: {
     url: "https://analyticsadmin.googleapis.com/v1beta/accountSummaries?pageSize=200",
     ids: (b) => list(b.accountSummaries, "account"),
   },
   search_console: { url: "https://searchconsole.googleapis.com/webmasters/v3/sites", ids: (b) => list(b.siteEntry, "siteUrl") },
+  // A YouTube sign-in is for one channel, whose name the instance shows.
+  youtube: {
+    url: "https://youtube.googleapis.com/youtube/v3/channels?part=snippet&mine=true",
+    ids: (b) => list(b.items, "id"),
+    name: (b) => {
+      const snippet = ((Array.isArray(b.items) ? b.items[0] : null) as { snippet?: { title?: unknown; customUrl?: unknown } } | null)?.snippet;
+      const [title, handle] = [snippet?.title, snippet?.customUrl].map((v) => (typeof v === "string" ? v : ""));
+      return (title && handle ? `${title} (${handle})` : title || handle) || undefined;
+    },
+  },
 };
 
-export type AccountLook = { status: "ok"; ids: string[] } | { status: "refused" } | { status: "unknown" };
+export type AccountLook = { status: "ok"; ids: string[]; name?: string } | { status: "refused" } | { status: "unknown" };
 
 export async function lookAtAccount(appSlug: string, accessToken: string): Promise<AccountLook> {
   const look = LOOKUPS[appSlug];
@@ -34,7 +45,9 @@ export async function lookAtAccount(appSlug: string, accessToken: string): Promi
     });
     if (res.status === 401) return { status: "refused" };
     if (!res.ok) return { status: "unknown" };
-    return { status: "ok", ids: look.ids((await res.json()) as Json) };
+    const body = (await res.json()) as Json;
+    const name = look.name?.(body);
+    return { status: "ok", ids: look.ids(body), ...(name ? { name } : {}) };
   } catch {
     return { status: "unknown" };
   }

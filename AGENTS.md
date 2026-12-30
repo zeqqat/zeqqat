@@ -196,6 +196,24 @@ need an org on zeqqat.com, not a local one (planned, not built).
   stores `//host/path` as the path, and the executor sends to that host
   only for the `@zeqqat` copy and only to hosts listed in
   `lib/oauth-apps.ts` (`extraOrigins`).
+- **YouTube** (`catalog/youtube/`, 9 tools, built by
+  `scripts/youtube-catalog.mjs` from Google's discovery document) is only
+  there where `ZEQQAT_YOUTUBE_CLIENT_ID` and `_SECRET` are set (`youtubeOn` in
+  `lib/oauth-apps.ts`). **Until Google approves its permission, set them on no
+  Zeqqat that other people use**, never give it the other Google apps' client,
+  and keep it out of `lib/app-grid.ts` and the public pages. Google shares 100
+  uploads a day among everyone on one client.
+  - `videos.insert`, `uploads.get`, `videos.update` and `thumbnails.set` run
+    themselves (`run` in `catalog/youtube/rules.ts`): each is several requests.
+    An update reads the video first, because Google wipes what is left out.
+  - A video comes in from a link (`lib/fetch-link.ts`, for any link an AI gives:
+    https only, no private address, every redirect checked, 2 GB at most, never
+    kept) or from the AI, which gets the upload session's own address and sends
+    the file straight to YouTube (`catalog/youtube/upload.ts`).
+  - `privacyStatus` has to be said: YouTube makes a video public without it.
+  - Uploads are remembered in memory for a day, so the same inputs never put a
+    video up twice. That holds for one server process.
+  - `pnpm exec tsx tests/e2e/youtube-flow.ts` runs it against a stand-in.
 - **OpenRouter** (`catalog/openrouter/`, 202 tools) is OpenRouter's own
   OpenAPI file, slimmed by `scripts/openrouter-catalog.mjs`. Videos, images
   and voices are jobs: a create tool starts one, a read tool polls it, and the

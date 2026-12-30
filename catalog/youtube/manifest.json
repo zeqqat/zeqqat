@@ -1,0 +1,11 @@
+{
+  "slug": "youtube",
+  "name": "YouTube",
+  "nameFrom": "operationId",
+  "sourceUrl": "https://youtube.googleapis.com/$discovery/rest?version=v3",
+  "release": "v3",
+  "spec": "openapi.json",
+  "kinds": "kinds.json",
+  "logo": "/logos/youtube.svg",
+  "docsUrl": "https://developers.google.com/youtube/v3/docs"
+}

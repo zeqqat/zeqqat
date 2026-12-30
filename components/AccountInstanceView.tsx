@@ -109,6 +109,7 @@ export function AccountInstanceView({
                 instanceId={card.id}
                 base="account"
                 label={signIn.with}
+                as={signIn.as}
                 ended={card.status === "signed_out"}
                 canEdit={canEdit}
                 result={signInResult}

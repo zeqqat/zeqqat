@@ -26,7 +26,7 @@ import { listUserAccounts, listUserWorkspaces } from "../../../../lib/workspace"
 
 export const dynamic = "force-dynamic";
 
-type Code = "denied" | "expired" | "taken" | "failed";
+type Code = "denied" | "expired" | "taken" | "failed" | "no_channel";
 
 function back(location: string) {
   return new Response(null, { status: 303, headers: { location, "cache-control": "no-store" } });
@@ -114,7 +114,12 @@ export async function GET(req: Request) {
   // Remembered, so signing in again later can tell if it's another account.
   if (credential) {
     const look = await lookAtAccount(app.slug, credential.accessToken);
-    if (look.status === "ok") credential.account = look.ids;
+    if (look.status === "ok") {
+      // Nothing to publish to: said now, not by the first upload.
+      if (app.slug === "youtube" && !look.ids.length) return failTo("no_channel");
+      credential.account = look.ids;
+      credential.accountName = look.name;
+    }
   }
   const secret = credential ? encodeOAuthCredential(credential) : key;
   const hint: KeyHint = credential ? { start: "", end: "" } : keyHint(key);

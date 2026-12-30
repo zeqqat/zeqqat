@@ -50,13 +50,15 @@ export async function signInInstance(organizationId: string, instanceId: string)
 }
 
 // What an instance's Manage tab shows of its sign-in; null for a pasted key.
-export type SignInView = { with: string; takesKey: boolean };
+// `as`: the account's name, where the sign-in is for one (a YouTube channel).
+export type SignInView = { with: string; takesKey: boolean; as?: string };
 export function signInView(credential: EncryptedCredential, appSlug: string, appName: string): SignInView | null {
   const c = decodeOAuthCredential(decryptCredential(credential));
   if (!c) return null;
-  const label = c.provider === "google" ? "Google" : c.provider === "github" ? "GitHub" : appName;
+  const google = c.provider === "google" || c.provider === "youtube";
+  const label = google ? "Google" : c.provider === "github" ? "GitHub" : appName;
   // Google's apps can only be signed in to.
-  return { with: label, takesKey: c.provider !== "google" && CONNECT_HINTS[appSlug]?.keyLabel !== "" };
+  return { with: label, takesKey: !google && CONNECT_HINTS[appSlug]?.keyLabel !== "", ...(c.accountName ? { as: c.accountName } : {}) };
 }
 
 export type SignInAgainResult = "again" | "other" | "failed";
@@ -73,7 +75,10 @@ export async function saveSignInAgain(
   if (inst.by === "app") {
     const look = await lookAtAccount(inst.appSlug, credential.accessToken);
     if (look.status === "refused") return "failed";
-    if (look.status === "ok") next.account = look.ids;
+    if (look.status === "ok") {
+      next.account = look.ids;
+      next.accountName = look.name;
+    }
     const [row] = await db.select({ credential: instance.credential }).from(instance).where(eq(instance.id, inst.id));
     const before = row ? decodeOAuthCredential(decryptCredential(row.credential))?.account : undefined;
     if (!p.anyAccount && isOtherAccount(before, next.account)) return "other";

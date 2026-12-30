@@ -17,7 +17,11 @@
 // `provider` set so the client secret is read from the environment when it
 // is refreshed, never stored with the token.
 
-export type OAuthProvider = "github" | "google" | "openrouter";
+// YouTube is Google too, with a client of its own: Google has to approve its
+// access before just anyone may use it, and until then the client of the
+// other Google apps must not ask for it. Without that client there is no
+// YouTube app at all (lib/official-catalog.ts).
+export type OAuthProvider = "github" | "google" | "youtube" | "openrouter";
 
 export type OAuthApp = {
   slug: string;
@@ -81,6 +85,17 @@ export const OAUTH_APPS: Record<string, OAuthApp> = {
     // and URL inspection only need read.
     scopes: ["https://www.googleapis.com/auth/webmasters"],
   },
+  youtube: {
+    slug: "youtube",
+    ...GOOGLE_AUTH,
+    provider: "youtube",
+    baseUrl: "https://youtube.googleapis.com",
+    extraOrigins: [],
+    // One permission for all of it: reading the channel, uploading, changing
+    // and deleting videos. Google has none that changes but can't delete;
+    // delete stays off in Zeqqat until someone allows it.
+    scopes: ["https://www.googleapis.com/auth/youtube.force-ssl"],
+  },
   openrouter: {
     slug: "openrouter",
     provider: "openrouter",
@@ -102,6 +117,11 @@ const env = (name: string) => process.env[name]?.trim() || undefined;
 // own "Sign in with Google" uses, so one Google Cloud client can do both.
 export function oauthClient(provider: OAuthProvider): { clientId: string; clientSecret: string } | null {
   if (provider === "openrouter") return { clientId: "", clientSecret: "" };
+  if (provider === "youtube") {
+    const clientId = env("ZEQQAT_YOUTUBE_CLIENT_ID");
+    const clientSecret = env("ZEQQAT_YOUTUBE_CLIENT_SECRET");
+    return clientId && clientSecret ? { clientId, clientSecret } : null;
+  }
   const id =
     provider === "github" ? env("ZEQQAT_GITHUB_APP_CLIENT_ID") : (env("ZEQQAT_GOOGLE_APPS_CLIENT_ID") ?? env("GOOGLE_CLIENT_ID"));
   const secret =
@@ -112,6 +132,10 @@ export function oauthClient(provider: OAuthProvider): { clientId: string; client
         : env("GOOGLE_CLIENT_SECRET");
   return id && secret ? { clientId: id, clientSecret: secret } : null;
 }
+
+// Is there a YouTube app on this Zeqqat?
+export const YOUTUBE_SLUG = "youtube";
+export const youtubeOn = () => oauthClient("youtube") !== null;
 
 // Where people pick which repositories the GitHub App may reach.
 export function githubInstallUrl(): string | null {

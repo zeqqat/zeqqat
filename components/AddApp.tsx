@@ -8,7 +8,7 @@ import type { Next } from "../lib/connect-place";
 import { zeqqatCatalogFor } from "../lib/catalog-owner";
 import { paid, STUDIO_SLUG } from "../lib/paid/settings";
 import { getServerSession } from "../lib/session";
-import { githubInstallUrl, OAUTH_APPS, oauthClient } from "../lib/oauth-apps";
+import { githubInstallUrl, OAUTH_APPS, oauthClient, YOUTUBE_SLUG, youtubeOn } from "../lib/oauth-apps";
 import { ConnectAppForm } from "./ConnectAppForm";
 import { ConnectDokployForm } from "./ConnectDokployForm";
 import { ConnectMcpForm } from "./ConnectMcpForm";
@@ -30,6 +30,8 @@ const ACCESS_LINE: Record<string, string> = {
   google_analytics: "You approve read-only access to your Google Analytics reports and settings. No key to copy.",
   search_console:
     "You approve access to your Search Console sites: search performance, URL inspection, and adding sitemaps. No key to copy.",
+  youtube:
+    "You approve access to one YouTube channel: its videos and numbers, uploading, and changing videos. Deleting stays off until you allow it. No key to copy.",
   openrouter: "You approve on OpenRouter, and it makes a key for Zeqqat on your own account. What runs is paid with your credits. No key to copy.",
 };
 
@@ -101,8 +103,9 @@ export async function AddApp({
       : Promise.resolve([]),
   ]);
 
-  // Zeqqat Studio is only there while this Zeqqat takes payments.
-  const apps = everyApp.filter((a) => !(a.official && a.slug === STUDIO_SLUG) || paid());
+  // Zeqqat Studio is only there while this Zeqqat takes payments, and YouTube
+  // while it has a Google client for it.
+  const apps = everyApp.filter((a) => !a.official || ((a.slug !== STUDIO_SLUG || paid()) && (a.slug !== YOUTUBE_SLUG || youtubeOn())));
 
   const fromLink = canImport && params.from === "link";
   // A new app from its MCP link adds to the account's catalog and connects

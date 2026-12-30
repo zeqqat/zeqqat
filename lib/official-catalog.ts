@@ -23,12 +23,14 @@ import { importSpec, moveIntegration, sha256, type ImportSummary, type Tx } from
 import { edition } from "./edition";
 import { newId } from "./id";
 import type { KindMap } from "./importer/openapi";
+import { youtubeOn, YOUTUBE_SLUG } from "./oauth-apps";
 import { paid, STUDIO_SLUG } from "./paid/settings";
 
 export const OFFICIAL_ORG_SLUG = "zeqqat";
 const OFFICIAL_INTEGRATIONS = ["dokploy", "umami", "coolify", "openship", "github", "google_analytics", "search_console", "openrouter", "vercel_ai_gateway", "monid", "treg"];
-// Only on a Zeqqat that takes payments (lib/paid/settings.ts).
-const officialIntegrations = () => (paid() ? [...OFFICIAL_INTEGRATIONS, STUDIO_SLUG] : OFFICIAL_INTEGRATIONS);
+// Only on a Zeqqat that takes payments (lib/paid/settings.ts), and on one with
+// a Google client for YouTube (lib/oauth-apps.ts).
+const officialIntegrations = () => [...OFFICIAL_INTEGRATIONS, ...(paid() ? [STUDIO_SLUG] : []), ...(youtubeOn() ? [YOUTUBE_SLUG] : [])];
 const CATALOG_DIR = join(process.cwd(), "catalog");
 // Any constant works; it only has to be the same for every replica.
 const LOCK_KEY = 7_311_002_026;

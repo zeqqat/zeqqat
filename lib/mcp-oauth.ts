@@ -39,6 +39,8 @@ export type OAuthCredential = {
   provider?: OAuthProvider;
   // Which account signed in, when Zeqqat could tell (lib/oauth-account.ts).
   account?: string[];
+  // Its name, for an app whose sign-in is for one thing (a YouTube channel).
+  accountName?: string;
 };
 
 const PREFIX = "zq-oauth:v1:";
@@ -317,6 +319,7 @@ export async function refreshCredential(c: OAuthCredential): Promise<OAuthCreden
       resource: c.resource,
       ...(c.provider ? { provider: c.provider } : {}),
       ...(c.account ? { account: c.account } : {}),
+      ...(c.accountName ? { accountName: c.accountName } : {}),
     },
     c.refreshToken,
   );
@@ -361,7 +364,10 @@ async function renew(id: string, used: string): Promise<string> {
     }
     if (next.provider && !next.account) {
       const look = await lookAtAccount(row.appSlug, next.accessToken);
-      if (look.status === "ok") next.account = look.ids;
+      if (look.status === "ok") {
+        next.account = look.ids;
+        next.accountName = look.name;
+      }
     }
     const saved = await db
       .update(instance)
