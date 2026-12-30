@@ -5,6 +5,7 @@ import { AI_STEPS, GIVE_AIS, MCP_URL, SiteFrame } from "../components/ipages/Fra
 import { Benefits } from "../components/ipages/Benefits";
 import { GiveBox } from "../components/ipages/GiveToAi";
 import { GatewayDiagram } from "../components/ipages/GatewayDiagram";
+import { GRID_APPS } from "../lib/app-grid";
 import { edition } from "../lib/edition";
 import { connectPrompt, DIAGRAM_GROUPS } from "../lib/ipages";
 import { pageMeta, SITE_URL } from "../lib/seo";
@@ -14,7 +15,8 @@ import "./i/(site)/site.css";
 
 // The landing page, built like Monid's and treg's: one line to give your
 // AI, the picture of what sits where, how it works, adding your apps, the
-// ways to connect, questions, and one last way in. It names no single app.
+// ways to connect, questions, and one last way in. No app is singled out: the
+// picture shows every one people can connect (lib/app-grid.ts).
 // Every line describes what Zeqqat does today.
 
 const DESCRIPTION =
@@ -89,14 +91,8 @@ export default async function LandingPage() {
   const dashboard = session?.user ? await homePathFor(session.user.id) : null;
 
   const prompt = connectPrompt(MCP_URL);
-  // The picture: your AIs, Zeqqat in the middle, your apps.
-  const diagram = (
-    <GatewayDiagram
-      groups={DIAGRAM_GROUPS}
-      app={{ name: "Your apps", logo: "/logos/apps.svg", href: "#apps", kind: "with an API", detail: "via OpenAPI" }}
-      note={false}
-    />
-  );
+  // The picture: your AIs, Zeqqat in the middle, the apps you can connect.
+  const diagram = <GatewayDiagram groups={DIAGRAM_GROUPS} apps={GRID_APPS} addHref="#apps" />;
 
   return (
     <SiteFrame home={{ dashboard }}>

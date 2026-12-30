@@ -30,7 +30,7 @@ function sha(...parts: string[]): string {
 // chrome (header, footer) is left out: a menu change isn't a page change.
 export function pageFingerprints(): Record<string, string> {
   const out: Record<string, string> = {
-    "/": sha(read("app/page.tsx"), read("components/AgentRotator.tsx"), read("components/ipages/Benefits.tsx")),
+    "/": sha(read("app/page.tsx"), read("components/AgentRotator.tsx"), read("components/ipages/Benefits.tsx"), read("components/ipages/GatewayDiagram.tsx"), read("lib/app-grid.ts")),
     "/terms": sha(read("app/terms/page.tsx")),
     "/about": sha(read("app/about/page.tsx")),
     "/privacy": sha(read("app/privacy/page.tsx")),
@@ -38,7 +38,7 @@ export function pageFingerprints(): Record<string, string> {
   };
   const ip = (f: string) => read(`app/i/(site)/${f}`);
   const shared = [read("lib/ipages.ts"), read("components/ipages/Parts.tsx"), JSON.stringify(DOKPLOY_EXAMPLES)];
-  out["/i/mcp-gateway"] = sha(ip("mcp-gateway/page.tsx"), read("components/ipages/GatewayDiagram.tsx"), read("components/ipages/ReplayDemo.tsx"), read("lib/demo-replays.ts"), read("components/ipages/AiPicker.tsx"), ...shared);
+  out["/i/mcp-gateway"] = sha(ip("mcp-gateway/page.tsx"), read("components/ipages/GatewayDiagram.tsx"), read("lib/app-grid.ts"), read("components/ipages/ReplayDemo.tsx"), read("lib/demo-replays.ts"), read("components/ipages/AiPicker.tsx"), ...shared);
   out["/i/mcp-servers/dokploy"] = sha(ip("mcp-servers/dokploy/page.tsx"), read("components/ipages/DokploySteps.tsx"), ...shared);
   const apps = [read("components/ipages/AppSteps.tsx"), read("lib/app-ipages.ts"), read("catalog/umami/kinds.json"), ...shared];
   out["/i/mcp-servers/umami"] = sha(ip("mcp-servers/umami/page.tsx"), ...apps);

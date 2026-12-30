@@ -1,5 +1,13 @@
 [
   {
+    "version": "0.24.2",
+    "date": "2026-12-30",
+    "at": "2026-12-30T13:07:40Z",
+    "changes": [
+      "The landing page and the MCP gateway page show every app you can connect, in a grid you can move around and rearrange"
+    ]
+  },
+  {
     "version": "0.24.1",
     "date": "2026-12-29",
     "at": "2026-12-29T10:18:17Z",

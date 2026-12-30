@@ -1,7 +1,7 @@
 {
   "/": {
-    "hash": "5475532f2eb9d25d",
-    "date": "2026-12-24"
+    "hash": "8ab63155ac7b6cef",
+    "date": "2026-12-30"
   },
   "/terms": {
     "hash": "f4083a69c5310a6b",
@@ -20,8 +20,8 @@
     "date": "2026-12-16"
   },
   "/i/mcp-gateway": {
-    "hash": "a72fbb88506d8605",
-    "date": "2026-12-24"
+    "hash": "f64fef899d117913",
+    "date": "2026-12-30"
   },
   "/i/mcp-servers/dokploy": {
     "hash": "91bb932b7baefb2d",

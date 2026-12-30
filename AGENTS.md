@@ -707,7 +707,9 @@ out (`lib/next-path.ts` keeps `next` on-site).
 
 **Guide pages under `/i`** (cloud only, `app/i/(site)/`, styles in
 `site.css`, data in `lib/ipages.ts`): `/i/mcp-gateway` (pillar: connect
-bar, `AiPicker`, the apps, `GatewayDiagram`, `ReplayDemo`), `/i/mcp-servers/dokploy` and
+bar, `AiPicker`, the apps, `GatewayDiagram`, `ReplayDemo`; the diagram, also
+on the landing page, shows every connectable app from `lib/app-grid.ts`: add a
+new app there too, a unit test checks), `/i/mcp-servers/dokploy` and
 `/i/mcp-servers/dokploy/<ai>` (one page per AI). `/i/mcp-servers` is the
 MCP server directory (`lib/mcp-directory.ts`): the apps Zeqqat connects
 today (`BUILT_IN`, each with its own page) and the most searched apps it

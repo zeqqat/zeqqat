@@ -5,6 +5,7 @@ import { ConnectBar } from "@/components/ipages/Connect";
 import { GatewayDiagram } from "@/components/ipages/GatewayDiagram";
 import { AiSteps, JsonLd, crumbs } from "@/components/ipages/Parts";
 import { ReplayDemo } from "@/components/ipages/ReplayDemo";
+import { GRID_APPS } from "@/lib/app-grid";
 import { getAllPosts, SITE_URL } from "@/lib/blog";
 import { hubOf, postPath } from "@/lib/blog-hubs";
 import { AI_PAGES, connectPrompt, DIAGRAM_GROUPS } from "@/lib/ipages";
@@ -75,11 +76,7 @@ export default function McpGatewayPillar() {
         </div>
       </section>
 
-      <GatewayDiagram
-        groups={DIAGRAM_GROUPS}
-        app={{ name: "Your apps", logo: "/logos/apps.svg", href: DIRECTORY_PATH, kind: "with an API", detail: "via OpenAPI or MCP" }}
-        note={false}
-      />
+      <GatewayDiagram groups={DIAGRAM_GROUPS} apps={GRID_APPS} addHref={DIRECTORY_PATH} />
 
       <section className="ip-section" id="replay">
         <h2 className="ip-h2">What Zeqqat does</h2>
