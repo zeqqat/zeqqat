@@ -8,7 +8,11 @@ import { SignInRow } from "../../../../../components/SignInRow";
 import { ManageRow } from "../../../../../components/McpUrlPage";
 import { db } from "../../../../../db";
 import { instance, integration } from "../../../../../db/schema";
-import { removeInstanceAction, retestInstanceAction, updateDokployAction } from "../../../../../lib/actions/instances";
+import { ActivityFeed } from "../../../../../components/activity/ActivityFeed";
+import { DisconnectedHead } from "../../../../../components/DisconnectedHead";
+import { listRequests } from "../../../../../lib/activity";
+import { disconnectedOne, inAnyWorkspace } from "../../../../../lib/app-events";
+import { disconnectInstanceAction, retestInstanceAction, updateDokployAction } from "../../../../../lib/actions/instances";
 import { here, requireWorkspace } from "../../../../../lib/guard";
 import { freshDokploy, instanceCounts, usageByInstance } from "../../../../../lib/instance-cards";
 import { integrationCards, integrationInstances } from "../../../../../lib/integrations";
@@ -69,7 +73,7 @@ export default async function InstanceDetailPage({
   const base = await here();
   const { id } = await params;
   const query = await searchParams;
-  const { ws } = await requireWorkspace();
+  const { user, ws } = await requireWorkspace();
   const isOwner = ws.role === "owner";
   const isAdmin = ws.wsRole === "admin";
 
@@ -95,7 +99,19 @@ export default async function InstanceDetailPage({
     .innerJoin(integration, eq(integration.id, instance.integrationId))
     .where(and(eq(instance.id, id), inWorkspace(ws.workspaceId)))
     .limit(1);
-  if (!inst) redirect(`${base}/apps`);
+  if (!inst) {
+    // Disconnected: what it was, and everything it was used for.
+    const was = await disconnectedOne(id, inAnyWorkspace([ws.workspaceId]));
+    if (!was) redirect(`${base}/apps`);
+    const cards = await listRequests({ userId: user.id, ws }, { limit: 100, instanceId: was.id });
+    return (
+      <>
+        <CrumbTrail items={[{ text: was.app.name }, { text: was.alias }]} />
+        <DisconnectedHead d={was} />
+        {cards.length === 0 ? <p className="zq-empty">It was never used.</p> : <ActivityFeed requests={cards} laps={[]} limit={100} base={base} />}
+      </>
+    );
+  }
 
   const isDokploy = inst.appSlug === "dokploy";
   const [usage, counts, fresh, urls, calls, owner] = await Promise.all([
@@ -304,15 +320,15 @@ export default async function InstanceDetailPage({
 
         {isOwner && (
           <ManageRow
-            title="Remove"
-            value="Deletes the key from Zeqqat. Every MCP URL stops reaching it. Past calls stay in Activity"
-            button="Remove"
-            submit={`Remove ${inst.alias}`}
+            title="Disconnect"
+            value="Ends Zeqqat's access and deletes the key. Everything it was used for stays in Activity"
+            button="Disconnect"
+            submit={`Disconnect ${inst.alias}`}
             formId="ip-remove"
             danger
             open={err === "confirm"}
           >
-            <form action={removeInstanceAction} id="ip-remove">
+            <form action={disconnectInstanceAction} id="ip-remove">
               <input type="hidden" name="instance_id" value={inst.id} />
               <input className="zq-input" name="confirm" placeholder={`Type ${inst.alias} to confirm`} autoComplete="off" aria-label={`Type ${inst.alias} to confirm`} />
               {err === "confirm" && <p className="zq-form-err">Type {inst.alias} to confirm.</p>}

@@ -14,6 +14,8 @@ export const NEW_STATES = { computer: join(__dirname, ".auth", "new-computer.jso
 export const HALF_STATE = join(__dirname, ".auth", "half.json");
 // Set up like the main one, for tests that connect apps (the main one has none).
 export const APPS_STATE = join(__dirname, ".auth", "apps.json");
+// Three apps connected, one of them not answering (tests/e2e/apps-list.spec.ts).
+export const TIDY_STATE = join(__dirname, ".auth", "tidy.json");
 // Eight workspaces, loops, laps and calls (tests/e2e/busy.ts).
 export const BUSY_STATE = join(__dirname, ".auth", "busy.json");
 // The second install, zeqqat.com's edition with open sign-ups (tests/e2e/cloud-server.ts).

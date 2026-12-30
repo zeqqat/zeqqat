@@ -235,6 +235,37 @@ async function main() {
   if (JSON.stringify(run.responseBody).includes("s3cr3t-pa55")) throw new Error("a secret reached the log");
   if (run.instanceAlias !== "dokploy-production" || run.callerRole !== "admin") throw new Error("call setting not recorded");
 
+  // Disconnect staging: no agent reaches it any more, and everything it was
+  // used for is still there, on Activity and on its own page.
+  const { disconnectInstances, idForInstance } = await import("../../lib/instance-ops");
+  const { appEvents, disconnectedOne, inAnyWorkspace, ofAccount } = await import("../../lib/app-events");
+  const { listRequests } = await import("../../lib/activity");
+  const what = async () => (await appEvents([ws.workspaceId], { limit: 10 })).filter((e) => e.instanceId === stagingId).map((e) => e.what).join();
+  await disconnectInstances(ws.organizationId, [stagingId], user.id);
+  const after = await tool("zeqqat_read", { name: "project.all", instance: "dokploy-staging", inputs: {}, reason: "Look at staging again" });
+  if (!after.isError) throw new Error("a disconnected instance was still reached");
+  if ((await db.select().from(schema.instance).where(eq(schema.instance.id, stagingId))).length) throw new Error("the key row stayed");
+  const used = await listRequests({ userId: user.id, ws }, { instanceId: stagingId });
+  if (!used.some((c) => c.reason === R2)) throw new Error("a disconnected instance lost its history");
+  if (used.some((c) => c.reason === R1)) throw new Error("its page shows requests that never reached it");
+  if ((await what()) !== "disconnected,connected") throw new Error(`expected both dates, got ${await what()}`);
+  if ((await appEvents([newId()], { limit: 10 })).length) throw new Error("another workspace saw it");
+  if ((await disconnectedOne(stagingId, inAnyWorkspace([ws.workspaceId])))?.disconnectedBy?.name !== "Perminus Gaita") throw new Error("who disconnected it is missing");
+  if (await disconnectedOne(stagingId, ofAccount(newId()))) throw new Error("another account opened it");
+
+  // Connect it again later: the same instance, one history. Another name or
+  // address is another instance.
+  const place = { organizationId: ws.organizationId, integrationId: dokploy.id, alias: "dokploy-staging", baseUrl: `http://localhost:${DOKPLOY_PORT}/api` };
+  if ((await idForInstance(db, { ...place, alias: "other" })) === stagingId) throw new Error("another name took over its history");
+  if ((await idForInstance(db, { ...place, baseUrl: "http://elsewhere" })) === stagingId) throw new Error("another address took over its history");
+  if ((await idForInstance(db, place)) !== stagingId) throw new Error("reconnecting started a new history");
+  await db.insert(schema.instance).values({ id: stagingId, ...place, credential: encryptCredential("wrong-key"), createdByUserId: user.id });
+  await db.insert(schema.workspaceInstance).values({ workspaceId: ws.workspaceId, instanceId: stagingId });
+  if (await disconnectedOne(stagingId, ofAccount(ws.organizationId))) throw new Error("a connected instance still counts as disconnected");
+  if ((await idForInstance(db, place)) === stagingId) throw new Error("a live instance's id was given out again");
+  if ((await what()) !== "reconnected,disconnected,connected") throw new Error(`expected the reconnect, got ${await what()}`);
+  await disconnectInstances(ws.organizationId, [stagingId], user.id);
+
   const r1 = requests.find((r) => r.reason === R1)!;
   const [first] = await db.select().from(schema.callLog).where(and(eq(schema.callLog.requestId, r1.id), eq(schema.callLog.toolName, run.toolName)));
   console.log(

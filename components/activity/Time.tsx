@@ -27,6 +27,17 @@ export function RelTime({ iso }: { iso: string }) {
   );
 }
 
+// The day alone, for things worth a date of their own ("Connected on").
+export function Day({ iso }: { iso: string }) {
+  const tz = useZone();
+  const at = new Date(iso);
+  return (
+    <time dateTime={iso} title={utcText(at)} suppressHydrationWarning>
+      {exactParts(at, tz).date}
+    </time>
+  );
+}
+
 export function Clock({ iso, ms }: { iso: string; ms?: number | null }) {
   const tz = useZone();
   const at = new Date(iso);

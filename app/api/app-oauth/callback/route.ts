@@ -8,9 +8,8 @@ import { pickPage, savedPage } from "../../../../lib/connect-place";
 import { primaryConnection } from "../../../../lib/connections";
 import { encryptCredential } from "../../../../lib/crypto";
 import { accountHref, hrefIn } from "../../../../lib/guard";
-import { newId } from "../../../../lib/id";
 import { keyHint, type KeyHint } from "../../../../lib/key-hint";
-import { giveInstance } from "../../../../lib/instance-ops";
+import { giveInstance, idForInstance } from "../../../../lib/instance-ops";
 import { encodeOAuthCredential, exchangeAppCode, type OAuthCredential } from "../../../../lib/mcp-oauth";
 import { exchangeForKey, githubInstallUrl, OAUTH_APPS } from "../../../../lib/oauth-apps";
 import { lookAtAccount } from "../../../../lib/oauth-account";
@@ -124,9 +123,9 @@ export async function GET(req: Request) {
   const secret = credential ? encodeOAuthCredential(credential) : key;
   const hint: KeyHint = credential ? { start: "", end: "" } : keyHint(key);
 
-  const instanceId = newId();
   try {
     await db.transaction(async (tx) => {
+      const instanceId = await idForInstance(tx, { organizationId: acct.organizationId, integrationId: integ.id, alias: pending.alias, baseUrl: app.baseUrl });
       await tx.insert(instance).values({
         id: instanceId,
         organizationId: acct.organizationId,

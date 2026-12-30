@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { removeInstanceAction, setInstanceWorkspaceAction } from "../lib/actions/instances";
+import { disconnectInstanceAction, setInstanceWorkspaceAction } from "../lib/actions/instances";
 import { InstanceCardView, type InstanceCard } from "./InstanceCards";
 import { ManageRow } from "./McpUrlPage";
 import { ReplaceKeyForm } from "./ReplaceKeyForm";
@@ -147,15 +147,15 @@ export function AccountInstanceView({
             </div>
             {canEdit && (
               <ManageRow
-                title="Remove"
-                value="Deletes the key from Zeqqat. Every workspace and MCP URL stops reaching it. Past calls stay in Activity"
-                button="Remove"
-                submit={`Remove ${card.name}`}
+                title="Disconnect"
+                value="Ends Zeqqat's access and deletes the key, for every workspace. Everything it was used for stays in Activity"
+                button="Disconnect"
+                submit={`Disconnect ${card.name}`}
                 formId="ai-remove"
                 danger
                 open={error === "confirm"}
               >
-                <form action={removeInstanceAction} id="ai-remove">
+                <form action={disconnectInstanceAction} id="ai-remove">
                   <input type="hidden" name="instance_id" value={card.id} />
                   <input type="hidden" name="base" value="account" />
                   <input className="zq-input" name="confirm" placeholder={`Type ${card.name} to confirm`} autoComplete="off" aria-label={`Type ${card.name} to confirm`} />

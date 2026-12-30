@@ -309,6 +309,13 @@
       "when": 1798270060525,
       "tag": "0043_lush_kang",
       "breakpoints": true
+    },
+    {
+      "idx": 44,
+      "version": "7",
+      "when": 1798652400000,
+      "tag": "0044_disconnected_instance",
+      "breakpoints": true
     }
   ]
 }

@@ -188,6 +188,29 @@ export const APP_ABOUT: Record<string, string> = {
   youtube: "Upload videos, change them and read their numbers",
 };
 
+// What the app lists can be filtered by (components/AppFind.tsx), in the
+// order the filter shows them. Kept to a few broad ones: an app can have
+// more than one, and an app not listed in APP_TAGS is found by search only.
+export const TAGS = ["DevOps", "Social", "SEO", "Analytics", "AI media", "Data"] as const;
+export type AppTag = (typeof TAGS)[number];
+export const APP_TAGS: Record<string, AppTag[]> = {
+  dokploy: ["DevOps"],
+  coolify: ["DevOps"],
+  openship: ["DevOps"],
+  github: ["DevOps"],
+  youtube: ["Social"],
+  monid: ["Social", "Data"],
+  treg: ["Social", "SEO", "AI media", "Data"],
+  openseo: ["SEO"],
+  search_console: ["SEO", "Analytics"],
+  google_analytics: ["Analytics"],
+  umami: ["Analytics"],
+  posthog: ["Analytics"],
+  openrouter: ["AI media"],
+  vercel_ai_gateway: ["AI media"],
+  zeqqat_studio: ["AI media"],
+};
+
 // Apps reached through their MCP server (lib/mcp-proxy.ts) that the list
 // offers before anyone has added them. Adding one lists its tools into the
 // account's own catalog as @<account>/<slug>.

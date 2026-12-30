@@ -480,6 +480,36 @@ export const instance = pgTable("instance", {
   unique("instance_org_integration_alias_unique").on(t.organizationId, t.integrationId, t.alias),
 ]);
 
+// One stretch of time an app instance was connected, written when someone
+// disconnects it (lib/instance-ops.ts). Its instance row goes, and with it
+// the key and every way to reach it; this keeps what it was, and who
+// connected and disconnected it when. call_log rows keep the instance's id,
+// so everything it was used for can still be opened. Connecting it again
+// (same app, name and address) gives it the same id back, so an instance can
+// have several rows here and one history. Never the key. Names are copied,
+// since the app itself can leave the catalog later.
+export const disconnectedInstance = pgTable("disconnected_instance", {
+  id: uuid("id").primaryKey(),
+  instanceId: uuid("instance_id").notNull(),
+  organizationId: uuid("organization_id")
+    .notNull()
+    .references(() => organization.id, { onDelete: "cascade" }),
+  // The workspaces that could use it at the end: whose pages still show it.
+  workspaceIds: jsonb("workspace_ids").notNull().$type<string[]>(),
+  alias: text("alias").notNull(),
+  baseUrl: text("base_url").notNull(),
+  appSlug: text("app_slug").notNull(),
+  appName: text("app_name").notNull(),
+  appLogo: text("app_logo"),
+  connectedByUserId: uuid("connected_by_user_id").references(() => user.id, { onDelete: "set null" }),
+  connectedAt: timestamp("connected_at", { withTimezone: true }).notNull(),
+  disconnectedByUserId: uuid("disconnected_by_user_id").references(() => user.id, { onDelete: "set null" }),
+  disconnectedAt: timestamp("disconnected_at", { withTimezone: true }).notNull().defaultNow(),
+}, (t) => [
+  index("disconnected_instance_org_idx").on(t.organizationId, t.disconnectedAt),
+  index("disconnected_instance_instance_idx").on(t.instanceId),
+]);
+
 // Which workspaces may use which of the account's instances. The account
 // owner decides; no row means the workspace can't reach that instance.
 export const workspaceInstance = pgTable("workspace_instance", {
@@ -906,7 +936,9 @@ export const callLog = pgTable("call_log", {
   userId: uuid("user_id").references(() => user.id),
   connectionId: uuid("connection_id").references(() => connection.id, { onDelete: "set null" }),
   toolName: text("tool_name").notNull(),
-  instanceId: uuid("instance_id").references(() => instance.id),
+  // No foreign key: a disconnected instance's calls keep its id, which is
+  // then in disconnected_instance.
+  instanceId: uuid("instance_id"),
   apiEndpointId: uuid("api_endpoint_id").references(() => apiEndpoint.id),
   // 'running' while Zeqqat waits on the upstream API; the row is updated
   // to its final outcome when the call returns.

@@ -10,8 +10,7 @@ import { db } from "../db";
 import { instance, integration, organization, workspace } from "../db/schema";
 import { importSpec } from "./catalog-import";
 import { encryptCredential } from "./crypto";
-import { newId } from "./id";
-import { giveInstance } from "./instance-ops";
+import { giveInstance, idForInstance } from "./instance-ops";
 import type { KindMap } from "./importer/openapi";
 import { localBaseUrl, type Device } from "./local-relay";
 import { mcpKinds, mcpToolsToOpenApi, type McpServerInfo, type McpTool } from "./mcp-proxy";
@@ -178,7 +177,7 @@ async function registerOne(device: Device, acct: { id: string; slug: string }, w
       const host = new URL(baseUrl).host.slice(0, 20);
       alias = `${s.name}-${host}`.slice(0, 40).replace(/-+$/, "");
     }
-    const id = newId();
+    const id = await idForInstance(tx, { organizationId: acct.id, integrationId: imp.integrationId, alias, baseUrl });
     await tx.insert(instance).values({
       id,
       organizationId: acct.id,

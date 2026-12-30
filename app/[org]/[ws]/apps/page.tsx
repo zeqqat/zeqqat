@@ -10,6 +10,7 @@ import { db } from "../../../../db";
 import { instance, integration } from "../../../../db/schema";
 import { here, requireWorkspace } from "../../../../lib/guard";
 import { firstAdminOf } from "../../../../lib/overview";
+import { parseTags } from "../../../../lib/app-find";
 import { APPS_ALL_COOKIE } from "../../../../lib/app-groups";
 import { countsByApp, freshDokploy, instanceCounts, usageByInstance } from "../../../../lib/instance-cards";
 import { appActivity } from "../../../../lib/instance-page";
@@ -161,12 +162,14 @@ export default async function DokployInstancesPage({
           </span>
         </div>
       )}
-      {params.removed && (
+      {params.disconnected && (
         <div className="zq-ok-box" role="status" style={{ marginBottom: 16 }}>
           <span className="ic" aria-hidden="true">
             ✓
           </span>
-          <span>Instance removed. Its key is deleted from Zeqqat.</span>
+          <span>
+            Disconnected <b>{String(params.disconnected)}</b>. Its key is deleted from Zeqqat, and everything it was used for stays in Activity.
+          </span>
         </div>
       )}
 
@@ -185,6 +188,8 @@ export default async function DokployInstancesPage({
         }
         what={params.what === "1"}
         detail={detail}
+        startQ={typeof params.q === "string" ? params.q.slice(0, 80) : ""}
+        startTags={parseTags(params.tag)}
       />
     </div>
   );

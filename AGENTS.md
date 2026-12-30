@@ -361,7 +361,10 @@ MCP URLs and people on an app card are distinct counts, not sums. The ring
 around the logo is whole for one instance and split into one arc each for
 more. Under an app's name is what it does (`APP_ABOUT` in
 `lib/app-presets.ts`, empty for apps not listed), never its instances'
-names. Toggle on, every instance is listed under its app. An app card opens
+names. Over the cards are a search and the sliders filter with tags (DevOps,
+Social...: `APP_TAGS` in `lib/app-presets.ts`, rules in `lib/app-find.ts`,
+`components/AppFind.tsx`), kept in the address (`?q=`, `?tag=`); the Add page
+has the same. Give a new app its tags. Toggle on, every instance is listed under its app. An app card opens
 `?app=<slug>`: the app's card, then tabs (`components/AppTabs.tsx`, links
 with `?tab=`): Instances (default, "+ Add an instance" on top), Tools (the
 integration page's search and filter), Calls and Connected (all its
@@ -384,7 +387,7 @@ pills; "All" plus a sliders filter of Status, MCP URLs and People, chosen
 filters shown as pills that merge into icon + count when they don't fit),
 Connected (people through any of those URLs) and Manage (added by, URL,
 version with Update via Dokploy's `settings.updateServer`, key, last checked,
-secrets, remove with the name typed to confirm). Access belongs to an MCP
+secrets, disconnect with the name typed to confirm). Access belongs to an MCP
 URL, so there is no per-instance "what agents can do". Lines shrink only when
 they would overflow, never at a fixed width. A card pairs three rows per side:
 name / calls graph, domain / calls with the period switch, MCP URLs and
@@ -400,6 +403,19 @@ second line or squeeze into each other: they stay on one line and scroll
 sideways. Never label anything "Service": Dokploy uses "service" for an
 app or database inside a project, so the word is ambiguous to users and
 agents.
+
+**Disconnecting an app** (`disconnectInstances` in `lib/instance-ops.ts`, the
+only way to delete an instance) ends Zeqqat's access and nothing else. The
+`instance` row goes, with its key and grants, so it leaves every list and no
+query can reach it; a `disconnected_instance` row keeps its id, name, app and
+who connected and disconnected it when. `call_log.instance_id` has no foreign
+key and keeps that id, so `<ws>/apps/<id>` still opens and lists every request
+that used it. Its history goes on when the same app, name and address is
+connected again: `idForInstance` gives a new instance its old id (use it for
+every insert), and each stretch has its own `disconnected_instance` row.
+Activity shows Connected, Disconnected and Reconnected with the date and who
+did it (`lib/app-events.ts`, `AppEventCard`). `tests/e2e/activity-seed.ts`
+and `tests/e2e/apps-list.spec.ts` check it.
 
 **Integrations.** An integration is the list of tools that reach an
 instance (`@zeqqat/coolify`), so its pages never show an instance name on

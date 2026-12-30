@@ -4,7 +4,9 @@ import { CrumbTrail } from "../../../../../components/AppShell";
 import { AccountInstanceView } from "../../../../../components/AccountInstanceView";
 import { db } from "../../../../../db";
 import { connection, instance, integration, workspace, workspaceInstance } from "../../../../../db/schema";
-import { hereAccount, requireAccount } from "../../../../../lib/guard";
+import { disconnectedOne, ofAccount } from "../../../../../lib/app-events";
+import { hereAccount, hrefIn, requireAccount } from "../../../../../lib/guard";
+import { listUserWorkspaces } from "../../../../../lib/workspace";
 import { cardsFor } from "../../../../../lib/instance-cards";
 import { signInView } from "../../../../../lib/sign-in-again";
 
@@ -18,7 +20,7 @@ export default async function AccountInstancePage({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const acct = await hereAccount();
-  const { acct: ws } = await requireAccount();
+  const { user, acct: ws } = await requireAccount();
   const { id } = await params;
   const query = await searchParams;
   const [row] = await db
@@ -43,7 +45,12 @@ export default async function AccountInstancePage({
     .innerJoin(integration, eq(integration.id, instance.integrationId))
     .where(and(eq(instance.id, id), eq(instance.organizationId, ws.organizationId)))
     .limit(1);
-  if (!row) redirect(`${acct}/apps`);
+  if (!row) {
+    // Disconnected: its page is in a workspace that used it.
+    const was = await disconnectedOne(id, ofAccount(ws.organizationId));
+    const at = was && (await listUserWorkspaces(user.id)).find((w) => was.workspaceIds.includes(w.workspaceId));
+    redirect(at ? hrefIn(at, `/apps/${id}`) : `${acct}/apps`);
+  }
 
   const [wss, given, urls] = await Promise.all([
     db.select({ id: workspace.id, name: workspace.name, slug: workspace.slug }).from(workspace).where(eq(workspace.organizationId, ws.organizationId)).orderBy(asc(workspace.createdAt)),

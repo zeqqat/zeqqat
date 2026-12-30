@@ -1,13 +1,14 @@
 "use client";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { NoAppMatches, useAppFind } from "./AppFind";
 import { useBase } from "./DashboardBase";
 import { Card, fmt, series, STATUS_WORDS, sum, type InstanceCard } from "./InstanceCards";
 import { IntegrationMark } from "./Marks";
 import { Icon, PeriodPick, Spark, type Period, type UrlUsage } from "./McpUrls";
 import { WhatIsThis } from "./WhatIsThis";
 import { APPS_ALL_COOKIE, groupByApp } from "../lib/app-groups";
-import { APP_ABOUT } from "../lib/app-presets";
+import { APP_ABOUT, type AppTag } from "../lib/app-presets";
 import { changedPart } from "../lib/version-diff";
 
 // The Apps page (<account>/apps and <workspace>/apps): one card per app,
@@ -182,6 +183,8 @@ export function AppsView({
   what = false,
   linkBase,
   detail,
+  startQ = "",
+  startTags = [],
 }: {
   cards: InstanceCard[];
   totals: Totals;
@@ -195,19 +198,20 @@ export function AppsView({
   linkBase?: string;
   // One app's page: the tabs under its card.
   detail?: React.ReactNode;
+  // The list's search and tags, as the address has them.
+  startQ?: string;
+  startTags?: AppTag[];
 }) {
   const { ws: wsBase } = useBase();
   const base = linkBase ?? wsBase;
-  const [all, setAll] = useState(initialAll);
   const groups = groupByApp(cards);
   const one = app ? groups.find((g) => g[0].appSlug === app) : undefined;
-  const totalOf = (g: InstanceCard[]) => totals[g[0].appSlug] ?? { urls: 0, people: 0 };
 
   if (one) {
     return (
       <div className="zq-mu-page">
         <div className="zq-di-list zq-ip-one">
-          <AppCard cards={one} total={totalOf(one)} linkBase={base} linked={false} />
+          <AppCard cards={one} total={totals[one[0].appSlug] ?? { urls: 0, people: 0 }} linkBase={base} linked={false} />
         </div>
         {detail ?? (
           <>
@@ -223,10 +227,6 @@ export function AppsView({
     );
   }
 
-  const toggle = () => {
-    document.cookie = `${APPS_ALL_COOKIE}=${all ? "0" : "1"}; path=/; max-age=31536000; samesite=lax`;
-    setAll(!all);
-  };
   return (
     <div>
       <div className="zq-mu-head">
@@ -246,44 +246,80 @@ export function AppsView({
               Each app you connect is an instance. Your account owns it, and you choose which workspaces can use it.
             </WhatIsThis>
           )}
-          <div className="zq-apps-eye-row">
-            <button type="button" className={`zq-apps-eye${all ? " is-on" : ""}`} aria-pressed={all} onClick={toggle}>
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                {all ? (
-                  <>
-                    <path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z" />
-                    <circle cx="12" cy="12" r="3" />
-                  </>
-                ) : (
-                  <path d="M10.7 5.1A10 10 0 0 1 12 5c6 0 10 7 10 7a17 17 0 0 1-2.6 3.3M6.6 6.6C3.8 8.4 2 12 2 12s4 7 10 7a9.6 9.6 0 0 0 5.4-1.6M9.9 9.9a3 3 0 0 0 4.2 4.2M3 3l18 18" />
-                )}
-              </svg>
-              Instances &amp; accounts
-            </button>
-          </div>
-          {all ? (
-            groups.map((g) => (
-              <section key={g[0].appSlug} className="zq-apps-group">
-                <h2>
-                  <IntegrationMark slug={g[0].appSlug} name={g[0].appName} logo={g[0].appLogo} size={15} />
-                  <span>{g[0].appName}</span>
-                </h2>
-                <div className="zq-di-list">
-                  {g.map((c) => (
-                    <Card key={c.id} c={c} linkBase={linkBase} />
-                  ))}
-                </div>
-              </section>
-            ))
-          ) : (
-            <div className="zq-di-list">
-              {groups.map((g) => (
-                <AppCard key={g[0].appSlug} cards={g} total={totalOf(g)} linkBase={base} />
-              ))}
-            </div>
-          )}
+          <AppsList groups={groups} totals={totals} initialAll={initialAll} base={base} linkBase={linkBase} startQ={startQ} startTags={startTags} />
         </>
       )}
     </div>
+  );
+}
+
+// The connected apps, with search and tags over them. An app is also found
+// by the name or address of one of its instances.
+function AppsList({
+  groups,
+  totals,
+  initialAll,
+  base,
+  linkBase,
+  startQ,
+  startTags,
+}: {
+  groups: InstanceCard[][];
+  totals: Totals;
+  initialAll: boolean;
+  base: string;
+  linkBase?: string;
+  startQ: string;
+  startTags: AppTag[];
+}) {
+  const [all, setAll] = useState(initialAll);
+  const apps = groups.map((cards) => ({ slug: cards[0].appSlug, name: cards[0].appName, more: cards.flatMap((c) => [c.name, c.host]), cards }));
+  const { shown, clear, bar } = useAppFind(apps, startQ, startTags);
+  const totalOf = (g: InstanceCard[]) => totals[g[0].appSlug] ?? { urls: 0, people: 0 };
+  const toggle = () => {
+    document.cookie = `${APPS_ALL_COOKIE}=${all ? "0" : "1"}; path=/; max-age=31536000; samesite=lax`;
+    setAll(!all);
+  };
+  return (
+    <>
+      {groups.length > 1 && bar}
+      <div className="zq-apps-eye-row">
+        <button type="button" className={`zq-apps-eye${all ? " is-on" : ""}`} aria-pressed={all} onClick={toggle}>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            {all ? (
+              <>
+                <path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z" />
+                <circle cx="12" cy="12" r="3" />
+              </>
+            ) : (
+              <path d="M10.7 5.1A10 10 0 0 1 12 5c6 0 10 7 10 7a17 17 0 0 1-2.6 3.3M6.6 6.6C3.8 8.4 2 12 2 12s4 7 10 7a9.6 9.6 0 0 0 5.4-1.6M9.9 9.9a3 3 0 0 0 4.2 4.2M3 3l18 18" />
+            )}
+          </svg>
+          Instances &amp; accounts
+        </button>
+      </div>
+      {shown.length === 0 && <NoAppMatches onClear={clear} />}
+      {all ? (
+        shown.map(({ cards: g }) => (
+          <section key={g[0].appSlug} className="zq-apps-group">
+            <h2>
+              <IntegrationMark slug={g[0].appSlug} name={g[0].appName} logo={g[0].appLogo} size={15} />
+              <span>{g[0].appName}</span>
+            </h2>
+            <div className="zq-di-list">
+              {g.map((c) => (
+                <Card key={c.id} c={c} linkBase={linkBase} />
+              ))}
+            </div>
+          </section>
+        ))
+      ) : (
+        <div className="zq-di-list">
+          {shown.map(({ cards: g }) => (
+            <AppCard key={g[0].appSlug} cards={g} total={totalOf(g)} linkBase={base} />
+          ))}
+        </div>
+      )}
+    </>
   );
 }

@@ -8,8 +8,7 @@ import type { PlaceWorkspace } from "./connect-place";
 import { importSpec, type Tx } from "./catalog-import";
 import { primaryConnection } from "./connections";
 import { encryptCredential } from "./crypto";
-import { newId } from "./id";
-import { giveInstance } from "./instance-ops";
+import { giveInstance, idForInstance } from "./instance-ops";
 import { rulesFor } from "./integration-rules";
 import type { KeyHint } from "./key-hint";
 import { callMcpTool, listMcpTools, McpError, mcpKinds, mcpToolsToOpenApi, openMcpSession, splitMcpUrl } from "./mcp-proxy";
@@ -131,7 +130,6 @@ export async function saveMcpApp(p: {
   }
 
   const doc = mcpToolsToOpenApi(tools, { title: name, version: serverInfo.version, mcpPath });
-  const instanceId = newId();
   try {
     await db.transaction(async (tx) => {
       const s = await importSpec(tx, {
@@ -156,7 +154,7 @@ export async function saveMcpApp(p: {
           docsUrl: sameSlug?.docsUrl ?? preset?.docsUrl ?? null,
         })
         .where(eq(integration.id, s.integrationId));
-      await insertInstance(tx, p, { instanceId, integrationId: s.integrationId, version: serverInfo.version ?? null });
+      await insertInstance(tx, p, { integrationId: s.integrationId, version: serverInfo.version ?? null });
     });
     if (p.toWorkspace) await primaryConnection(p.toWorkspace, p.userId);
   } catch (err) {
@@ -191,9 +189,10 @@ type SaveParams = Parameters<typeof saveMcpApp>[0];
 
 const nameTaken = (alias: string) => `This app already has an instance called "${alias}". Pick another name.`;
 
-async function insertInstance(tx: Tx, p: SaveParams, i: { instanceId: string; integrationId: string; version: string | null }) {
+async function insertInstance(tx: Tx, p: SaveParams, i: { integrationId: string; version: string | null }) {
+  const instanceId = await idForInstance(tx, { organizationId: p.acct.organizationId, integrationId: i.integrationId, alias: p.target.alias, baseUrl: p.target.baseUrl });
   await tx.insert(instance).values({
-    id: i.instanceId,
+    id: instanceId,
     organizationId: p.acct.organizationId,
     integrationId: i.integrationId,
     alias: p.target.alias,
@@ -205,7 +204,7 @@ async function insertInstance(tx: Tx, p: SaveParams, i: { instanceId: string; in
     lastStatus: "ok",
     createdByUserId: p.userId,
   });
-  if (p.toWorkspace) await giveInstance(tx, p.toWorkspace.workspaceId, i.instanceId);
+  if (p.toWorkspace) await giveInstance(tx, p.toWorkspace.workspaceId, instanceId);
 }
 
 // An app from Zeqqat's own catalog (Openship). Its tools and their kinds
@@ -214,7 +213,7 @@ async function insertInstance(tx: Tx, p: SaveParams, i: { instanceId: string; in
 async function saveOfficialInstance(p: SaveParams & { existing: typeof integration.$inferSelect }): Promise<{ error: string } | { ok: true }> {
   const { alias } = p.target;
   try {
-    await db.transaction((tx) => insertInstance(tx, p, { instanceId: newId(), integrationId: p.existing.id, version: null }));
+    await db.transaction((tx) => insertInstance(tx, p, { integrationId: p.existing.id, version: null }));
     if (p.toWorkspace) await primaryConnection(p.toWorkspace, p.userId);
   } catch (err) {
     if (pgCode(err) === "23505") return { error: nameTaken(alias) };

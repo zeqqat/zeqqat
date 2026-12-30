@@ -4,6 +4,7 @@ import { CallsChart } from "../../../../components/activity/CallsChart";
 import { ActivityFeed } from "../../../../components/activity/ActivityFeed";
 import { agentName } from "../../../../components/Marks";
 import { activityFacets, listRequests, userIdsOf, visibleWorkspaceIds } from "../../../../lib/activity";
+import { appEvents } from "../../../../lib/app-events";
 import { CHART_COOKIE, parseActivityFilter } from "../../../../lib/activity-format";
 import { here, requireWorkspace } from "../../../../lib/guard";
 import { recentLaps } from "../../../../lib/loops/pages";
@@ -36,7 +37,10 @@ export default async function ActivityPage({ searchParams }: { searchParams: Pro
   const connectionIds = list(params.url).filter((u) => /^[0-9a-f-]{36}$/.test(u));
   const onlyLaps = params.type === "laps";
   const withLaps = onlyLaps || (!type && !filter.today && !filter.show && !params.status && !params.chat);
-  const [cards, laps, hourly] = await Promise.all([
+  // Connecting and disconnecting apps is done by people, in the dashboard:
+  // filters about agents, MCP URLs, calls or loops leave it out.
+  const withApps = withLaps && !onlyLaps && !agents.length && !connectionIds.length;
+  const [cards, laps, apps, hourly] = await Promise.all([
     onlyLaps ? [] : listRequests(viewer, {
       limit: LIMIT,
       people,
@@ -57,6 +61,13 @@ export default async function ActivityPage({ searchParams }: { searchParams: Pro
           since: filter.today ? startOfToday() : undefined,
         })
       : [],
+    withApps
+      ? appEvents(await visibleWorkspaceIds(viewer), {
+          limit: LIMIT,
+          userIds: people.length ? await userIdsOf(people) : undefined,
+          since: filter.today ? startOfToday() : undefined,
+        })
+      : [],
     getHourlyCallsToday(ws.workspaceId),
   ]);
   const chartHidden = (await cookies()).get(CHART_COOKIE)?.value === "hidden";
@@ -66,14 +77,14 @@ export default async function ActivityPage({ searchParams }: { searchParams: Pro
     <div>
       <CallsChart hourly={hourly} dayStart={startOfToday().toISOString()} initialHidden={chartHidden} />
       <ActivityFilters choices={{ agents: facets.agents.map(({ name, host }) => ({ name, host })), people: facets.people, urls: facets.urls }} />
-      {cards.length + laps.length === 0 ? (
+      {cards.length + laps.length + apps.length === 0 ? (
         <p className="zq-empty">
           {filtered
             ? "Nothing matches these filters."
             : "Activity starts with the first thing someone asks their agent to do."}
         </p>
       ) : (
-        <ActivityFeed requests={cards} laps={laps} limit={LIMIT} base={base} />
+        <ActivityFeed requests={cards} laps={laps} apps={apps} limit={LIMIT} base={base} />
       )}
     </div>
   );

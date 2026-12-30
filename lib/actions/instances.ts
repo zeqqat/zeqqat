@@ -14,8 +14,7 @@ import { primaryConnection } from "../connections";
 import { catalogOrgIds } from "../catalog-owner";
 import { accountHref, hrefIn, requireAccount, requireOrgOwner, requireOwner, requireWorkspaceOrgOwner } from "../guard";
 import { publicUrl } from "../env";
-import { newId } from "../id";
-import { deleteInstances, giveInstance, takeInstance } from "../instance-ops";
+import { disconnectInstances, idForInstance, giveInstance, takeInstance } from "../instance-ops";
 import { syncOfficialCatalog } from "../official-catalog";
 import { CONNECT_HINTS } from "../app-presets";
 import { paid, STUDIO_SLUG } from "../paid/settings";
@@ -68,9 +67,9 @@ export async function connectDokployAction(_prev: ConnectState, formData: FormDa
   const result = await testDokployConnection(baseUrlRaw, apiKey);
   if (result.status !== "ok") return { error: CONNECTION_MESSAGES[result.status], values };
 
-  const instanceId = newId();
   try {
     await db.transaction(async (tx) => {
+      const instanceId = await idForInstance(tx, { organizationId: acct.organizationId, integrationId: dokploy.id, alias, baseUrl: result.baseUrl! });
       await tx.insert(instance).values({
         id: instanceId,
         organizationId: acct.organizationId,
@@ -137,9 +136,9 @@ export async function connectAppAction(_prev: ConnectState, formData: FormData):
     if (checked) return { error: checked.replaceAll("{app}", () => integ.name), values };
   }
 
-  const instanceId = newId();
   try {
     await db.transaction(async (tx) => {
+      const instanceId = await idForInstance(tx, { organizationId: acct.organizationId, integrationId: integ.id, alias, baseUrl: result.baseUrl! });
       await tx.insert(instance).values({
         id: instanceId,
         organizationId: acct.organizationId,
@@ -308,23 +307,22 @@ export async function updateDokployAction(formData: FormData) {
   redirect(ok ? `${page}&updating=1` : `${page}&error=update`);
 }
 
-// Deleting the row removes the encrypted key and, by cascade, every grant
-// for it. call_log rows keep their history: their instance_id is a plain
-// reference, so it's cleared first rather than blocking the delete.
-export async function removeInstanceAction(formData: FormData) {
-  const { acct: ws } = await requireOrgOwner();
+// Ends Zeqqat's access to an instance: its key and every grant go, its
+// history stays (lib/instance-ops.ts).
+export async function disconnectInstanceAction(formData: FormData) {
+  const { user, acct: ws } = await requireOrgOwner();
   const base = await pageBase(formData);
   const inst = await ownedInstance(ws.organizationId, formData.get("instance_id")?.toString() ?? "");
   if (!inst) redirect(`${base}/apps`);
-  // The Manage tab asks for the instance's name before removing it.
+  // The Manage tab asks for the instance's name first.
   if ((formData.get("confirm")?.toString() ?? "").trim() !== inst.alias) {
     redirect(`${base}/apps/${inst.id}?tab=manage&error=confirm`);
   }
 
-  await deleteInstances(ws.organizationId, [inst.id]);
+  await disconnectInstances(ws.organizationId, [inst.id], user.id);
 
   revalidatePath("/", "layout");
-  redirect(`${base}/apps?removed=1`);
+  redirect(`${base}/apps?disconnected=${encodeURIComponent(inst.alias)}`);
 }
 
 // The account owner decides which workspaces use an instance (the toggles

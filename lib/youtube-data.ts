@@ -73,7 +73,7 @@ export function toRevoke(all: Held[], ids: string[]): string[] {
     .map((h) => h.credential!.refreshToken ?? h.credential!.accessToken);
 }
 
-// Before instances are deleted. Returns what to do once they are: a sign-in
+// Before instances are disconnected. Returns what to do once they are: a sign-in
 // Google couldn't be told about must not keep the instance there.
 export async function beforeDelete(organizationId: string, ids: string[]): Promise<() => Promise<void>> {
   const [any] = await db

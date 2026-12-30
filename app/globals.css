@@ -8350,3 +8350,13 @@ span.zq-pill-app {
 .zq-acc-apps {
   gap: 4px;
 }
+
+/* Search and tags over a list of apps (components/AppFind.tsx) */
+.zq-af { margin: 0 0 12px; }
+.zq-mu-head + .zq-af { margin-top: 12px; }
+.zq .zq-af .zq-in-cf { margin-top: 8px; }
+.zq .zq-af-none { margin: 0; padding: 20px 0; color: var(--dim); font-size: 13px; line-height: 1.6; }
+
+/* On top of a disconnected app's page (components/DisconnectedHead.tsx) */
+.zq-dc-page { margin-bottom: 18px; }
+.zq-dc-ic { display: inline-flex; flex: none; width: 32px; justify-content: center; opacity: 0.6; }

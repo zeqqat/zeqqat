@@ -177,7 +177,7 @@ async function main() {
     check("deleting is off until someone turns it on", !r.ok && /isn't allowed/.test(r.text), r);
 
     const { forgetYoutubeAnswers } = await import("../../lib/youtube-data");
-    const { deleteInstances } = await import("../../lib/instance-ops");
+    const { disconnectInstances } = await import("../../lib/instance-ops");
     const answers = async () => (await db.select().from(s.callLog)).filter((c) => c.responseBody !== null);
     const [old] = await answers();
     await db.update(s.callLog).set({ createdAt: new Date(Date.now() - 31 * 24 * 3600_000) }).where(eq(s.callLog.id, old.id));
@@ -190,7 +190,7 @@ async function main() {
     r = await run("videos.update", "edit", { id: "dQw4w9WgXcQ", title: "x" });
     check("a removed sign-in says who signs in again", !r.ok && /Sign in again/.test(r.text), r);
 
-    await deleteInstances(orgId, [id]);
+    await disconnectInstances(orgId, [id], null);
     check("disconnecting takes the sign-in back at Google", revoked === "r", revoked);
     check("and leaves nothing YouTube answered", (await answers()).length === 0 && (await db.select().from(s.callLog)).length > 5, await answers());
   } finally {

@@ -14,7 +14,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import EmbeddedPostgres from "embedded-postgres";
 import { seedBusy } from "./busy";
-import { APPS_STATE, BUSY_STATE, E2E_BASE_URL, E2E_PORT, E2E_POSTGRES, FRESH_STATE, HALF_STATE, NEW_STATES, STORAGE_STATE } from "./constants";
+import { APPS_STATE, BUSY_STATE, E2E_BASE_URL, E2E_PORT, E2E_POSTGRES, FRESH_STATE, HALF_STATE, NEW_STATES, STORAGE_STATE, TIDY_STATE } from "./constants";
 
 const PG_PORT = Number(new URL(E2E_POSTGRES).port);
 
@@ -122,6 +122,30 @@ async function signInTestUser() {
   await writeSession("New Computer", "new-computer@example.com", NEW_STATES.computer);
   await writeSession("New Phone", "new-phone@example.com", NEW_STATES.phone);
   await seedHalf(await writeSession("Half User", "half@example.com", HALF_STATE));
+  const tidy = await writeSession("Tidy User", "tidy@example.com", TIDY_STATE);
+  await seedThreeApps(tidy, await setUp(tidy));
+}
+
+// Three apps, the one whose server is gone with a call in the log, for
+// tests/e2e/apps-list.spec.ts.
+async function seedThreeApps(userId: string, { orgId, ws }: { orgId: string; ws: string }) {
+  const { db } = await import("../../db");
+  const { agentRequest, callLog, instance, integration, workspaceInstance } = await import("../../db/schema");
+  const { encryptCredential } = await import("../../lib/crypto");
+  const { newId } = await import("../../lib/id");
+  const { and, eq } = await import("drizzle-orm");
+  const connectedAt = new Date(Date.UTC(2026, 10, 2, 9));
+  for (const [slug, lastStatus] of [["dokploy", "unreachable"], ["coolify", "ok"], ["monid", "ok"]]) {
+    const [app] = await db.select({ id: integration.id }).from(integration).where(and(eq(integration.slug, slug), eq(integration.official, true)));
+    const id = newId();
+    await db.insert(instance).values({ id, organizationId: orgId, integrationId: app.id, alias: `my-${slug}`, baseUrl: `https://${slug}.invalid`, credential: encryptCredential("k"), lastStatus, lastValidatedAt: new Date(), createdByUserId: userId, createdAt: connectedAt });
+    await db.insert(workspaceInstance).values({ workspaceId: ws, instanceId: id });
+    if (slug !== "dokploy") continue;
+    const at = new Date(Date.UTC(2026, 10, 9, 9));
+    const requestId = newId();
+    await db.insert(agentRequest).values({ id: requestId, userId, reason: "Redeploy My App", startedAt: at, lastCallAt: at });
+    await db.insert(callLog).values({ id: newId(), organizationId: orgId, workspaceId: ws, userId, requestId, toolName: "@zeqqat/dokploy.http.application_redeploy", instanceId: id, instanceAlias: "my-dokploy", outcome: "ok", httpStatus: 200, durationMs: 90, createdAt: at });
+  }
 }
 
 // Setup used to connect a Dokploy, then ask for a workspace name. Someone who

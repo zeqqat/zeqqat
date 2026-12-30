@@ -363,6 +363,8 @@ export type RequestFilter = {
   type?: "calls" | "lookups" | null;
   // Only the requests from one chat (lib/chat-session.ts).
   chat?: string | null;
+  // Only requests that reached this instance, connected still or not.
+  instanceId?: string;
 };
 
 export async function userIdsOf(usernames: string[]): Promise<string[]> {
@@ -390,6 +392,7 @@ export async function listRequests(v: Viewer, opts: RequestFilter = {}): Promise
     statusConds.length ? or(...statusConds) : undefined,
     opts.agentClientIds?.length ? inArray(callLog.oauthClientId, opts.agentClientIds) : undefined,
     opts.connectionIds?.length ? inArray(callLog.connectionId, opts.connectionIds) : undefined,
+    opts.instanceId ? eq(callLog.instanceId, opts.instanceId) : undefined,
     opts.chat
       ? inArray(callLog.requestId, db.select({ id: agentRequest.id }).from(agentRequest).where(eq(agentRequest.chatId, opts.chat)))
       : undefined,

@@ -3,12 +3,14 @@ import { db } from "../db";
 import { instance, integration, organization, workspaceInstance } from "../db/schema";
 import { giveInstancesAction } from "../lib/actions/instances";
 import { removeAppAction } from "../lib/actions/integrations";
+import { parseTags } from "../lib/app-find";
 import { CONNECT_HINTS, GENERIC_MCP_HINTS, MCP_PRESETS } from "../lib/app-presets";
 import type { Next } from "../lib/connect-place";
 import { zeqqatCatalogFor } from "../lib/catalog-owner";
 import { paid, STUDIO_SLUG } from "../lib/paid/settings";
 import { getServerSession } from "../lib/session";
 import { githubInstallUrl, OAUTH_APPS, oauthClient, YOUTUBE_RULES, YOUTUBE_SLUG, youtubeFor } from "../lib/oauth-apps";
+import { AddAppList } from "./AddAppList";
 import { ConnectAppForm } from "./ConnectAppForm";
 import { ConnectDokployForm } from "./ConnectDokployForm";
 import { ConnectMcpForm } from "./ConnectMcpForm";
@@ -224,39 +226,38 @@ export async function AddApp({
       {picking && (
         <section className="zq-add-part">
           {unused.length > 0 && <h2 className="zq-add-h">Connect a new one</h2>}
-          <div className="zq-add-list">
-            {rows.map((a) => (
-              <a key={a.slug} className="zq-add-row" href={`${page}?app=${encodeURIComponent(a.slug)}`}>
-                <IntegrationMark slug={a.slug} name={a.name} logo={a.logo} size={24} />
-                <span className="t">
-                  <b>{a.name}</b>
-                  <small>{a.how}</small>
-                </span>
-              </a>
-            ))}
-            {canImport && (
-              <a className="zq-add-row zq-add-row-new" href={`${page}?from=link`}>
-                <span className="zq-add-plus" aria-hidden="true">
-                  +
-                </span>
-                <span className="t">
-                  <b>Another app</b>
-                  <small>From a link to its OpenAPI spec</small>
-                </span>
-              </a>
-            )}
-            {canConnect && (
-              <a className="zq-add-row zq-add-row-new" href={`${page}?from=mcp`}>
-                <span className="zq-add-plus" aria-hidden="true">
-                  +
-                </span>
-                <span className="t">
-                  <b>Another app</b>
-                  <small>From its MCP link</small>
-                </span>
-              </a>
-            )}
-          </div>
+          <AddAppList
+            rows={rows}
+            page={page}
+            startQ={text(params.q)?.slice(0, 80) ?? ""}
+            startTags={parseTags(params.tag)}
+            after={
+              <>
+                {canImport && (
+                  <a className="zq-add-row zq-add-row-new" href={`${page}?from=link`}>
+                    <span className="zq-add-plus" aria-hidden="true">
+                      +
+                    </span>
+                    <span className="t">
+                      <b>Another app</b>
+                      <small>From a link to its OpenAPI spec</small>
+                    </span>
+                  </a>
+                )}
+                {canConnect && (
+                  <a className="zq-add-row zq-add-row-new" href={`${page}?from=mcp`}>
+                    <span className="zq-add-plus" aria-hidden="true">
+                      +
+                    </span>
+                    <span className="t">
+                      <b>Another app</b>
+                      <small>From its MCP link</small>
+                    </span>
+                  </a>
+                )}
+              </>
+            }
+          />
         </section>
       )}
 

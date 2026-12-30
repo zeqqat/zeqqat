@@ -8,6 +8,7 @@ import { AppTabs, appTab, type AppTab } from "../../../../components/AppTabs";
 import { db } from "../../../../db";
 import { instance, integration, workspace, workspaceInstance } from "../../../../db/schema";
 import { hereAccount, requireAccount } from "../../../../lib/guard";
+import { parseTags } from "../../../../lib/app-find";
 import { APPS_ALL_COOKIE } from "../../../../lib/app-groups";
 import { cardsFor, countsByApp } from "../../../../lib/instance-cards";
 import { integrationCards, integrationTools, KINDS, type Kind } from "../../../../lib/integrations";
@@ -117,12 +118,14 @@ export default async function AccountInstancesPage({ searchParams }: { searchPar
           </span>
         </div>
       )}
-      {params.removed && (
+      {params.disconnected && (
         <div className="zq-ok-box" role="status" style={{ marginBottom: 16 }}>
           <span className="ic" aria-hidden="true">
             ✓
           </span>
-          <span>Instance removed. Its key is deleted from Zeqqat.</span>
+          <span>
+            Disconnected <b>{String(params.disconnected)}</b>. Its key is deleted from Zeqqat, and everything it was used for stays in Activity.
+          </span>
         </div>
       )}
       {app && <CrumbLast text={cards.find((c) => c.appSlug === app)?.appName ?? app} />}
@@ -149,6 +152,8 @@ export default async function AccountInstancesPage({ searchParams }: { searchPar
         what={params.what === "1"}
         linkBase={acct}
         detail={detail}
+        startQ={typeof params.q === "string" ? params.q.slice(0, 80) : ""}
+        startTags={parseTags(params.tag)}
       />
     </div>
   );
