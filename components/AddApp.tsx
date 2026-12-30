@@ -8,7 +8,7 @@ import type { Next } from "../lib/connect-place";
 import { zeqqatCatalogFor } from "../lib/catalog-owner";
 import { paid, STUDIO_SLUG } from "../lib/paid/settings";
 import { getServerSession } from "../lib/session";
-import { githubInstallUrl, OAUTH_APPS, oauthClient, YOUTUBE_SLUG, youtubeOn } from "../lib/oauth-apps";
+import { githubInstallUrl, OAUTH_APPS, oauthClient, YOUTUBE_RULES, YOUTUBE_SLUG, youtubeFor } from "../lib/oauth-apps";
 import { ConnectAppForm } from "./ConnectAppForm";
 import { ConnectDokployForm } from "./ConnectDokployForm";
 import { ConnectMcpForm } from "./ConnectMcpForm";
@@ -104,8 +104,8 @@ export async function AddApp({
   ]);
 
   // Zeqqat Studio is only there while this Zeqqat takes payments, and YouTube
-  // while it has a Google client for it.
-  const apps = everyApp.filter((a) => !a.official || ((a.slug !== STUDIO_SLUG || paid()) && (a.slug !== YOUTUBE_SLUG || youtubeOn())));
+  // while it has a Google client for it and this account may use it.
+  const apps = everyApp.filter((a) => !a.official || ((a.slug !== STUDIO_SLUG || paid()) && (a.slug !== YOUTUBE_SLUG || youtubeFor(account))));
 
   const fromLink = canImport && params.from === "link";
   // A new app from its MCP link adds to the account's catalog and connects
@@ -151,6 +151,7 @@ export async function AddApp({
       ready: Boolean(oauthClient(app.provider)),
       installUrl: install,
       access: ACCESS_LINE[a.slug] ?? "",
+      youtube: a.slug === YOUTUBE_SLUG ? YOUTUBE_RULES : null,
     };
   };
 

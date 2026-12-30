@@ -29,6 +29,9 @@ export async function register() {
       // Files apps made are kept for a day (lib/made-files.ts).
       const { startMadeFileCleanup } = await import("./lib/made-files");
       startMadeFileCleanup();
+      // What YouTube answered is kept for 30 days (lib/youtube-data.ts).
+      const { startYoutubeCleanup } = await import("./lib/youtube-data");
+      startYoutubeCleanup();
       // Paid by Zeqqat, off unless its settings are there (lib/paid).
       const { paid, readPaidSettings } = await import("./lib/paid/settings");
       if (paid()) (await import("./lib/paid/studio")).startStudio();

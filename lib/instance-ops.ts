@@ -3,6 +3,7 @@ import { db } from "../db";
 import { callLog, connectionGrant, connection, instance, instanceGrant, workspaceInstance } from "../db/schema";
 import { addInstanceToPrimaryConnection, type Tx } from "./connections";
 import { newId } from "./id";
+import { beforeDelete } from "./youtube-data";
 
 // Not a server action on purpose: it takes an organizationId, so it must
 // only be called by code that has already checked the caller owns it.
@@ -12,10 +13,12 @@ import { newId } from "./id";
 // there, so it's cleared first rather than blocking the delete.
 export async function deleteInstances(organizationId: string, ids: string[]) {
   if (ids.length === 0) return;
+  const afterwards = await beforeDelete(organizationId, ids);
   await db.transaction(async (tx) => {
     await tx.update(callLog).set({ instanceId: null }).where(inArray(callLog.instanceId, ids));
     await tx.delete(instance).where(and(eq(instance.organizationId, organizationId), inArray(instance.id, ids)));
   });
+  await afterwards();
 }
 
 // Lets a workspace use one of its account's instances: the workspace row,

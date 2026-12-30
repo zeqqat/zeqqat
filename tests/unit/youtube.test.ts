@@ -8,8 +8,9 @@ import { convertOpenApi } from "../../lib/importer/openapi";
 import { LinkError } from "../../lib/fetch-link";
 import { applyRules, explainError } from "../../lib/integration-rules";
 import { NotSent } from "../../lib/not-sent";
-import { OAUTH_APPS, oauthClient, youtubeOn } from "../../lib/oauth-apps";
+import { OAUTH_APPS, oauthClient, youtubeFor, youtubeOn } from "../../lib/oauth-apps";
 import { scrubSecrets } from "../../lib/scrub";
+import { toRevoke } from "../../lib/youtube-data";
 
 // The links people give, by address (lib/fetch-link.ts has its own tests).
 const files: Record<string, Buffer | Error> = {};
@@ -329,5 +330,40 @@ describe("the YouTube app", () => {
     expect(say("thumbnails.set", 403, {})).toMatch(/phone number/);
     expect(say("videos.update", 403, { error: { message: "Forbidden" } })).toMatch(/another channel/);
     expect(say("videos.list", 403, { error: { message: "YouTube Data API v3 has not been used in project 1 before or it is disabled." } })).toMatch(/isn't turned on/);
+  });
+});
+
+describe("until Google approves it", () => {
+  it("is offered only to the accounts that are named", () => {
+    vi.stubEnv("ZEQQAT_YOUTUBE_CLIENT_ID", "yt");
+    vi.stubEnv("ZEQQAT_YOUTUBE_CLIENT_SECRET", "s");
+    expect(youtubeFor("ann")).toBe(true);
+    vi.stubEnv("ZEQQAT_YOUTUBE_ACCOUNTS", "gaita, Zeqqat");
+    expect([youtubeFor("gaita"), youtubeFor("zeqqat"), youtubeFor("ann")]).toEqual([true, true, false]);
+    vi.stubEnv("ZEQQAT_YOUTUBE_CLIENT_ID", "");
+    expect(youtubeFor("gaita")).toBe(false);
+    vi.stubEnv("ZEQQAT_GOOGLE_APPS_CLIENT_ID", "apps");
+    vi.stubEnv("ZEQQAT_GOOGLE_APPS_CLIENT_SECRET", "s");
+    expect(youtubeOn()).toBe(false);
+    vi.stubEnv("ZEQQAT_YOUTUBE_USE_GOOGLE_APPS", "1");
+    expect(oauthClient("youtube")?.clientId).toBe("apps");
+    vi.unstubAllEnvs();
+  });
+});
+
+describe("disconnecting a channel", () => {
+  const held = (id: string, provider: "youtube" | "google", account: string[]) => ({
+    id,
+    slug: provider === "youtube" ? "youtube" : "google_analytics",
+    official: true,
+    credential: { accessToken: `a-${id}`, refreshToken: `r-${id}`, expiresAt: 0, tokenEndpoint: "", clientId: "", clientSecret: null, resource: "", provider, account },
+  });
+  it("takes the sign-in back at Google", () => {
+    expect(toRevoke([held("1", "youtube", ["UC1"]), held("2", "youtube", ["UC2"])], ["1"])).toEqual(["r-1"]);
+  });
+  it("but not one that something else still uses", () => {
+    expect(toRevoke([held("1", "youtube", ["UC1"]), held("2", "youtube", ["UC1"])], ["1"])).toEqual([]);
+    expect(toRevoke([held("1", "youtube", ["UC1"]), held("3", "google", ["accounts/1"])], ["1"])).toEqual([]);
+    expect(toRevoke([held("1", "youtube", ["UC1"]), held("3", "google", ["accounts/1"])], ["1", "3"])).toEqual(["r-1"]);
   });
 });

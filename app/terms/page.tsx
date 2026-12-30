@@ -43,6 +43,11 @@ export default function Terms() {
           <ul className="zq-steps">
             <li>Only connect servers and keys you are allowed to use.</li>
             <li>Do not use Zeqqat to attack, overload or get unauthorized access to any system, including zeqqat.com itself.</li>
+            <li>
+              If you connect a YouTube channel, you also agree to{" "}
+              <a href="https://www.youtube.com/t/terms">YouTube&rsquo;s Terms of Service</a>, and that the videos you upload
+              are yours to publish and follow YouTube&rsquo;s rules.
+            </li>
             <li>We may suspend accounts that break these terms or put other users at risk.</li>
           </ul>
         </section>
@@ -72,7 +77,7 @@ export default function Terms() {
           </ul>
         </section>
 
-        <p className="zq-note">Last updated November 2026. See also the <a href="/privacy">privacy notice</a>.</p>
+        <p className="zq-note">Last updated December 2026. See also the <a href="/privacy">privacy notice</a>.</p>
       </main>
     </div>
   );

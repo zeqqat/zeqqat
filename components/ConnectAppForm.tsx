@@ -36,7 +36,7 @@ export function ConnectAppForm({
   hints?: ConnectHints;
   // Set for an app connected by signing in: the platform's name, whether
   // this Zeqqat has its client set up, and where repositories are picked.
-  signIn?: { label: string; ready: boolean; installUrl?: string | null; access: string };
+  signIn?: { label: string; ready: boolean; installUrl?: string | null; access: string; youtube?: { terms: string; guidelines: string; privacy: string } | null };
   signInError?: string;
 }) {
   const [saved, action, saving] = useActionState<ConnectState, FormData>(connectAppAction, {});
@@ -92,6 +92,14 @@ export function ConnectAppForm({
               </>
             )}
           </p>
+          {signIn.youtube && (
+            <p className="zq-help">
+              By connecting, you agree to <a href={signIn.youtube.terms} target="_blank" rel="noreferrer">YouTube&rsquo;s Terms of Service</a>, and that
+              the videos you upload follow its <a href={signIn.youtube.guidelines} target="_blank" rel="noreferrer">Community Guidelines</a>. See
+              Zeqqat&rsquo;s <a href="/privacy">privacy notice</a> and the{" "}
+              <a href={signIn.youtube.privacy} target="_blank" rel="noreferrer">Google Privacy Policy</a>.
+            </p>
+          )}
           {!keyless && (
             <p className="zq-label" style={{ marginTop: 18 }}>
               Or use {byToken ? "a token" : "an API key"}

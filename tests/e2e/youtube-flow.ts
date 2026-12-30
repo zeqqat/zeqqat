@@ -36,11 +36,13 @@ let hash = createHash("sha256");
 let got = 0;
 let made = 0;
 let signedOut = false;
+let revoked = "";
 const realFetch = globalThis.fetch;
 globalThis.fetch = async (input, init) => {
   const url = new URL(typeof input === "string" ? input : input instanceof URL ? input.href : input.url);
   if (!url.hostname.endsWith("googleapis.com")) return realFetch(input, init);
   const json = (status: number, v: unknown) => new Response(JSON.stringify(v), { status, headers: { "content-type": "application/json" } });
+  if (url.pathname === "/revoke") return ((revoked += new URLSearchParams(String(init?.body)).get("token")), json(200, {}));
   if (url.hostname === "oauth2.googleapis.com") return json(400, { error: "invalid_grant" });
   const video = () => ({ id: "dQw4w9WgXcQ", snippet: about.snippet, status: about.status });
   const h = new Headers(init?.headers);
@@ -174,9 +176,23 @@ async function main() {
     r = await run("videos.delete", "delete", { id: "dQw4w9WgXcQ" });
     check("deleting is off until someone turns it on", !r.ok && /isn't allowed/.test(r.text), r);
 
+    const { forgetYoutubeAnswers } = await import("../../lib/youtube-data");
+    const { deleteInstances } = await import("../../lib/instance-ops");
+    const answers = async () => (await db.select().from(s.callLog)).filter((c) => c.responseBody !== null);
+    const [old] = await answers();
+    await db.update(s.callLog).set({ createdAt: new Date(Date.now() - 31 * 24 * 3600_000) }).where(eq(s.callLog.id, old.id));
+    const before = (await answers()).length;
+    await forgetYoutubeAnswers();
+    const [kept] = await db.select().from(s.callLog).where(eq(s.callLog.id, old.id));
+    check("after 30 days what YouTube answered is gone, not that it was asked", before > 1 && (await answers()).length === before - 1 && kept.responseBody === null && kept.toolName === old.toolName && JSON.stringify(kept.requestArgs) === JSON.stringify(old.requestArgs), kept);
+
     signedOut = true;
     r = await run("videos.update", "edit", { id: "dQw4w9WgXcQ", title: "x" });
     check("a removed sign-in says who signs in again", !r.ok && /Sign in again/.test(r.text), r);
+
+    await deleteInstances(orgId, [id]);
+    check("disconnecting takes the sign-in back at Google", revoked === "r", revoked);
+    check("and leaves nothing YouTube answered", (await answers()).length === 0 && (await db.select().from(s.callLog)).length > 5, await answers());
   } finally {
     await closePool();
     await pg.stop();

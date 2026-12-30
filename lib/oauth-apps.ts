@@ -121,6 +121,9 @@ const env = (name: string) => process.env[name]?.trim() || undefined;
 export function oauthClient(provider: OAuthProvider): { clientId: string; clientSecret: string } | null {
   if (provider === "openrouter") return { clientId: "", clientSecret: "" };
   if (provider === "youtube") {
+    // Google Analytics and Search Console's client, once its project has the
+    // YouTube Data API and permission too: no second secret to keep.
+    if (env("ZEQQAT_YOUTUBE_USE_GOOGLE_APPS") === "1") return oauthClient("google");
     const clientId = env("ZEQQAT_YOUTUBE_CLIENT_ID");
     const clientSecret = env("ZEQQAT_YOUTUBE_CLIENT_SECRET");
     return clientId && clientSecret ? { clientId, clientSecret } : null;
@@ -139,6 +142,23 @@ export function oauthClient(provider: OAuthProvider): { clientId: string; client
 // Is there a YouTube app on this Zeqqat?
 export const YOUTUBE_SLUG = "youtube";
 export const youtubeOn = () => oauthClient("youtube") !== null;
+
+// Whom it is offered to. Until Google has approved the permission, everyone
+// who signs in sees a warning and counts towards a limit of 100 people, so a
+// public Zeqqat names the accounts that may. Without a list: everyone.
+export function youtubeFor(account: string): boolean {
+  if (!youtubeOn()) return false;
+  const only = env("ZEQQAT_YOUTUBE_ACCOUNTS");
+  return !only || only.split(",").some((a) => a.trim().toLowerCase() === account.toLowerCase());
+}
+
+// What YouTube asks an app to put where people connect their channel
+// (developers.google.com/youtube/terms/developer-policies, III.A).
+export const YOUTUBE_RULES = {
+  terms: "https://www.youtube.com/t/terms",
+  guidelines: "https://www.youtube.com/t/community_guidelines",
+  privacy: "https://policies.google.com/privacy",
+};
 
 // Where people pick which repositories the GitHub App may reach.
 export function githubInstallUrl(): string | null {

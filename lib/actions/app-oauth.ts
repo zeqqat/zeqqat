@@ -6,7 +6,7 @@ import { db } from "../../db";
 import { instance, integration } from "../../db/schema";
 import { nextOf, workspaceFor } from "../connect-place";
 import { requireOrgOwner } from "../guard";
-import { OAUTH_APPS } from "../oauth-apps";
+import { OAUTH_APPS, YOUTUBE_SLUG, youtubeFor } from "../oauth-apps";
 import { startAppSignIn } from "../sign-in-start";
 import type { ConnectState } from "./instances";
 
@@ -23,7 +23,7 @@ export async function startAppSignInAction(_prev: ConnectState, formData: FormDa
 
   const integ = await db.query.integration.findFirst({ where: eq(integration.id, integrationId) });
   const app = integ?.official ? OAUTH_APPS[integ.slug] : undefined;
-  if (!integ || !app) return { error: "That app can't be connected by signing in.", values };
+  if (!integ || !app || (app.slug === YOUTUBE_SLUG && !youtubeFor(acct.organizationSlug))) return { error: "That app can't be connected by signing in.", values };
   if (!ALIAS.test(alias)) {
     return { error: "Use lowercase letters, numbers, dashes or underscores for the name, for example production.", values };
   }

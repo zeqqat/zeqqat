@@ -33,8 +33,8 @@ export default function Privacy() {
               don&rsquo;t finish.
             </li>
             <li>
-              The API keys and sign-in tokens for the apps you connect, such as GitHub, Coolify, Google Analytics or
-              Search Console. They are encrypted before they are stored and are never shown to you, to anyone else, or
+              The API keys and sign-in tokens for the apps you connect, such as GitHub, Coolify, Google Analytics,
+              Search Console or YouTube. They are encrypted before they are stored and are never shown to you, to anyone else, or
               to any AI agent.
             </li>
             <li>
@@ -100,6 +100,51 @@ export default function Privacy() {
               , including the Limited Use requirements.
             </li>
             <li>You can also revoke Zeqqat&rsquo;s access in your Google Account settings.</li>
+          </ul>
+        </section>
+
+        <section className="zq-block">
+          <h2 className="zq-block-t">YouTube</h2>
+          <ul className="zq-steps">
+            <li>
+              Zeqqat uses YouTube API Services to connect your channel. By connecting it you also agree to{" "}
+              <a href="https://www.youtube.com/t/terms">YouTube&rsquo;s Terms of Service</a>. Google&rsquo;s own handling of
+              your data is in the <a href="https://policies.google.com/privacy">Google Privacy Policy</a>.
+            </li>
+            <li>
+              <b>What we access.</b> When you connect a channel, you sign in with Google and approve access to it. Zeqqat
+              reads the channel&rsquo;s name, its videos, their details and their public numbers (views, likes, comment
+              counts). It uploads videos, changes their title, description, thumbnail and who can see them, and deletes
+              videos only if you turn that on. Zeqqat does this only when an AI app or a loop you set up asks for it.
+            </li>
+            <li>
+              <b>Your videos.</b> A video you upload goes to YouTube, either straight from your computer or through Zeqqat
+              from the link you give. We don&rsquo;t keep a copy.
+            </li>
+            <li>
+              <b>What we store.</b> Your sign-in token, encrypted with AES-256, and the name and ID of your channel. Your
+              Activity log keeps what your AI asked for, and YouTube&rsquo;s answers for 30 days. A loop that tracks a
+              number from your channel, such as views, keeps that number for as long as the channel is connected. Notes your
+              AI writes in a loop stay until you delete the loop.
+            </li>
+            <li>
+              <b>How it is shared.</b> YouTube&rsquo;s answers go to the AI app you connect, at your request, and to the
+              apps you choose in your own loops. We don&rsquo;t sell them, use them for advertising, or use them to train AI
+              models.
+            </li>
+            <li>
+              <b>Disconnecting.</b> Remove the channel in your dashboard at any time. That deletes your sign-in token,
+              YouTube&rsquo;s answers in your Activity log and the numbers your loops kept from it. You can also take Zeqqat&rsquo;s access away on Google&rsquo;s{" "}
+              <a href="https://myaccount.google.com/connections">connections page</a>, or email{" "}
+              <a href="mailto:gaita@zeqqat.com">gaita@zeqqat.com</a> and we delete your YouTube data within 7 days.
+            </li>
+            <li>
+              Zeqqat&rsquo;s use and transfer of information received from Google APIs follows the{" "}
+              <a href="https://developers.google.com/terms/api-services-user-data-policy">
+                Google API Services User Data Policy
+              </a>
+              , including the Limited Use requirements.
+            </li>
           </ul>
         </section>
 
