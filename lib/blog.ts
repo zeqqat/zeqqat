@@ -16,7 +16,12 @@ export type PostMeta = {
   // Set in frontmatter when a post is meaningfully revised; the sitemap uses it.
   updated?: string;
   keywords: string[];
+  // A YouTube video that belongs to the post. It shows where the body has a
+  // line that says only [video], and the page's schema describes it.
+  video?: PostVideo;
 };
+
+export type PostVideo = { id: string; title: string; description: string; uploadDate: string; duration: string };
 
 export type Faq = { question: string; answer: string };
 
@@ -71,6 +76,37 @@ function extractFaqs(body: string): Faq[] {
     .filter((f) => f.question && f.answer);
 }
 
+// The video from a post's frontmatter: `video` is its YouTube id, the rest
+// says what search engines need to know about it (videoTitle,
+// videoDescription, videoDate, and videoLength as an ISO 8601 duration).
+function parseVideo(data: Record<string, string>): PostVideo | undefined {
+  if (!/^[\w-]{11}$/.test(data.video ?? "")) return undefined;
+  return {
+    id: data.video,
+    title: data.videoTitle ?? data.title ?? "",
+    description: data.videoDescription ?? data.description ?? "",
+    uploadDate: data.videoDate ?? data.date ?? "",
+    duration: data.videoLength ?? "",
+  };
+}
+
+function escapeAttr(text: string): string {
+  return text.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+}
+
+// youtube-nocookie.com sets no cookie until someone presses play. proxy.ts
+// allows that one address in a frame, on blog pages only.
+export function videoEmbedUrl(v: PostVideo): string {
+  return `https://www.youtube-nocookie.com/embed/${v.id}`;
+}
+
+function placeVideo(html: string, video: PostVideo | undefined): string {
+  const frame = video
+    ? `<div class="bl-video"><iframe src="${videoEmbedUrl(video)}" title="${escapeAttr(video.title)}" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>`
+    : "";
+  return html.replace("<p>[video]</p>", () => frame);
+}
+
 function renderMarkdown(body: string): string {
   const marked = new Marked({ gfm: true });
   marked.use({
@@ -109,6 +145,7 @@ export function getPost(slug: string): Post | null {
   const file = path.join(BLOG_DIR, `${slug}.md`);
   if (!fs.existsSync(file)) return null;
   const { data, body } = parseFrontmatter(fs.readFileSync(file, "utf8"));
+  const video = parseVideo(data);
   const words = body.split(/\s+/).filter(Boolean).length;
   return {
     slug,
@@ -118,7 +155,8 @@ export function getPost(slug: string): Post | null {
     date: data.date ?? "",
     updated: data.updated || undefined,
     keywords: (data.keywords ?? "").split(",").map((k) => k.trim()).filter(Boolean),
-    html: renderMarkdown(body),
+    video,
+    html: placeVideo(renderMarkdown(body), video),
     faqs: extractFaqs(body),
     readingMinutes: Math.max(1, Math.round(words / 230)),
   };

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getAllPosts, getPost, getPostSlugs, formatDate, SITE_URL } from "@/lib/blog";
+import { getAllPosts, getPost, getPostSlugs, formatDate, SITE_URL, videoEmbedUrl } from "@/lib/blog";
 import { getHub, hubOf, hubPath, postPath, BLOG_PATH } from "@/lib/blog-hubs";
 import { pageMeta } from "@/lib/seo";
 import { AuthorBox } from "@/components/ipages/AuthorBox";
@@ -76,6 +76,19 @@ export default async function PostPage({ params }: Props) {
       ],
     },
   ];
+  if (post.video) {
+    jsonLd.push({
+      "@context": "https://schema.org",
+      "@type": "VideoObject",
+      name: post.video.title,
+      description: post.video.description,
+      thumbnailUrl: `https://i.ytimg.com/vi/${post.video.id}/hqdefault.jpg`,
+      uploadDate: post.video.uploadDate,
+      ...(post.video.duration ? { duration: post.video.duration } : {}),
+      embedUrl: videoEmbedUrl(post.video),
+      url: `https://www.youtube.com/watch?v=${post.video.id}`,
+    });
+  }
   if (post.faqs.length) {
     jsonLd.push({
       "@context": "https://schema.org",

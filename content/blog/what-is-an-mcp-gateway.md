@@ -18,7 +18,7 @@ MCP (Model Context Protocol) is the open standard that lets an AI app call tools
 - An **MCP client** is the agent or app: Claude, ChatGPT, Cursor, Claude Code, a terminal agent.
 - An **MCP server** exposes tools. A Dokploy MCP server might expose `application-deploy`, `domain-create` and hundreds more, each mapped to an API call.
 
-The client asks the server which tools exist, the model picks one, and the client calls it. That's the whole loop.
+The client asks the server which tools exist, the model picks one, and the client calls it. That's the whole loop. If MCP is new to you, start with [what MCP is](/blog/what-is-mcp), with a video and an example.
 
 ## The problem: everything connects to everything
 

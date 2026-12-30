@@ -28,6 +28,7 @@ function buildCsp(nonce: string, path: string): string {
     // next/font self-hosts at build time, so no font CDN is needed.
     "font-src 'self'",
     `connect-src 'self'${analyticsOrigin()}`,
+    ...frameSrc(path),
     "form-action 'self'",
     frameAncestors(path),
     "base-uri 'self'",
@@ -51,6 +52,12 @@ function analyticsOrigin(): string {
   }
   if (gaMeasurementId()) origins += ` ${GA_CONNECT_ORIGINS.join(" ")}`;
   return origins;
+}
+
+// A blog post can show a YouTube video (lib/blog.ts). Everywhere else
+// default-src keeps other sites out of frames.
+function frameSrc(path: string): string[] {
+  return path.startsWith("/i/blog/") ? ["frame-src 'self' https://www.youtube-nocookie.com"] : [];
 }
 
 // No page may be framed, except that Umami's heatmaps show a public page in

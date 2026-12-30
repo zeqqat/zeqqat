@@ -1,5 +1,14 @@
 [
   {
+    "version": "0.24.3",
+    "date": "2026-12-30",
+    "at": "2026-12-30T16:00:18Z",
+    "changes": [
+      "Blog: what MCP is, with a video, a real example and steps to try it in Claude or ChatGPT",
+      "Blog posts can show a YouTube video"
+    ]
+  },
+  {
     "version": "0.24.2",
     "date": "2026-12-30",
     "at": "2026-12-30T13:07:40Z",
