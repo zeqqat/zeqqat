@@ -10,7 +10,7 @@ import { LoopCard } from "../../components/loops/LoopCard";
 import { asPublic, cardsOf } from "../../lib/loops/pages";
 import { listPublicLoopsOf } from "../../lib/loops/store";
 import { listPublicPolicies } from "../../lib/policies";
-import { HIDDEN_FROM_PUBLIC } from "../../lib/public-hidden";
+import { hiddenApps } from "../../lib/public-hidden";
 import { getServerSession } from "../../lib/session";
 import { policyPagePath, toCanonical, toolPagePath } from "../../lib/tool-names";
 import { isValidOrgSlug } from "../../lib/username";
@@ -64,7 +64,7 @@ export default async function OrgPage({ params, searchParams }: Props) {
       })
       .from(integration)
       .leftJoin(apiEndpoint, eq(apiEndpoint.integrationId, integration.id))
-      .where(and(eq(integration.organizationId, org.id), notInArray(integration.slug, HIDDEN_FROM_PUBLIC)))
+      .where(and(eq(integration.organizationId, org.id), notInArray(integration.slug, hiddenApps())))
       .groupBy(integration.id)
       .orderBy(asc(integration.name)),
     db
@@ -80,7 +80,7 @@ export default async function OrgPage({ params, searchParams }: Props) {
       .where(
         and(
           eq(integration.organizationId, org.id),
-          notInArray(integration.slug, HIDDEN_FROM_PUBLIC),
+          notInArray(integration.slug, hiddenApps()),
           isNull(apiEndpoint.removedAt),
           q ? or(ilike(apiEndpoint.action, like), ilike(apiEndpoint.summary, like), ilike(apiEndpoint.name, like)) : undefined,
         ),

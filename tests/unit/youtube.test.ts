@@ -1,3 +1,4 @@
+import { hiddenFromPublic } from "../../lib/public-hidden";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -347,6 +348,16 @@ describe("until Google approves it", () => {
     expect(youtubeOn()).toBe(false);
     vi.stubEnv("ZEQQAT_YOUTUBE_USE_GOOGLE_APPS", "1");
     expect(oauthClient("youtube")?.clientId).toBe("apps");
+    vi.unstubAllEnvs();
+  });
+});
+
+describe("public pages", () => {
+  it("leave YouTube out while it is only for named accounts", () => {
+    vi.stubEnv("ZEQQAT_YOUTUBE_ACCOUNTS", "gaita");
+    expect([hiddenFromPublic("youtube"), hiddenFromPublic("coolify")]).toEqual([true, false]);
+    vi.stubEnv("ZEQQAT_YOUTUBE_ACCOUNTS", "");
+    expect(hiddenFromPublic("youtube")).toBe(false);
     vi.unstubAllEnvs();
   });
 });

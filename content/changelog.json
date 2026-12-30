@@ -1,5 +1,14 @@
 [
   {
+    "version": "0.24.5",
+    "date": "2026-12-30",
+    "at": "2026-12-30T17:05:17Z",
+    "changes": [
+      "Security: a list of an app's settings now hides every copy of a secret value. Coolify gives each one twice, and the second copy was readable",
+      "Privacy and terms: what applies to a connected YouTube channel. YouTube is in testing and not open yet"
+    ]
+  },
+  {
     "version": "0.24.4",
     "date": "2026-12-30",
     "at": "2026-12-30T16:56:09Z",
