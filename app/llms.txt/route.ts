@@ -29,6 +29,7 @@ export function GET() {
 - [MCP servers](${SITE_URL}${DIRECTORY_PATH}): the apps Zeqqat connects today, and other MCP servers with where to install them
 - [Why Zeqqat](${SITE_URL}/i/why-zeqqat): what Zeqqat does that plain MCP servers and hosted gateways don't
 - [Who Zeqqat is for](${SITE_URL}/i/who-its-for): developers and teams who self-host, and who should use something else
+- [What is MCP?](${SITE_URL}/i/blog/mcp-gateways/what-is-mcp): MCP in plain words, a real example with Search Console, and how to try it in Claude or ChatGPT
 - [The best MCP gateways compared](${SITE_URL}/i/blog/mcp-gateways/best-mcp-gateways): Zeqqat next to Zapier MCP, Composio, Arcade, Docker, agentgateway, ContextForge, MetaMCP and Mintive
 - [Every MCP gateway](${SITE_URL}/i/mcp-gateways): a list of open source, hosted and enterprise MCP gateways, one line each with a link to its own site
 - [Blog](${SITE_URL}/i/blog)

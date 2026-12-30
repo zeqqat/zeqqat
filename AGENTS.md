@@ -754,7 +754,10 @@ posts use `date` (or `updated` in frontmatter), other pages
 unit test fails while it is stale). `/rss.xml` is the blog feed, also
 listed in robots.txt as a sitemap. Share images come from `lib/og-image.tsx` (one for the
 site, one per blog post). Sign-in, password, invite and consent pages are
-noindex. Blog posts never name the author's own hostnames, projects or
+noindex. A post shows its YouTube video where the body has a line that says
+only `[video]`; `video` in its frontmatter is the YouTube id, and `videoTitle`,
+`videoDescription`, `videoDate` and `videoLength` fill the page's
+`VideoObject`. `proxy.ts` allows that player on blog pages only. Blog posts never name the author's own hostnames, projects or
 databases.
 
 **Being found by agents (ARD).** `lib/ai-catalog.ts` builds what Agentic
