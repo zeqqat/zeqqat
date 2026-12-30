@@ -1,5 +1,15 @@
 [
   {
+    "version": "0.25.0",
+    "date": "2026-12-30",
+    "at": "2026-12-30T17:41:59Z",
+    "changes": [
+      "Find an app by search or by a tag like DevOps or Social, on Add an app and among your connected apps",
+      "Disconnect an app: it leaves your apps at once and its key is deleted. Everything it was used for stays, on its own page and in Activity",
+      "Activity shows the day each app was connected and disconnected, and by whom. Connect it again and its history goes on"
+    ]
+  },
+  {
     "version": "0.24.5",
     "date": "2026-12-30",
     "at": "2026-12-30T17:05:17Z",

@@ -177,7 +177,10 @@ test("a workspace's overview and Activity show laps beside the requests", async 
   await expect(page.locator(".zq-rc.is-lap")).toHaveCount(3);
   await looks(page, "ws-overview");
   await page.goto(`${base}/growth/activity`);
-  await expect(page.locator(".zq-rc")).toHaveCount(8);
+  // Five requests, three laps, and the two apps with the day each was connected.
+  const connected = page.locator(".zq-rc", { hasText: "Connected Demo" });
+  await expect(connected).toHaveCount(2);
+  await expect(page.locator(".zq-rc")).toHaveCount(10);
   await looks(page, "activity");
   await page.goto(`${base}/growth/activity?type=laps`);
   await expect(page.locator(".zq-rc")).toHaveCount(3);
