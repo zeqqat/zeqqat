@@ -39,6 +39,8 @@ export async function register() {
       const { paid, readPaidSettings } = await import("./lib/paid/settings");
       if (paid()) (await import("./lib/paid/studio")).startStudio();
       else if (process.env.ZEQQAT_PAID === "1") console.error("[zeqqat] ZEQQAT_PAID is on, but paying Zeqqat stays off until these are set:", (readPaidSettings() as { wrong?: string[] }).wrong?.join("; "));
+      const { paidReadiness } = await import("./lib/paid/ready");
+      void paidReadiness().then((lines) => lines.forEach((l) => console.log(`[zeqqat] ${l}`)), () => undefined);
     } catch (err) {
       await telemetry.startTelemetry("startup");
       throw err;

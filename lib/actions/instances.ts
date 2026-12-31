@@ -19,7 +19,7 @@ import { takenText } from "../same-account";
 import { disconnectInstances, idForInstance, giveInstance, takeInstance } from "../instance-ops";
 import { syncOfficialCatalog } from "../official-catalog";
 import { CONNECT_HINTS } from "../app-presets";
-import { paid, STUDIO_SLUG } from "../paid/settings";
+import { paidFor, STUDIO_SLUG } from "../paid/settings";
 import { nextOf, savedPage, workspaceFor } from "../connect-place";
 import { checkSignIn, signInInstance } from "../sign-in-again";
 import { testAppConnection } from "../spec-import";
@@ -117,7 +117,7 @@ export async function connectAppAction(_prev: ConnectState, formData: FormData):
   const integ = await db.query.integration.findFirst({ where: eq(integration.id, integrationId) });
   // Zeqqat's own paid app has no address and no key to check.
   const studio = Boolean(integ?.official) && integ?.slug === STUDIO_SLUG;
-  if (studio && !paid()) return { error: "Paying through Zeqqat is switched off here." };
+  if (studio && !paidFor(acct.organizationSlug)) return { error: "Paying through Zeqqat is switched off here." };
   const fixedUrl = studio ? publicUrl() : integ?.official ? CONNECT_HINTS[integ.slug]?.fixedUrl : undefined;
   const baseUrlRaw = fixedUrl ?? (formData.get("base_url")?.toString() ?? "").trim();
   const values = { alias, baseUrl: fixedUrl ? "" : baseUrlRaw };

@@ -10,7 +10,7 @@ import { FileKeeper } from "../made-files";
 import { balanceOf, finish, setAside, started, type Work } from "./ledger";
 import { orderFrom, planFor } from "./products";
 import { ask, check, type Answer } from "./providers";
-import { dollars, paid, priceOf, type PaidSettings, type Provider } from "./settings";
+import { dollars, paid, paidFor, priceOf, type PaidSettings, type Provider } from "./settings";
 
 type Json = Record<string, unknown>;
 export type StudioResult = { ok: true; data: Json; notes: string[] } | { ok: false; text: string; sent?: "refused" | "maybe" };
@@ -21,7 +21,7 @@ const no = (text: string, sent?: "refused" | "maybe"): StudioResult => ({ ok: fa
 const balancePage = (c: StudioCaller) => `${publicUrl().replace(/\/+$/, "")}/${c.organizationSlug}/balance`;
 
 export async function runStudio(caller: StudioCaller, tool: string, inputs: Json): Promise<StudioResult> {
-  const s = paid();
+  const s = paidFor(caller.organizationSlug);
   if (!s) return no("Not made: paying through Zeqqat is switched off here. Connecting your own Vercel AI Gateway or OpenRouter still works.");
   if (tool === "getBalance") return balance(caller, s);
   if (tool === "getWork") return look(caller, s, String(inputs.id ?? ""));

@@ -1,5 +1,13 @@
 [
   {
+    "version": "0.25.7",
+    "date": "2026-12-31",
+    "at": "2026-12-31T14:27:21Z",
+    "changes": [
+      "For whoever runs a Zeqqat: Zeqqat Studio can be opened to chosen accounts first, before everyone"
+    ]
+  },
+  {
     "version": "0.25.6",
     "date": "2026-12-31",
     "at": "2026-12-31T13:50:26Z",

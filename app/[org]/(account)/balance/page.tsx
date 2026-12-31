@@ -3,7 +3,7 @@ import { startTopupAction } from "../../../../lib/actions/paid";
 import { accountHref, requireAccount } from "../../../../lib/guard";
 import { balanceOf, history } from "../../../../lib/paid/ledger";
 import { payText } from "../../../../lib/paid/paystack";
-import { dollars, paid, STUDIO_SLUG } from "../../../../lib/paid/settings";
+import { dollars, paid, paidFor, STUDIO_SLUG } from "../../../../lib/paid/settings";
 import { prices } from "../../../../lib/paid/studio";
 
 // What the account has to spend on Zeqqat Studio, adding money, and where it
@@ -21,9 +21,10 @@ const MESSAGES: Record<string, { ok?: boolean; text: string }> = {
 const when = (d: Date) => d.toLocaleString("en-US", { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit", hour12: false, timeZone: "UTC" });
 
 export default async function BalancePage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
-  const s = paid();
-  if (!s) notFound();
+  if (!paid()) notFound();
   const { acct } = await requireAccount();
+  const s = paidFor(acct.organizationSlug);
+  if (!s) notFound();
   const params = await searchParams;
   const message = typeof params.payment === "string" && Object.hasOwn(MESSAGES, params.payment) ? MESSAGES[params.payment] : null;
   const [b, rows] = await Promise.all([balanceOf(acct.organizationId), history(acct.organizationId)]);

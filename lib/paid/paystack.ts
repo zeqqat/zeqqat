@@ -12,7 +12,7 @@ import { organization, paidTopup } from "../../db/schema";
 import { publicUrl } from "../env";
 import { newId } from "../id";
 import { topupPaid, topupReversed } from "./ledger";
-import { ADDRESS, micros, paid, type PaidSettings } from "./settings";
+import { ADDRESS, micros, paid, paidFor, type PaidSettings } from "./settings";
 
 type Json = Record<string, unknown>;
 const isObj = (v: unknown): v is Json => typeof v === "object" && v !== null && !Array.isArray(v);
@@ -36,8 +36,8 @@ export const toPay = (s: PaidSettings, amount: number) => Math.ceil(Math.round(a
 export const payText = (s: PaidSettings, amount: number) => `${s.paystack.currency} ${(toPay(s, amount) / 100).toLocaleString("en-US", { minimumFractionDigits: 2 })}`;
 
 // Starts a payment. Gives Paystack's page to send the person to.
-export async function startTopup(p: { organizationId: string; userId: string; email: string; amount: number }): Promise<{ url: string } | { error: string }> {
-  const s = paid();
+export async function startTopup(p: { organizationId: string; account: string; userId: string; email: string; amount: number }): Promise<{ url: string } | { error: string }> {
+  const s = paidFor(p.account);
   if (!s) return { error: "off" };
   if (!s.topups.includes(p.amount)) return { error: "amount" };
   const reference = `zq-${randomBytes(18).toString("hex")}`;

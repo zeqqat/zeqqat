@@ -1,10 +1,11 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { orderFrom, planFor } from "../../lib/paid/products";
+import { paidReadiness } from "../../lib/paid/ready";
 import { payText, referenceIn, toPay } from "../../lib/paid/paystack";
-import { dollars, paid, priceOf, readPaidSettings, type PaidSettings } from "../../lib/paid/settings";
+import { dollars, paid, paidFor, priceOf, readPaidSettings, type PaidSettings } from "../../lib/paid/settings";
 
 const ON: Record<string, string> = {
-  ZEQQAT_PAID: "1", ZEQQAT_PAID_PROVIDER: "vercel", ZEQQAT_PAID_VERCEL_KEY: "k", ZEQQAT_PAID_OPENROUTER_KEY: "", ZEQQAT_PAID_MARGIN: "25", ZEQQAT_PAID_TOPUPS: "5, 10",
+  ZEQQAT_PAID: "1", ZEQQAT_PAID_ACCOUNTS: "", ZEQQAT_PAID_PROVIDER: "vercel", ZEQQAT_PAID_VERCEL_KEY: "k", ZEQQAT_PAID_OPENROUTER_KEY: "", ZEQQAT_PAID_MARGIN: "25", ZEQQAT_PAID_TOPUPS: "5, 10",
   ZEQQAT_PAYSTACK_SECRET_KEY: "sk_test_x", ZEQQAT_PAYSTACK_CURRENCY: "KES", ZEQQAT_PAYSTACK_PER_DOLLAR: "129.5", ZEQQAT_EDITION: "self-hosted",
 };
 const set = (more: Record<string, string> = {}) => Object.entries({ ...ON, ...more }).forEach(([k, v]) => vi.stubEnv(k, v));
@@ -43,6 +44,34 @@ describe("paying Zeqqat", () => {
     expect(paid()).toBeNull();
     set({ ZEQQAT_PAID_PROVIDER: "other" });
     expect(paid()).toBeNull();
+  });
+
+  it("can be kept to the accounts that are named", () => {
+    set();
+    expect(paidFor("bob")).not.toBeNull();
+    set({ ZEQQAT_PAID_ACCOUNTS: "Ann, acme" });
+    expect(["ann", "acme", "bob", ""].map((a) => paidFor(a) !== null)).toEqual([true, true, false, false]);
+    // The list alone opens nothing.
+    set({ ZEQQAT_PAID_ACCOUNTS: "ann", ZEQQAT_PAID: "" });
+    expect(paidFor("ann")).toBeNull();
+  });
+
+  it("says at start whether it would work, without a key in sight", async () => {
+    const ask = vi.fn(async (url: URL | string) => (String(url).includes("paystack") ? new Response("{}", { status: 401 }) : Response.json({ data: { total_credits: 20, total_usage: 7.5 } })));
+    vi.stubGlobal("fetch", ask);
+    set({ ZEQQAT_PAID: "", ZEQQAT_PAID_PROVIDER: "openrouter", ZEQQAT_PAID_OPENROUTER_KEY: "or-hush", ZEQQAT_PAYSTACK_SECRET_KEY: "sk_test_hush" });
+    const text = (await paidReadiness()).join("\n");
+    expect(text).toContain("is off");
+    expect(text).toContain("$12.50 of credit");
+    expect(text).toContain("Paystack did NOT take its key (HTTP 401)");
+    expect(text).not.toContain("hush");
+    set({ ZEQQAT_PAYSTACK_PER_DOLLAR: "" });
+    expect((await paidReadiness()).join()).toContain("ZEQQAT_PAYSTACK_PER_DOLLAR");
+    ask.mockClear();
+    set({ ZEQQAT_PAYSTACK_SECRET_KEY: "" });
+    expect(await paidReadiness()).toEqual([]);
+    expect(ask).not.toHaveBeenCalled();
+    vi.unstubAllGlobals();
   });
 
   it("adds the credit fee and the margin, and never rounds them away", () => {

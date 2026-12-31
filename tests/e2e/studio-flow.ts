@@ -139,11 +139,11 @@ async function main() {
 
     // Money in. Only what Paystack itself says counts, and only once.
     const pay = async (amount: number) => {
-      const r = await startTopup({ organizationId: org, userId: ctx.userId!, email: "ann@example.com", amount });
+      const r = await startTopup({ organizationId: org, account: ctx.organizationSlug, userId: ctx.userId!, email: "ann@example.com", amount });
       assert("url" in r && r.url.startsWith("https://checkout.paystack.com/"), `a payment of $${amount} goes to Paystack's page`, r);
       return String(asked.at(-1)!.body!.reference);
     };
-    assert("error" in (await startTopup({ organizationId: org, userId: ctx.userId!, email: "ann@example.com", amount: 7 })), "only the amounts on offer can be paid");
+    assert("error" in (await startTopup({ organizationId: org, account: ctx.organizationSlug, userId: ctx.userId!, email: "ann@example.com", amount: 7 })), "only the amounts on offer can be paid");
     const first = await pay(5);
     const sent = asked.at(-1)!.body!;
     assert(sent.amount === "65000" && sent.currency === "KES" && JSON.stringify(sent.channels) === '["card","mobile_money"]', "in shillings, by card or M-Pesa", sent);

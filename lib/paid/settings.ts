@@ -73,6 +73,15 @@ export function paid(): PaidSettings | null {
   return "settings" in r ? r.settings : null;
 }
 
+// The same for one account. While ZEQQAT_PAID_ACCOUNTS names some, only those
+// see it and can pay, so the first real payment needn't be a stranger's.
+// Without that list: everyone.
+export function paidFor(account: string): PaidSettings | null {
+  const only = env("ZEQQAT_PAID_ACCOUNTS");
+  if (only && !only.split(",").some((a) => a.trim().toLowerCase() === account.toLowerCase())) return null;
+  return paid();
+}
+
 // Where the services are. Tests point these at stand-ins.
 export const ADDRESS = {
   vercel: () => env("ZEQQAT_PAID_VERCEL_URL") || "https://ai-gateway.vercel.sh",
