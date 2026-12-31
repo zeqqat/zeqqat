@@ -1,5 +1,13 @@
 [
   {
+    "version": "0.25.5",
+    "date": "2026-12-31",
+    "at": "2026-12-31T13:08:50Z",
+    "changes": [
+      "An app that names no account shows its server's address in your apps"
+    ]
+  },
+  {
     "version": "0.25.4",
     "date": "2026-12-31",
     "at": "2026-12-31T13:01:48Z",

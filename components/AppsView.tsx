@@ -118,7 +118,8 @@ function AppCard({ cards, total, linkBase, linked = true }: { cards: InstanceCar
   const { appName, appSlug } = cards[0];
   const names = cards.map((c) => c.name).join(", ");
   // Which accounts they are, each once.
-  const who = cards.filter((c, i) => c.account && !c.account.keyOnly && cards.findIndex((o) => accountLine(o.host, o.account) === accountLine(c.host, c.account)) === i);
+  const lineOf = (c: InstanceCard) => accountLine(c.host, c.account?.keyOnly ? null : c.account);
+  const who = cards.filter((c, i) => lineOf(c) && cards.findIndex((o) => lineOf(o) === lineOf(c)) === i);
   const values = series(usageOf(cards), period);
   const workspaces = cards[0].workspaces ? [...new Set(cards.flatMap((c) => c.workspaces ?? []))] : null;
   const href = `${linkBase}/apps?app=${encodeURIComponent(appSlug)}`;
