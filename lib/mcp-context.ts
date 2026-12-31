@@ -1,7 +1,7 @@
 import { and, asc, eq, inArray, isNull, sql } from "drizzle-orm";
 import { db } from "../db";
 import { apiEndpoint, connectionGrant, instance, integration, organization, user, workspace } from "../db/schema";
-import { accountLine, hostOf } from "./account-line";
+import { accountForAi, hostOf } from "./account-line";
 import { integrationRef } from "./catalog";
 import { releaseStatus } from "./changelog";
 import { connectionUrl, ROLE_CAP, type CallerRole } from "./connections";
@@ -148,7 +148,7 @@ export async function reachableInstances(
     .orderBy(asc(integration.slug), asc(instance.alias));
   return Promise.all(
     rows.map(async ({ baseUrl, accountName, ...r }) => {
-      const account = ctx.callerRole === "public" ? null : accountLine(hostOf(baseUrl), accountName ? { name: accountName, image: null } : null);
+      const account = ctx.callerRole === "public" ? null : accountForAi(hostOf(baseUrl), accountName ? { name: accountName, image: null } : null);
       return { ...r, ...(account ? { account } : {}), access: await accessFor(ctx.connectionId, r.id, ctx.callerRole) };
     }),
   );

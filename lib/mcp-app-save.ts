@@ -8,6 +8,7 @@ import type { PlaceWorkspace } from "./connect-place";
 import { importSpec, type Tx } from "./catalog-import";
 import { primaryConnection } from "./connections";
 import { encryptCredential } from "./crypto";
+import { noteAccount } from "./instance-account";
 import { giveInstance, idForInstance } from "./instance-ops";
 import { rulesFor } from "./integration-rules";
 import type { KeyHint } from "./key-hint";
@@ -131,7 +132,7 @@ export async function saveMcpApp(p: {
 
   const doc = mcpToolsToOpenApi(tools, { title: name, version: serverInfo.version, mcpPath });
   try {
-    await db.transaction(async (tx) => {
+    await noteAccount(await db.transaction(async (tx) => {
       const s = await importSpec(tx, {
         organizationId: catalog.organizationId,
         orgSlug: catalog.organizationSlug,
@@ -154,8 +155,8 @@ export async function saveMcpApp(p: {
           docsUrl: sameSlug?.docsUrl ?? preset?.docsUrl ?? null,
         })
         .where(eq(integration.id, s.integrationId));
-      await insertInstance(tx, p, { integrationId: s.integrationId, version: serverInfo.version ?? null });
-    });
+      return insertInstance(tx, p, { integrationId: s.integrationId, version: serverInfo.version ?? null });
+    }));
     if (p.toWorkspace) await primaryConnection(p.toWorkspace, p.userId);
   } catch (err) {
     if (pgCode(err) === "23505") return { error: nameTaken(alias) };
@@ -205,6 +206,7 @@ async function insertInstance(tx: Tx, p: SaveParams, i: { integrationId: string;
     createdByUserId: p.userId,
   });
   if (p.toWorkspace) await giveInstance(tx, p.toWorkspace.workspaceId, instanceId);
+  return instanceId;
 }
 
 // An app from Zeqqat's own catalog (Openship). Its tools and their kinds
@@ -213,7 +215,7 @@ async function insertInstance(tx: Tx, p: SaveParams, i: { integrationId: string;
 async function saveOfficialInstance(p: SaveParams & { existing: typeof integration.$inferSelect }): Promise<{ error: string } | { ok: true }> {
   const { alias } = p.target;
   try {
-    await db.transaction((tx) => insertInstance(tx, p, { integrationId: p.existing.id, version: null }));
+    await noteAccount(await db.transaction((tx) => insertInstance(tx, p, { integrationId: p.existing.id, version: null })));
     if (p.toWorkspace) await primaryConnection(p.toWorkspace, p.userId);
   } catch (err) {
     if (pgCode(err) === "23505") return { error: nameTaken(alias) };

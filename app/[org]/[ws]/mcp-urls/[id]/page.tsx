@@ -135,6 +135,7 @@ export default async function McpUrlPage({
         (r): InstanceRowData => ({
           instanceId: r.instanceId,
           alias: r.alias,
+          account: r.account,
           enabled: r.enabled,
           perm: r.perm,
           policyId: r.policyId,

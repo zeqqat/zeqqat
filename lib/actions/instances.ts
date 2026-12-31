@@ -14,6 +14,7 @@ import { primaryConnection } from "../connections";
 import { catalogOrgIds } from "../catalog-owner";
 import { accountHref, hrefIn, requireAccount, requireOrgOwner, requireOwner, requireWorkspaceOrgOwner } from "../guard";
 import { publicUrl } from "../env";
+import { accountsOf, noteAccount } from "../instance-account";
 import { disconnectInstances, idForInstance, giveInstance, takeInstance } from "../instance-ops";
 import { syncOfficialCatalog } from "../official-catalog";
 import { CONNECT_HINTS } from "../app-presets";
@@ -68,7 +69,7 @@ export async function connectDokployAction(_prev: ConnectState, formData: FormDa
   if (result.status !== "ok") return { error: CONNECTION_MESSAGES[result.status], values };
 
   try {
-    await db.transaction(async (tx) => {
+    await noteAccount(await db.transaction(async (tx) => {
       const instanceId = await idForInstance(tx, { organizationId: acct.organizationId, integrationId: dokploy.id, alias, baseUrl: result.baseUrl! });
       await tx.insert(instance).values({
         id: instanceId,
@@ -84,7 +85,8 @@ export async function connectDokployAction(_prev: ConnectState, formData: FormDa
         createdByUserId: user.id,
       });
       if (toWorkspace) await giveInstance(tx, toWorkspace.workspaceId, instanceId);
-    });
+      return instanceId;
+    }));
     // First instance in a workspace: make sure it has a URL to hand out.
     if (toWorkspace) await primaryConnection(toWorkspace, user.id);
   } catch (err) {
@@ -137,7 +139,7 @@ export async function connectAppAction(_prev: ConnectState, formData: FormData):
   }
 
   try {
-    await db.transaction(async (tx) => {
+    await noteAccount(await db.transaction(async (tx) => {
       const instanceId = await idForInstance(tx, { organizationId: acct.organizationId, integrationId: integ.id, alias, baseUrl: result.baseUrl! });
       await tx.insert(instance).values({
         id: instanceId,
@@ -152,7 +154,8 @@ export async function connectAppAction(_prev: ConnectState, formData: FormData):
         createdByUserId: user.id,
       });
       if (toWorkspace) await giveInstance(tx, toWorkspace.workspaceId, instanceId);
-    });
+      return instanceId;
+    }));
     if (toWorkspace) await primaryConnection(toWorkspace, user.id);
   } catch (err) {
     if (pgCode(err) === "23505") return { error: `This app already has an instance called "${alias}". Pick another name.`, values };
@@ -233,6 +236,7 @@ export async function replaceKeyAction(_prev: ConnectState, formData: FormData):
       keyDeletedFor: null,
     })
     .where(eq(instance.id, inst.id));
+  await noteAccount(inst.id);
 
   revalidatePath(`${base}/apps/${inst.id}`);
   redirect(`${base}/apps/${inst.id}?tab=manage&key=replaced`);
@@ -271,6 +275,7 @@ export async function retestInstanceAction(formData: FormData) {
     .update(instance)
     .set({ lastValidatedAt: new Date(), lastStatus: status, lastVersion: version })
     .where(eq(instance.id, inst.id));
+  if (status === "ok") await accountsOf([inst.id], { now: true });
 
   revalidatePath(`${base}/apps/${inst.id}`);
   revalidatePath(`${base}/apps`);

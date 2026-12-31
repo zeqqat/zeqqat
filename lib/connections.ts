@@ -1,3 +1,4 @@
+import { accountLine, hostOf } from "./account-line";
 import { randomBytes } from "crypto";
 import { and, asc, eq, isNull } from "drizzle-orm";
 import { db } from "../db";
@@ -207,7 +208,7 @@ export async function sunsetNotice(conn: ConnectionRow, now = new Date()): Promi
 export async function getConnectionPolicy(connectionId: string, workspaceId: string) {
   const [instances, grants] = await Promise.all([
     db
-      .select({ id: instance.id, alias: instance.alias, integrationName: integration.name, integrationSlug: integration.slug })
+      .select({ id: instance.id, alias: instance.alias, baseUrl: instance.baseUrl, accountName: instance.accountName, integrationName: integration.name, integrationSlug: integration.slug })
       .from(instance)
       .innerJoin(integration, eq(integration.id, instance.integrationId))
       .where(inWorkspace(workspaceId))
@@ -219,6 +220,7 @@ export async function getConnectionPolicy(connectionId: string, workspaceId: str
     return {
       instanceId: i.id,
       alias: i.alias,
+      account: accountLine(hostOf(i.baseUrl), i.accountName ? { name: i.accountName, image: null } : null),
       integrationName: i.integrationName,
       integrationSlug: i.integrationSlug,
       enabled: !!g,

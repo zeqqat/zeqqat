@@ -283,7 +283,12 @@ need an org on zeqqat.com, not a local one (planned, not built).
   wherever the instance shows, right after connecting too, and to the AI
   (`account` in the context; never on a public MCP URL). Kept in
   `instance.account_name`, asked again after a day when a page shows it.
-  Every ask is a read, and no key or part of one is ever the answer.
+  Every ask is a read. `lib/who-am-i.ts` says how each app is asked and which
+  field names the account: **add a line there with every new app.** One whose
+  API can't say (OpenRouter, Vercel AI Gateway) shows its key's ends on the
+  pages, as Manage does; that is never kept as its account or sent to an AI.
+  An AI gets email addresses cut short (`accountForAi`). `pnpm exec tsx
+  tests/e2e/account-flow.ts`.
 - **PostHog** is an MCP preset at `https://mcp.posthog.com/mcp` (sign-in
   or a personal API key). `lib/mcp-proxy.ts` sends
   `x-posthog-mcp-mode: tools` there, since PostHog's server otherwise

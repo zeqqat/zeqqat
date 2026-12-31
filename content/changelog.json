@@ -1,5 +1,14 @@
 [
   {
+    "version": "0.25.4",
+    "date": "2026-12-31",
+    "at": "2026-12-31T13:01:48Z",
+    "changes": [
+      "Every connected app says which account it is: the GitHub user, the Coolify team, the Google Analytics account, your own server's address",
+      "MCP URL pages show it beside each instance"
+    ]
+  },
+  {
     "version": "0.25.3",
     "date": "2026-12-31",
     "at": "2026-12-31T12:54:06Z",

@@ -63,6 +63,7 @@ test("each connection says which account it is", async ({ page }) => {
   await noSidewaysScroll(page);
   await card.click();
   await page.locator(".zq-di-card", { hasText: "my-coolify" }).click();
+  await page.waitForURL(/\/apps\/[0-9a-f-]{36}/);
   await expect(page.locator(".zq-di-card")).toContainText("Ann's team on coolify.invalid");
   await shot(page, "accounts-page");
 });

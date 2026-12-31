@@ -2,6 +2,7 @@ import { eq } from "drizzle-orm";
 import { OrgOverview } from "../../components/OrgOverview";
 import { db } from "../../db";
 import { instance, integration, workspace } from "../../db/schema";
+import { accountLine, hostOf } from "../../lib/account-line";
 import { workspaceCards } from "../../lib/accounts";
 import { listRequests, visibleWorkspaceIds } from "../../lib/activity";
 import { accountHref, hrefIn, requireAccount } from "../../lib/guard";
@@ -16,14 +17,14 @@ import { listUserWorkspaces } from "../../lib/workspace";
 export async function newWorkspaceChoices(organizationId: string) {
   const [insts, slugs] = await Promise.all([
     db
-      .select({ id: instance.id, alias: instance.alias, baseUrl: instance.baseUrl, appSlug: integration.slug, appName: integration.name, appLogo: integration.logoUrl })
+      .select({ id: instance.id, alias: instance.alias, baseUrl: instance.baseUrl, accountName: instance.accountName, appSlug: integration.slug, appName: integration.name, appLogo: integration.logoUrl })
       .from(instance)
       .innerJoin(integration, eq(integration.id, instance.integrationId))
       .where(eq(instance.organizationId, organizationId)),
     db.select({ slug: workspace.slug }).from(workspace).where(eq(workspace.organizationId, organizationId)),
   ]);
   return {
-    instances: insts.map(({ baseUrl, ...r }) => ({ ...r, host: baseUrl.replace(/^https?:\/\//, "").replace(/\/.*$/, "") })),
+    instances: insts.map(({ baseUrl, accountName, ...r }) => ({ ...r, host: accountLine(hostOf(baseUrl), accountName ? { name: accountName, image: null } : null) ?? hostOf(baseUrl) })),
     existing: slugs.map((x) => x.slug),
   };
 }

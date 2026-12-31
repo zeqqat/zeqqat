@@ -5817,6 +5817,12 @@ button.zq-look:focus-visible {
   overflow-wrap: break-word;
   min-width: 0;
 }
+.zq-mu-iname small {
+  display: block;
+  color: var(--dim);
+  font-size: 11.5px;
+  overflow-wrap: anywhere;
+}
 /* the policy picker: our own menu, not the phone's native select sheet */
 .zq-mu-pol {
   position: relative;
@@ -6402,7 +6408,7 @@ button.zq-look:focus-visible {
   margin-right: 5px;
   border-radius: 50%;
   object-fit: cover;
-  vertical-align: -3px;
+  vertical-align: text-bottom;
 }
 .zq-di-counts {
   grid-area: counts;

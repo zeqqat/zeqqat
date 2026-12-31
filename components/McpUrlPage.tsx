@@ -16,6 +16,8 @@ export type KindCounts = Record<Kind, number>;
 export type InstanceRowData = {
   instanceId: string;
   alias: string;
+  // Which account or server it really is.
+  account: string | null;
   enabled: boolean;
   perm: Record<Kind, boolean>;
   policyId: string | null;
@@ -126,7 +128,10 @@ function InstanceRow({ row, admin, isPublic }: { row: InstanceRowData; admin: bo
             onChange={(e) => setOn(e.target.checked)}
             aria-label={`Reach ${row.alias}`}
           />
-          <span>{row.alias}</span>
+          <span>
+            {row.alias}
+            {row.account && <small>{row.account}</small>}
+          </span>
         </label>
         <PolicyPicker
           name={`${id}:policy`}

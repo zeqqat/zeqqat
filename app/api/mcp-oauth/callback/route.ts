@@ -5,6 +5,7 @@ import { pickPage, savedPage } from "../../../../lib/connect-place";
 import { accountHref, hrefIn } from "../../../../lib/guard";
 import { checkMcpTarget, saveMcpApp } from "../../../../lib/mcp-app-save";
 import { encodeOAuthCredential, exchangeCode, openPending, PENDING_COOKIE, type PendingSignIn } from "../../../../lib/mcp-oauth";
+import { noteAccount } from "../../../../lib/instance-account";
 import { saveSignInAgain, signInInstance, type SignInAgainResult } from "../../../../lib/sign-in-again";
 import { getServerSession } from "../../../../lib/session";
 import { listUserAccounts, listUserWorkspaces } from "../../../../lib/workspace";
@@ -76,6 +77,7 @@ export async function GET(req: Request) {
     // The tokens are for the address the sign-in started with.
     if (!inst || inst.by !== "mcp" || inst.mcpUrl !== pending.mcpUrl) return failTo("failed");
     const saved = await saveSignInAgain(inst, credential, { anyAccount: false });
+    if (saved === "again") await noteAccount(inst.id);
     revalidatePath("/", "layout");
     return again(saved);
   }

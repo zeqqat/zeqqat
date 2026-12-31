@@ -4,7 +4,9 @@ import { CONNECT_HINTS, MCP_PRESETS } from "./app-presets";
 // it belongs to (lib/instance-account.ts), and its address where the address
 // says something. Safe for the browser: names and hosts, no keys.
 
-export type Account = { name: string; image: string | null };
+// keyOnly: the app doesn't say whose key it is, so the page shows the key's
+// ends instead, as Manage does (lib/key-hint.ts). Never sent to an AI.
+export type Account = { name: string; image: string | null; keyOnly?: boolean };
 
 export const hostOf = (url: string) => {
   try {
@@ -26,10 +28,18 @@ const SHARED = new Set([
   "api.openship.io",
 ]);
 
-// "Perminus Gaita (@perminusgaita)", or "Root Team on coolify.example.com".
+export const isShared = (host: string) => SHARED.has(host);
+
+// "Ann's kitchen (@annskitchen)", or "Root Team on coolify.example.com".
 // Null when the app says nothing and the address is everyone's.
 export function accountLine(host: string, account: Account | null | undefined): string | null {
-  const own = SHARED.has(host) ? null : host;
+  const own = isShared(host) ? null : host;
   if (account?.name) return own ? `${account.name} on ${own}` : account.name;
   return own;
+}
+
+// What an AI is told: the same, with an email address cut to what tells two
+// apart. It goes to whichever company runs the AI.
+export function accountForAi(host: string, account: Account | null | undefined): string | null {
+  return accountLine(host, account?.keyOnly ? null : account)?.replace(/([\w.+-]{1,3})[\w.+-]*@([\w-]+(?:\.[\w-]+)+)/g, "$1***@$2") ?? null;
 }

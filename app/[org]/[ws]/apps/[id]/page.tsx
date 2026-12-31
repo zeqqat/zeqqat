@@ -4,7 +4,7 @@ import { CrumbTrail } from "../../../../../components/AppShell";
 import type { InstanceCard } from "../../../../../components/InstanceCards";
 import { KeyRow } from "../../../../../components/InstanceManage";
 import { Avatar, InstancePage, type Tab } from "../../../../../components/InstancePage";
-import { SignedInAgain } from "../../../../../components/ConnectedAccount";
+import { AccountRow, SignedInAgain } from "../../../../../components/ConnectedAccount";
 import { SignInRow } from "../../../../../components/SignInRow";
 import { ManageRow } from "../../../../../components/McpUrlPage";
 import { db } from "../../../../../db";
@@ -165,7 +165,7 @@ export default async function InstanceDetailPage({
   // On top while there is something to do or say about it.
   const signInFirst = status === "signed_out" || (!!signInResult && signInResult !== "again");
   const signInRow = signIn && (
-    <SignInRow instanceId={inst.id} label={signIn.with} as={card.account?.name ?? signIn.as} ended={status === "signed_out"} canEdit={isOwner} result={signInResult} />
+    <SignInRow instanceId={inst.id} label={signIn.with} as={card.account?.keyOnly ? undefined : (card.account?.name ?? signIn.as)} ended={status === "signed_out"} canEdit={isOwner} result={signInResult} />
   );
   const asked = typeof query.tab === "string" ? query.tab : "";
   const initialTab: Tab = (TABS as string[]).includes(asked) ? (asked as Tab) : "urls";
@@ -207,6 +207,7 @@ export default async function InstanceDetailPage({
           </div>
         </div>
 
+        {!signIn && <AccountRow appName={inst.appName} account={card.account} />}
         <div className="zq-mu-mrow">
           <div className="zq-mu-mrow-h">
             <span className="zq-mu-mrow-t">

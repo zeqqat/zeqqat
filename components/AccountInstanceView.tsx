@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { disconnectInstanceAction, setInstanceWorkspaceAction } from "../lib/actions/instances";
-import { SignedInAgain } from "./ConnectedAccount";
+import { AccountRow, SignedInAgain } from "./ConnectedAccount";
 import { InstanceCardView, type InstanceCard } from "./InstanceCards";
 import { ManageRow } from "./McpUrlPage";
 import { ReplaceKeyForm } from "./ReplaceKeyForm";
@@ -112,7 +112,7 @@ export function AccountInstanceView({
                 instanceId={card.id}
                 base="account"
                 label={signIn.with}
-                as={card.account?.name ?? signIn.as}
+                as={card.account?.keyOnly ? undefined : (card.account?.name ?? signIn.as)}
                 ended={card.status === "signed_out"}
                 canEdit={canEdit}
                 result={signInResult}
@@ -140,6 +140,7 @@ export function AccountInstanceView({
               </div>
             </div>
             )}
+            {!signIn && <AccountRow appName={card.appName} account={card.account} />}
             <div className="zq-mu-mrow">
               <div className="zq-mu-mrow-h">
                 <span className="zq-mu-mrow-t">
