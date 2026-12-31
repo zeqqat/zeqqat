@@ -8,7 +8,8 @@ import type { PlaceWorkspace } from "./connect-place";
 import { importSpec, type Tx } from "./catalog-import";
 import { primaryConnection } from "./connections";
 import { encryptCredential } from "./crypto";
-import { noteAccount } from "./instance-account";
+import { noteAccount, takenBy } from "./instance-account";
+import { takenText } from "./same-account";
 import { giveInstance, idForInstance } from "./instance-ops";
 import { rulesFor } from "./integration-rules";
 import type { KeyHint } from "./key-hint";
@@ -26,6 +27,9 @@ function pgCode(err: unknown) {
   const e = err as { code?: string; cause?: { code?: string } };
   return e?.code ?? e?.cause?.code;
 }
+
+// taken: the connection that already has this account.
+type Saved = { error: string; taken?: string } | { ok: true };
 
 export type McpTarget = {
   alias: string;
@@ -90,7 +94,7 @@ export async function saveMcpApp(p: {
   // What's kept (encrypted) for later calls, and what the dashboard shows of it.
   secret: string;
   hint: KeyHint;
-}): Promise<{ error: string } | { ok: true }> {
+}): Promise<Saved> {
   const { target, acct } = p;
   const { baseUrl, mcpPath, existing, preset, alias } = target;
 
@@ -129,6 +133,9 @@ export async function saveMcpApp(p: {
   if (sameSlug && !sameSlug.mcpPath) {
     return { error: `@${catalog.organizationSlug} already has an app called ${slug} from an OpenAPI spec. Give this one another name.` };
   }
+
+  const taken = sameSlug && (await alreadyThere(p, sameSlug.id));
+  if (taken) return taken;
 
   const doc = mcpToolsToOpenApi(tools, { title: name, version: serverInfo.version, mcpPath });
   try {
@@ -188,6 +195,12 @@ async function keyRefused(app: typeof integration.$inferSelect, url: string, hea
 
 type SaveParams = Parameters<typeof saveMcpApp>[0];
 
+async function alreadyThere(p: SaveParams, integrationId: string) {
+  const secret = p.authorization.replace(/^Bearer /, "");
+  const taken = await takenBy({ organizationId: p.acct.organizationId, integrationId, baseUrl: p.target.baseUrl, secret });
+  return taken ? { error: takenText(taken, "saved"), taken: taken.alias } : null;
+}
+
 const nameTaken = (alias: string) => `This app already has an instance called "${alias}". Pick another name.`;
 
 async function insertInstance(tx: Tx, p: SaveParams, i: { integrationId: string; version: string | null }) {
@@ -212,8 +225,10 @@ async function insertInstance(tx: Tx, p: SaveParams, i: { integrationId: string;
 // An app from Zeqqat's own catalog (Openship). Its tools and their kinds
 // are bundled and reviewed, and every account shares them, so what one
 // person's key may see never changes them: only the instance is saved.
-async function saveOfficialInstance(p: SaveParams & { existing: typeof integration.$inferSelect }): Promise<{ error: string } | { ok: true }> {
+async function saveOfficialInstance(p: SaveParams & { existing: typeof integration.$inferSelect }): Promise<Saved> {
   const { alias } = p.target;
+  const taken = await alreadyThere(p, p.existing.id);
+  if (taken) return taken;
   try {
     await noteAccount(await db.transaction((tx) => insertInstance(tx, p, { integrationId: p.existing.id, version: null })));
     if (p.toWorkspace) await primaryConnection(p.toWorkspace, p.userId);

@@ -3,7 +3,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { NoAppMatches, useAppFind } from "./AppFind";
 import { useBase } from "./DashboardBase";
-import { Card, fmt, series, STATUS_WORDS, sum, Who, type InstanceCard } from "./InstanceCards";
+import { AccountPic, Card, fmt, series, STATUS_WORDS, sum, type InstanceCard } from "./InstanceCards";
 import { IntegrationMark } from "./Marks";
 import { Icon, PeriodPick, Spark, type Period, type UrlUsage } from "./McpUrls";
 import { WhatIsThis } from "./WhatIsThis";
@@ -17,8 +17,9 @@ import { changedPart } from "../lib/version-diff";
 // a cookie so the page renders right the first time) lists every one of them
 // instead. A card opens the same page narrowed to that app: its card on top,
 // then tabs (Instances, Tools, Calls, Connected) that the page passes in as
-// `detail`. Under the app's name are the accounts its instances belong to (two
-// at most, then a count), or what the app does; never the instances' names.
+// `detail`. Under the app's name are the accounts its instances belong to, one
+// to a line (five, then a button for the rest), or what the app does for a
+// single one that has no account to show; never the instances' names.
 
 type Totals = Record<string, { urls: number; people: number }>;
 
@@ -112,14 +113,60 @@ function CountPill({ cards }: { cards: InstanceCard[] }) {
   );
 }
 
+// Which accounts an app's instances are, each once with how many have it. One
+// instance alone that can't say leaves the line to what the app does; beside
+// others it still gets its own, so the list never shows fewer than there are.
+function accountsIn(cards: InstanceCard[]) {
+  const out: { line: string; card: InstanceCard; count: number }[] = [];
+  for (const card of cards) {
+    const alone = cards.length === 1;
+    const line = accountLine(card.host, alone && card.account?.keyOnly ? null : card.account) ?? (alone ? null : "Account not known");
+    if (!line) continue;
+    const same = out.find((a) => a.line === line);
+    if (same) same.count++;
+    else out.push({ line, card, count: 1 });
+  }
+  return out;
+}
+
+const SHOWN = 5;
+function Accounts({ accounts }: { accounts: ReturnType<typeof accountsIn> }) {
+  const [all, setAll] = useState(false);
+  // One more line is no longer than the button that would stand for it.
+  const shown = all || accounts.length <= SHOWN + 1 ? accounts : accounts.slice(0, SHOWN);
+  return (
+    <span className="zq-di-host is-who">
+      {shown.map(({ line, card, count }) => (
+        <span key={card.id} className="zq-di-acct">
+          <AccountPic account={card.account} />
+          <span>
+            {line}
+            {count > 1 && <small> ({plural(count)})</small>}
+          </span>
+        </span>
+      ))}
+      {shown.length < accounts.length && (
+        <button
+          type="button"
+          className="zq-di-more"
+          onClick={(e) => {
+            e.stopPropagation();
+            setAll(true);
+          }}
+        >
+          {accounts.length - shown.length} more
+        </button>
+      )}
+    </span>
+  );
+}
+
 function AppCard({ cards, total, linkBase, linked = true }: { cards: InstanceCard[]; total: { urls: number; people: number }; linkBase: string; linked?: boolean }) {
   const [period, setPeriod] = useState<Period>("week");
   const router = useRouter();
   const { appName, appSlug } = cards[0];
   const names = cards.map((c) => c.name).join(", ");
-  // Which accounts they are, each once.
-  const lineOf = (c: InstanceCard) => accountLine(c.host, c.account?.keyOnly ? null : c.account);
-  const who = cards.filter((c, i) => lineOf(c) && cards.findIndex((o) => lineOf(o) === lineOf(c)) === i);
+  const accounts = accountsIn(cards);
   const values = series(usageOf(cards), period);
   const workspaces = cards[0].workspaces ? [...new Set(cards.flatMap((c) => c.workspaces ?? []))] : null;
   const href = `${linkBase}/apps?app=${encodeURIComponent(appSlug)}`;
@@ -130,7 +177,7 @@ function AppCard({ cards, total, linkBase, linked = true }: { cards: InstanceCar
         ? {
             role: "link",
             tabIndex: 0,
-            "aria-label": `${appName}, ${names}`,
+            "aria-label": `${appName}, ${names}${accounts.length ? `. ${accounts.map((a) => a.line).join(", ")}` : ""}`,
             onClick: () => router.push(href),
             onKeyDown: (e: React.KeyboardEvent<HTMLDivElement>) => {
               if (e.key === "Enter" && e.target === e.currentTarget) router.push(href);
@@ -141,19 +188,7 @@ function AppCard({ cards, total, linkBase, linked = true }: { cards: InstanceCar
       <Ring cards={cards} />
       <div className="zq-di-g">
         <b className="zq-di-name">{appName}</b>
-        {who.length ? (
-          <span className="zq-di-host is-who">
-            {who.slice(0, 2).map((c, i) => (
-              <span key={c.id}>
-                {i > 0 && ", "}
-                <Who c={c} />
-              </span>
-            ))}
-            {who.length > 2 && ` +${who.length - 2}`}
-          </span>
-        ) : (
-          <span className="zq-di-host">{APP_ABOUT[appSlug] ?? ""}</span>
-        )}
+        {accounts.length ? <Accounts accounts={accounts} /> : <span className="zq-di-host">{APP_ABOUT[appSlug] ?? ""}</span>}
         <span className="zq-di-counts zq-mu-counts">
           {workspaces && (
             <span className="zq-mu-ic" title={workspaces.length ? `Workspaces that can use it: ${workspaces.join(", ")}` : "No workspace can use it yet"}>

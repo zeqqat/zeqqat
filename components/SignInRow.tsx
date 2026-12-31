@@ -2,6 +2,7 @@
 
 import { useActionState } from "react";
 import { signInAgainAction, type SignInAgainState } from "../lib/actions/sign-in-again";
+import { signedInToTaken } from "../lib/same-account";
 
 // The sign-in row on an instance's Manage tab, for an app connected by
 // signing in instead of pasting a key. Signing in again keeps the instance
@@ -12,8 +13,6 @@ const CAME_BACK: Record<string, string> = {
   denied: "The sign-in was cancelled, so nothing changed.",
   expired: "That sign-in took too long or was started elsewhere. Start it again.",
   failed: "Signing in didn't finish, so nothing changed. Try again.",
-  same_channel:
-    "Google signed in to a channel another connection already has, so nothing changed. Pick the other channel on Google's page. It can be listed under an older name.",
 };
 
 export function SignInRow({
@@ -24,6 +23,8 @@ export function SignInRow({
   ended,
   canEdit,
   result,
+  has,
+  channel,
 }: {
   instanceId: string;
   base?: "account";
@@ -34,11 +35,15 @@ export function SignInRow({
   ended: boolean;
   canEdit: boolean;
   result?: string;
+  // The connection that already has the account signed in to.
+  has?: string;
+  // An account of this app is a YouTube channel.
+  channel?: boolean;
 }) {
   const [state, action, pending] = useActionState<SignInAgainState, FormData>(signInAgainAction, {});
-  // Coming back with a channel that is taken: the next try is still for another.
-  const other = result === "other" || result === "same_channel";
-  const error = state.error ?? (result ? CAME_BACK[result] : undefined);
+  // Coming back with an account that is taken: the next try is still for another.
+  const other = result === "other" || result === "same_account";
+  const error = state.error ?? (result === "same_account" ? signedInToTaken(has, label, "changed", channel) : result ? CAME_BACK[result] : undefined);
   return (
     <form action={action} className="zq-mu-mrow">
       <input type="hidden" name="instance_id" value={instanceId} />

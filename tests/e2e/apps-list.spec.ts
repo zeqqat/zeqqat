@@ -60,6 +60,14 @@ test("each connection says which account it is", async ({ page }) => {
   const card = page.locator(".zq-di-card", { hasText: "Coolify" });
   await expect(card).toContainText("Ann's team on coolify.invalid");
   await shot(page, "accounts-list");
+  // Every account of an app before it is opened, one to a line, and a button
+  // for the rest where there are many.
+  await expect(card.locator(".zq-di-acct")).toHaveText(["Ann's team on coolify.invalid", "Shop team on coolify.invalid"]);
+  const many = page.locator(".zq-di-card", { hasText: "Monid" });
+  await expect(many.locator(".zq-di-acct")).toHaveCount(5);
+  await many.getByRole("button", { name: "4 more" }).click();
+  await expect(many.locator(".zq-di-acct")).toHaveCount(9);
+  await expect(page).toHaveURL(/connected=my-coolify/);
   await noSidewaysScroll(page);
   await card.click();
   await page.locator(".zq-di-card", { hasText: "my-coolify" }).click();

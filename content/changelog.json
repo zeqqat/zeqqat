@@ -1,5 +1,15 @@
 [
   {
+    "version": "0.25.6",
+    "date": "2026-12-31",
+    "at": "2026-12-31T13:50:26Z",
+    "changes": [
+      "The same account can't be added twice",
+      "Connecting an app with an account that is already connected is refused, and says which connection has it.",
+      "The apps list shows every account of an app, one to a line."
+    ]
+  },
+  {
     "version": "0.25.5",
     "date": "2026-12-31",
     "at": "2026-12-31T13:08:50Z",

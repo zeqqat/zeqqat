@@ -276,6 +276,7 @@ export async function AddApp({
               hints={hintsFor(picked)}
               signIn={signInFor(picked)}
               signInError={text(params.signin)}
+              signInHas={text(params.has)}
             />
           ) : picked ? (
             <ConnectMcpForm
@@ -286,6 +287,7 @@ export async function AddApp({
               defaultMcpUrl={picked.defaultBaseUrl}
               hints={CONNECT_HINTS[picked.slug] ?? GENERIC_MCP_HINTS}
               signInError={text(params.signin)}
+              signInHas={text(params.has)}
             />
           ) : preset ? (
             <ConnectMcpForm
@@ -296,6 +298,7 @@ export async function AddApp({
               appName={preset.name}
               hints={CONNECT_HINTS[preset.slug] ?? GENERIC_MCP_HINTS}
               signInError={text(params.signin)}
+              signInHas={text(params.has)}
               catalogChoice={catalogChoice}
             />
           ) : (
@@ -305,6 +308,7 @@ export async function AddApp({
               appName={null}
               hints={GENERIC_MCP_HINTS}
               signInError={text(params.signin)}
+              signInHas={text(params.has)}
               catalogChoice={catalogChoice}
             />
           )}

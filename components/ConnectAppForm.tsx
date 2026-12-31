@@ -5,6 +5,7 @@ import { startAppSignInAction } from "../lib/actions/app-oauth";
 import { connectAppAction, type ConnectState } from "../lib/actions/instances";
 import type { Next } from "../lib/connect-place";
 import type { ConnectHints } from "../lib/app-presets";
+import { signedInToTaken } from "../lib/same-account";
 import { KeyInput, noAutofill } from "./KeyInput";
 
 const SIGN_IN_ERRORS: Record<string, string> = {
@@ -13,8 +14,6 @@ const SIGN_IN_ERRORS: Record<string, string> = {
   taken: "This app already has an instance with that name. Pick another name and sign in again.",
   failed: "Signing in didn't finish, so nothing was saved. Try again.",
   no_channel: "That Google account has no YouTube channel, so nothing was saved. Sign in with the account that has one.",
-  same_channel:
-    "Google signed in to a channel you already connected, so nothing was saved. Sign in again and pick the other channel on Google's page. It can be listed under an older name.",
 };
 
 // An instance of an imported app: where it lives and the key Zeqqat sends.
@@ -29,6 +28,7 @@ export function ConnectAppForm({
   hints,
   signIn,
   signInError,
+  signInHas,
 }: {
   next: Next;
   integrationId: string;
@@ -40,13 +40,15 @@ export function ConnectAppForm({
   // this Zeqqat has its client set up, and where repositories are picked.
   signIn?: { label: string; ready: boolean; installUrl?: string | null; access: string; youtube?: { terms: string; guidelines: string; privacy: string } | null };
   signInError?: string;
+  // The connection that already has the account signed in to.
+  signInHas?: string;
 }) {
   const [saved, action, saving] = useActionState<ConnectState, FormData>(connectAppAction, {});
   const [started, startSignIn, starting] = useActionState<ConnectState, FormData>(startAppSignInAction, {});
   const [tried, setTried] = useState<"key" | "signin">(signIn ? "signin" : "key");
   const state = tried === "signin" ? started : saved;
   const pending = saving || starting;
-  const error = state.error ?? (signInError ? SIGN_IN_ERRORS[signInError] : undefined);
+  const error = state.error ?? (signInError === "same_account" ? signedInToTaken(signInHas, signIn?.label ?? appName, "saved", !!signIn?.youtube) : signInError ? SIGN_IN_ERRORS[signInError] : undefined);
   // Google's apps take no key at all; GitHub's takes one as a fallback.
   const nothing = hints?.nothingToPaste;
   const keyless = Boolean(signIn) && !hints?.keyLabel;

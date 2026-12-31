@@ -287,7 +287,13 @@ need an org on zeqqat.com, not a local one (planned, not built).
   field names the account: **add a line there with every new app.** One whose
   API can't say (OpenRouter, Vercel AI Gateway) shows its key's ends on the
   pages, as Manage does; that is never kept as its account or sent to an AI.
-  An AI gets email addresses cut short (`accountForAi`). `pnpm exec tsx
+  An AI gets email addresses cut short (`accountForAi`). **One account is
+  connected once**: every way of connecting an app or changing what a
+  connection is connected to calls `takenBy` before saving, and the refusal
+  names the connection that has the account (`lib/same-account.ts`). An app
+  is told apart by `id` in `lib/who-am-i.ts`, never by a name alone, and one
+  that can't say is only refused the very same key. The Apps list shows every
+  account of an app, one to a line. `pnpm exec tsx
   tests/e2e/account-flow.ts`.
 - **PostHog** is an MCP preset at `https://mcp.posthog.com/mcp` (sign-in
   or a personal API key). `lib/mcp-proxy.ts` sends

@@ -35,7 +35,7 @@ const LOOKUPS: Record<string, Lookup> = {
   google_analytics: {
     url: "https://analyticsadmin.googleapis.com/v1beta/accountSummaries?pageSize=200",
     ids: (b) => list(b.accountSummaries, "account"),
-    // "Wufwuf (Web app, Shop)": an account, and the properties in it.
+    // "Ann's bakery (Web app, Shop)": an account, and the properties in it.
     name: (b) =>
       reaches(
         (Array.isArray(b.accountSummaries) ? (b.accountSummaries as Json[]) : []).flatMap((a) => {

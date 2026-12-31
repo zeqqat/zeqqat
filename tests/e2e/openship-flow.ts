@@ -137,7 +137,7 @@ async function main() {
     // The MCP link itself, or a page of the dashboard, works as the address.
     if (readOnly) assert("ok" in (await connect("reader", `${url}/api/mcp`, readOnly)), "so does a read-only token, with the MCP link pasted");
     const again = await connect("production", `${url}/settings`, full);
-    assert("error" in again && /already has an instance/.test(again.error), "one name can't be used twice");
+    assert("error" in again && /"production" already uses this key/.test(again.error), "one token can't be connected twice, however its address is typed");
     assert((await tools()).length === before, "what a token may see never changes the shared tools");
 
     const instances = await db.select().from(schema.instance).where(eq(schema.instance.organizationId, orgId));

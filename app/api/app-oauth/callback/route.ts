@@ -9,12 +9,12 @@ import { primaryConnection } from "../../../../lib/connections";
 import { encryptCredential } from "../../../../lib/crypto";
 import { accountHref, hrefIn } from "../../../../lib/guard";
 import { keyHint, type KeyHint } from "../../../../lib/key-hint";
-import { noteAccount } from "../../../../lib/instance-account";
+import { noteAccount, takenBy } from "../../../../lib/instance-account";
 import { giveInstance, idForInstance } from "../../../../lib/instance-ops";
 import { encodeOAuthCredential, exchangeAppCode, type OAuthCredential } from "../../../../lib/mcp-oauth";
 import { exchangeForKey, githubInstallUrl, OAUTH_APPS } from "../../../../lib/oauth-apps";
 import { lookAtAccount } from "../../../../lib/oauth-account";
-import { channelTakenBy, saveSignInAgain, signInInstance, type SignInAgainResult } from "../../../../lib/sign-in-again";
+import { saveSignInAgain, signInInstance, type SignInAgainResult } from "../../../../lib/sign-in-again";
 import { getServerSession } from "../../../../lib/session";
 import { listUserAccounts, listUserWorkspaces } from "../../../../lib/workspace";
 
@@ -26,7 +26,7 @@ import { listUserAccounts, listUserWorkspaces } from "../../../../lib/workspace"
 
 export const dynamic = "force-dynamic";
 
-type Code = "denied" | "expired" | "taken" | "failed" | "no_channel" | "same_channel";
+type Code = "denied" | "expired" | "taken" | "failed" | "no_channel" | "same_account";
 
 function back(location: string) {
   return new Response(null, { status: 303, headers: { location, "cache-control": "no-store" } });
@@ -66,9 +66,9 @@ export async function GET(req: Request) {
   const ws = workspaces.find((w) => w.workspaceId === pending.workspaceId && w.organizationId === acct.organizationId) ?? null;
   const base = ws ? hrefIn(ws) : accountHref(acct);
   const next = pending.next ?? (ws ? "apps" : "account");
-  const again = (result: Code | SignInAgainResult) => back(`${base}/apps/${pending.instanceId}?tab=manage&signin=${result}`);
-  const failTo = (code: Code) =>
-    pending.instanceId ? again(code) : back(`${pickPage(next, acct, ws)}?app=${encodeURIComponent(pending.appSlug)}&signin=${code}`);
+  const again = (result: Code | SignInAgainResult) => back(`${base}/apps/${pending.instanceId}?tab=manage&signin=${typeof result === "string" ? result : `same_account&has=${encodeURIComponent(result.taken)}`}`);
+  const failTo = (code: Code, has?: string) =>
+    pending.instanceId ? again(code) : back(`${pickPage(next, acct, ws)}?app=${encodeURIComponent(pending.appSlug)}&signin=${code}${has ? `&has=${encodeURIComponent(has)}` : ""}`);
 
   const app = OAUTH_APPS[pending.appSlug];
   const integ = await db.query.integration.findFirst({ where: eq(integration.id, pending.integrationId) });
@@ -118,12 +118,12 @@ export async function GET(req: Request) {
     if (look.status === "ok") {
       // Nothing to publish to: said now, not by the first upload.
       if (app.slug === "youtube" && !look.ids.length) return failTo("no_channel");
-      const where = { organizationId: acct.organizationId, integrationId: integ.id, appSlug: app.slug };
-      if (await channelTakenBy({ ...where, account: look.ids })) return failTo("same_channel");
       credential.account = look.ids;
       credential.accountName = look.name;
     }
   }
+  const taken = await takenBy({ organizationId: acct.organizationId, integrationId: integ.id, baseUrl: app.baseUrl, secret: credential?.accessToken ?? key });
+  if (taken) return failTo("same_account", taken.alias);
   const secret = credential ? encodeOAuthCredential(credential) : key;
   const hint: KeyHint = credential ? { start: "", end: "" } : keyHint(key);
 

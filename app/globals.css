@@ -6401,6 +6401,36 @@ button.zq-look:focus-visible {
   white-space: normal;
   overflow-wrap: anywhere;
 }
+/* one account to a line; a long one wraps beside its picture, not under it */
+.zq-di-acct {
+  display: flex;
+  align-items: flex-start;
+  line-height: 1.45;
+}
+.zq-di-acct + .zq-di-acct {
+  margin-top: 3px;
+}
+.zq-di-acct .zq-di-whopic {
+  flex: 0 0 auto;
+  margin-top: 1px;
+}
+.zq-di-acct small {
+  color: var(--faint);
+  font-size: 12px;
+}
+.zq-di-more {
+  all: unset;
+  cursor: pointer;
+  display: block;
+  margin-top: 3px;
+  color: var(--fg);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.zq-di-more:focus-visible {
+  outline: 2px solid var(--cobalt);
+  outline-offset: 2px;
+}
 .zq-di-whopic {
   display: inline-block;
   width: 16px;

@@ -139,9 +139,16 @@ async function seedThreeApps(userId: string, { orgId, ws }: { orgId: string; ws:
     const [app] = await db.select({ id: integration.id }).from(integration).where(and(eq(integration.slug, slug), eq(integration.official, true)));
     const id = newId();
     await db.insert(instance).values({ id, organizationId: orgId, integrationId: app.id, alias: `my-${slug}`, baseUrl: `https://${slug}.invalid`, credential: encryptCredential("k"), lastStatus, lastValidatedAt: new Date(), createdByUserId: userId, createdAt: connectedAt });
-    await db.insert(workspaceInstance).values({ workspaceId: ws, instanceId: id });
     // The team behind the token, as Coolify said (lib/instance-account.ts).
-    if (slug === "coolify") await db.update(instance).set({ accountName: "Ann's team", accountAt: new Date() }).where(eq(instance.id, id));
+    const named = (accountName: string, alias: string) => ({ id: newId(), organizationId: orgId, integrationId: app.id, alias, baseUrl: `https://${slug}.invalid`, credential: encryptCredential(alias), lastStatus, accountName, accountAt: new Date(), createdByUserId: userId, createdAt: connectedAt });
+    if (slug === "coolify") {
+      await db.update(instance).set({ accountName: "Ann's team", accountAt: new Date() }).where(eq(instance.id, id));
+      await db.insert(instance).values(named("Shop team", "shop"));
+    }
+    // More accounts than the list shows at first.
+    if (slug === "monid") await db.insert(instance).values(Array.from({ length: 8 }, (_, i) => named(`workspace-${i + 1}`, `m${i + 1}`)));
+    const its = await db.select({ id: instance.id }).from(instance).where(and(eq(instance.organizationId, orgId), eq(instance.integrationId, app.id)));
+    await db.insert(workspaceInstance).values(its.map((i) => ({ workspaceId: ws, instanceId: i.id })));
     if (slug !== "dokploy") continue;
     const at = new Date(Date.UTC(2026, 10, 9, 9));
     const requestId = newId();

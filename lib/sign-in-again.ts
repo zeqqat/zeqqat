@@ -1,18 +1,19 @@
-import { and, eq, ne } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { db } from "../db";
 import { instance, integration, organization } from "../db/schema";
 import { CONNECT_HINTS } from "./app-presets";
 import { decryptCredential, encryptCredential, type EncryptedCredential } from "./crypto";
+import { takenBy } from "./instance-account";
 import { listMcpTools, McpError, openMcpSession } from "./mcp-proxy";
 import { decodeOAuthCredential, encodeOAuthCredential, SIGNED_OUT, signInRefused, type OAuthCredential } from "./mcp-oauth";
 import { isOtherAccount, lookAtAccount } from "./oauth-account";
-import { oauthAppFor, YOUTUBE_SLUG, type OAuthApp } from "./oauth-apps";
+import { oauthAppFor, type OAuthApp } from "./oauth-apps";
 
 // Signing in again on an instance whose sign-in ran out or was revoked. Only
 // the credential in its row changes, so the instance keeps its id, and with
 // it its name, workspaces, MCP URLs, policies, loops and past calls.
 
-type SignInInstance = { id: string; alias: string; organizationId: string; integrationId: string; appSlug: string; appName: string } & (
+type SignInInstance = { id: string; alias: string; organizationId: string; integrationId: string; appSlug: string; appName: string; baseUrl: string } & (
   | { by: "app"; app: OAuthApp }
   | { by: "mcp"; mcpUrl: string }
 );
@@ -41,7 +42,7 @@ export async function signInInstance(organizationId: string, instanceId: string)
     .limit(1);
   const credential = row && decodeOAuthCredential(decryptCredential(row.credential));
   if (!credential) return null;
-  const base = { id: row.id, alias: row.alias, organizationId, integrationId: row.integrationId, appSlug: row.appSlug, appName: row.appName };
+  const base = { id: row.id, alias: row.alias, organizationId, integrationId: row.integrationId, appSlug: row.appSlug, appName: row.appName, baseUrl: row.baseUrl };
   if (credential.provider) {
     const app = oauthAppFor(row.catalog, row.appSlug, row.official);
     return app ? { ...base, by: "app", app } : null;
@@ -61,45 +62,14 @@ export function signInView(credential: EncryptedCredential, appSlug: string, app
   return { with: label, takesKey: !google && CONNECT_HINTS[appSlug]?.keyLabel !== "", ...(c.accountName ? { as: c.accountName } : {}) };
 }
 
-// A second YouTube connection is for a second channel. Google's page lists the
-// person before their other channels, so it's easy to come back with the one
-// that is already connected; a video would then go to the wrong channel under
-// the other one's name. Which instance has this channel already?
-export async function channelTakenBy(p: {
-  organizationId: string;
-  integrationId: string;
-  appSlug: string;
-  account: string[] | undefined;
-  except?: string;
-}): Promise<string | null> {
-  if (p.appSlug !== YOUTUBE_SLUG || !p.account?.length) return null;
-  const rows = await db
-    .select({ alias: instance.alias, credential: instance.credential })
-    .from(instance)
-    .where(
-      and(
-        eq(instance.organizationId, p.organizationId),
-        eq(instance.integrationId, p.integrationId),
-        ...(p.except ? [ne(instance.id, p.except)] : []),
-      ),
-    );
-  for (const row of rows) {
-    let has: string[] | undefined;
-    try {
-      has = decodeOAuthCredential(decryptCredential(row.credential))?.account;
-    } catch {
-      continue; // one that can't be read any more doesn't stop another
-    }
-    if (has?.some((id) => p.account?.includes(id))) return row.alias;
-  }
-  return null;
-}
-
-export type SignInAgainResult = "again" | "other" | "same_channel" | "failed";
+export type SignInAgainResult = "again" | "other" | "failed" | { taken: string };
 
 // Puts the new sign-in on the instance. "other": it belongs to a different
 // account than the one before, so nothing was saved; the person can say
-// that's what they want. "same_channel": another connection has it already.
+// that's what they want. taken: the name of the connection that has it already.
+// Google's page lists the person before their other YouTube channels, so it's
+// easy to come back with one that is; a video would then go to the wrong
+// channel under the other one's name.
 export async function saveSignInAgain(
   inst: SignInInstance,
   credential: OAuthCredential,
@@ -119,14 +89,8 @@ export async function saveSignInAgain(
     // Changing what it's connected to, never to what another one has. Signing
     // in again with the same channel as before stays allowed.
     if (p.anyAccount || other) {
-      const taken = await channelTakenBy({
-        organizationId: inst.organizationId,
-        integrationId: inst.integrationId,
-        appSlug: inst.appSlug,
-        account: next.account,
-        except: inst.id,
-      });
-      if (taken) return "same_channel";
+      const taken = await takenBy({ ...inst, secret: credential.accessToken, except: inst.id });
+      if (taken) return { taken: taken.alias };
     }
     if (!p.anyAccount && other) return "other";
   } else {
@@ -137,6 +101,8 @@ export async function saveSignInAgain(
       console.error("Sign in again: the MCP server refused the new sign-in", err instanceof Error ? err.message : err);
       return "failed";
     }
+    const taken = await takenBy({ ...inst, secret: credential.accessToken, except: inst.id, mayStay: true });
+    if (taken) return { taken: taken.alias };
   }
   const saved = await db
     .update(instance)

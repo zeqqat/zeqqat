@@ -165,7 +165,7 @@ export default async function InstanceDetailPage({
   // On top while there is something to do or say about it.
   const signInFirst = status === "signed_out" || (!!signInResult && signInResult !== "again");
   const signInRow = signIn && (
-    <SignInRow instanceId={inst.id} label={signIn.with} as={card.account?.keyOnly ? undefined : (card.account?.name ?? signIn.as)} ended={status === "signed_out"} canEdit={isOwner} result={signInResult} />
+    <SignInRow instanceId={inst.id} label={signIn.with} as={card.account?.keyOnly ? undefined : (card.account?.name ?? signIn.as)} ended={status === "signed_out"} canEdit={isOwner} result={signInResult} has={text(query.has)} channel={inst.appSlug === "youtube"} />
   );
   const asked = typeof query.tab === "string" ? query.tab : "";
   const initialTab: Tab = (TABS as string[]).includes(asked) ? (asked as Tab) : "urls";

@@ -18,15 +18,15 @@ import { listUserAccounts, listUserWorkspaces } from "../../../../lib/workspace"
 
 export const dynamic = "force-dynamic";
 
-type Code = "denied" | "expired" | "taken" | "failed";
+type Code = "denied" | "expired" | "taken" | "failed" | "same_account";
 
 function back(location: string) {
   return new Response(null, { status: 303, headers: { location, "cache-control": "no-store" } });
 }
 
-function addPage(pick: string, p: PendingSignIn, code: Code) {
+function addPage(pick: string, p: PendingSignIn, code: Code, has?: string) {
   const app = p.appSlug ? `app=${encodeURIComponent(p.appSlug)}` : "from=mcp";
-  const q = [app, `signin=${code}`].filter(Boolean).join("&");
+  const q = [app, `signin=${code}`, has ? `has=${encodeURIComponent(has)}` : ""].filter(Boolean).join("&");
   return `${pick}?${q}`;
 }
 
@@ -47,8 +47,8 @@ export async function GET(req: Request) {
   const ws = workspaces.find((w) => w.workspaceId === pending.workspaceId && w.organizationId === acct.organizationId) ?? null;
   const base = ws ? hrefIn(ws) : accountHref(acct);
   const next = pending.next ?? (ws ? "apps" : "account");
-  const again = (result: Code | SignInAgainResult) => back(`${base}/apps/${pending.instanceId}?tab=manage&signin=${result}`);
-  const failTo = (code: Code) => (pending.instanceId ? again(code) : back(addPage(pickPage(next, acct, ws), pending, code)));
+  const again = (result: Code | SignInAgainResult) => back(`${base}/apps/${pending.instanceId}?tab=manage&signin=${typeof result === "string" ? result : `same_account&has=${encodeURIComponent(result.taken)}`}`);
+  const failTo = (code: Code, has?: string) => (pending.instanceId ? again(code) : back(addPage(pickPage(next, acct, ws), pending, code, has)));
 
   const state = url.searchParams.get("state");
   if (!state || state !== pending.state) return failTo("expired");
@@ -104,6 +104,7 @@ export async function GET(req: Request) {
     hint: { start: "", end: "" },
   });
   if ("error" in result) {
+    if (result.taken) return failTo("same_account", result.taken);
     console.error("MCP sign-in: saving failed", result.error);
     return failTo(result.error.startsWith("This app already has an instance") ? "taken" : "failed");
   }

@@ -2,11 +2,13 @@ import { and, eq, inArray, isNull, lt, or } from "drizzle-orm";
 import { db } from "../db";
 import { apiEndpoint, instance, integration, organization } from "../db/schema";
 import { hostOf, isShared, type Account } from "./account-line";
-import { instanceSecret } from "./mcp-oauth";
+import { decryptCredential } from "./crypto";
+import { decodeOAuthCredential, instanceSecret } from "./mcp-oauth";
 import { callMcpTool } from "./mcp-proxy";
 import { lookAtAccount } from "./oauth-account";
 import { YOUTUBE_SLUG } from "./oauth-apps";
-import { pickAccount, WHO, type Who } from "./who-am-i";
+import type { Taken } from "./same-account";
+import { identityOf, pickAccount, WHO, type Who } from "./who-am-i";
 
 // Which account an instance's key or sign-in belongs to, asked of the app
 // itself and kept beside the name its owner typed, so "zeqqat_youtube" can't
@@ -23,10 +25,13 @@ const RETRY_MS = 10 * 60_000;
 const triedAt = new Map<string, number>();
 
 // name null: the app answered, and has nothing that names the account.
-type Said = { name: string | null; image: string | null };
+// id: what tells it from the app's other accounts, null when it can't.
+type Said = { name: string | null; image: string | null; id: string | null };
+const NOBODY: Said = { name: null, image: null, id: null };
 
 const columns = {
   id: instance.id,
+  alias: instance.alias,
   baseUrl: instance.baseUrl,
   credential: instance.credential,
   keyDeletedAt: instance.keyDeletedAt,
@@ -48,15 +53,19 @@ type Row = Awaited<ReturnType<typeof read>>[number];
 // Apps from Zeqqat's own catalog are asked the way WHO says. Any other app
 // with an MCP server is asked when it has a tool for just this.
 const howTo = (r: Row): Who | undefined => (r.catalog === "zeqqat" ? WHO[r.appSlug] : undefined);
-const canAsk = (r: Row) => !r.keyDeletedAt && !r.localServer && Boolean(howTo(r) || r.mcpPath);
-
-async function askApp(r: Row): Promise<Said | null> {
+const canAsk = (r: Row) => {
   const how = howTo(r);
-  const secret = await instanceSecret(r);
+  return !r.keyDeletedAt && !r.localServer && Boolean(how ? how === "signIn" || how.name : r.mcpPath);
+};
+
+const idsOf = (ids: string[] | undefined) => (ids?.length ? [...ids].sort().join("\n") : null);
+
+async function askApp(r: Row, secret: string): Promise<Said | null> {
+  const how = howTo(r);
   const signal = AbortSignal.timeout(10_000);
   if (how === "signIn") {
     const look = await lookAtAccount(r.appSlug, secret);
-    return look.status === "ok" ? { name: look.name ?? null, image: look.image ?? null } : null;
+    return look.status === "ok" ? { name: look.name ?? null, image: look.image ?? null, id: idsOf(look.ids) } : null;
   }
   if (how && "paths" in how) {
     for (const path of how.paths) {
@@ -66,13 +75,15 @@ async function askApp(r: Row): Promise<Said | null> {
         signal,
       });
       if (res.status === 404) continue; // an older version of the app
-      return res.ok ? { name: how.name(await res.json()), image: null } : null;
+      if (!res.ok) return null;
+      const answer: unknown = await res.json();
+      return { name: how.name?.(answer) ?? null, image: null, id: (how.id ?? identityOf)(answer) };
     }
-    return { name: null, image: null };
+    return NOBODY;
   }
   const tool = how?.tool ?? (await whoTool(r.integrationId));
-  if (!tool || !r.mcpPath) return { name: null, image: null };
-  const headers = new Headers({ "user-agent": "Zeqqat", ...(secret ? { authorization: `Bearer ${secret}` } : {}) });
+  if (!tool || !r.mcpPath) return NOBODY;
+  const headers = new Headers({ "user-agent": "Zeqqat", ...(secret ? { authorization: /\s/.test(secret) ? secret : `Bearer ${secret}` } : {}) });
   const out = await callMcpTool(`${r.baseUrl}${r.mcpPath}`, headers, tool, {}, signal);
   if (!out.ok) return null;
   let data: unknown = null;
@@ -81,7 +92,7 @@ async function askApp(r: Row): Promise<Said | null> {
   } catch {
     // words, not fields; nothing to pick from
   }
-  return { name: (how?.name ?? pickAccount)(data), image: null };
+  return { name: (how?.name ?? pickAccount)(data), image: null, id: (how?.id ?? identityOf)(data) };
 }
 
 // A tool that only says who is asking: known by its name, changes nothing and
@@ -101,7 +112,7 @@ const tidy = (s: string | null) => s?.replace(/\s+/g, " ").trim().slice(0, 120) 
 async function refresh(r: Row): Promise<Account | null> {
   const kept = r.accountName ? { name: r.accountName, image: r.accountImage } : null;
   triedAt.set(r.id, Date.now());
-  const said = await askApp(r).catch(() => null);
+  const said = await instanceSecret(r).then((secret) => askApp(r, secret)).catch(() => null);
   if (!said) {
     if (r.appSlug !== YOUTUBE_SLUG || !r.accountAt || Date.now() - r.accountAt.getTime() < FORGET_MS) return kept;
     await db.update(instance).set({ accountName: null, accountImage: null, accountAt: null }).where(eq(instance.id, r.id));
@@ -128,6 +139,69 @@ export async function noteAccount(instanceId: string): Promise<void> {
   } catch (err) {
     console.error("[zeqqat] couldn't look up a connection's account:", err instanceof Error ? err.message : err);
   }
+}
+
+// Is this key or sign-in for an account another connection of the app already
+// has? Asked before anything is saved, by every way of connecting one and of
+// changing what one is connected to. Only the same address counts: every
+// Umami has an "admin". An app that can't say whose key it is is only stopped
+// on the very same key, and one that doesn't answer in time isn't stopped.
+export async function takenBy(p: {
+  organizationId: string;
+  integrationId: string;
+  baseUrl: string;
+  // The key, or the sign-in's access token.
+  secret: string;
+  // The connection being changed. mayStay: fine when the account is the one
+  // it has now, even where another has it too (two from before this check).
+  except?: string;
+  mayStay?: boolean;
+}): Promise<Taken | null> {
+  const rows = (await read().where(and(eq(instance.organizationId, p.organizationId), eq(instance.integrationId, p.integrationId)))).filter(
+    (r) => !r.localServer && !r.keyDeletedAt && placeOf(r.baseUrl) === placeOf(p.baseUrl),
+  );
+  const others = rows.filter((r) => r.id !== p.except);
+  if (others.length === 0) return null;
+  const mine = p.mayStay ? rows.find((r) => r.id === p.except) : undefined;
+  if (mine && keyOf(mine) === p.secret) return null;
+  const twin = others.find((r) => keyOf(r) === p.secret);
+  if (twin) return { alias: twin.alias, by: p.secret ? "key" : "address", account: null };
+  if (!p.secret) return null;
+
+  const now = await askApp(others[0], p.secret).catch(() => null);
+  if (!now?.id) return null;
+  if (mine && (await hasAccount(mine, now))) return null;
+  const has = await Promise.all(others.map((r) => hasAccount(r, now)));
+  const taken = others.find((_, i) => has[i]);
+  return taken ? { alias: taken.alias, by: "account", account: tidy(now.name) } : null;
+}
+
+const placeOf = (url: string) => {
+  try {
+    const u = new URL(url);
+    return `${u.host}${u.pathname.replace(/\/+$/, "")}`;
+  } catch {
+    return url;
+  }
+};
+const keyOf = (r: Row) => {
+  try {
+    return decryptCredential(r.credential);
+  } catch {
+    return null; // one that can't be read any more doesn't stop another
+  }
+};
+
+async function hasAccount(r: Row, now: Said): Promise<boolean> {
+  const before = idsOf(decodeOAuthCredential(keyOf(r) ?? "")?.account);
+  // A GitHub or YouTube sign-in is for one account for good. What an
+  // Analytics or Search Console one reaches changes, so that is asked.
+  if (before && (r.appSlug === "github" || r.appSlug === YOUTUBE_SLUG)) return before === now.id;
+  const said = await instanceSecret(r).then((secret) => askApp(r, secret)).catch(() => null);
+  if (said) return said.id === now.id;
+  // Its key stopped working or the app is slow: go by what it said last.
+  if (before) return before === now.id;
+  return Boolean(howTo(r)) && r.accountName !== null && r.accountName === tidy(now.name);
 }
 
 // For the pages that show instances: what is known, brought up to date first

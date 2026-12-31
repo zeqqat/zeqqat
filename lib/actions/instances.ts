@@ -14,7 +14,8 @@ import { primaryConnection } from "../connections";
 import { catalogOrgIds } from "../catalog-owner";
 import { accountHref, hrefIn, requireAccount, requireOrgOwner, requireOwner, requireWorkspaceOrgOwner } from "../guard";
 import { publicUrl } from "../env";
-import { accountsOf, noteAccount } from "../instance-account";
+import { accountsOf, noteAccount, takenBy } from "../instance-account";
+import { takenText } from "../same-account";
 import { disconnectInstances, idForInstance, giveInstance, takeInstance } from "../instance-ops";
 import { syncOfficialCatalog } from "../official-catalog";
 import { CONNECT_HINTS } from "../app-presets";
@@ -67,6 +68,8 @@ export async function connectDokployAction(_prev: ConnectState, formData: FormDa
 
   const result = await testDokployConnection(baseUrlRaw, apiKey);
   if (result.status !== "ok") return { error: CONNECTION_MESSAGES[result.status], values };
+  const taken = await takenBy({ organizationId: acct.organizationId, integrationId: dokploy.id, baseUrl: result.baseUrl!, secret: apiKey });
+  if (taken) return { error: takenText(taken, "saved"), values };
 
   try {
     await noteAccount(await db.transaction(async (tx) => {
@@ -137,6 +140,8 @@ export async function connectAppAction(_prev: ConnectState, formData: FormData):
     const checked = await checkAppKey(result.baseUrl!, hints.checkPath, apiKey);
     if (checked) return { error: checked.replaceAll("{app}", () => integ.name), values };
   }
+  const taken = await takenBy({ organizationId: acct.organizationId, integrationId: integ.id, baseUrl: result.baseUrl!, secret: apiKey });
+  if (taken) return { error: takenText(taken, "saved"), values };
 
   try {
     await noteAccount(await db.transaction(async (tx) => {
@@ -223,6 +228,9 @@ export async function replaceKeyAction(_prev: ConnectState, formData: FormData):
   if (result.status !== "ok") {
     return { error: "message" in result && result.message ? result.message : CONNECTION_MESSAGES[result.status as keyof typeof CONNECTION_MESSAGES] };
   }
+
+  const taken = await takenBy({ organizationId: ws.organizationId, integrationId: inst.integrationId, baseUrl: inst.baseUrl, secret: apiKey, except: inst.id, mayStay: true });
+  if (taken) return { error: takenText(taken, "changed") };
 
   await db
     .update(instance)

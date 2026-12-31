@@ -101,7 +101,8 @@ async function main() {
     const { encryptCredential } = await import("../../lib/crypto");
     const { encodeOAuthCredential } = await import("../../lib/mcp-oauth");
     const { lookAtAccount } = await import("../../lib/oauth-account");
-    const { channelTakenBy, saveSignInAgain, signInInstance, signInView } = await import("../../lib/sign-in-again");
+    const { takenBy } = await import("../../lib/instance-account");
+    const { saveSignInAgain, signInInstance, signInView } = await import("../../lib/sign-in-again");
     const { giveInstance } = await import("../../lib/instance-ops");
     const { primaryConnection } = await import("../../lib/connections");
     const { runEndpoint } = await import("../../lib/executor");
@@ -133,15 +134,19 @@ async function main() {
     await giveInstance(db, wsId, id);
 
     // A second connection is for a second channel.
-    const where = { organizationId: orgId, integrationId: app.id, appSlug: "youtube" };
-    check("a channel that is connected can't be connected again", (await channelTakenBy({ ...where, account: [channel.id] })) === "kitchen");
-    check("another channel can, and so can this one on its own instance", (await channelTakenBy({ ...where, account: ["UCother"] })) === null && (await channelTakenBy({ ...where, account: [channel.id], except: id })) === null);
-    check("another account's channels don't count", (await channelTakenBy({ ...where, organizationId: newId(), account: [channel.id] })) === null);
+    const where = { organizationId: orgId, integrationId: app.id, baseUrl: "https://youtube.googleapis.com", secret: "ya29.ann" };
+    const kitchenId = channel.id;
+    check("a channel that is connected can't be connected again", JSON.stringify(await takenBy(where)) === '{"alias":"kitchen","by":"account","account":"Ann\'s kitchen (@annskitchen)"}', await takenBy(where));
+    channel.id = "UCother";
+    check("another channel can", (await takenBy(where)) === null);
+    channel.id = kitchenId;
+    check("and so can this one on its own instance", (await takenBy({ ...where, except: id })) === null);
+    check("another account's channels don't count", (await takenBy({ ...where, organizationId: newId() })) === null);
     const again = { accessToken: "ya29.ann", refreshToken: "r", expiresAt: Date.now() + 3600_000, tokenEndpoint: "https://oauth2.googleapis.com/token", clientId: "yt", clientSecret: null, resource: "", provider: "youtube" as const };
     const second = newId();
     await db.insert(s.instance).values({ id: second, organizationId: orgId, integrationId: app.id, alias: "garden", baseUrl: "https://youtube.googleapis.com", credential: encryptCredential(encodeOAuthCredential({ ...again, account: ["UCgarden"], accountName: "Garden" })), lastStatus: "ok", createdByUserId: userId });
     const garden = (await signInInstance(orgId, second))!;
-    check("signing in again never lands on another connection's channel", (await saveSignInAgain(garden, again, { anyAccount: false })) === "same_channel" && (await saveSignInAgain(garden, again, { anyAccount: true })) === "same_channel");
+    check("signing in again never lands on another connection's channel", JSON.stringify([await saveSignInAgain(garden, again, { anyAccount: false }), await saveSignInAgain(garden, again, { anyAccount: true })]) === '[{"taken":"kitchen"},{"taken":"kitchen"}]');
     check("signing in again with its own channel works", (await saveSignInAgain((await signInInstance(orgId, id))!, again, { anyAccount: false })) === "again");
     // One already on the wrong channel can be moved to its own.
     const kitchen = channel.id;

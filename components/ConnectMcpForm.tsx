@@ -5,6 +5,7 @@ import { connectMcpAppAction, type McpConnectState, startMcpSignInAction } from 
 import type { Next } from "../lib/connect-place";
 import type { ConnectHints } from "../lib/app-presets";
 import { CatalogChoice } from "./CatalogChoice";
+import { signedInToTaken } from "../lib/same-account";
 import { KeyInput, noAutofill } from "./KeyInput";
 
 // An app reached through its MCP server: its MCP link and a key, or a
@@ -26,6 +27,7 @@ export function ConnectMcpForm({
   defaultMcpUrl,
   hints,
   signInError,
+  signInHas,
   catalogChoice,
 }: {
   next: Next;
@@ -37,6 +39,8 @@ export function ConnectMcpForm({
   hints: ConnectHints;
   // From ?signin= after a sign-in that didn't finish.
   signInError?: string;
+  // The connection that already has the account signed in to.
+  signInHas?: string;
   // For the operator adding a new app: @zeqqat or their own account.
   catalogChoice?: { zeqqat: string; account: string } | null;
 }) {
@@ -46,7 +50,7 @@ export function ConnectMcpForm({
   const [tried, setTried] = useState<"key" | "signin">("key");
   const state = tried === "signin" ? started : saved;
   const pending = saving || starting;
-  const error = state.error ?? (signInError ? SIGN_IN_ERRORS[signInError] : undefined);
+  const error = state.error ?? (signInError === "same_account" ? signedInToTaken(signInHas, appName ?? "the app", "saved") : signInError ? SIGN_IN_ERRORS[signInError] : undefined);
   const app = appName ?? "the app";
   return (
     <form className="zq-panel-box" action={action} style={{ maxWidth: 640 }}>
