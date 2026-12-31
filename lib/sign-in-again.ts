@@ -1,4 +1,4 @@
-import { and, eq } from "drizzle-orm";
+import { and, eq, ne } from "drizzle-orm";
 import { db } from "../db";
 import { instance, integration, organization } from "../db/schema";
 import { CONNECT_HINTS } from "./app-presets";
@@ -6,7 +6,7 @@ import { decryptCredential, encryptCredential, type EncryptedCredential } from "
 import { listMcpTools, McpError, openMcpSession } from "./mcp-proxy";
 import { decodeOAuthCredential, encodeOAuthCredential, SIGNED_OUT, signInRefused, type OAuthCredential } from "./mcp-oauth";
 import { isOtherAccount, lookAtAccount } from "./oauth-account";
-import { oauthAppFor, type OAuthApp } from "./oauth-apps";
+import { oauthAppFor, YOUTUBE_SLUG, type OAuthApp } from "./oauth-apps";
 
 // Signing in again on an instance whose sign-in ran out or was revoked. Only
 // the credential in its row changes, so the instance keeps its id, and with
@@ -61,11 +61,45 @@ export function signInView(credential: EncryptedCredential, appSlug: string, app
   return { with: label, takesKey: !google && CONNECT_HINTS[appSlug]?.keyLabel !== "", ...(c.accountName ? { as: c.accountName } : {}) };
 }
 
-export type SignInAgainResult = "again" | "other" | "failed";
+// A second YouTube connection is for a second channel. Google's page lists the
+// person before their other channels, so it's easy to come back with the one
+// that is already connected; a video would then go to the wrong channel under
+// the other one's name. Which instance has this channel already?
+export async function channelTakenBy(p: {
+  organizationId: string;
+  integrationId: string;
+  appSlug: string;
+  account: string[] | undefined;
+  except?: string;
+}): Promise<string | null> {
+  if (p.appSlug !== YOUTUBE_SLUG || !p.account?.length) return null;
+  const rows = await db
+    .select({ alias: instance.alias, credential: instance.credential })
+    .from(instance)
+    .where(
+      and(
+        eq(instance.organizationId, p.organizationId),
+        eq(instance.integrationId, p.integrationId),
+        ...(p.except ? [ne(instance.id, p.except)] : []),
+      ),
+    );
+  for (const row of rows) {
+    let has: string[] | undefined;
+    try {
+      has = decodeOAuthCredential(decryptCredential(row.credential))?.account;
+    } catch {
+      continue; // one that can't be read any more doesn't stop another
+    }
+    if (has?.some((id) => p.account?.includes(id))) return row.alias;
+  }
+  return null;
+}
+
+export type SignInAgainResult = "again" | "other" | "same_channel" | "failed";
 
 // Puts the new sign-in on the instance. "other": it belongs to a different
 // account than the one before, so nothing was saved; the person can say
-// that's what they want.
+// that's what they want. "same_channel": another connection has it already.
 export async function saveSignInAgain(
   inst: SignInInstance,
   credential: OAuthCredential,
@@ -81,7 +115,20 @@ export async function saveSignInAgain(
     }
     const [row] = await db.select({ credential: instance.credential }).from(instance).where(eq(instance.id, inst.id));
     const before = row ? decodeOAuthCredential(decryptCredential(row.credential))?.account : undefined;
-    if (!p.anyAccount && isOtherAccount(before, next.account)) return "other";
+    const other = isOtherAccount(before, next.account);
+    // Changing what it's connected to, never to what another one has. Signing
+    // in again with the same channel as before stays allowed.
+    if (p.anyAccount || other) {
+      const taken = await channelTakenBy({
+        organizationId: inst.organizationId,
+        integrationId: inst.integrationId,
+        appSlug: inst.appSlug,
+        account: next.account,
+        except: inst.id,
+      });
+      if (taken) return "same_channel";
+    }
+    if (!p.anyAccount && other) return "other";
   } else {
     const headers = new Headers({ "user-agent": "Zeqqat", authorization: `Bearer ${credential.accessToken}` });
     try {

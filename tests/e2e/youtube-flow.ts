@@ -101,7 +101,7 @@ async function main() {
     const { encryptCredential } = await import("../../lib/crypto");
     const { encodeOAuthCredential } = await import("../../lib/mcp-oauth");
     const { lookAtAccount } = await import("../../lib/oauth-account");
-    const { signInView } = await import("../../lib/sign-in-again");
+    const { channelTakenBy, saveSignInAgain, signInInstance, signInView } = await import("../../lib/sign-in-again");
     const { giveInstance } = await import("../../lib/instance-ops");
     const { primaryConnection } = await import("../../lib/connections");
     const { runEndpoint } = await import("../../lib/executor");
@@ -131,6 +131,25 @@ async function main() {
     const id = newId();
     await db.insert(s.instance).values({ id, organizationId: orgId, integrationId: app.id, alias: "kitchen", baseUrl: "https://youtube.googleapis.com", credential, lastStatus: "ok", createdByUserId: userId });
     await giveInstance(db, wsId, id);
+
+    // A second connection is for a second channel.
+    const where = { organizationId: orgId, integrationId: app.id, appSlug: "youtube" };
+    check("a channel that is connected can't be connected again", (await channelTakenBy({ ...where, account: [channel.id] })) === "kitchen");
+    check("another channel can, and so can this one on its own instance", (await channelTakenBy({ ...where, account: ["UCother"] })) === null && (await channelTakenBy({ ...where, account: [channel.id], except: id })) === null);
+    check("another account's channels don't count", (await channelTakenBy({ ...where, organizationId: newId(), account: [channel.id] })) === null);
+    const again = { accessToken: "ya29.ann", refreshToken: "r", expiresAt: Date.now() + 3600_000, tokenEndpoint: "https://oauth2.googleapis.com/token", clientId: "yt", clientSecret: null, resource: "", provider: "youtube" as const };
+    const second = newId();
+    await db.insert(s.instance).values({ id: second, organizationId: orgId, integrationId: app.id, alias: "garden", baseUrl: "https://youtube.googleapis.com", credential: encryptCredential(encodeOAuthCredential({ ...again, account: ["UCgarden"], accountName: "Garden" })), lastStatus: "ok", createdByUserId: userId });
+    const garden = (await signInInstance(orgId, second))!;
+    check("signing in again never lands on another connection's channel", (await saveSignInAgain(garden, again, { anyAccount: false })) === "same_channel" && (await saveSignInAgain(garden, again, { anyAccount: true })) === "same_channel");
+    check("signing in again with its own channel works", (await saveSignInAgain((await signInInstance(orgId, id))!, again, { anyAccount: false })) === "again");
+    // One already on the wrong channel can be moved to its own.
+    const kitchen = channel.id;
+    await db.update(s.instance).set({ credential }).where(eq(s.instance.id, second));
+    channel.id = "UCgarden";
+    check("a connection on the wrong channel can be moved to the right one", (await saveSignInAgain(garden, again, { anyAccount: true })) === "again");
+    channel.id = kitchen;
+    await db.delete(s.instance).where(eq(s.instance.id, second));
     await primaryConnection({ workspaceId: wsId, organizationId: orgId, organizationSlug: "ann", workspaceSlug: "main" } as Parameters<typeof primaryConnection>[0], userId);
     const [conn] = await db.select().from(s.connection).where(eq(s.connection.workspaceId, wsId));
     const ctx = { organizationId: orgId, organizationSlug: "ann", organizationKind: "personal", workspaceId: wsId, oauthClientId: null, userId, connectionId: conn.id, callerRole: "admin", reason: "test", requestId: null, loopLapId: null } as unknown as Parameters<typeof runEndpoint>[0];

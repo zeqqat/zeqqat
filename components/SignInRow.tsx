@@ -12,6 +12,8 @@ const CAME_BACK: Record<string, string> = {
   denied: "The sign-in was cancelled, so nothing changed.",
   expired: "That sign-in took too long or was started elsewhere. Start it again.",
   failed: "Signing in didn't finish, so nothing changed. Try again.",
+  same_channel:
+    "Google signed in to a channel another connection already has, so nothing changed. Pick the other channel on Google's page. It can be listed under an older name.",
 };
 
 export function SignInRow({
@@ -34,7 +36,8 @@ export function SignInRow({
   result?: string;
 }) {
   const [state, action, pending] = useActionState<SignInAgainState, FormData>(signInAgainAction, {});
-  const other = result === "other";
+  // Coming back with a channel that is taken: the next try is still for another.
+  const other = result === "other" || result === "same_channel";
   const error = state.error ?? (result ? CAME_BACK[result] : undefined);
   return (
     <form action={action} className="zq-mu-mrow">
@@ -66,7 +69,7 @@ export function SignInRow({
       )}
       {other && canEdit && (
         <div className="zq-mu-mform" role="alert">
-          <p className="zq-ip-note">That&rsquo;s a different {label} account than before, so nothing changed.</p>
+          {result === "other" && <p className="zq-ip-note">That&rsquo;s a different {label} account than before, so nothing changed.</p>}
           <div className="zq-mu-mform-b">
             <button type="submit" name="any_account" value="1" className="zq-action zq-action-sm" disabled={pending}>
               Use the other account

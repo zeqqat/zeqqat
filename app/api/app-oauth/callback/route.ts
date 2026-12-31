@@ -13,7 +13,7 @@ import { giveInstance, idForInstance } from "../../../../lib/instance-ops";
 import { encodeOAuthCredential, exchangeAppCode, type OAuthCredential } from "../../../../lib/mcp-oauth";
 import { exchangeForKey, githubInstallUrl, OAUTH_APPS } from "../../../../lib/oauth-apps";
 import { lookAtAccount } from "../../../../lib/oauth-account";
-import { saveSignInAgain, signInInstance, type SignInAgainResult } from "../../../../lib/sign-in-again";
+import { channelTakenBy, saveSignInAgain, signInInstance, type SignInAgainResult } from "../../../../lib/sign-in-again";
 import { getServerSession } from "../../../../lib/session";
 import { listUserAccounts, listUserWorkspaces } from "../../../../lib/workspace";
 
@@ -25,7 +25,7 @@ import { listUserAccounts, listUserWorkspaces } from "../../../../lib/workspace"
 
 export const dynamic = "force-dynamic";
 
-type Code = "denied" | "expired" | "taken" | "failed" | "no_channel";
+type Code = "denied" | "expired" | "taken" | "failed" | "no_channel" | "same_channel";
 
 function back(location: string) {
   return new Response(null, { status: 303, headers: { location, "cache-control": "no-store" } });
@@ -116,6 +116,8 @@ export async function GET(req: Request) {
     if (look.status === "ok") {
       // Nothing to publish to: said now, not by the first upload.
       if (app.slug === "youtube" && !look.ids.length) return failTo("no_channel");
+      const where = { organizationId: acct.organizationId, integrationId: integ.id, appSlug: app.slug };
+      if (await channelTakenBy({ ...where, account: look.ids })) return failTo("same_channel");
       credential.account = look.ids;
       credential.accountName = look.name;
     }

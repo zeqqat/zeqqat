@@ -1,5 +1,13 @@
 [
   {
+    "version": "0.25.1",
+    "date": "2026-12-31",
+    "at": "2026-12-31T12:49:42Z",
+    "changes": [
+      "Connecting by signing in: when the sign-in lands on a channel that is already connected, Zeqqat says so and saves nothing"
+    ]
+  },
+  {
     "version": "0.25.0",
     "date": "2026-12-30",
     "at": "2026-12-30T17:41:59Z",

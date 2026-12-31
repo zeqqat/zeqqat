@@ -13,6 +13,8 @@ const SIGN_IN_ERRORS: Record<string, string> = {
   taken: "This app already has an instance with that name. Pick another name and sign in again.",
   failed: "Signing in didn't finish, so nothing was saved. Try again.",
   no_channel: "That Google account has no YouTube channel, so nothing was saved. Sign in with the account that has one.",
+  same_channel:
+    "Google signed in to a channel you already connected, so nothing was saved. Sign in again and pick the other channel on Google's page. It can be listed under an older name.",
 };
 
 // An instance of an imported app: where it lives and the key Zeqqat sends.

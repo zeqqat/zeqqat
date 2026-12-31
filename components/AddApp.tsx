@@ -33,7 +33,7 @@ const ACCESS_LINE: Record<string, string> = {
   search_console:
     "You approve access to your Search Console sites: search performance, URL inspection, and adding sitemaps. No key to copy.",
   youtube:
-    "You approve access to one YouTube channel: its videos and numbers, uploading, and changing videos. Deleting stays off until you allow it. No key to copy.",
+    "You approve access to one YouTube channel: its videos and numbers, uploading, and changing videos. Deleting stays off until you allow it. No key to copy. More than one channel? On Google's page pick the channel, not your email address. It can be listed under an older name.",
   openrouter: "You approve on OpenRouter, and it makes a key for Zeqqat on your own account. What runs is paid with your credits. No key to copy.",
 };
 
