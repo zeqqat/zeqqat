@@ -53,6 +53,20 @@ test("the Add page is searched and filtered by tag", async ({ page }) => {
   await expect(app("Umami")).toBeVisible();
 });
 
+test("each connection says which account it is", async ({ page }) => {
+  const base = await wsOf(page);
+  await page.goto(`${base}/apps?connected=my-coolify`);
+  await expect(page.getByRole("status").first()).toHaveText(/Connected Ann's team on coolify\.invalid as my-coolify\./);
+  const card = page.locator(".zq-di-card", { hasText: "Coolify" });
+  await expect(card).toContainText("Ann's team on coolify.invalid");
+  await shot(page, "accounts-list");
+  await noSidewaysScroll(page);
+  await card.click();
+  await page.locator(".zq-di-card", { hasText: "my-coolify" }).click();
+  await expect(page.locator(".zq-di-card")).toContainText("Ann's team on coolify.invalid");
+  await shot(page, "accounts-page");
+});
+
 test("the connected apps are searched and filtered the same way", async ({ page }) => {
   await page.goto(`${await wsOf(page)}/apps`);
   const card = (name: string) => page.locator(".zq-di-card", { hasText: name });

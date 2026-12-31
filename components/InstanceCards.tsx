@@ -4,13 +4,14 @@ import { useBase } from "./DashboardBase";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { IntegrationMark } from "./Marks";
+import { accountLine, type Account } from "../lib/account-line";
 import { changedPart } from "../lib/version-diff";
 import { Icon, PeriodPick, Spark, type Period, type UrlUsage } from "./McpUrls";
 
 // One instance's card, on the Apps page (components/AppsView.tsx). Three
 // rows per side that line up (UI principles 39):
 //   name                       | graph
-//   domain                     | calls, with the period switch
+//   account, or its domain     | calls, with the period switch
 //   MCP URLs and people        | version pill
 // Health is the ring around the app's logo: mint when reachable, amber with
 // a small warning when not. The version pill is grey; when the app is
@@ -22,6 +23,8 @@ export type InstanceCard = {
   id: string;
   name: string;
   host: string;
+  // Which account it is, as the app says (lib/instance-account.ts).
+  account?: Account | null;
   appName: string;
   appSlug: string;
   appLogo: string | null;
@@ -34,6 +37,22 @@ export type InstanceCard = {
   // On the account's list: the workspaces that may use it.
   workspaces?: string[];
 };
+
+// The account behind an instance, with its picture when it has one; its
+// address when the app names no account.
+export function Who({ c }: { c: Pick<InstanceCard, "host" | "account"> }) {
+  return (
+    <>
+      <AccountPic account={c.account} />
+      {accountLine(c.host, c.account) ?? c.host}
+    </>
+  );
+}
+
+export function AccountPic({ account }: { account?: Account | null }) {
+  // eslint-disable-next-line @next/next/no-img-element -- the app's own picture, tiny
+  return account?.image ? <img className="zq-di-whopic" src={account.image} alt="" width={16} height={16} referrerPolicy="no-referrer" /> : null;
+}
 
 export const series = (u: UrlUsage, p: Period) =>
   p === "today" ? u.hours.slice(0, new Date().getUTCHours() + 1) : p === "week" ? u.days.slice(23) : u.days;
@@ -143,7 +162,7 @@ export function InstanceCardView({
         ? {
             role: "link",
             tabIndex: 0,
-            "aria-label": `${c.name}, ${c.host}`,
+            "aria-label": `${c.name}, ${accountLine(c.host, c.account) ?? c.host}`,
             onClick: () => router.push(href),
             onKeyDown: (e: React.KeyboardEvent<HTMLDivElement>) => {
               if (e.key === "Enter" && e.target === e.currentTarget) router.push(href);
@@ -166,8 +185,8 @@ export function InstanceCardView({
         <b className="zq-di-name" title={c.name}>
           {c.name}
         </b>
-        <span className="zq-di-host" title={c.host}>
-          {c.host}
+        <span className="zq-di-host is-who" title={c.host}>
+          <Who c={c} />
         </span>
         <span className="zq-di-counts zq-mu-counts">
           {c.workspaces && (

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { disconnectInstanceAction, setInstanceWorkspaceAction } from "../lib/actions/instances";
+import { SignedInAgain } from "./ConnectedAccount";
 import { InstanceCardView, type InstanceCard } from "./InstanceCards";
 import { ManageRow } from "./McpUrlPage";
 import { ReplaceKeyForm } from "./ReplaceKeyForm";
@@ -101,7 +102,9 @@ export function AccountInstanceView({
                 <span className="ic" aria-hidden="true">
                   ✓
                 </span>
-                <span>Signed in again. Agents can use it now.</span>
+                <span>
+                  <SignedInAgain account={card.account} />
+                </span>
               </div>
             )}
             {signIn && (
@@ -109,7 +112,7 @@ export function AccountInstanceView({
                 instanceId={card.id}
                 base="account"
                 label={signIn.with}
-                as={signIn.as}
+                as={card.account?.name ?? signIn.as}
                 ended={card.status === "signed_out"}
                 canEdit={canEdit}
                 result={signInResult}

@@ -3,6 +3,7 @@ import { CrumbLast } from "../../../../components/AppShell";
 import { oldAddHref } from "../../../../components/AddApp";
 import { redirect } from "next/navigation";
 import { cookies } from "next/headers";
+import { ConnectedTo } from "../../../../components/ConnectedAccount";
 import { AppsView } from "../../../../components/AppsView";
 import { AppTabs, appTab, type AppTab } from "../../../../components/AppTabs";
 import { db } from "../../../../db";
@@ -98,16 +99,7 @@ export default async function AccountInstancesPage({ searchParams }: { searchPar
 
   return (
     <div>
-      {params.connected && (
-        <div className="zq-ok-box" role="status" style={{ marginBottom: 16 }}>
-          <span className="ic" aria-hidden="true">
-            ✓
-          </span>
-          <span>
-            Connected <b>{String(params.connected)}</b>. Its key is saved and encrypted.
-          </span>
-        </div>
-      )}
+      {params.connected && <ConnectedTo name={String(params.connected)} card={cards.find((c) => c.name === params.connected)} />}
       {params.app_removed && (
         <div className="zq-ok-box" role="status" style={{ marginBottom: 16 }}>
           <span className="ic" aria-hidden="true">

@@ -12,7 +12,7 @@ type Json = Record<string, unknown>;
 const list = (v: unknown, key: string): string[] =>
   (Array.isArray(v) ? v : []).map((x) => (x as Json | null)?.[key]).filter((x): x is string => typeof x === "string");
 
-type Lookup = { url: string; ids: (body: Json) => string[]; name?: (body: Json) => string | undefined };
+type Lookup = { url: string; ids: (body: Json) => string[]; name?: (body: Json) => string | undefined; image?: (body: Json) => string | undefined };
 const LOOKUPS: Record<string, Lookup> = {
   github: { url: "https://api.github.com/user", ids: (b) => (b.id === undefined ? [] : [String(b.id)]) },
   google_analytics: {
@@ -29,10 +29,15 @@ const LOOKUPS: Record<string, Lookup> = {
       const [title, handle] = [snippet?.title, snippet?.customUrl].map((v) => (typeof v === "string" ? v : ""));
       return (title && handle ? `${title} (${handle})` : title || handle) || undefined;
     },
+    image: (b) => {
+      const pics = ((Array.isArray(b.items) ? b.items[0] : null) as { snippet?: { thumbnails?: Record<string, { url?: unknown } | undefined> } } | null)?.snippet?.thumbnails;
+      const url = pics?.default?.url ?? pics?.medium?.url;
+      return typeof url === "string" && url.startsWith("https://") ? url : undefined;
+    },
   },
 };
 
-export type AccountLook = { status: "ok"; ids: string[]; name?: string } | { status: "refused" } | { status: "unknown" };
+export type AccountLook = { status: "ok"; ids: string[]; name?: string; image?: string } | { status: "refused" } | { status: "unknown" };
 
 export async function lookAtAccount(appSlug: string, accessToken: string): Promise<AccountLook> {
   const look = LOOKUPS[appSlug];
@@ -47,7 +52,8 @@ export async function lookAtAccount(appSlug: string, accessToken: string): Promi
     if (!res.ok) return { status: "unknown" };
     const body = (await res.json()) as Json;
     const name = look.name?.(body);
-    return { status: "ok", ids: look.ids(body), ...(name ? { name } : {}) };
+    const image = look.image?.(body);
+    return { status: "ok", ids: look.ids(body), ...(name ? { name } : {}), ...(image ? { image } : {}) };
   } catch {
     return { status: "unknown" };
   }

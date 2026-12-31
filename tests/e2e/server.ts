@@ -140,6 +140,8 @@ async function seedThreeApps(userId: string, { orgId, ws }: { orgId: string; ws:
     const id = newId();
     await db.insert(instance).values({ id, organizationId: orgId, integrationId: app.id, alias: `my-${slug}`, baseUrl: `https://${slug}.invalid`, credential: encryptCredential("k"), lastStatus, lastValidatedAt: new Date(), createdByUserId: userId, createdAt: connectedAt });
     await db.insert(workspaceInstance).values({ workspaceId: ws, instanceId: id });
+    // The team behind the token, as Coolify said (lib/instance-account.ts).
+    if (slug === "coolify") await db.update(instance).set({ accountName: "Ann's team", accountAt: new Date() }).where(eq(instance.id, id));
     if (slug !== "dokploy") continue;
     const at = new Date(Date.UTC(2026, 10, 9, 9));
     const requestId = newId();

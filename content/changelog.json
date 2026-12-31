@@ -1,5 +1,14 @@
 [
   {
+    "version": "0.25.3",
+    "date": "2026-12-31",
+    "at": "2026-12-31T12:54:06Z",
+    "changes": [
+      "After connecting YouTube, Zeqqat says which channel it is, and your apps show it beside the name you gave",
+      "Your AI sees the channel too"
+    ]
+  },
+  {
     "version": "0.25.2",
     "date": "2026-12-31",
     "at": "2026-12-31T12:53:29Z",

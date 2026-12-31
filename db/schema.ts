@@ -450,6 +450,13 @@ export const instance = pgTable("instance", {
   // 'ok' | 'bad_key' | 'unreachable' | 'not_dokploy' | 'key_deleted' |
   // 'signed_out' (the app no longer accepts the sign-in, lib/mcp-oauth.ts)
   lastStatus: text("last_status"),
+  // Which account the app says the key or sign-in belongs to (a YouTube
+  // channel, a Coolify team) and its picture, beside the name the owner typed
+  // (lib/instance-account.ts). account_at: when the app last said so; null,
+  // never asked or never answered. Never a key or part of one.
+  accountName: text("account_name"),
+  accountImage: text("account_image"),
+  accountAt: timestamp("account_at", { withTimezone: true }),
   // The API this instance serves, read from its own OpenAPI document
   // (Dokploy: settings.getOpenApiDocument) on the same check as the version.
   // Compared with its integration's endpoints to show tools the instance has

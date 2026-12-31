@@ -160,6 +160,7 @@ const CONTEXT_SCHEMA = {
               type: "object",
               properties: {
                 name: { type: "string", description: "Pass this as the instance to the run tools." },
+                account: { type: "string", description: "Whose it really is." },
                 policy: { type: ["string", "null"], description: "The policy attached here, if any." },
                 policySummary: { type: "string", description: "What you may do on this instance." },
               },

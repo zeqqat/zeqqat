@@ -1,5 +1,6 @@
 import { desc, eq } from "drizzle-orm";
 import { cookies } from "next/headers";
+import { ConnectedTo } from "../../../../components/ConnectedAccount";
 import { AppsView } from "../../../../components/AppsView";
 import { AppTabs, APP_TABS, appTab } from "../../../../components/AppTabs";
 import { CrumbLast } from "../../../../components/AppShell";
@@ -12,6 +13,7 @@ import { here, requireWorkspace } from "../../../../lib/guard";
 import { firstAdminOf } from "../../../../lib/overview";
 import { parseTags } from "../../../../lib/app-find";
 import { APPS_ALL_COOKIE } from "../../../../lib/app-groups";
+import { accountsOf } from "../../../../lib/instance-account";
 import { countsByApp, freshDokploy, instanceCounts, usageByInstance } from "../../../../lib/instance-cards";
 import { appActivity } from "../../../../lib/instance-page";
 import { integrationCards, integrationTools, KINDS, type Kind } from "../../../../lib/integrations";
@@ -65,10 +67,11 @@ export default async function DokployInstancesPage({
     .orderBy(desc(instance.createdAt));
 
   const ids = rows.map((r) => r.id);
-  const [usage, counts, fresh] = await Promise.all([
+  const [usage, counts, fresh, accounts] = await Promise.all([
     usageByInstance(ws.workspaceId, ids),
     instanceCounts(ids),
     freshDokploy(rows.filter((r) => r.appSlug === "dokploy")),
+    accountsOf(ids),
   ]);
 
   const cards: InstanceCard[] = rows.map((r) => {
@@ -83,6 +86,7 @@ export default async function DokployInstancesPage({
       id: r.id,
       name: r.alias,
       host,
+      account: accounts.get(r.id) ?? null,
       appName: r.appName,
       appSlug: r.appSlug,
       appLogo: r.appLogo,
@@ -140,16 +144,7 @@ export default async function DokployInstancesPage({
 
   return (
     <div>
-      {params.connected && (
-        <div className="zq-ok-box" role="status" style={{ marginBottom: 16 }}>
-          <span className="ic" aria-hidden="true">
-            ✓
-          </span>
-          <span>
-            Connected <b>{String(params.connected)}</b>. Its key is saved and encrypted.
-          </span>
-        </div>
-      )}
+      {params.connected && <ConnectedTo name={String(params.connected)} card={cards.find((c) => c.name === params.connected)} />}
       {params.imported && (
         <div className="zq-ok-box" role="status" style={{ marginBottom: 16 }}>
           <span className="ic" aria-hidden="true">

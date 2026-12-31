@@ -4,6 +4,7 @@ import { CrumbTrail } from "../../../../../components/AppShell";
 import type { InstanceCard } from "../../../../../components/InstanceCards";
 import { KeyRow } from "../../../../../components/InstanceManage";
 import { Avatar, InstancePage, type Tab } from "../../../../../components/InstancePage";
+import { SignedInAgain } from "../../../../../components/ConnectedAccount";
 import { SignInRow } from "../../../../../components/SignInRow";
 import { ManageRow } from "../../../../../components/McpUrlPage";
 import { db } from "../../../../../db";
@@ -14,6 +15,7 @@ import { listRequests } from "../../../../../lib/activity";
 import { disconnectedOne, inAnyWorkspace } from "../../../../../lib/app-events";
 import { disconnectInstanceAction, retestInstanceAction, updateDokployAction } from "../../../../../lib/actions/instances";
 import { here, requireWorkspace } from "../../../../../lib/guard";
+import { accountsOf } from "../../../../../lib/instance-account";
 import { freshDokploy, instanceCounts, usageByInstance } from "../../../../../lib/instance-cards";
 import { integrationCards, integrationInstances } from "../../../../../lib/integrations";
 import { addedBy, instanceCalls, instancePeople, instanceUrls } from "../../../../../lib/instance-page";
@@ -114,13 +116,14 @@ export default async function InstanceDetailPage({
   }
 
   const isDokploy = inst.appSlug === "dokploy";
-  const [usage, counts, fresh, urls, calls, owner] = await Promise.all([
+  const [usage, counts, fresh, urls, calls, owner, accounts] = await Promise.all([
     usageByInstance(ws.workspaceId, [inst.id]),
     instanceCounts([inst.id]),
     isDokploy ? freshDokploy([inst]) : Promise.resolve(new Map()),
     instanceUrls(ws.workspaceId, inst.id),
     instanceCalls(ws.workspaceId, inst.id),
     addedBy(inst.createdByUserId),
+    accountsOf([inst.id]),
   ]);
   const [people, [integ], compared] = await Promise.all([
     instancePeople(ws.workspaceId, inst.id, urls),
@@ -143,6 +146,7 @@ export default async function InstanceDetailPage({
     id: inst.id,
     name: inst.alias,
     host,
+    account: accounts.get(inst.id) ?? null,
     appName: inst.appName,
     appSlug: inst.appSlug,
     appLogo: inst.appLogo,
@@ -161,7 +165,7 @@ export default async function InstanceDetailPage({
   // On top while there is something to do or say about it.
   const signInFirst = status === "signed_out" || (!!signInResult && signInResult !== "again");
   const signInRow = signIn && (
-    <SignInRow instanceId={inst.id} label={signIn.with} as={signIn.as} ended={status === "signed_out"} canEdit={isOwner} result={signInResult} />
+    <SignInRow instanceId={inst.id} label={signIn.with} as={card.account?.name ?? signIn.as} ended={status === "signed_out"} canEdit={isOwner} result={signInResult} />
   );
   const asked = typeof query.tab === "string" ? query.tab : "";
   const initialTab: Tab = (TABS as string[]).includes(asked) ? (asked as Tab) : "urls";
@@ -172,7 +176,7 @@ export default async function InstanceDetailPage({
   const manage = (
     <>
       {query.key === "replaced" && <Ok>New key tested and saved. The old one is gone from Zeqqat.</Ok>}
-      {query.signin === "again" && <Ok>Signed in again. Agents can use it now.</Ok>}
+      {query.signin === "again" && <Ok><SignedInAgain account={card.account} /></Ok>}
       {query.checked && <Ok>Checked just now.</Ok>}
       {query.updating && (
         <Ok>

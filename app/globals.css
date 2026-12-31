@@ -6390,6 +6390,20 @@ button.zq-look:focus-visible {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+/* an account is read whole, never cut */
+.zq-di-host.is-who {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.zq-di-whopic {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  margin-right: 5px;
+  border-radius: 50%;
+  object-fit: cover;
+  vertical-align: -3px;
+}
 .zq-di-counts {
   grid-area: counts;
   margin-top: 8px;

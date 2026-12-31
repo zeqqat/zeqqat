@@ -30,7 +30,7 @@ https.request = ((url: URL, opts: http.RequestOptions, cb: (r: http.IncomingMess
   http.request({ host: "127.0.0.1", port: (media.address() as AddressInfo).port, path: url.pathname, signal: opts.signal }, cb)) as typeof https.request;
 
 const SESSION = "https://youtube.googleapis.com/upload/youtube/v3/videos?uploadType=resumable&upload_id=AEM5jnGXBXakuGtoyG4yF3c9ukR4bAZPA6NExBBX";
-const channel = { id: "UCuAXFkgsw1L7xaCfnd5JJOw", snippet: { title: "Ann's kitchen", customUrl: "@annskitchen" }, contentDetails: { relatedPlaylists: { uploads: "UUuAXFkgsw1L7xaCfnd5JJOw" } }, statistics: { subscriberCount: "12" } };
+const channel = { id: "UCuAXFkgsw1L7xaCfnd5JJOw", snippet: { title: "Ann's kitchen", customUrl: "@annskitchen", thumbnails: { default: { url: "https://yt3.ggpht.com/ann" } } }, contentDetails: { relatedPlaylists: { uploads: "UUuAXFkgsw1L7xaCfnd5JJOw" } }, statistics: { subscriberCount: "12" } };
 let about: { snippet?: object; status?: object } = {};
 let hash = createHash("sha256");
 let got = 0;
@@ -157,9 +157,29 @@ async function main() {
     const data = (r: Awaited<ReturnType<typeof run>>) => (r.ok ? r.data : {}) as Record<string, unknown>;
     const lastLog = async () => (await db.select().from(s.callLog).orderBy(desc(s.callLog.createdAt)).limit(1))[0];
 
+    // Which channel it is, asked of YouTube and kept beside the name typed.
+    const { accountsOf, noteAccount } = await import("../../lib/instance-account");
+    const known = async () => (await db.select({ name: s.instance.accountName, image: s.instance.accountImage, at: s.instance.accountAt }).from(s.instance).where(eq(s.instance.id, id)))[0];
+    check("the pages show which channel it is, also one connected before Zeqqat asked", JSON.stringify((await accountsOf([id])).get(id)) === '{"name":"Ann\'s kitchen (@annskitchen)","image":"https://yt3.ggpht.com/ann"}', await known());
+    const day = 24 * 3600_000;
+    const aged = (days: number) => db.update(s.instance).set({ accountAt: new Date(Date.now() - days * day) }).where(eq(s.instance.id, id));
+    channel.snippet.title = "Ann cooks";
+    check("the answer is kept for a day", (await accountsOf([id])).get(id)?.name === "Ann's kitchen (@annskitchen)");
+    await aged(2);
+    check("a new name shows after that", (await accountsOf([id])).get(id)?.name === "Ann cooks (@annskitchen)");
+    channel.snippet.title = "Ann's kitchen";
+    signedOut = true;
+    await noteAccount(id);
+    check("a name never outlives the sign-in it came from", (await known()).name === null);
+    signedOut = false;
+    await noteAccount(id);
+    check("and is there right after connecting", (await known()).name === "Ann's kitchen (@annskitchen)", await known());
+
     const { contextFrom, reachableInstances } = await import("../../lib/mcp-context");
     const seen = contextFrom(ctx as unknown as Parameters<typeof contextFrom>[0], await reachableInstances(ctx)).integrations[0].instances[0];
     check("the AI sees which channel an instance is", seen.name === "kitchen" && seen.account === "Ann's kitchen (@annskitchen)" && !JSON.stringify(seen).includes("ya29"), seen);
+    const open = contextFrom(ctx as unknown as Parameters<typeof contextFrom>[0], await reachableInstances({ ...ctx, callerRole: "public" } as unknown as Parameters<typeof reachableInstances>[0])).integrations[0].instances[0];
+    check("but nobody does on a public MCP URL", open.name === "kitchen" && !open.account, open);
 
     let r = await run("channels.list", "read", {});
     check("the channel can be read, its uploads playlist too", r.ok && JSON.stringify(r.data).includes("UUuAXFkgsw1L7xaCfnd5JJOw"), r);

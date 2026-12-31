@@ -3,10 +3,11 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { NoAppMatches, useAppFind } from "./AppFind";
 import { useBase } from "./DashboardBase";
-import { Card, fmt, series, STATUS_WORDS, sum, type InstanceCard } from "./InstanceCards";
+import { Card, fmt, series, STATUS_WORDS, sum, Who, type InstanceCard } from "./InstanceCards";
 import { IntegrationMark } from "./Marks";
 import { Icon, PeriodPick, Spark, type Period, type UrlUsage } from "./McpUrls";
 import { WhatIsThis } from "./WhatIsThis";
+import { accountLine } from "../lib/account-line";
 import { APPS_ALL_COOKIE, groupByApp } from "../lib/app-groups";
 import { APP_ABOUT, type AppTag } from "../lib/app-presets";
 import { changedPart } from "../lib/version-diff";
@@ -16,8 +17,8 @@ import { changedPart } from "../lib/version-diff";
 // a cookie so the page renders right the first time) lists every one of them
 // instead. A card opens the same page narrowed to that app: its card on top,
 // then tabs (Instances, Tools, Calls, Connected) that the page passes in as
-// `detail`. Under the app's name is what the app does, never its instances'
-// names, which can be many.
+// `detail`. Under the app's name are the accounts its instances belong to (two
+// at most, then a count), or what the app does; never the instances' names.
 
 type Totals = Record<string, { urls: number; people: number }>;
 
@@ -116,6 +117,8 @@ function AppCard({ cards, total, linkBase, linked = true }: { cards: InstanceCar
   const router = useRouter();
   const { appName, appSlug } = cards[0];
   const names = cards.map((c) => c.name).join(", ");
+  // Which accounts they are, each once.
+  const who = cards.filter((c, i) => c.account && cards.findIndex((o) => accountLine(o.host, o.account) === accountLine(c.host, c.account)) === i);
   const values = series(usageOf(cards), period);
   const workspaces = cards[0].workspaces ? [...new Set(cards.flatMap((c) => c.workspaces ?? []))] : null;
   const href = `${linkBase}/apps?app=${encodeURIComponent(appSlug)}`;
@@ -137,7 +140,19 @@ function AppCard({ cards, total, linkBase, linked = true }: { cards: InstanceCar
       <Ring cards={cards} />
       <div className="zq-di-g">
         <b className="zq-di-name">{appName}</b>
-        <span className="zq-di-host">{APP_ABOUT[appSlug] ?? ""}</span>
+        {who.length ? (
+          <span className="zq-di-host is-who">
+            {who.slice(0, 2).map((c, i) => (
+              <span key={c.id}>
+                {i > 0 && ", "}
+                <Who c={c} />
+              </span>
+            ))}
+            {who.length > 2 && ` +${who.length - 2}`}
+          </span>
+        ) : (
+          <span className="zq-di-host">{APP_ABOUT[appSlug] ?? ""}</span>
+        )}
         <span className="zq-di-counts zq-mu-counts">
           {workspaces && (
             <span className="zq-mu-ic" title={workspaces.length ? `Workspaces that can use it: ${workspaces.join(", ")}` : "No workspace can use it yet"}>
@@ -273,7 +288,7 @@ function AppsList({
   startTags: AppTag[];
 }) {
   const [all, setAll] = useState(initialAll);
-  const apps = groups.map((cards) => ({ slug: cards[0].appSlug, name: cards[0].appName, more: cards.flatMap((c) => [c.name, c.host]), cards }));
+  const apps = groups.map((cards) => ({ slug: cards[0].appSlug, name: cards[0].appName, more: cards.flatMap((c) => [c.name, c.host, c.account?.name ?? ""]), cards }));
   const { shown, clear, bar } = useAppFind(apps, startQ, startTags);
   const totalOf = (g: InstanceCard[]) => totals[g[0].appSlug] ?? { urls: 0, people: 0 };
   const toggle = () => {

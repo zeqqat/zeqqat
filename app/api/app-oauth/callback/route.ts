@@ -9,6 +9,7 @@ import { primaryConnection } from "../../../../lib/connections";
 import { encryptCredential } from "../../../../lib/crypto";
 import { accountHref, hrefIn } from "../../../../lib/guard";
 import { keyHint, type KeyHint } from "../../../../lib/key-hint";
+import { noteAccount } from "../../../../lib/instance-account";
 import { giveInstance, idForInstance } from "../../../../lib/instance-ops";
 import { encodeOAuthCredential, exchangeAppCode, type OAuthCredential } from "../../../../lib/mcp-oauth";
 import { exchangeForKey, githubInstallUrl, OAUTH_APPS } from "../../../../lib/oauth-apps";
@@ -106,6 +107,7 @@ export async function GET(req: Request) {
     const inst = await signInInstance(acct.organizationId, pending.instanceId);
     if (!inst || inst.by !== "app" || inst.appSlug !== app.slug) return failTo("failed");
     const result = await saveSignInAgain(inst, credential, { anyAccount: pending.anyAccount === true });
+    if (result === "again") await noteAccount(inst.id);
     revalidatePath("/", "layout");
     return again(result);
   }
@@ -125,8 +127,9 @@ export async function GET(req: Request) {
   const secret = credential ? encodeOAuthCredential(credential) : key;
   const hint: KeyHint = credential ? { start: "", end: "" } : keyHint(key);
 
+  let saved = "";
   try {
-    await db.transaction(async (tx) => {
+    saved = await db.transaction(async (tx) => {
       const instanceId = await idForInstance(tx, { organizationId: acct.organizationId, integrationId: integ.id, alias: pending.alias, baseUrl: app.baseUrl });
       await tx.insert(instance).values({
         id: instanceId,
@@ -141,6 +144,7 @@ export async function GET(req: Request) {
         createdByUserId: session.user.id,
       });
       if (ws) await giveInstance(tx, ws.workspaceId, instanceId);
+      return instanceId;
     });
     if (ws) await primaryConnection(ws, session.user.id);
   } catch (err) {
@@ -149,6 +153,7 @@ export async function GET(req: Request) {
     console.error(`${app.label} sign-in: saving failed`, err);
     return failTo("failed");
   }
+  await noteAccount(saved);
   revalidatePath("/", "layout");
 
   // A GitHub App reaches only the repositories it is installed on, so a

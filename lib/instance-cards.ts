@@ -1,5 +1,6 @@
 import { and, eq, gte, inArray, isNull, sql } from "drizzle-orm";
 import { liveGrant } from "./agent-live";
+import { accountsOf } from "./instance-account";
 import { db } from "../db";
 import { callLog, connection, connectionGrant, instance, oauthGrant } from "../db/schema";
 import { decryptCredential } from "./crypto";
@@ -217,11 +218,12 @@ export type CardRow = {
 };
 export async function cardsFor(rows: CardRow[], workspaceId: string | null, workspacesOf?: Map<string, string[]>) {
   const ids = rows.map((r) => r.id);
-  const [usage, counts, fresh, local] = await Promise.all([
+  const [usage, counts, fresh, local, accounts] = await Promise.all([
     usageByInstance(workspaceId, ids),
     instanceCounts(ids),
     freshDokploy(rows.filter((r) => r.appSlug === "dokploy" && !r.keyDeletedAt)),
     localStatus(rows.filter((r) => isLocalBaseUrl(r.baseUrl)).map((r) => r.id)),
+    accountsOf(ids),
   ]);
   return rows.map((r) => {
     const f = fresh.get(r.id);
@@ -235,6 +237,7 @@ export async function cardsFor(rows: CardRow[], workspaceId: string | null, work
       id: r.id,
       name: r.alias,
       host,
+      account: accounts.get(r.id) ?? null,
       appName: r.appName,
       appSlug: r.appSlug,
       appLogo: r.appLogo,

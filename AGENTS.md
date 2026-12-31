@@ -277,6 +277,13 @@ need an org on zeqqat.com, not a local one (planned, not built).
   owner presses "Use the other account". Tests:
   `tests/e2e/sign-in-again.spec.ts` (browser) and
   `pnpm exec tsx tests/e2e/sign-in-again-flow.ts` (Google stood in for).
+- **Which account a connection is** (`lib/instance-account.ts`,
+  `lib/account-line.ts`): the name on an instance is only what the owner
+  typed, so Zeqqat asks the app whose key or sign-in it is and shows that
+  wherever the instance shows, right after connecting too, and to the AI
+  (`account` in the context; never on a public MCP URL). Kept in
+  `instance.account_name`, asked again after a day when a page shows it.
+  Every ask is a read, and no key or part of one is ever the answer.
 - **PostHog** is an MCP preset at `https://mcp.posthog.com/mcp` (sign-in
   or a personal API key). `lib/mcp-proxy.ts` sends
   `x-posthog-mcp-mode: tools` there, since PostHog's server otherwise
