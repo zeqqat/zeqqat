@@ -1,5 +1,13 @@
 [
   {
+    "version": "0.25.2",
+    "date": "2026-12-31",
+    "at": "2026-12-31T12:53:29Z",
+    "changes": [
+      "Workspace cards: people, MCP URLs and the week's graph share the top line, and the apps get their own line below, so a long list of apps no longer squeezes the numbers"
+    ]
+  },
+  {
     "version": "0.25.1",
     "date": "2026-12-31",
     "at": "2026-12-31T12:49:42Z",

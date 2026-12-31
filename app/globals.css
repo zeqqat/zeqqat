@@ -6953,6 +6953,8 @@ button.zq-look:focus-visible {
   display: grid;
   grid-template-columns: 1fr 1fr;
   justify-items: center;
+  /* A card with no apps has one line less: keep this row at the bottom. */
+  margin-top: auto;
   padding-top: 12px;
   border-top: 1px solid var(--line);
 }
@@ -8347,8 +8349,10 @@ span.zq-pill-app {
   height: 100%;
   object-fit: cover;
 }
+/* The card's own line of app logos, under the counts and the graph. */
 .zq-acc-apps {
-  gap: 4px;
+  flex-wrap: wrap;
+  gap: 6px;
 }
 
 /* Search and tags over a list of apps (components/AppFind.tsx) */

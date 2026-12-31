@@ -115,20 +115,13 @@ export function WorkspaceGrid({ cards }: { cards: WorkspaceCard[] }) {
               </span>
               <span className="r2">
                 <span className="l">
-                  {apps(c).length > 0 && (
-                    <span className="zq-acc-num zq-acc-apps" title={apps(c).map((a) => a.name).join(", ")}>
-                      {apps(c).map((a) => (
-                        <IntegrationMark key={a.slug} slug={a.slug} name={a.name} logo={a.logo} size={13} />
-                      ))}
-                    </span>
-                  )}
-                  <span className="zq-acc-num" title="MCP URLs">
-                    <Icon name="link" />
-                    {c.urls}
-                  </span>
                   <span className="zq-acc-num" title="People">
                     <Icon name="person" />
                     {c.people}
+                  </span>
+                  <span className="zq-acc-num" title="MCP URLs">
+                    <Icon name="link" />
+                    {c.urls}
                   </span>
                 </span>
                 <span className="zq-acc-num">
@@ -136,6 +129,13 @@ export function WorkspaceGrid({ cards }: { cards: WorkspaceCard[] }) {
                   {calls} this week
                 </span>
               </span>
+              {apps(c).length > 0 && (
+                <span className="zq-acc-num zq-acc-apps" title={apps(c).map((a) => a.name).join(", ")}>
+                  {apps(c).map((a) => (
+                    <IntegrationMark key={a.slug} slug={a.slug} name={a.name} logo={a.logo} size={13} />
+                  ))}
+                </span>
+              )}
               <span className="r3">
                 <span className="zq-acc-num">
                   <LoopIcon />

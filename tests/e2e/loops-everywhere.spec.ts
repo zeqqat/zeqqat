@@ -149,6 +149,11 @@ test("the account's overview: loops, laps, blocked and hidden calls, many worksp
   await expect(page.locator(".zq-kpis")).not.toContainText("Secrets hidden");
   const growth = page.locator(".zq-acc-card", { hasText: "Growth" });
   await expect(growth.locator(".r3")).toHaveText(/1 loop\s*2 laps/);
+  // Counts and graph on one line, the apps under it, loops and laps last.
+  const top = async (sel: string) => (await growth.locator(sel).boundingBox())!;
+  const [counts, logos, last] = [await top(".r2"), await top(".zq-acc-apps"), await top(".r3")];
+  expect(logos.y).toBeGreaterThanOrEqual(counts.y + counts.height);
+  expect(last.y).toBeGreaterThanOrEqual(logos.y + logos.height);
   await expect(page.locator(".zq-acc-card")).toHaveCount(6);
   await expect(page.getByRole("link", { name: "All 8 workspaces" })).toBeVisible();
   const uses = page.locator(".zq-ov-use");
