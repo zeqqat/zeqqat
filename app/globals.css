@@ -2269,6 +2269,75 @@ a.zq-kpi:hover {
   align-items: center;
   gap: 12px;
 }
+/* the balance (components/BalancePill.tsx): as tall as the avatar beside it */
+.zq .zq-bal {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: 0 0 auto;
+  height: 28px;
+  padding: 0 10px;
+  border: 1px solid var(--line2);
+  border-radius: 99px;
+  background: var(--panel);
+  color: var(--fg);
+  font-size: 12px;
+  white-space: nowrap;
+}
+.zq .zq-bal:hover {
+  border-color: var(--dim);
+}
+.zq-bal svg {
+  width: 18px;
+  height: 18px;
+  flex: 0 0 auto;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.zq-bal .zq-bal-add {
+  width: 14px;
+  height: 14px;
+  margin-right: -3px;
+  stroke-width: 2;
+  color: var(--dim);
+}
+.zq .zq-bal.is-quiet {
+  width: 28px;
+  padding: 0;
+  justify-content: center;
+  border-color: transparent;
+  background: none;
+  color: var(--dim);
+}
+.zq .zq-bal.is-quiet:hover {
+  color: var(--fg);
+}
+.zq .zq-bal.is-low {
+  border-color: color-mix(in srgb, var(--amber) 50%, var(--line2));
+  background: color-mix(in srgb, var(--amber) 12%, var(--bg));
+  color: var(--amber);
+}
+.zq-bal.is-low .zq-bal-add {
+  color: inherit;
+}
+.zq .zq-bal.is-adding {
+  color: var(--dim);
+}
+.zq-bal .zq-wait-dot {
+  background: var(--cobalt);
+}
+/* A finger needs more room than the pill takes. */
+@media (pointer: coarse), (max-width: 600px) {
+  .zq-bal::after {
+    content: "";
+    position: absolute;
+    inset: -7px -5px;
+  }
+}
 .zq-avatar {
   overflow: hidden;
   background: linear-gradient(90deg, #ec4899, #f97316);

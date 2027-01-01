@@ -21,6 +21,7 @@ import { showSelfHostMenu } from "../lib/selfhost-installs";
 import { accountBase, wsBase } from "../lib/paths";
 
 import { inWorkspace } from "../lib/instance-scope";
+import { balancePill } from "../lib/paid/pill";
 import { paidFor } from "../lib/paid/settings";
 // The signed-in frame (top bar, side menu, Connect Dokploy gate) around
 // every dashboard page. `level` is which menu shows: a workspace's pages,
@@ -81,6 +82,9 @@ export async function AppFrame({ level, children }: { level: FrameLevel; childre
       : [];
   const invites = (await pendingInvitesFor(user.id)).map((v) => ({ id: v.id, orgSlug: v.orgSlug, orgName: v.orgName, inviter: v.inviterName }));
   const selfHost = edition() === "cloud" && acct.orgRole === "owner" && (await showSelfHostMenu(acct.organizationId));
+  const paying = paidFor(acct.organizationSlug);
+  // A balance that can't be read never takes the page down with it.
+  const pill = paying && (await balancePill(acct, paying).catch(() => null));
   const devTools = devToolsEnabled() ? { pastUsers: await pastUsersOf(user) } : null;
   // Self-hosted and reached over plain http: sign-in works, but agents like
   // Claude need https, so say so (components/HttpsBanner.tsx).
@@ -118,7 +122,8 @@ export async function AppFrame({ level, children }: { level: FrameLevel; childre
         accountInstances={accountInstances}
         invites={invites}
         selfHost={selfHost}
-        balance={paidFor(acct.organizationSlug) !== null}
+        balance={paying !== null}
+        pill={pill}
         needsAgent={needsAgent}
         level={ws ? level : "account"}
         wsBase={ws ? wsBase(ws.organizationSlug, ws.workspaceSlug) : accountBase(acct.organizationSlug)}

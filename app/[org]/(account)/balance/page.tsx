@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import { startTopupAction } from "../../../../lib/actions/paid";
 import { accountHref, requireAccount } from "../../../../lib/guard";
 import { balanceOf, history } from "../../../../lib/paid/ledger";
+import { returnedTopup } from "../../../../lib/paid/pill";
 import { payText } from "../../../../lib/paid/paystack";
 import { dollars, paid, paidFor, STUDIO_SLUG } from "../../../../lib/paid/settings";
 import { prices } from "../../../../lib/paid/studio";
@@ -26,7 +27,9 @@ export default async function BalancePage({ searchParams }: { searchParams: Prom
   const s = paidFor(acct.organizationSlug);
   if (!s) notFound();
   const params = await searchParams;
-  const message = typeof params.payment === "string" && Object.hasOwn(MESSAGES, params.payment) ? MESSAGES[params.payment] : null;
+  // Confirmed since they came back: say so, without a new visit.
+  const payment = params.payment === "waiting" && (await returnedTopup(acct.organizationId))?.status === "paid" ? "paid" : params.payment;
+  const message = typeof payment === "string" && Object.hasOwn(MESSAGES, payment) ? MESSAGES[payment] : null;
   const [b, rows] = await Promise.all([balanceOf(acct.organizationId), history(acct.organizationId)]);
   const owner = acct.orgRole === "owner";
 

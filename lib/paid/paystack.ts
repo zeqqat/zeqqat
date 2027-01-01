@@ -61,7 +61,10 @@ export async function startTopup(p: { organizationId: string; account: string; u
   }
 }
 
-export type Confirmed = { state: "unknown" } | { state: "paid" | "waiting" | "reversed" | "wrong"; account: string | null };
+// `moving`: Paystack is still working on it, so it wasn't given up or refused.
+export type Confirmed = { state: "unknown" } | { state: "paid" | "waiting" | "reversed" | "wrong"; account: string | null; moving?: boolean };
+
+const MOVING = ["ongoing", "pending", "processing", "queued"];
 
 // Asks Paystack about one of our payments and puts the answer in the books.
 // Throws when Paystack can't be reached, so the webhook is sent again.
@@ -78,7 +81,7 @@ export async function confirmTopup(reference: string): Promise<Confirmed> {
     await topupReversed(reference);
     return { state: "reversed", account };
   }
-  if (d.status !== "success") return { state: t.status === "paid" ? "paid" : "waiting", account };
+  if (d.status !== "success") return { state: t.status === "paid" ? "paid" : "waiting", account, moving: MOVING.includes(String(d.status)) };
   if (Number(d.amount) !== t.payAmount || d.currency !== t.currency) {
     console.error(`[zeqqat] payment ${reference} came with another amount or currency than asked for. Nothing was added.`);
     return { state: "wrong", account };
