@@ -1,0 +1,89 @@
+import { createHash, randomBytes } from "node:crypto";
+import { createServer } from "node:http";
+import type { AddressInfo } from "node:net";
+import { expect, test, type APIRequestContext, type Page } from "@playwright/test";
+import { E2E_BASE_URL } from "./constants";
+
+// The last step of connecting an AI on someone's own computer. T3 Code listens
+// on nothing and has the address pasted back (lib/paste-back.ts); everyone
+// else's browser is sent to a listener, as before.
+
+async function start(request: APIRequestContext, name: string, port: number) {
+  const back = `http://127.0.0.1:${port}/callback`;
+  const resource = `${E2E_BASE_URL}/mcp`;
+  const res = await request.post(`${E2E_BASE_URL}/oauth/register`, {
+    headers: { "x-forwarded-for": `10.77.0.${port % 250}` },
+    data: { client_name: name, redirect_uris: [back], grant_types: ["authorization_code", "refresh_token"], response_types: ["code"], token_endpoint_auth_method: "none" },
+  });
+  expect(res.ok()).toBe(true);
+  const { client_id } = await res.json();
+  const verifier = randomBytes(32).toString("base64url");
+  const state = randomBytes(16).toString("base64url");
+  const q = new URLSearchParams({ response_type: "code", client_id, redirect_uri: back, state, resource, code_challenge: createHash("sha256").update(verifier).digest("base64url"), code_challenge_method: "S256" });
+  return {
+    back,
+    state,
+    link: `${E2E_BASE_URL}/oauth/authorize?${q}`,
+    exchange: (code: string) => request.post(`${E2E_BASE_URL}/oauth/token`, { form: { grant_type: "authorization_code", client_id, redirect_uri: back, code, code_verifier: verifier, resource } }),
+    tools: async (token: string) =>
+      (await request.post(resource, { headers: { authorization: `Bearer ${token}`, accept: "application/json, text/event-stream" }, data: { jsonrpc: "2.0", id: 1, method: "tools/list", params: {} } })).text(),
+  };
+}
+
+const fits = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
+
+for (const [device, width, height] of [["phone", 375, 720], ["computer", 1280, 800]] as const) {
+  test(`T3 Code gets its address pasted back, on a ${device}`, async ({ page, request, context }) => {
+    await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+    await page.setViewportSize({ width, height });
+    const t3 = await start(request, "T3 Code", 56683 + width);
+    await page.goto(t3.link);
+    await expect(page.getByRole("heading", { name: "Connect T3 Code to Zeqqat" })).toBeVisible();
+    await page.getByRole("button", { name: "Allow" }).click();
+
+    await expect(page.getByText("One step left: copy this address and paste it into T3 Code.")).toBeVisible();
+    expect(page.url()).toBe(t3.link);
+    expect(await fits(page)).toBe(true);
+    await page.screenshot({ path: `test-results/paste-back-${device}.png` });
+    await page.getByRole("button", { name: "Copy address" }).click();
+    await expect(page.getByRole("button", { name: "Copied" })).toBeVisible();
+
+    // What T3 Code checks in what was pasted, then does with it.
+    const pasted = new URL(await page.evaluate(() => navigator.clipboard.readText()));
+    expect(`${pasted.origin}${pasted.pathname}`).toBe(t3.back);
+    expect(pasted.searchParams.get("state")).toBe(t3.state);
+    const code = pasted.searchParams.get("code")!;
+    const token = await t3.exchange(code);
+    expect(token.ok()).toBe(true);
+    expect(await t3.tools((await token.json()).access_token)).toContain("zeqqat_whoami");
+    expect((await t3.exchange(code)).status()).toBe(400);
+  });
+}
+
+test("Cancel for T3 Code says so, and opens nothing", async ({ page, request }) => {
+  const t3 = await start(request, "T3 Code", 41234);
+  await page.goto(t3.link);
+  await page.getByRole("button", { name: "Cancel" }).click();
+  await expect(page.getByText("Cancelled. T3 Code wasn't connected.")).toBeVisible();
+  expect(page.url()).toBe(t3.link);
+});
+
+test("an app that listens still gets the browser sent to it", async ({ page, request }) => {
+  const got: string[] = [];
+  const server = createServer((req, res) => {
+    if (req.url?.startsWith("/callback")) got.push(req.url);
+    res.end("Back in the AI");
+  });
+  await new Promise<void>((r) => server.listen(0, "127.0.0.1", r));
+  try {
+    const app = await start(request, "Claude Code", (server.address() as AddressInfo).port);
+    await page.goto(app.link);
+    await expect(page.getByText("If the next page doesn't load")).toBeVisible();
+    await page.getByRole("button", { name: "Allow" }).click();
+    await expect(page.getByText("Back in the AI")).toBeVisible();
+    const code = new URL(got[0], app.back).searchParams.get("code")!;
+    expect((await app.exchange(code)).ok()).toBe(true);
+  } finally {
+    server.close();
+  }
+});

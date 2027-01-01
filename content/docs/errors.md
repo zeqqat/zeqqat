@@ -29,6 +29,16 @@ Open Activity and find the request. The blocked call says which MCP URL it came 
 
 Reconnect the MCP server in your AI app, then ask it to list its tools. If the MCP URL was replaced and the cutoff date has passed, it lists no tools: connect the new address.
 
+## The page after Allow doesn't load {#callback}
+
+After you press Allow, your browser goes to an address on your own computer that starts with `http://127.0.0.1` or `http://localhost`, where your AI app waits for it. If nothing waits there, the browser says it can't connect. Zeqqat has done its part, and your AI app hasn't heard yet.
+
+- **T3 Code** never waits there. Zeqqat shows the address with a **Copy address** button: paste it into the Sign in window T3 Code has open.
+- **Claude Code** stops waiting after a while, and can't be reached when it runs on another machine. Copy the whole address from the browser and paste it where Claude Code asks for it. If it no longer asks, run `/mcp` and sign in again.
+- **Any other app**: start the sign-in again, keep the app open, and press Allow soon after.
+
+The address works once, for 10 minutes. Don't share it: it lets an AI app into your Zeqqat.
+
 ## Sign-in fails on a self-hosted install {#sign-in}
 
 Check that `ZEQQAT_PUBLIC_URL` is exactly the address you use, and that it is `https`. Many AI apps refuse to connect over plain `http`.

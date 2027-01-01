@@ -1360,6 +1360,9 @@ body {
   white-space: normal;
   overflow-wrap: anywhere;
 }
+.zq-consent-copy {
+  flex: 1 1 100%;
+}
 @media (prefers-reduced-motion: reduce) {
   .zq-consent-spin {
     animation: none;

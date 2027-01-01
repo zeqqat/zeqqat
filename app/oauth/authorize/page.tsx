@@ -3,6 +3,7 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { ConsentButtons, SignInButtons, SwitchAccount } from "../../../components/ConsentControls";
 import { AgentMark, agentName } from "../../../components/Marks";
+import { PasteBackConsent } from "../../../components/PasteBack";
 import { PublicHeader } from "../../../components/PublicHeader";
 import { RememberAiClient } from "../../../components/SignupBeacon";
 import { db } from "../../../db";
@@ -15,6 +16,7 @@ import { sunsetState } from "../../../lib/connections";
 import { connectionFromResource, getClientByClientId, validateRedirectUri } from "../../../lib/oauth";
 import { isFixedResource, usableConnections } from "../../../lib/fixed-mcp";
 import { makeFirstMcpUrlAction } from "../../../lib/actions/fixed-mcp";
+import { pastesBack, takesPaste } from "../../../lib/paste-back";
 import { clientIp, rateLimit } from "../../../lib/rate-limit";
 import { getServerSession } from "../../../lib/session";
 import { signInErrorText } from "../../../lib/sign-in-errors";
@@ -195,6 +197,27 @@ export default async function AuthorizePage({
     </p>
   ) : null;
 
+  // Allow and Cancel, the same for both kinds of address below.
+  const consent = (fields: React.ReactNode) =>
+    pastesBack(client.clientName, redirectUri) ? (
+      <PasteBackConsent agent={agentName(host)} after={who}>
+        {hidden}
+        {fields}
+      </PasteBackConsent>
+    ) : (
+      <>
+        <form action={authorizeAction}>
+          {hidden}
+          {fields}
+          <ConsentButtons denyAction={denyAction} />
+        </form>
+        {takesPaste(client.clientName, redirectUri) && (
+          <p className="zq-consent-who">If the next page doesn&apos;t load, copy its address and paste it where you started this sign-in.</p>
+        )}
+        {who}
+      </>
+    );
+
   // Signing in through the fixed address, zeqqat.com/mcp (lib/fixed-mcp.ts):
   // the person picks which of their MCP URLs the agent gets.
   if (isFixedResource(get("resource"))) {
@@ -229,8 +252,7 @@ export default async function AuthorizePage({
         <p className="zq-consent-sub">
           {choices.length === 1 ? `${agentName(host)} can only reach this MCP URL:` : `Which MCP URL should ${agentName(host)} use?`}
         </p>
-        <form action={authorizeAction}>
-          {hidden}
+        {consent(
           <div className="zq-consent-choices">
             {choices.map((c, i) => (
               <label key={c.id} className="zq-consent-choice">
@@ -241,10 +263,8 @@ export default async function AuthorizePage({
                 </span>
               </label>
             ))}
-          </div>
-          <ConsentButtons denyAction={denyAction} />
-        </form>
-        {who}
+          </div>,
+        )}
       </Shell>
     );
   }
@@ -287,12 +307,7 @@ export default async function AuthorizePage({
     return (
       <Shell host={host}>
         <Scope {...scope} access={access} />
-        <form action={authorizeAction}>
-          {hidden}
-          <input type="hidden" name="connection_id" value={conn.id} />
-          <ConsentButtons denyAction={denyAction} />
-        </form>
-        {who}
+        {consent(<input type="hidden" name="connection_id" value={conn.id} />)}
       </Shell>
     );
   }

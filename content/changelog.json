@@ -1,5 +1,15 @@
 [
   {
+    "version": "0.25.9",
+    "date": "2027-01-01",
+    "at": "2027-01-01T10:51:56Z",
+    "changes": [
+      "Connecting T3 Code: Zeqqat gives you the address to paste back, with a copy button, instead of a page that can't load",
+      "You have ten minutes to finish connecting an AI, not one",
+      "Troubleshooting: what to do when the page after Allow doesn't load"
+    ]
+  },
+  {
     "version": "0.25.8",
     "date": "2027-01-01",
     "at": "2027-01-01T10:46:23Z",

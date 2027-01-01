@@ -1020,6 +1020,10 @@ maps to Gemini, like `google.com`; Antigravity shows as
 - Native clients (Claude Code) use loopback redirect URIs with no fixed
   port (RFC 8252 §7.3) — `validateRedirectUri` matches loopback host+path
   with the port ignored, in addition to exact match.
+- Not every loopback client listens. T3 Code has the person paste the
+  address back, so the consent page shows it with a copy button instead of
+  opening it (`lib/paste-back.ts`, `components/PasteBack.tsx`), and a code
+  lives 10 minutes, not one. `tests/e2e/paste-back.spec.ts`.
 
 ## Signing up from a prompt (`/auth.md`)
 

@@ -18,7 +18,10 @@ import { isFixedResource } from "./fixed-mcp";
 
 const ACCESS_TOKEN_TTL_MS = 60 * 60 * 1000; // 1 hour
 const REFRESH_TOKEN_TTL_MS = 30 * 24 * 60 * 60 * 1000; // 30 days
-const AUTH_CODE_TTL_MS = 60 * 1000; // 60 seconds
+// The longest RFC 6749 advises. Some people carry the code to their agent by
+// hand (lib/paste-back.ts), which a minute was too short for. It still works
+// once, and only with the PKCE verifier of the agent that asked.
+const AUTH_CODE_TTL_MS = 10 * 60 * 1000;
 
 export class OAuthError extends Error {
   constructor(

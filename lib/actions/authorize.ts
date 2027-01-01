@@ -9,7 +9,8 @@ import { getServerSession } from "../session";
 import { sunsetState } from "../connections";
 import { mayUseConnection } from "../workspace";
 
-export async function authorizeAction(formData: FormData) {
+// Allow: a code for the agent, in the address its redirect_uri asks for.
+async function approve(formData: FormData): Promise<string> {
   const oauthClientId = formData.get("oauth_client_id")?.toString();
   const redirectUri = formData.get("redirect_uri")?.toString();
   const state = formData.get("state")?.toString() ?? "";
@@ -53,7 +54,17 @@ export async function authorizeAction(formData: FormData) {
   const url = new URL(redirectUri);
   url.searchParams.set("code", code);
   if (state) url.searchParams.set("state", state);
-  redirect(url.toString());
+  return url.toString();
+}
+
+export async function authorizeAction(formData: FormData) {
+  redirect(await approve(formData));
+}
+
+// For an app that listens on nothing (lib/paste-back.ts): the same address,
+// shown to the person instead of opened.
+export async function authorizeByHandAction(_before: string | null, formData: FormData): Promise<string | null> {
+  return approve(formData);
 }
 
 export async function denyAction(formData: FormData) {
