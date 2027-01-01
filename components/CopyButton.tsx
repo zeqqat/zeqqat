@@ -8,12 +8,14 @@ export function CopyButton({
   label = "Copy",
   className = "zq-copy",
   track,
+  onCopied,
 }: {
   text: string;
   label?: string;
   className?: string;
   /** An Umami event to send after a successful copy. */
   track?: { event: string; data?: Record<string, string> };
+  onCopied?: () => void;
 }) {
   const [copied, setCopied] = useState(false);
 
@@ -25,6 +27,7 @@ export function CopyButton({
         try {
           await navigator.clipboard.writeText(text);
           setCopied(true);
+          onCopied?.();
           if (track) send(track.event, track.data);
           setTimeout(() => setCopied(false), 1500);
         } catch {

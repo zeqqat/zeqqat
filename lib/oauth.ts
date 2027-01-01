@@ -1,4 +1,4 @@
-import { and, eq, gte, inArray, isNull, ne } from "drizzle-orm";
+import { and, eq, inArray, isNull, ne, sql } from "drizzle-orm";
 import { db } from "../db";
 import {
   agentEvent,
@@ -214,7 +214,7 @@ async function getOrCreateGrant(params: {
 // Connected or reconnected: reconnected when this person had this agent on
 // this MCP URL before (same grant, or an earlier grant from the same agent,
 // which a re-registering agent like ChatGPT can leave behind).
-export async function noteConnect(grant: { id: string; created: boolean }, client: { id: string; clientId: string; clientName: string }, userId: string, connectionId: string | null) {
+export async function noteConnect(grant: { id: string; created: boolean }, client: { id: string; clientId: string; clientName: string }, userId: string, connectionId: string | null, codeChallenge?: string) {
   let kind: "connected" | "reconnected" = grant.created ? "connected" : "reconnected";
   if (grant.created && connectionId) {
     const host = agentHost(client.clientId, client.clientName);
@@ -225,7 +225,7 @@ export async function noteConnect(grant: { id: string; created: boolean }, clien
       .where(and(eq(oauthGrant.userId, userId), eq(oauthGrant.connectionId, connectionId), ne(oauthGrant.id, grant.id)));
     if (before.some((b) => agentHost(b.clientId, b.clientName) === host)) kind = "reconnected";
   }
-  await recordAgentEvent(grant.id, kind, { byUserId: userId });
+  await recordAgentEvent(grant.id, kind, { byUserId: userId, detail: codeChallenge ? { challenge: codeChallenge } : undefined });
   await touchGrant(grant.id);
 }
 
@@ -326,46 +326,50 @@ export async function exchangeAuthorizationCode(params: {
     scope: row.scope,
   });
 
-  await noteConnect(grant, client, row.userId, row.connectionId ?? null).catch(() => {});
+  // Noted after the tokens exist: signInDone below reads it as "got in".
   const tokens = await issueTokenPair(grant.id);
+  await noteConnect(grant, client, row.userId, row.connectionId ?? null, row.codeChallenge).catch(() => {});
   return { ...tokens, scope: row.scope };
 }
 
-// When a code was made, by the database's own clock.
-export async function codeMadeAt(code: string): Promise<Date | null> {
-  const row = await db.query.oauthAuthorizationCode.findFirst({ where: eq(oauthAuthorizationCode.codeHash, sha256Hex(code)) });
-  return row?.createdAt ?? null;
-}
+// Whether the sign-in an agent started with this code_challenge went through,
+// and still lets it in. An agent makes a new challenge for every sign-in, so
+// this is about that very sign-in, whichever code finished it, and never about
+// an earlier one or one that was disconnected or ran out.
+export type SignIn = { oauthClientId: string; codeChallenge: string };
 
-// What became of a code its person carried to the agent by hand
-// (components/PasteBack.tsx). A code is deleted the moment an agent uses it,
-// right or wrong, so a missing one only counts as connected when this agent
-// signed in since. An earlier sign-in of the same agent never does.
-export type HandedCode = { code: string; oauthClientId: string; connectionId: string; madeAt: string };
-export type HandedCodeState = "connected" | "waiting" | "expired" | "refused";
-
-export async function handedCodeState(handed: HandedCode, userId: string): Promise<HandedCodeState> {
-  const row = await db.query.oauthAuthorizationCode.findFirst({
-    where: and(eq(oauthAuthorizationCode.codeHash, sha256Hex(handed.code)), eq(oauthAuthorizationCode.userId, userId)),
-  });
-  if (row) return row.expiresAt.getTime() < Date.now() ? "expired" : "waiting";
-
-  const [signedIn] = await db
+export async function signInDone(signIn: SignIn, userId: string): Promise<boolean> {
+  const [done] = await db
     .select({ id: agentEvent.id })
     .from(agentEvent)
     .innerJoin(oauthGrant, eq(oauthGrant.id, agentEvent.grantId))
     .where(
       and(
         eq(oauthGrant.userId, userId),
-        eq(oauthGrant.oauthClientId, handed.oauthClientId),
-        eq(oauthGrant.connectionId, handed.connectionId),
+        eq(oauthGrant.oauthClientId, signIn.oauthClientId),
         inArray(agentEvent.kind, ["connected", "reconnected"]),
-        gte(agentEvent.at, new Date(handed.madeAt)),
+        sql`${agentEvent.detail}->>'challenge' = ${signIn.codeChallenge}`,
         liveGrant,
       ),
     )
     .limit(1);
-  return signedIn ? "connected" : "refused";
+  return !!done;
+}
+
+// What became of a code its person carried to the agent by hand
+// (components/PasteBack.tsx). The sign-in comes first: a refreshed page shows
+// a second code, and the agent may have got in with the first. A code is
+// deleted the moment an agent uses it, right or wrong.
+export type HandedCodeState = "connected" | "waiting" | "expired" | "refused";
+
+export async function handedCodeState(signIn: SignIn, code: string | null, userId: string): Promise<HandedCodeState> {
+  if (await signInDone(signIn, userId)) return "connected";
+  if (!code) return "waiting";
+  const row = await db.query.oauthAuthorizationCode.findFirst({
+    where: and(eq(oauthAuthorizationCode.codeHash, sha256Hex(code)), eq(oauthAuthorizationCode.userId, userId)),
+  });
+  if (!row) return "refused";
+  return row.expiresAt.getTime() < Date.now() ? "expired" : "waiting";
 }
 
 // POST /oauth/token, grant_type=refresh_token. Rotating: the old refresh

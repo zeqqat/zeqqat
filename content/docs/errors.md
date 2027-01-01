@@ -33,7 +33,7 @@ Reconnect the MCP server in your AI app, then ask it to list its tools. If the M
 
 After you press Allow, your browser goes to an address on your own computer that starts with `http://127.0.0.1` or `http://localhost`, where your AI app waits for it. If nothing waits there, the browser says it can't connect. Zeqqat has done its part, and your AI app hasn't heard yet.
 
-- **T3 Code** never waits there. Zeqqat shows the address with a **Copy address** button: paste it into the Sign in window T3 Code has open, then press **Done** on the Zeqqat page. It checks that T3 Code got in and opens your dashboard.
+- **T3 Code** never waits there. Zeqqat shows the address with a **Copy address** button: paste it into the Sign in window T3 Code has open, then press **Done** on the Zeqqat page to open your dashboard. The page also says by itself when T3 Code is connected, and still does after a refresh.
 - **Claude Code** stops waiting after a while, and can't be reached when it runs on another machine. Copy the whole address from the browser and paste it where Claude Code asks for it. If it no longer asks, run `/mcp` and sign in again.
 - **Any other app**: start the sign-in again, keep the app open, and press Allow soon after.
 

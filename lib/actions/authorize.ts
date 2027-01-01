@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { and, eq, isNull } from "drizzle-orm";
 import { db } from "../../db";
 import { connection } from "../../db/schema";
-import { codeMadeAt, createAuthorizationCode, handedCodeState, type HandedCode, type HandedCodeState } from "../oauth";
+import { createAuthorizationCode, handedCodeState, type HandedCodeState, type SignIn } from "../oauth";
 import { getServerSession } from "../session";
 import { sunsetState } from "../connections";
 import { homePathFor, mayUseConnection } from "../workspace";
@@ -62,29 +62,17 @@ export async function authorizeAction(formData: FormData) {
 }
 
 // For an app that listens on nothing (lib/paste-back.ts): the same address,
-// shown to the person instead of opened, with what Done needs to check it.
-export type Handed = { address: string; check: HandedCode };
-
-export async function authorizeByHandAction(_before: Handed | null, formData: FormData): Promise<Handed | null> {
-  const address = await approve(formData);
-  const code = new URL(address).searchParams.get("code")!;
-  return {
-    address,
-    check: {
-      code,
-      oauthClientId: formData.get("oauth_client_id")!.toString(),
-      connectionId: formData.get("connection_id")!.toString(),
-      madeAt: ((await codeMadeAt(code)) ?? new Date()).toISOString(),
-    },
-  };
+// shown to the person instead of opened.
+export async function authorizeByHandAction(_before: string | null, formData: FormData): Promise<string | null> {
+  return approve(formData);
 }
 
-// Done, under that address: did the app get in with it? Only ever looks at
-// the signed-in person's own sign-ins.
-export async function checkHandedAction(handed: HandedCode): Promise<{ state: HandedCodeState | "signed_out"; home: string }> {
+// Did the app get in? Asked by that page while it is open, and by Done. Only
+// ever looks at the signed-in person's own sign-ins.
+export async function checkHandedAction(signIn: SignIn, code: string | null): Promise<{ state: HandedCodeState | "signed_out"; home: string }> {
   const session = await getServerSession();
   if (!session?.user) return { state: "signed_out", home: "/signin" };
-  const state = await handedCodeState(handed, session.user.id);
+  const state = await handedCodeState(signIn, code, session.user.id);
   return { state, home: state === "connected" ? await homePathFor(session.user.id) : "" };
 }
 

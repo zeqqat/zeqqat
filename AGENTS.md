@@ -1056,9 +1056,11 @@ maps to Gemini, like `google.com`; Antigravity shows as
 - Not every loopback client listens. T3 Code has the person paste the
   address back, so the consent page shows it with a copy button instead of
   opening it (`lib/paste-back.ts`, `components/PasteBack.tsx`), and a code
-  lives 10 minutes, not one. Done on that page asks `handedCodeState`
-  (`lib/oauth.ts`) whether the app signed in with that very code: a used code
-  is deleted, so it looks for a sign-in since, never for an older one.
+  lives 10 minutes, not one. The app never calls that page, so the page asks
+  Zeqqat every 2 seconds, and on Done, whether the app got in (`signInDone`,
+  `lib/oauth.ts`). It goes by the sign-in's own `code_challenge`, kept on the
+  connected event, not by the code: a refreshed page shows a second code, and
+  an older or disconnected sign-in must never count.
   `tests/e2e/paste-back.spec.ts`.
 
 ## Signing up from a prompt (`/auth.md`)

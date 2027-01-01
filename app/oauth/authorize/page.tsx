@@ -3,7 +3,7 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { ConsentButtons, SignInButtons, SwitchAccount } from "../../../components/ConsentControls";
 import { AgentMark, agentName } from "../../../components/Marks";
-import { PasteBackConsent } from "../../../components/PasteBack";
+import { PasteBackConsent, PasteConnected } from "../../../components/PasteBack";
 import { PublicHeader } from "../../../components/PublicHeader";
 import { RememberAiClient } from "../../../components/SignupBeacon";
 import { db } from "../../../db";
@@ -13,14 +13,14 @@ import { signInProviders } from "../../../lib/auth";
 import { publicUrl } from "../../../lib/env";
 import { accessLine } from "../../../lib/access-line";
 import { sunsetState } from "../../../lib/connections";
-import { connectionFromResource, getClientByClientId, validateRedirectUri } from "../../../lib/oauth";
+import { connectionFromResource, getClientByClientId, signInDone, validateRedirectUri } from "../../../lib/oauth";
 import { isFixedResource, usableConnections } from "../../../lib/fixed-mcp";
 import { makeFirstMcpUrlAction } from "../../../lib/actions/fixed-mcp";
 import { pastesBack, takesPaste } from "../../../lib/paste-back";
 import { clientIp, rateLimit } from "../../../lib/rate-limit";
 import { getServerSession } from "../../../lib/session";
 import { signInErrorText } from "../../../lib/sign-in-errors";
-import { mayUseConnection, workspaceRoleFor } from "../../../lib/workspace";
+import { homePathFor, mayUseConnection, workspaceRoleFor } from "../../../lib/workspace";
 
 // Capped host — this is the CIMD client_id URL's host, derived by us in
 // lib/oauth.ts, never the document's own self-asserted client_name.
@@ -181,6 +181,18 @@ export default async function AuthorizePage({
   const errorText = signInErrorText(typeof signInError === "string" ? signInError : undefined);
   const session = await getServerSession();
 
+  // An app its person pastes the address back into: once it got in, opening or
+  // refreshing this page says so instead of asking again.
+  const byHand = pastesBack(client.clientName, redirectUri);
+  const signIn = { oauthClientId: client.id, codeChallenge };
+  if (byHand && session?.user && (await signInDone(signIn, session.user.id))) {
+    return (
+      <Shell host={host}>
+        <PasteConnected agent={agentName(host)} home={await homePathFor(session.user.id)} />
+      </Shell>
+    );
+  }
+
   const hidden = (
     <>
       <input type="hidden" name="oauth_client_id" value={client.id} />
@@ -199,8 +211,8 @@ export default async function AuthorizePage({
 
   // Allow and Cancel, the same for both kinds of address below.
   const consent = (fields: React.ReactNode) =>
-    pastesBack(client.clientName, redirectUri) ? (
-      <PasteBackConsent agent={agentName(host)} after={who}>
+    byHand ? (
+      <PasteBackConsent agent={agentName(host)} signIn={signIn} after={who}>
         {hidden}
         {fields}
       </PasteBackConsent>

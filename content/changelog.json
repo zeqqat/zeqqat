@@ -1,5 +1,14 @@
 [
   {
+    "version": "0.26.2",
+    "date": "2027-01-01",
+    "at": "2027-01-01T20:38:54Z",
+    "changes": [
+      "Connecting T3 Code: the page says by itself when it is connected, and still does after a refresh",
+      "Done stands out once you have copied the address"
+    ]
+  },
+  {
     "version": "0.26.1",
     "date": "2027-01-01",
     "at": "2027-01-01T15:43:36Z",
