@@ -1,9 +1,11 @@
-import { and, eq, gte, inArray, isNull, max, sql } from "drizzle-orm";
+import { and, eq, gte, inArray, isNotNull, isNull, max, sql } from "drizzle-orm";
 import { db } from "../db";
-import { callLog, connection, connectionMember, oauthClient, oauthGrant, oauthToken, organization, user, workspace } from "../db/schema";
+import { agentRequest, callLog, connection, connectionMember, oauthClient, oauthGrant, oauthToken, organization, user, workspace } from "../db/schema";
 import { liveGrant, recordAgentEvent } from "./agent-live";
 import { connectionUrl } from "./connections";
 import { appCallsOnly } from "./overview";
+import { agentName } from "../components/Marks";
+import { agentsInside, isHarness } from "./harness";
 import { agentHost } from "./permissions";
 import { onlyWording, staleAgents } from "./tools-changed";
 import type { UserWorkspace } from "./workspace";
@@ -15,6 +17,9 @@ import type { UserWorkspace } from "./workspace";
 // everyone else sees only their own.
 
 export type AgentUsage = { days: number[]; hours: number[] };
+
+// One agent inside a harness (lib/harness.ts), by the name it gives itself.
+export type InsideAgent = { app: string; version: string | null; usage: AgentUsage };
 
 export type AgentItem = {
   id: string; // the newest grant's id; the page is <ws>/agents/<id>
@@ -32,11 +37,15 @@ export type AgentItem = {
   lastSeen: string | null; // ISO
   // What the agent said about itself when it last connected (initialize).
   app: { name: string | null; version: string | null; protocol: string | null };
+  harness: boolean;
+  inside: InsideAgent[];
   // Internal, for queries; not shown.
   oauthClientId: string; // the registration it used last
   oauthClientIds: string[]; // every registration of this agent here
   grantIds: string[];
 };
+
+const noUsage = (): AgentUsage => ({ days: Array(30).fill(0), hours: Array(24).fill(0) });
 
 const dayStart = (d = new Date()) => {
   const x = new Date(d);
@@ -71,6 +80,7 @@ export async function listAgents(viewerId: string, workspaces: Pick<UserWorkspac
       clientApp: oauthGrant.clientApp,
       clientAppVersion: oauthGrant.clientAppVersion,
       protocolVersion: oauthGrant.protocolVersion,
+      apps: oauthGrant.apps,
     })
     .from(oauthGrant)
     .innerJoin(user, eq(user.id, oauthGrant.userId))
@@ -92,6 +102,13 @@ export async function listAgents(viewerId: string, workspaces: Pick<UserWorkspac
   // again when it reconnected (ChatGPT) counts once, shown by its newest
   // registration.
   const byKey = new Map<string, AgentItem>();
+  const addInside = (it: AgentItem, apps: (typeof rows)[number]["apps"]) => {
+    for (const app of agentsInside(it.host, Object.keys(apps ?? {}))) {
+      const had = it.inside.find((x) => agentName(x.app) === agentName(app));
+      if (had) had.version = apps![app].version ?? had.version;
+      else it.inside.push({ app, version: apps![app].version, usage: noUsage() });
+    }
+  };
   const keyFor = new Map<string, string>(); // conn:user:oauthClient -> card key
   for (const r of rows) {
     const host = agentHost(r.clientId, r.clientName);
@@ -107,10 +124,11 @@ export async function listAgents(viewerId: string, workspaces: Pick<UserWorkspac
       had.clientId = r.clientId;
       if (seen && (!had.lastSeen || seen > had.lastSeen)) had.lastSeen = seen;
       if (r.clientApp || r.protocolVersion) had.app = { name: r.clientApp, version: r.clientAppVersion, protocol: r.protocolVersion };
+      addInside(had, r.apps);
       continue;
     }
     const url = connectionUrl(r.orgSlug, r.connName, r.shortId);
-    byKey.set(key, {
+    const item: AgentItem = {
       id: r.grantId,
       host,
       clientId: r.clientId,
@@ -120,13 +138,17 @@ export async function listAgents(viewerId: string, workspaces: Pick<UserWorkspac
       since: r.createdAt.toISOString(),
       lastCall: null,
       stale: false,
-      usage: { days: Array(30).fill(0), hours: Array(24).fill(0) },
+      usage: noUsage(),
       lastSeen: seen,
       app: { name: r.clientApp, version: r.clientAppVersion, protocol: r.protocolVersion },
+      harness: isHarness(host),
+      inside: [],
       oauthClientId: r.oauthClientId,
       oauthClientIds: [r.oauthClientId],
       grantIds: [r.grantId],
-    });
+    };
+    addInside(item, r.apps);
+    byKey.set(key, item);
   }
   const items = [...byKey.values()];
 
@@ -160,6 +182,24 @@ export async function listAgents(viewerId: string, workspaces: Pick<UserWorkspac
     const u = byKey.get(keyFor.get(r.k) ?? "")?.usage;
     if (u && r.hour >= 0 && r.hour < 24) u.hours[r.hour] += r.n;
   }
+  // The same counts for each agent inside a harness, from the name on the
+  // request its calls belong to.
+  if (items.some((i) => i.inside.length > 0)) {
+    const hour = sql<string>`to_char(date_trunc('hour', ${callLog.createdAt} at time zone 'UTC'), 'YYYY-MM-DD"T"HH24')`;
+    const insideRows = await db
+      .select({ k: keyOf, app: agentRequest.clientApp, hour, n: sql<number>`count(*)::int` })
+      .from(callLog)
+      .innerJoin(agentRequest, eq(agentRequest.id, callLog.requestId))
+      .where(and(inScope, appCallsOnly, isNotNull(agentRequest.clientApp), gte(callLog.createdAt, from)))
+      .groupBy(sql`1`, sql`2`, sql`3`);
+    for (const r of insideRows) {
+      const u = byKey.get(keyFor.get(r.k) ?? "")?.inside.find((x) => agentName(x.app) === agentName(r.app!))?.usage;
+      const i = 29 - Math.round((today.getTime() - new Date(`${r.hour.slice(0, 10)}T00:00:00Z`).getTime()) / 86_400_000);
+      if (!u || i < 0 || i > 29) continue;
+      u.days[i] += r.n;
+      if (i === 29) u.hours[Number(r.hour.slice(11))] += r.n;
+    }
+  }
   for (const r of lastRows) {
     const it = byKey.get(keyFor.get(r.k) ?? "");
     if (it && r.at && (!it.lastCall || r.at.toISOString() > it.lastCall)) it.lastCall = r.at.toISOString();
@@ -171,7 +211,8 @@ export async function listAgents(viewerId: string, workspaces: Pick<UserWorkspac
   }
   for (const it of items) if (it.lastCall && (!it.lastSeen || it.lastCall > it.lastSeen)) it.lastSeen = it.lastCall;
 
-  const week = (i: AgentItem) => i.usage.days.slice(23).reduce((a, b) => a + b, 0);
+  const week = (i: { usage: AgentUsage }) => i.usage.days.slice(23).reduce((a, b) => a + b, 0);
+  for (const it of items) it.inside.sort((a, b) => week(b) - week(a) || agentName(a.app).localeCompare(agentName(b.app)));
   return items.sort((a, b) => week(b) - week(a) || (b.lastCall ?? b.since).localeCompare(a.lastCall ?? a.since));
 }
 

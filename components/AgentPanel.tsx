@@ -50,6 +50,7 @@ function UrlBox({ label, text }: { label: string; text: string }) {
 //   Gemini      https://support.google.com/gemini/answer/17209137 (tried in the Gemini app 2026-12-24: it used Zeqqat with @Zeqqat or when the message named Zeqqat, not otherwise, and ran reads without asking)
 //   Antigravity https://www.antigravity.google/docs/cli/mcp (read 2026-12-24, not tried). Gemini CLI stopped on 2026-06-18 except with a paid API key or a company license: https://developers.googleblog.com/an-important-update-transitioning-gemini-cli-to-antigravity-cli/
 //   Perplexity  https://www.perplexity.ai/help-center/en/articles/11502712-local-and-remote-mcps-for-perplexity (2026-11-30: Plugins, Add custom; remote MCP servers work inside uploaded plugins; custom connectors on Pro, Max, Enterprise)
+//   T3 Code     https://github.com/pingdotgg/t3code/blob/main/docs/user/tools.md and McpSignInDialog.tsx (read 2027-01-01, not tried)
 //   Windsurf    https://docs.windsurf.com/windsurf/cascade/mcp (checked 2026-11-29)
 //
 // Claude, Cursor and Gemini open from their buttons (AgentPicker); their panels say
@@ -271,6 +272,19 @@ export function AgentPanel({ agent, mcpUrl, urlId }: { agent: AgentKey; mcpUrl: 
         </div>
       );
     }
+    case "t3code":
+      return (
+        <div>
+          <TextBox label="Paste into any chat in T3 Code" text={`Add this MCP server to T3 Code itself, so every agent here gets it: name zeqqat, URL ${mcpUrl}`} />
+          <ol className="zq-steps">
+            <li>
+              In T3 Code, open <b>Settings → Tools</b> and click <b>Sign in</b> next to <b>zeqqat</b>
+            </li>
+            <li>Allow it here, then copy the address you end on and paste it back into T3 Code</li>
+          </ol>
+          <p className="zq-note">One sign-in covers the agents T3 Code runs, such as Claude Code and Codex. Each shows under T3 Code on your Agents page.</p>
+        </div>
+      );
     case "other":
       return (
         <div>

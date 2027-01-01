@@ -10,10 +10,11 @@ export type AgentKey =
   | "gemini"
   | "perplexity"
   | "windsurf"
+  | "t3code"
   | "other";
 
 // Order is deliberate: Claude, Claude Code, ChatGPT, Cursor, Grok, Muse,
-// then Gemini, Perplexity and Windsurf. VS Code is left out on purpose (few
+// then Gemini, Perplexity, Windsurf and T3 Code. VS Code is left out on purpose (few
 // people use it as their agent now); "Another MCP client" covers it.
 // `label` is the onboarding button's text, `name` the agent's own name (the
 // tile on the Agents connect page, and what lib/agent-list.ts matches).
@@ -33,6 +34,7 @@ export const AGENTS: {
   { key: "gemini", label: "Add to Gemini", name: "Gemini", logo: "/logos/gemini.svg", mono: false },
   { key: "perplexity", label: "Perplexity", name: "Perplexity", logo: "/logos/perplexity.svg", mono: true },
   { key: "windsurf", label: "Windsurf", name: "Windsurf", logo: "/logos/windsurf.svg", mono: true },
+  { key: "t3code", label: "T3 Code", name: "T3 Code", logo: null, mono: true },
   { key: "other", label: "Another MCP client", name: "Another agent", logo: null, mono: true },
 ];
 

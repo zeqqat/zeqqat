@@ -1,7 +1,8 @@
 import type { RequestCard as Card } from "../../lib/activity";
 import { publicUrl } from "../../lib/env";
+import { agentFull, agentsInside } from "../../lib/harness";
 import { UNKNOWN_MODEL } from "../../lib/activity-format";
-import { AgentMark, agentName } from "../Marks";
+import { AgentMark } from "../Marks";
 import { Avatar, Strip, Tally } from "./Parts";
 import { Pills } from "./Pills";
 import { RequestMenu } from "./RequestMenu";
@@ -77,8 +78,8 @@ export function RequestCard({ card, linked, heading, base }: { card: Card; linke
         {card.note && <p className={`zq-rc-note is-${card.note.tone}`}>{card.note.text}</p>}
         <div className="zq-rc-foot">
           <span className="zq-rc-via">
-            via <AgentMark host={card.agent.host} size={13} />
-            <b>{agentName(card.agent.host)}</b>
+            via <AgentMark host={(card.app && agentsInside(card.agent.host, [card.app])[0]) || card.agent.host} size={13} />
+            <b>{agentFull(card.agent.host, card.app)}</b>
             {card.model && (
               <span className="zq-rc-model" title="Reported by the agent">
                 {card.model === UNKNOWN_MODEL ? "model unknown" : card.model}

@@ -1,6 +1,7 @@
 import { and, desc, eq, inArray, isNull, ne, sql } from "drizzle-orm";
 import { db } from "../db";
 import { agentEvent, oauthGrant, oauthToken } from "../db/schema";
+import { cleanName } from "./chat-session";
 import { newId } from "./id";
 
 // The oauth_client id of an AI that signed its person up from a prompt
@@ -44,16 +45,40 @@ export async function touchGrant(grantId: string): Promise<void> {
     .where(and(eq(oauthGrant.id, grantId), sql`(${oauthGrant.lastSeenAt} is null or ${oauthGrant.lastSeenAt} < now() - interval '5 minutes')`));
 }
 
-// What the agent says about itself in `initialize`: its app name and
-// version, and the MCP version it asked for. Only the agent's own claim.
-export async function noteClientInfo(grantId: string, params: unknown): Promise<void> {
-  const p = (params ?? {}) as { clientInfo?: { name?: unknown; version?: unknown }; protocolVersion?: unknown };
-  const clean = (v: unknown) => (typeof v === "string" ? v.replace(/[\u0000-\u001f\u007f]/g, "").trim().slice(0, 60) || null : null);
-  const app = clean(p.clientInfo?.name);
-  const version = clean(p.clientInfo?.version);
-  const protocol = clean(p.protocolVersion);
+// What the agent says about itself: its app name and version, and the MCP
+// version it asked for. Only the agent's own claim. In `initialize` it is in
+// the params; from MCP 2026-07-28 on it comes in every request's `_meta`.
+export type ClientSays = { app: string | null; version: string | null; protocol: string | null };
+
+export function clientSays(params: unknown): ClientSays {
+  const p = (params ?? {}) as Record<string, unknown>;
+  const meta = (p._meta ?? {}) as Record<string, unknown>;
+  const info = (p.clientInfo ?? meta["io.modelcontextprotocol/clientInfo"] ?? {}) as { name?: unknown; version?: unknown };
+  return { app: cleanName(info.name), version: cleanName(info.version), protocol: cleanName(p.protocolVersion ?? meta["io.modelcontextprotocol/protocolVersion"]) };
+}
+
+// Keeps the latest answer, and each name once: an app that runs several
+// agents signs in once, and every agent in it says its own (lib/harness.ts).
+const MAX_APPS = 20;
+
+export async function noteClientInfo(grantId: string, { app, version, protocol }: ClientSays): Promise<void> {
   if (!app && !version && !protocol) return;
-  await db.update(oauthGrant).set({ clientApp: app, clientAppVersion: version, protocolVersion: protocol }).where(eq(oauthGrant.id, grantId));
+  const had = sql`coalesce(${oauthGrant.apps}, '{}'::jsonb)`;
+  const entry = JSON.stringify({ version, protocol, at: new Date().toISOString() });
+  await db
+    .update(oauthGrant)
+    .set({
+      clientApp: app,
+      clientAppVersion: version,
+      protocolVersion: protocol,
+      ...(app
+        ? {
+            apps: sql`case when jsonb_exists(${had}, ${app}::text) or (select count(*) from jsonb_object_keys(${had})) < ${MAX_APPS}
+              then ${had} || jsonb_build_object(${app}::text, ${entry}::jsonb) else ${oauthGrant.apps} end`,
+          }
+        : {}),
+    })
+    .where(eq(oauthGrant.id, grantId));
 }
 
 export type AgentEventKind = "connected" | "reconnected" | "tools" | "disconnected";

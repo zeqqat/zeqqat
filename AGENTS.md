@@ -1095,6 +1095,17 @@ register again on reconnect (DCR, ChatGPT) get a new `oauth_client`, so
 cards group by MCP URL + person + agent host, not client: a reconnect is
 one card (History says reconnected), and its tool list is judged by the
 registration it used last. `pnpm exec tsx tests/e2e/agent-state-flow.ts`.
+**Apps that run other agents** (`lib/harness.ts`): T3 Code signs in once and
+passes each agent's messages on untouched, so every agent in it still says
+its own name (`clientInfo`). Zeqqat keeps each name the sign-in gave
+(`oauth_grant.apps`) and puts it on the request (`agent_request.client_app`);
+the chat id carries it from `initialize` to later calls
+(`lib/chat-session.ts`), and MCP 2026-07-28 sends it on every request. The
+card lists those agents under the app with their own calls, and Activity says
+"Claude Code in T3 Code". It is a label, never used for access. An agent in
+such an app that uses its own settings signs in by itself and can't be told
+apart from the same agent outside it. Another app like it: one line in
+`HARNESSES`. `tests/e2e/harness.spec.ts`.
 `.../agents/connect` is centered: the MCP URL (a dropdown when the person
 may use more than one; admins all, members the ones they were given,
 public ones for all) and a tile per agent (`AGENTS` in `lib/agents.ts`,

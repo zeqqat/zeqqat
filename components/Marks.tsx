@@ -41,10 +41,15 @@ export function IntegrationMark({
 // `match` is tested against the client's verified host (CIMD) or, for an
 // app that registered itself (DCR, often a desktop or terminal app), the
 // name or redirect host it registered with.
-const AGENT_LOGOS: { match: RegExp; src: string; mono: boolean; name: string }[] = [
-  { match: /claude code/i, src: "/logos/claude.svg", mono: false, name: "Claude Code" },
+// No `src`: a letter, for an agent whose logo isn't ours to use (T3's brand
+// rules keep theirs to themselves) or that we don't have.
+const AGENT_LOGOS: { match: RegExp; src: string | null; mono: boolean; name: string }[] = [
+  { match: /^t3[\s_-]?code\b/i, src: null, mono: true, name: "T3 Code" },
+  { match: /claude[\s_-]code/i, src: "/logos/claude.svg", mono: false, name: "Claude Code" },
   { match: /(^|\.)claude\.(ai|com)$|(^|\.)anthropic\.com$|^claude\b/i, src: "/logos/claude.svg", mono: false, name: "Claude" },
   { match: /(^|\.)(chatgpt|openai)\.com$|^(chatgpt|openai)\b/i, src: "/logos/chatgpt.svg", mono: true, name: "ChatGPT" },
+  { match: /^codex\b/i, src: "/logos/codex.svg", mono: false, name: "Codex" },
+  { match: /^opencode\b/i, src: null, mono: true, name: "OpenCode" },
   { match: /(^|\.)cursor\.(com|sh)$|^cursor\b/i, src: "/logos/cursor.svg", mono: true, name: "Cursor" },
   { match: /(^|\.)github\.com$|copilot/i, src: "/logos/copilot.svg", mono: true, name: "GitHub Copilot" },
   // Antigravity signs in through antigravity.google/oauth-callback. Before
@@ -59,6 +64,8 @@ const AGENT_LOGOS: { match: RegExp; src: string; mono: boolean; name: string }[]
   { match: /(^|\.)meta\.ai$|^muse\b/i, src: "/logos/muse.png", mono: false, name: "Muse" },
 ];
 
+export const knownAgent = (host: string) => AGENT_LOGOS.some((l) => l.match.test(host));
+
 // Friendly name for a client we recognise by its verified host. Anything
 // we don't recognise shows its host, which is the part CIMD proves.
 export function agentName(host: string): string {
@@ -67,10 +74,10 @@ export function agentName(host: string): string {
 
 export function AgentMark({ host, size = 16 }: { host: string; size?: number }) {
   const hit = AGENT_LOGOS.find((l) => l.match.test(host));
-  if (!hit) {
+  if (!hit?.src) {
     return (
       <span aria-hidden="true" style={{ fontSize: Math.round(size * 0.8), fontWeight: 600, lineHeight: 1 }}>
-        {(host.charAt(0) || "?").toUpperCase()}
+        {((hit?.name ?? host).charAt(0) || "?").toUpperCase()}
       </span>
     );
   }

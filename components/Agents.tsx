@@ -26,6 +26,9 @@ export type AgentCardItem = {
   lastCall: string | null;
   stale: boolean;
   usage: { days: number[]; hours: number[] };
+  // An app that runs other agents (lib/harness.ts), and the ones it runs.
+  harness: boolean;
+  inside: { app: string; usage: { days: number[]; hours: number[] } }[];
 };
 
 const sum = (a: number[]) => a.reduce((x, y) => x + y, 0);
@@ -73,7 +76,8 @@ function AgentName({ host, stale }: { host: string; stale: boolean }) {
 // One agent: the owner's avatar, and beside it three lines: name and
 // @username ("you" pill on your own), the MCP URL, then the agent with its
 // calls on the right. Nothing sits right of the first two lines. Everyone
-// sees the same card; members just see only their own agents. The period
+// sees the same card; members just see only their own agents. Under an app
+// that runs other agents, each of them has a line with its own calls. The period
 // switch changes only this card. On a narrow card the number itself opens
 // the switch ("Calls today", "Calls this week"...) and "this week" goes.
 export function AgentCard({
@@ -137,6 +141,27 @@ export function AgentCard({
             <PeriodPick className="zq-ag-narrow" value={period} onChange={onPeriod} trigger={<b>{total}</b>} prefix="Calls " />
           </span>
         </div>
+        {item.inside.length > 0 && (
+          <ul className="zq-ag-in" aria-label={`Agents in ${agentName(item.host)}`}>
+            {item.inside.map((x) => {
+              const n = sum(urlSeries(x.usage, period));
+              return (
+                <li key={x.app}>
+                  <span className="zq-ag-logo">
+                    <AgentMark host={x.app} size={14} />
+                  </span>
+                  <span className="zq-ag-in-n">{agentName(x.app)}</span>
+                  <span className={`zq-ag-in-c${n === 0 ? " is-none" : ""}`}>
+                    {fmt(n)} {n === 1 ? "call" : "calls"}
+                  </span>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+        {item.harness && item.inside.length === 0 && (
+          <p className="zq-ag-in-none">Each agent in {agentName(item.host)} shows here once you start a chat with it.</p>
+        )}
       </div>
     </div>
   );
@@ -171,7 +196,8 @@ export function AgentList({
           )}
           <InfoBubble title="Agents" inline>
             Claude, ChatGPT, Cursor and the others, signed in to Zeqqat through an MCP URL. The same agent on two MCP URLs shows
-            twice, because each URL gives it different access.
+            twice, because each URL gives it different access. T3 Code signs in once for the agents it runs, so they show under
+            its name. An agent set up in its own settings signs in by itself and has its own card.
           </InfoBubble>
         </span>
       </div>
@@ -276,7 +302,13 @@ function UrlPicker({ options, value, onChange, showWorkspace }: { options: Conne
   );
 }
 
-function TileLogo({ logo, mono }: { logo: string | null; mono: boolean }) {
+function TileLogo({ name, logo, mono }: { name?: string; logo: string | null; mono: boolean }) {
+  if (!logo && name)
+    return (
+      <span className="zq-ag-tile-mark">
+        <AgentMark host={name} size={36} />
+      </span>
+    );
   if (!logo)
     return (
       <span className="zq-ag-tile-logo is-plus" aria-hidden="true">
@@ -332,7 +364,7 @@ export function ConnectAgents({
           return (
             <button key={a.key} type="button" className={`zq-ag-tile${on ? " is-on" : ""}`} onClick={() => setOpen({ key: a.key, name: a.name })}>
               {on && tick}
-              <TileLogo logo={a.logo} mono={a.mono} />
+              <TileLogo name={a.name} logo={a.logo} mono={a.mono} />
               <span className="zq-ag-tile-n">{a.name}</span>
             </button>
           );
