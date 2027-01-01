@@ -37,7 +37,7 @@ function GitHubIcon() {
   return <span className="zq-consent-gh" aria-hidden="true" />;
 }
 
-function Spinner() {
+export function Spinner() {
   return <span className="zq-consent-spin" aria-hidden="true" />;
 }
 

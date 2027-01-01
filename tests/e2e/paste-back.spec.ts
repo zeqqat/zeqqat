@@ -2,7 +2,8 @@ import { createHash, randomBytes } from "node:crypto";
 import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
 import { expect, test, type APIRequestContext, type Page } from "@playwright/test";
-import { E2E_BASE_URL } from "./constants";
+import { Client } from "pg";
+import { E2E_BASE_URL, E2E_POSTGRES } from "./constants";
 
 // The last step of connecting an AI on someone's own computer. T3 Code listens
 // on nothing and has the address pasted back (lib/paste-back.ts); everyone
@@ -24,7 +25,7 @@ async function start(request: APIRequestContext, name: string, port: number) {
     back,
     state,
     link: `${E2E_BASE_URL}/oauth/authorize?${q}`,
-    exchange: (code: string) => request.post(`${E2E_BASE_URL}/oauth/token`, { form: { grant_type: "authorization_code", client_id, redirect_uri: back, code, code_verifier: verifier, resource } }),
+    exchange: (code: string, proof = verifier) => request.post(`${E2E_BASE_URL}/oauth/token`, { form: { grant_type: "authorization_code", client_id, redirect_uri: back, code, code_verifier: proof, resource } }),
     tools: async (token: string) =>
       (await request.post(resource, { headers: { authorization: `Bearer ${token}`, accept: "application/json, text/event-stream" }, data: { jsonrpc: "2.0", id: 1, method: "tools/list", params: {} } })).text(),
   };
@@ -57,8 +58,71 @@ for (const [device, width, height] of [["phone", 375, 720], ["computer", 1280, 8
     expect(token.ok()).toBe(true);
     expect(await t3.tools((await token.json()).access_token)).toContain("zeqqat_whoami");
     expect((await t3.exchange(code)).status()).toBe(400);
+
+    // Done finds the sign-in and opens the dashboard.
+    await page.getByRole("button", { name: "Done" }).click();
+    await page.waitForURL((u) => /^\/[a-z0-9_]+$/.test(u.pathname));
   });
 }
+
+const shownCode = async (page: Page) => new URL(await page.locator(".zq-consent-say code").innerText()).searchParams.get("code")!;
+
+test("Done says when T3 Code isn't connected yet, and notices it while checking", async ({ page, request }) => {
+  const t3 = await start(request, "T3 Code", 42234);
+  await page.goto(t3.link);
+  await page.getByRole("button", { name: "Allow" }).click();
+  const done = page.getByRole("button", { name: "Done" });
+  await done.click();
+  await expect(page.getByText("Checking if T3 Code is connected...")).toBeVisible();
+  await expect(page.locator(".zq-consent-done .zq-consent-spin")).toBeVisible();
+  await expect(done).toBeDisabled();
+  await expect(page.getByText("T3 Code isn't connected yet. Paste the address there, then press Done again.")).toBeVisible({ timeout: 15_000 });
+  await expect(page.locator(".zq-consent-spin")).toHaveCount(0);
+
+  // Pasted a moment after pressing Done again.
+  const code = await shownCode(page);
+  await done.click();
+  expect((await t3.exchange(code)).ok()).toBe(true);
+  await page.waitForURL((u) => /^\/[a-z0-9_]+$/.test(u.pathname));
+});
+
+test("Done never takes an earlier sign-in for this one", async ({ page, request }) => {
+  const t3 = await start(request, "T3 Code", 43234);
+  await page.goto(t3.link);
+  await page.getByRole("button", { name: "Allow" }).click();
+  await expect(page.getByRole("button", { name: "Done" })).toBeVisible();
+  expect((await t3.exchange(await shownCode(page))).ok()).toBe(true);
+
+  // The same T3 Code signs in again, and this time gets its proof wrong.
+  await page.goto(t3.link);
+  await page.getByRole("button", { name: "Allow" }).click();
+  await expect(page.getByRole("button", { name: "Done" })).toBeVisible();
+  expect((await t3.exchange(await shownCode(page), randomBytes(32).toString("base64url"))).status()).toBe(400);
+  await page.getByRole("button", { name: "Done" }).click();
+  await expect(page.getByText("T3 Code tried this address but didn't get in.")).toBeVisible({ timeout: 15_000 });
+});
+
+test("Done offers a new address once this one has expired", async ({ page, request }) => {
+  const t3 = await start(request, "T3 Code", 44234);
+  await page.goto(t3.link);
+  await page.getByRole("button", { name: "Allow" }).click();
+  await expect(page.getByRole("button", { name: "Done" })).toBeVisible();
+  const old = await shownCode(page);
+  const db = new Client({ connectionString: E2E_POSTGRES });
+  await db.connect();
+  await db.query("update oauth_authorization_code set expires_at = now() - interval '1 minute' where code_hash = $1", [createHash("sha256").update(old).digest("hex")]);
+  await db.end();
+  await page.getByRole("button", { name: "Done" }).click();
+  await expect(page.getByText("This address has expired.")).toBeVisible();
+  await page.getByRole("button", { name: "Get a new address" }).click();
+  await page.getByRole("button", { name: "Allow" }).click();
+  await expect(page.getByRole("button", { name: "Done" })).toBeVisible();
+  const code = await shownCode(page);
+  expect(code).not.toBe(old);
+  expect((await t3.exchange(code)).ok()).toBe(true);
+  await page.getByRole("button", { name: "Done" }).click();
+  await page.waitForURL((u) => /^\/[a-z0-9_]+$/.test(u.pathname));
+});
 
 test("Cancel for T3 Code says so, and opens nothing", async ({ page, request }) => {
   const t3 = await start(request, "T3 Code", 41234);

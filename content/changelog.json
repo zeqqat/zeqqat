@@ -1,5 +1,14 @@
 [
   {
+    "version": "0.26.1",
+    "date": "2027-01-01",
+    "at": "2027-01-01T15:43:36Z",
+    "changes": [
+      "Connecting T3 Code: a Done button checks that it got in, then opens your dashboard",
+      "If it isn't connected yet, or the address has expired, the page says what to do next"
+    ]
+  },
+  {
     "version": "0.26.0",
     "date": "2027-01-01",
     "at": "2027-01-01T11:19:36Z",

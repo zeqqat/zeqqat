@@ -1363,6 +1363,12 @@ body {
 .zq-consent-copy {
   flex: 1 1 100%;
 }
+.zq-consent-done {
+  align-items: center;
+}
+.zq-consent-done .zq-action {
+  flex: 1 1 auto;
+}
 @media (prefers-reduced-motion: reduce) {
   .zq-consent-spin {
     animation: none;

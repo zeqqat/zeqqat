@@ -1,6 +1,7 @@
-import { and, eq, isNull, ne } from "drizzle-orm";
+import { and, eq, gte, inArray, isNull, ne } from "drizzle-orm";
 import { db } from "../db";
 import {
+  agentEvent,
   oauthAuthorizationCode,
   oauthClient,
   oauthGrant,
@@ -10,7 +11,7 @@ import {
 } from "../db/schema";
 import { findConnectionByPath, parseConnectionPath } from "./connections";
 import { publicUrl } from "./env";
-import { recordAgentEvent, touchGrant } from "./agent-live";
+import { liveGrant, recordAgentEvent, touchGrant } from "./agent-live";
 import { newId } from "./id";
 import { agentHost } from "./permissions";
 import { pkceS256, randomToken, sha256Hex, timingSafeEqual } from "./oauth-crypto";
@@ -328,6 +329,43 @@ export async function exchangeAuthorizationCode(params: {
   await noteConnect(grant, client, row.userId, row.connectionId ?? null).catch(() => {});
   const tokens = await issueTokenPair(grant.id);
   return { ...tokens, scope: row.scope };
+}
+
+// When a code was made, by the database's own clock.
+export async function codeMadeAt(code: string): Promise<Date | null> {
+  const row = await db.query.oauthAuthorizationCode.findFirst({ where: eq(oauthAuthorizationCode.codeHash, sha256Hex(code)) });
+  return row?.createdAt ?? null;
+}
+
+// What became of a code its person carried to the agent by hand
+// (components/PasteBack.tsx). A code is deleted the moment an agent uses it,
+// right or wrong, so a missing one only counts as connected when this agent
+// signed in since. An earlier sign-in of the same agent never does.
+export type HandedCode = { code: string; oauthClientId: string; connectionId: string; madeAt: string };
+export type HandedCodeState = "connected" | "waiting" | "expired" | "refused";
+
+export async function handedCodeState(handed: HandedCode, userId: string): Promise<HandedCodeState> {
+  const row = await db.query.oauthAuthorizationCode.findFirst({
+    where: and(eq(oauthAuthorizationCode.codeHash, sha256Hex(handed.code)), eq(oauthAuthorizationCode.userId, userId)),
+  });
+  if (row) return row.expiresAt.getTime() < Date.now() ? "expired" : "waiting";
+
+  const [signedIn] = await db
+    .select({ id: agentEvent.id })
+    .from(agentEvent)
+    .innerJoin(oauthGrant, eq(oauthGrant.id, agentEvent.grantId))
+    .where(
+      and(
+        eq(oauthGrant.userId, userId),
+        eq(oauthGrant.oauthClientId, handed.oauthClientId),
+        eq(oauthGrant.connectionId, handed.connectionId),
+        inArray(agentEvent.kind, ["connected", "reconnected"]),
+        gte(agentEvent.at, new Date(handed.madeAt)),
+        liveGrant,
+      ),
+    )
+    .limit(1);
+  return signedIn ? "connected" : "refused";
 }
 
 // POST /oauth/token, grant_type=refresh_token. Rotating: the old refresh

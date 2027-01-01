@@ -280,7 +280,7 @@ export function AgentPanel({ agent, mcpUrl, urlId }: { agent: AgentKey; mcpUrl: 
             <li>
               In T3 Code, open <b>Settings → Tools</b> and click <b>Sign in</b> next to <b>zeqqat</b>
             </li>
-            <li>Allow it here, then copy the address you end on and paste it back into T3 Code</li>
+            <li>Allow it here, then copy the address you end on and paste it back into T3 Code. Press <b>Done</b> here to check it worked</li>
           </ol>
           <p className="zq-note">One sign-in covers the agents T3 Code runs, such as Claude Code and Codex. Each shows under T3 Code on your Agents page.</p>
         </div>
