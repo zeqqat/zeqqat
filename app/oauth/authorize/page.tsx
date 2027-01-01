@@ -3,7 +3,7 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { ConsentButtons, SignInButtons, SwitchAccount } from "../../../components/ConsentControls";
 import { AgentMark, agentName } from "../../../components/Marks";
-import { PasteBackConsent, PasteConnected } from "../../../components/PasteBack";
+import { PasteBackConsent, PasteConnected, PasteConnectedBefore } from "../../../components/PasteBack";
 import { PublicHeader } from "../../../components/PublicHeader";
 import { RememberAiClient } from "../../../components/SignupBeacon";
 import { db } from "../../../db";
@@ -13,7 +13,7 @@ import { signInProviders } from "../../../lib/auth";
 import { publicUrl } from "../../../lib/env";
 import { accessLine } from "../../../lib/access-line";
 import { sunsetState } from "../../../lib/connections";
-import { connectionFromResource, getClientByClientId, signInDone, validateRedirectUri } from "../../../lib/oauth";
+import { connectedBefore, connectionFromResource, getClientByClientId, signInDone, validateRedirectUri } from "../../../lib/oauth";
 import { isFixedResource, usableConnections } from "../../../lib/fixed-mcp";
 import { makeFirstMcpUrlAction } from "../../../lib/actions/fixed-mcp";
 import { pastesBack, takesPaste } from "../../../lib/paste-back";
@@ -210,9 +210,9 @@ export default async function AuthorizePage({
   ) : null;
 
   // Allow and Cancel, the same for both kinds of address below.
-  const consent = (fields: React.ReactNode) =>
+  const consent = (fields: React.ReactNode, before = false) =>
     byHand ? (
-      <PasteBackConsent agent={agentName(host)} signIn={signIn} after={who}>
+      <PasteBackConsent agent={agentName(host)} signIn={signIn} before={before} after={who}>
         {hidden}
         {fields}
       </PasteBackConsent>
@@ -228,6 +228,24 @@ export default async function AuthorizePage({
         )}
         {who}
       </>
+    );
+
+  // The same app may be connected from an earlier sign-in. Then the page says
+  // that first, and never that this sign-in worked. For apps that are pasted
+  // back to only: every other app's browser leaves this page by itself.
+  const earlier = async (urls: { id: string; name: string }[]) => {
+    if (!byHand || !session?.user) return null;
+    const id = await connectedBefore(client, session.user.id, urls.map((u) => u.id));
+    const url = urls.find((u) => u.id === id);
+    return url ? { mcpUrl: url.name, home: await homePathFor(session.user.id) } : null;
+  };
+  const withEarlier = (before: { mcpUrl: string; home: string } | null, body: React.ReactNode) =>
+    before ? (
+      <PasteConnectedBefore agent={agentName(host)} {...before}>
+        {body}
+      </PasteConnectedBefore>
+    ) : (
+      body
     );
 
   // Signing in through the fixed address, zeqqat.com/mcp (lib/fixed-mcp.ts):
@@ -259,23 +277,30 @@ export default async function AuthorizePage({
         </Shell>
       );
     }
+    const before = await earlier(choices);
     return (
       <Shell host={host}>
-        <p className="zq-consent-sub">
-          {choices.length === 1 ? `${agentName(host)} can only reach this MCP URL:` : `Which MCP URL should ${agentName(host)} use?`}
-        </p>
-        {consent(
-          <div className="zq-consent-choices">
-            {choices.map((c, i) => (
-              <label key={c.id} className="zq-consent-choice">
-                <input type="radio" name="connection_id" value={c.id} defaultChecked={i === 0} />
-                <span>
-                  <b>{c.name}</b> <span className="zq-consent-ws">in {c.workspaceName}</span>
-                  <span className="zq-consent-url">{c.url}</span>
-                </span>
-              </label>
-            ))}
-          </div>,
+        {withEarlier(
+          before,
+          <>
+            <p className="zq-consent-sub">
+              {choices.length === 1 ? `${agentName(host)} can only reach this MCP URL:` : `Which MCP URL should ${agentName(host)} use?`}
+            </p>
+            {consent(
+              <div className="zq-consent-choices">
+                {choices.map((c, i) => (
+                  <label key={c.id} className="zq-consent-choice">
+                    <input type="radio" name="connection_id" value={c.id} defaultChecked={i === 0} />
+                    <span>
+                      <b>{c.name}</b> <span className="zq-consent-ws">in {c.workspaceName}</span>
+                      <span className="zq-consent-url">{c.url}</span>
+                    </span>
+                  </label>
+                ))}
+              </div>,
+              !!before,
+            )}
+          </>,
         )}
       </Shell>
     );
@@ -316,10 +341,16 @@ export default async function AuthorizePage({
 
     const access = (await accessLine(conn.id, conn.workspaceId, role)) ?? "Nothing yet. An admin adds instances to this MCP URL.";
 
+    const before = await earlier([conn]);
     return (
       <Shell host={host}>
-        <Scope {...scope} access={access} />
-        {consent(<input type="hidden" name="connection_id" value={conn.id} />)}
+        {withEarlier(
+          before,
+          <>
+            <Scope {...scope} access={access} />
+            {consent(<input type="hidden" name="connection_id" value={conn.id} />, !!before)}
+          </>,
+        )}
       </Shell>
     );
   }

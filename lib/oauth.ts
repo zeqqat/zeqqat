@@ -1,4 +1,4 @@
-import { and, eq, inArray, isNull, ne, sql } from "drizzle-orm";
+import { and, desc, eq, inArray, isNull, ne, sql } from "drizzle-orm";
 import { db } from "../db";
 import {
   agentEvent,
@@ -354,6 +354,22 @@ export async function signInDone(signIn: SignIn, userId: string): Promise<boolea
     )
     .limit(1);
   return !!done;
+}
+
+// The one of these MCP URLs this app already gets in through, from a sign-in
+// other than the one under way: the newest. Told apart by agentHost, like the
+// Agents page, because an app can register again each time it signs in. Says
+// nothing about the sign-in under way.
+export async function connectedBefore(client: { clientId: string; clientName: string }, userId: string, connectionIds: string[]): Promise<string | null> {
+  if (connectionIds.length === 0) return null;
+  const live = await db
+    .select({ connectionId: oauthGrant.connectionId, clientId: oauthClient.clientId, clientName: oauthClient.clientName })
+    .from(oauthGrant)
+    .innerJoin(oauthClient, eq(oauthClient.id, oauthGrant.oauthClientId))
+    .where(and(eq(oauthGrant.userId, userId), inArray(oauthGrant.connectionId, connectionIds), liveGrant))
+    .orderBy(desc(oauthGrant.createdAt));
+  const host = agentHost(client.clientId, client.clientName);
+  return live.find((g) => agentHost(g.clientId, g.clientName) === host)?.connectionId ?? null;
 }
 
 // What became of a code its person carried to the agent by hand

@@ -33,10 +33,36 @@ export function PasteConnected({ agent, home }: { agent: string; home: string })
   );
 }
 
+// The app is in already, from a sign-in before this one. That is most often
+// what the person came to check, so it comes first; this sign-in, which has
+// not happened, is one press away.
+export function PasteConnectedBefore({ agent, mcpUrl, home, children }: { agent: string; mcpUrl: string; home: string; children: React.ReactNode }) {
+  const [again, setAgain] = useState(false);
+  if (again) return <>{children}</>;
+  return (
+    <div>
+      <p className="zq-consent-warn">
+        {agent} is already connected to <b>{mcpUrl}</b>.
+      </p>
+      <div className="zq-row-btns">
+        <a href={home} className="zq-action zq-action-primary zq-consent-copy">
+          Open your dashboard
+        </a>
+      </div>
+      <div className="zq-row-btns zq-consent-done">
+        <button type="button" className="zq-action" onClick={() => setAgain(true)}>
+          Sign in again
+        </button>
+      </div>
+      <p className="zq-consent-who">Only needed if {agent} is asking you to sign in.</p>
+    </div>
+  );
+}
+
 // The consent form for an AI app that listens on nothing (lib/paste-back.ts):
 // after Allow, the address to paste back shows here. It is never put in this
 // page's own address, so it stays out of history and logs.
-export function PasteBackConsent({ agent, signIn, children, after }: { agent: string; signIn: SignIn; children: React.ReactNode; after?: React.ReactNode }) {
+export function PasteBackConsent({ agent, signIn, before = false, children, after }: { agent: string; signIn: SignIn; before?: boolean; children: React.ReactNode; after?: React.ReactNode }) {
   const [address, allow] = useActionState(authorizeByHandAction, null);
   const [cancelled, setCancelled] = useState(false);
   const [home, setHome] = useState<string | null>(null);
@@ -158,7 +184,10 @@ export function PasteBackConsent({ agent, signIn, children, after }: { agent: st
       <p className="zq-consent-warn" role="status">
         {answer === null && copied && `Pasted it into ${agent}? Press Done.`}
         {answer === "checking" && `Checking if ${agent} is connected...`}
-        {answer === "waiting" && `${agent} isn't connected yet. Paste the address there, then press Done again.`}
+        {answer === "waiting" &&
+          (before
+            ? `This new sign-in isn't finished. Paste the address into ${agent}, then press Done again. Your earlier connection still works.`
+            : `${agent} isn't connected yet. Paste the address there, then press Done again.`)}
         {answer === "refused" && `${agent} tried this address but didn't get in. Press Sign in there to start again.`}
         {answer === "failed" && "Zeqqat couldn't check just now. Press Done again."}
       </p>

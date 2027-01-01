@@ -1060,7 +1060,9 @@ maps to Gemini, like `google.com`; Antigravity shows as
   Zeqqat every 2 seconds, and on Done, whether the app got in (`signInDone`,
   `lib/oauth.ts`). It goes by the sign-in's own `code_challenge`, kept on the
   connected event, not by the code: a refreshed page shows a second code, and
-  an older or disconnected sign-in must never count.
+  an older or disconnected sign-in must never count. When that app is still
+  connected from an earlier sign-in (`connectedBefore`), the page says so
+  first, with "Sign in again" second, and never that the new one worked.
   `tests/e2e/paste-back.spec.ts`.
 
 ## Signing up from a prompt (`/auth.md`)

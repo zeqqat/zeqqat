@@ -1,5 +1,13 @@
 [
   {
+    "version": "0.26.3",
+    "date": "2027-01-01",
+    "at": "2027-01-01T22:38:55Z",
+    "changes": [
+      "Connecting T3 Code: when it is already connected, the page says so first, and signing in again is the second choice"
+    ]
+  },
+  {
     "version": "0.26.2",
     "date": "2027-01-01",
     "at": "2027-01-01T20:38:54Z",

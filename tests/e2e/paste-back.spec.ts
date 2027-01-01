@@ -39,6 +39,8 @@ function signIn(request: APIRequestContext, client_id: string, back: string) {
 // The page allows one visitor 20 opens a minute, so each test is its own.
 test.beforeEach(async ({ page }, info) => {
   await page.setExtraHTTPHeaders({ "x-forwarded-for": `10.78.${info.line % 250}.${info.title.length}` });
+  // The T3 Code an earlier test connected is gone (not harness.spec.ts's own).
+  await sql("update oauth_grant set revoked_at = now() where revoked_at is null and oauth_client_id in (select id from oauth_client where client_name = 'T3 Code' and client_id like 'zq_dcr_%')", []);
 });
 
 const atHome = (u: URL) => /^\/[a-z0-9_]+$/.test(u.pathname);
@@ -127,6 +129,7 @@ test("an earlier sign-in of the same T3 Code never counts for a new one", async 
   // It signs in again while still connected, and gets its proof wrong.
   const again = signIn(request, t3.clientId, t3.back);
   await page.goto(again.link);
+  await page.getByRole("button", { name: "Sign in again" }).click();
   await page.getByRole("button", { name: "Allow" }).click();
   await expect(page.getByRole("button", { name: "Done" })).toBeVisible();
   expect((await again.exchange(await shownCode(page), randomBytes(32).toString("base64url"))).status()).toBe(400);
@@ -152,6 +155,67 @@ for (const [what, change] of [
     await expect(connected(page)).toHaveCount(0);
   });
 }
+
+const before = (page: Page) => page.getByText(/T3 Code is already connected to/);
+
+test("the old page of a sign-in from before this was kept says T3 Code is already connected", async ({ page, request }) => {
+  const t3 = await start(request, "T3 Code", 50234);
+  await page.goto(t3.link);
+  await page.getByRole("button", { name: "Allow" }).click();
+  await expect(page.getByRole("button", { name: "Done" })).toBeVisible();
+  expect((await t3.exchange(await shownCode(page))).ok()).toBe(true);
+  await expect(connected(page)).toBeVisible({ timeout: 15_000 });
+  // Connected by a Zeqqat that didn't note which sign-in it was.
+  await sql("update agent_event set detail = null where grant_id in (select g.id from oauth_grant g join oauth_client c on c.id = g.oauth_client_id where c.client_id = $1)", [t3.clientId]);
+  for (const [width, height] of [[375, 720], [1280, 800]]) {
+    await page.setViewportSize({ width, height });
+    await page.goto(t3.link);
+    await expect(before(page)).toBeVisible();
+    await expect(connected(page)).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Allow" })).toHaveCount(0);
+    expect(await fits(page)).toBe(true);
+  }
+  await page.getByRole("link", { name: "Open your dashboard" }).click();
+  await page.waitForURL(atHome);
+});
+
+test("a new sign-in from a connected T3 Code says so, and never that the new one worked", async ({ page, request }) => {
+  const t3 = await start(request, "T3 Code", 51234);
+  await page.goto(t3.link);
+  await page.getByRole("button", { name: "Allow" }).click();
+  await expect(page.getByRole("button", { name: "Done" })).toBeVisible();
+  expect((await t3.exchange(await shownCode(page))).ok()).toBe(true);
+
+  // T3 Code registers again, on another port, when it signs in again.
+  const fresh = await start(request, "T3 Code", 52234);
+  await page.goto(fresh.link);
+  await expect(before(page)).toBeVisible();
+  await expect(connected(page)).toHaveCount(0);
+  await page.getByRole("button", { name: "Sign in again" }).click();
+  await page.getByRole("button", { name: "Allow" }).click();
+  await page.getByRole("button", { name: "Done" }).click();
+  await expect(page.getByText("This new sign-in isn't finished.")).toBeVisible({ timeout: 15_000 });
+  await expect(connected(page)).toHaveCount(0);
+
+  // And it still finishes like any other.
+  expect((await fresh.exchange(await shownCode(page))).ok()).toBe(true);
+  await expect(connected(page)).toBeVisible({ timeout: 15_000 });
+});
+
+test("another app's connection never counts as T3 Code's", async ({ page, request }) => {
+  const other = await start(request, "Claude Code", 53234);
+  await page.route(`${other.back}**`, (r) => r.fulfill({ body: "Back in the AI" }));
+  await page.goto(other.link);
+  const back = page.waitForURL(`${other.back}**`);
+  await page.getByRole("button", { name: "Allow" }).click();
+  await back;
+  expect((await other.exchange(new URL(page.url()).searchParams.get("code")!)).ok()).toBe(true);
+
+  const t3 = await start(request, "T3 Code", 54234);
+  await page.goto(t3.link);
+  await expect(page.getByRole("button", { name: "Allow" })).toBeVisible();
+  await expect(before(page)).toHaveCount(0);
+});
 
 test("an expired address is noticed, and a new one works", async ({ page, request }) => {
   const t3 = await start(request, "T3 Code", 44234);
