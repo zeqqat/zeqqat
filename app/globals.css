@@ -2266,6 +2266,8 @@ a.zq-kpi:hover {
 /* header: account menu on the right */
 .zq-appbar-r {
   display: flex;
+  /* the path gives way, never the balance or the account menu */
+  flex: 0 0 auto;
   align-items: center;
   gap: 12px;
 }
@@ -2319,7 +2321,7 @@ a.zq-kpi:hover {
 .zq .zq-bal.is-low {
   border-color: color-mix(in srgb, var(--amber) 50%, var(--line2));
   background: color-mix(in srgb, var(--amber) 12%, var(--bg));
-  color: var(--amber);
+  color: color-mix(in srgb, var(--amber) 70%, var(--fg));
 }
 .zq-bal.is-low .zq-bal-add {
   color: inherit;
