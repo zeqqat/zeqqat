@@ -12,7 +12,8 @@ import { E2E_BASE_URL, E2E_POSTGRES } from "./constants";
 async function start(request: APIRequestContext, name: string, port: number) {
   const back = `http://127.0.0.1:${port}/callback`;
   const res = await request.post(`${E2E_BASE_URL}/oauth/register`, {
-    headers: { "x-forwarded-for": `10.77.0.${port % 250}` },
+    // Its own address for every port: one may register 10 apps an hour.
+    headers: { "x-forwarded-for": `10.77.${port >> 8}.${port & 255}` },
     data: { client_name: name, redirect_uris: [back], grant_types: ["authorization_code", "refresh_token"], response_types: ["code"], token_endpoint_auth_method: "none" },
   });
   expect(res.ok()).toBe(true);
