@@ -244,7 +244,10 @@ need an org on zeqqat.com, not a local one (planned, not built).
   `@zeqqat/zeqqat_studio` (makeVideo, makeImage, makeVoiceover, getWork,
   getBalance). Off unless `ZEQQAT_PAID=1` and every setting is there
   (`settings.ts`, `.env.example`); then the app, the Balance page and the
-  Paystack routes don't exist. `ledger.ts` is the only code that changes a
+  Paystack routes don't exist. The top bar shows the balance of the account in
+  the path (`pill.ts`, `components/BalancePill.tsx`): a wallet with no number
+  until it is used, amber when an ordinary video may be refused, "Adding $5"
+  while Paystack is still working on a payment. `ledger.ts` is the only code that changes a
   balance: money is set aside before the provider is asked, and work ends
   once, charged or given back. `products.ts` holds what is sold, with which
   model, and the providers' prices: update them when they change. People pick
