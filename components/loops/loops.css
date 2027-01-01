@@ -100,6 +100,13 @@
 .zq details.zq-lp-box{display:block}
 .zq details.zq-lp-box[open]>summary{margin-bottom:16px}
 .zq .zq-lp-box.is-row{flex-direction:row;align-items:center;justify-content:space-between;gap:14px}
+.zq .zq-lp-box.is-ask{border-color:var(--amber)}
+.zq .zq-lp-box .zq-lp-answer{display:flex;flex-direction:column;gap:10px}
+.zq .zq-lp-btns.is-left{justify-content:flex-start}
+.zq .zq-lp-form fieldset.zq-lp-days{flex-flow:row wrap;gap:8px 16px}
+.zq .zq-lp-form .zq-lp-days label{display:inline-flex;align-items:center;gap:6px}
+.zq .zq-lp-form .zq-lp-days label>span{margin:0;color:var(--fg);font-size:13px}
+.zq .zq-lp-form label[hidden]{display:none}
 .zq .zq-lp-box p{margin:0;overflow-wrap:anywhere}
 .zq .zq-lp-box h3{margin:0;font:inherit;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--dim)}
 .zq .zq-lp-h{margin:0;font-family:var(--font-display);font-weight:800;font-size:17px;line-height:1.3}

@@ -50,6 +50,11 @@ export default function Privacy() {
             <li>We use it only to run the service for you: sign you in, make the calls your agents ask for, and show you the log.</li>
             <li>We do not sell your data and we do not use it to train AI models.</li>
             <li>
+              If you have Zeqqat run a loop on a schedule, what its steps read in your apps goes to the AI model you pick for it, through{" "}
+              <a href="https://openrouter.ai/privacy">OpenRouter</a>. Zeqqat asks OpenRouter to use only companies that don&rsquo;t collect it, except for free models, which may. Zeqqat itself removes
+              what a lap read when the lap ends.
+            </li>
+            <li>
               Website analytics use a self-hosted Umami instance that does not track you across sites. Your browser keeps the site you first came from and the first page you saw for up to 30
               days, and when you sign up, Umami records them with the AI app you connected, so we know which pages and links bring people in. It also records when your first tool call through
               Zeqqat works, under a code derived from your account, never your name or email. On the public pages, Umami records clicks and scrolling for heatmaps and session replays.
@@ -76,7 +81,8 @@ export default function Privacy() {
               their runs. These may include data from your Google account.
             </li>
             <li>
-              <b>How your data is shared.</b> Your Google data is provided to the AI app you connect, at your request.
+              <b>How your data is shared.</b> Your Google data is provided to the AI app you connect, at your request, and to
+              the AI model you pick when you have Zeqqat run a loop on a schedule.
               Loops you set up can also pass data between the apps you choose, at your direction. We do not sell your
               Google data, use it for advertising, or use it to train AI models.
             </li>
@@ -129,8 +135,8 @@ export default function Privacy() {
               AI writes in a loop stay until you delete the loop.
             </li>
             <li>
-              <b>How it is shared.</b> YouTube&rsquo;s answers go to the AI app you connect, at your request, and to the
-              apps you choose in your own loops. We don&rsquo;t sell them, use them for advertising, or use them to train AI
+              <b>How it is shared.</b> YouTube&rsquo;s answers go to the AI app you connect, at your request, to the
+              apps you choose in your own loops, and to the AI model you pick when you have Zeqqat run a loop on a schedule. We don&rsquo;t sell them, use them for advertising, or use them to train AI
               models.
             </li>
             <li>

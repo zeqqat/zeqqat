@@ -3,6 +3,7 @@ import { db } from "../../db";
 import { loop, loopLap, loopLesson, loopVersion, organization, user } from "../../db/schema";
 import { newId } from "../id";
 import { renamedTo } from "../username-alias";
+import { schedulesFor, waitingIn, type ScheduleRow, type Waiting } from "./auto/schedule";
 import { isLoopSlug, loopApps, parseDefinition, shareable, slugify, type LoopDefinition, type LoopKind } from "./definition";
 
 // Loops in the database: reads for the pages and zeqqat_loop, and the
@@ -31,6 +32,10 @@ export type LoopWithOwner = LoopRow & {
   // A public loop this one was copied from, when it has a newer version.
   updateAvailable: number | null;
   needsYou: boolean;
+  // Zeqqat starts its laps itself (lib/loops/auto), and a lap of those that
+  // waits for a person.
+  schedule: ScheduleRow | null;
+  waiting: Waiting | null;
 };
 
 export function loopRef(ns: string, slug: string): string {
@@ -94,7 +99,10 @@ async function decorate(rows: LoopRow[]): Promise<LoopWithOwner[]> {
   const sources = srcIds.length
     ? await db.select({ id: loop.id, version: loop.version, visibility: loop.visibility }).from(loop).where(inArray(loop.id, srcIds))
     : [];
+  const [schedules, waits] = await Promise.all([schedulesFor(ids), waitingIn(ids)]);
   return rows.map((r) => {
+    const schedule = schedules.get(r.id) ?? null;
+    const waiting = waits.get(r.id) ?? null;
     const list = byLoop.get(r.id) ?? [];
     const done = list.filter((l) => l.kpiValue !== null);
     const src = sources.find((s) => s.id === r.copiedFromLoopId);
@@ -110,7 +118,9 @@ async function decorate(rows: LoopRow[]): Promise<LoopWithOwner[]> {
       asking,
       updateAvailable:
         src && src.visibility === "public" && r.copiedFromVersion !== null && src.version > r.copiedFromVersion ? src.version : null,
-      needsYou: r.status === "paused" || last?.status === "stopped" || asking !== null,
+      needsYou: r.status === "paused" || last?.status === "stopped" || asking !== null || waiting !== null || !!(schedule?.active && schedule.problem),
+      schedule,
+      waiting,
     };
   });
 }

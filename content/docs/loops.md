@@ -26,14 +26,38 @@ Press play on a loop and paste the prompt into your AI. It is one line, like thi
 Run the Zeqqat loop "Weekly SEO loop": https://zeqqat.com/loops/you/weekly_seo_loop
 ```
 
-Zeqqat gives your AI the full instructions when it opens the loop, and says which apps still have to be connected. Zeqqat doesn't start laps by itself. To run one every week, put the same line in your AI's own schedule.
+Zeqqat gives your AI the full instructions when it opens the loop, and says which apps still have to be connected.
+
+## Run a loop on a schedule {#schedule}
+
+Zeqqat can run a loop by itself, so nothing of yours has to be open. Open the loop and press **Set a schedule**:
+
+1. Pick when it runs: every few hours, on some days at a time, or once a month.
+2. Pick which AI does the steps that need thinking, and how it is paid. A loop with only workflow steps needs no AI and costs nothing.
+3. Say what a lap and a month may cost at most.
+
+To pay for the AI, connect your own [OpenRouter](https://openrouter.ai) account under Apps. Any model there that can use tools works: a cheap one such as DeepSeek for reading and counting, a dearer one such as Claude Sonnet for writing and finding causes. Free models work too, but they can be slow, and some keep what they are sent. What the steps read goes to the model you pick.
+
+A lap runs with the access of whoever saved the schedule, through the MCP URL they picked, under the same [permissions](/i/docs/permissions) as everything else. Every call shows in Activity.
+
+What Zeqqat does when nobody is there:
+
+- **It never deletes anything.**
+- **It asks before a new change.** The first time an AI step wants to change something in an app, the lap stops and the loop's page shows what would be sent. Say yes once, or for every lap. A check asks there too, when its rule is true.
+- **It hands over what it can't do.** A step that needs your browser or your files waits for your own AI. Paste the loop's prompt, and it picks the lap up where Zeqqat stopped.
+- **It stays under your limits.** Before each question to the AI, the most it can cost has to fit in what is left of the lap's limit. If it doesn't, the lap stops and says so. Once a month's laps reach its limit, no more start until the next month.
+- **It shows what didn't run.** A lap that couldn't start says why on the loop's card. When Zeqqat was off at the time, one lap starts as soon as it is back. Two laps in a row that fail or make the number worse pause the loop, unless the loop says another number.
+
+While a lap waits for you, it costs nothing and no other lap starts. After two weeks without an answer it ends. What a lap read in your apps is removed when it ends; its summary, its lessons and Activity stay.
+
+You can also leave the schedule off and put the same one-line prompt in your AI's own schedule.
 
 ## The three kinds of steps {#steps}
 
 | Step | Who does it |
 | --- | --- |
 | Workflow | Zeqqat, with no AI. The same calls every lap |
-| AI | Your AI, for work that needs judgment |
+| AI | Your AI, for work that needs judgment. On a schedule, the model you picked |
 | Check | You, and only when the step's rule is true |
 
 ## Workflow steps {#workflow-steps}

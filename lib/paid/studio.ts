@@ -2,7 +2,7 @@
 // voiceover, paid from the account's balance. lib/executor.ts sends its calls
 // here instead of to an address, after the same checks as any other call.
 
-import { and, asc, eq, inArray, lt } from "drizzle-orm";
+import { and, asc, eq, inArray, lt, ne } from "drizzle-orm";
 import { db } from "../../db";
 import { paidWork } from "../../db/schema";
 import { publicUrl } from "../env";
@@ -100,13 +100,13 @@ async function look(caller: StudioCaller, s: PaidSettings, id: string): Promise<
 }
 
 // Finishes work nobody asks about any more, so its money doesn't stay set
-// aside. Every server runs it; the ledger lets only one of them end a piece.
+// aside. A loop's laps settle their own (lib/loops/auto/pay.ts). Every server runs it; the ledger lets only one of them end a piece.
 export async function finishOpenWork(): Promise<void> {
   const s = paid();
   if (!s) return;
-  const stale = await db.select({ id: paidWork.id }).from(paidWork).where(and(eq(paidWork.status, "starting"), lt(paidWork.createdAt, new Date(Date.now() - STARTING_MS)))).limit(20);
+  const stale = await db.select({ id: paidWork.id }).from(paidWork).where(and(eq(paidWork.status, "starting"), ne(paidWork.kind, "loop"), lt(paidWork.createdAt, new Date(Date.now() - STARTING_MS)))).limit(20);
   for (const w of stale) await finish(w.id, { status: "failed", error: "Zeqqat restarted while this was being asked for." });
-  const due = await db.select().from(paidWork).where(and(inArray(paidWork.status, ["working"]), lt(paidWork.nextCheckAt, new Date()))).orderBy(asc(paidWork.nextCheckAt)).limit(20);
+  const due = await db.select().from(paidWork).where(and(inArray(paidWork.status, ["working"]), ne(paidWork.kind, "loop"), lt(paidWork.nextCheckAt, new Date()))).orderBy(asc(paidWork.nextCheckAt)).limit(20);
   for (const w of due) await lookAgain(s, w).catch((err) => console.error("[zeqqat] studio: looking at a job failed:", err));
 }
 

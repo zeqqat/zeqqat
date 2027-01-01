@@ -875,7 +875,7 @@ export const paidWork = pgTable("paid_work", {
   workspaceId: uuid("workspace_id").notNull(),
   instanceId: uuid("instance_id").notNull(),
   userId: uuid("user_id"),
-  kind: text("kind").notNull(), // video | image | voice
+  kind: text("kind").notNull(), // video | image | voice | loop (a lap; instance_id is the loop's)
   // What was made, in words: "8-second video, best".
   title: text("title").notNull(),
   provider: text("provider").notNull(), // vercel | openrouter
@@ -1291,9 +1291,9 @@ export const relayCall = pgTable("relay_call", {
 // A loop is a goal the user's AI agent works on again and again: a trigger,
 // steps (workflows Zeqqat runs itself, AI steps the agent does, human
 // checks that ask only when their rule fires), a KPI it tries to move, and
-// lessons it keeps between runs. One run is a lap. Zeqqat has no scheduler
-// or model of its own: the agent drives each lap through zeqqat_loop and
-// Zeqqat records it. Owned by an account, like policies; public loops can
+// lessons it keeps between runs. One run is a lap. The agent drives a lap
+// through zeqqat_loop and Zeqqat records it, or Zeqqat drives it itself on a
+// schedule (loop_schedule below). Owned by an account, like policies; public loops can
 // be copied by anyone (the copy is theirs, and only gets "update
 // available"). A loop names app types (integration slugs), never anyone's
 // instances or keys, so a copy runs on the copier's own apps.
@@ -1419,6 +1419,103 @@ export const loopLesson = pgTable("loop_lesson", {
   retiredAt: timestamp("retired_at", { withTimezone: true }),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 }, (t) => [index("loop_lesson_loop_idx").on(t.loopId, t.createdAt)]);
+
+// Laps Zeqqat starts itself (lib/loops/auto). One schedule a loop: when, as
+// whom, through which MCP URL, on which model, who pays, and the most a lap
+// and a month may cost. Kept beside the loop, never in its definition, so a
+// shared copy starts without one.
+export const loopSchedule = pgTable("loop_schedule", {
+  loopId: uuid("loop_id")
+    .primaryKey()
+    .references(() => loop.id, { onDelete: "cascade" }),
+  // Whoever saved it: its laps have this person's access, looked up again
+  // before every call.
+  userId: uuid("user_id")
+    .notNull()
+    .references(() => user.id, { onDelete: "cascade" }),
+  workspaceId: uuid("workspace_id")
+    .notNull()
+    .references(() => workspace.id, { onDelete: "cascade" }),
+  connectionId: uuid("connection_id")
+    .notNull()
+    .references(() => connection.id, { onDelete: "cascade" }),
+  active: boolean("active").notNull().default(true),
+  every: jsonb("every").notNull(), // When, lib/loops/auto/when.ts
+  timeZone: text("time_zone").notNull(),
+  // none: the loop has no step for an AI. key: the OpenRouter account
+  // connected as instance_id. credits: the account's Zeqqat balance.
+  payWith: text("pay_with").notNull(),
+  instanceId: uuid("instance_id").references(() => instance.id, { onDelete: "set null" }),
+  model: text("model"),
+  // The model as it was listed when this was saved: its name and its prices,
+  // for when the list can't be read.
+  modelInfo: jsonb("model_info"),
+  // AI steps left to the person's own AI, by id: they need its browser, or
+  // files on a computer.
+  leave: jsonb("leave").notNull().default(sql`'[]'::jsonb`).$type<string[]>(),
+  lapLimit: micros("lap_limit_micros").notNull(),
+  monthLimit: micros("month_limit_micros").notNull(),
+  // When to act next. due_at is the time a lap being started was due.
+  nextAt: timestamp("next_at", { withTimezone: true }).notNull(),
+  dueAt: timestamp("due_at", { withTimezone: true }),
+  // Why the last one didn't start, for a person. Cleared by one that does.
+  problem: text("problem"),
+  problemAt: timestamp("problem_at", { withTimezone: true }),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+}, (t) => [
+  check("loop_schedule_pay_check", sql`${t.payWith} in ('none','key','credits')`),
+  index("loop_schedule_due_idx").on(t.nextAt).where(sql`${t.active}`),
+]);
+
+// How a lap that Zeqqat runs itself stands. Everything it needs to go on is
+// here, the talk with the model too, so a restart carries on with it.
+export const loopAutoLap = pgTable("loop_auto_lap", {
+  lapId: uuid("lap_id")
+    .primaryKey()
+    .references(() => loopLap.id, { onDelete: "cascade" }),
+  loopId: uuid("loop_id")
+    .notNull()
+    .references(() => loop.id, { onDelete: "cascade" }),
+  dueAt: timestamp("due_at", { withTimezone: true }).notNull(),
+  // Times before this one that went by while Zeqqat was off.
+  missed: integer("missed").notNull().default(0),
+  // working | waiting (for the person, or for their own AI) | handed (their
+  // own AI took it over) | over
+  status: text("status").notNull().default("working"),
+  step: integer("step").notNull().default(0),
+  told: integer("told").notNull().default(-1), // the step the model was last told about
+  messages: jsonb("messages").notNull().default(sql`'[]'::jsonb`),
+  ask: jsonb("ask"),
+  leave: jsonb("leave").notNull().default(sql`'[]'::jsonb`).$type<string[]>(), // as on the schedule
+  // Calls that change something the person said yes to, by the model's id.
+  approved: jsonb("approved").notNull().default(sql`'[]'::jsonb`).$type<string[]>(),
+  // A change that was going out. Found after a restart, it is unclear.
+  sending: text("sending"),
+  payWith: text("pay_with").notNull(),
+  instanceId: uuid("instance_id"),
+  model: text("model"),
+  modelInfo: jsonb("model_info"),
+  limit: micros("limit_micros").notNull(),
+  // What the person paid so far; pending is the most a model call under way
+  // can cost; charged is the part already taken from the Zeqqat balance.
+  spent: micros("spent_micros").notNull().default(0),
+  pending: micros("pending_micros").notNull().default(0),
+  charged: micros("charged_micros").notNull().default(0),
+  workId: uuid("work_id"),
+  turns: integer("turns").notNull().default(0),
+  nudges: integer("nudges").notNull().default(0),
+  lockId: uuid("lock_id"),
+  lockedUntil: timestamp("locked_until", { withTimezone: true }),
+  nextCheckAt: timestamp("next_check_at", { withTimezone: true }).notNull().defaultNow(),
+  activeSince: timestamp("active_since", { withTimezone: true }).notNull().defaultNow(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  finishedAt: timestamp("finished_at", { withTimezone: true }),
+}, (t) => [
+  check("loop_auto_lap_status_check", sql`${t.status} in ('working','waiting','handed','over')`),
+  index("loop_auto_lap_loop_idx").on(t.loopId, t.createdAt),
+  index("loop_auto_lap_due_idx").on(t.nextCheckAt).where(sql`${t.status} = 'working'`),
+]);
 
 // ---------- Workflow runs (lib/workflows) ----------
 // One run of a workflow step in a lap. Zeqqat runs it from start to finish

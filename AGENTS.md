@@ -901,8 +901,9 @@ tool definitions run against a server.
 ## Loops and workflows
 
 A loop is a job the user's own agent repeats to move one KPI. One run is a
-**lap**. Zeqqat has no scheduler for laps: the agent opens the loop with
-`zeqqat_loop` and Zeqqat serves the instructions for that lap.
+**lap**. The agent opens the loop with `zeqqat_loop` and Zeqqat serves the
+instructions for that lap, or Zeqqat runs the lap itself on a schedule
+(below).
 
 - `lib/loops/definition.ts` parses and checks a definition; `store.ts` saves
   loops, versions, laps and lessons; `runtime.ts` is `zeqqat_loop`'s actions;
@@ -936,7 +937,22 @@ A loop is a job the user's own agent repeats to move one KPI. One run is a
   reader can open, and always through `scrubSecrets`.
 - The public page and a copy hold the definition with `vars` emptied. Never
   add instances, laps, lessons or values to either.
-- Tests: `tests/unit/workflows.test.ts`, `tests/e2e/loops.spec.ts` (a
+- **Laps on a schedule** are `lib/loops/auto`: `when.ts` (times), `start.ts`
+  (starts what is due, from `instrumentation.ts`), `lap.ts` (runs one),
+  `chat.ts` and `models.ts` (OpenRouter), `pay.ts` (own key or credits). It
+  goes through the same `zeqqat_loop` actions and executor as an agent, as the
+  person who saved the schedule, rebuilt before every move.
+  - State is in `loop_auto_lap` and saved before each move, so a restart goes
+    on. A change that was going out is called unclear, never sent again.
+  - A question to the model is only sent when the most it can cost fits the
+    lap's limit. Keep `affordable` on the safe side.
+  - A change outside `loop.ok_changes` waits for that person on the loop's
+    page. Deletes are never offered to the model.
+  - A lap that waits costs nothing, holds no money, and keeps others from
+    starting. The same person's agent can pick it up with action `open`.
+- Tests: `tests/unit/loop-schedule.test.ts` and
+  `tests/e2e/scheduled-loops.spec.ts` (laps on a schedule, against a made-up
+  OpenRouter), `tests/unit/workflows.test.ts`, `tests/e2e/loops.spec.ts` (a
   loop's pages), `tests/e2e/loops-everywhere.spec.ts` (lists, directory,
   overviews, Activity) and
   `pnpm exec tsx tests/e2e/loops-flow.ts` (two laps over real OAuth and MCP

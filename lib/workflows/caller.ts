@@ -11,7 +11,7 @@ import { mayUseConnection, workspaceRoleFor } from "../workspace";
 // every request (lib/mcp-auth.ts): the MCP URL still exists, the agent is
 // still signed in, and the person still has a role. What the role and the
 // policy allow is then the executor's check, as for any other call.
-export async function callerOfRun(run: typeof workflowRun.$inferSelect): Promise<{ ctx: McpContext } | { gone: string }> {
+export async function callerOfRun(run: Pick<typeof workflowRun.$inferSelect, "connectionId" | "workspaceId" | "userId" | "grantId" | "oauthClientId" | "reason" | "requestId"> & { lapId: string | null }): Promise<{ ctx: McpContext } | { gone: string }> {
   const [row] = await db
     .select({ c: connection, w: workspace, o: organization })
     .from(connection)

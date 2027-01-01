@@ -26,6 +26,9 @@ export async function register() {
       // Goes on with workflow runs a restart cut off, and polls that are due.
       const { startWorkflowPoller } = await import("./lib/workflows/engine");
       startWorkflowPoller();
+      // Starts the laps of loops on a schedule, and goes on with those cut off.
+      const { startLoopScheduler } = await import("./lib/loops/auto/start");
+      startLoopScheduler();
       // Files apps made are kept for a day (lib/made-files.ts).
       const { startMadeFileCleanup } = await import("./lib/made-files");
       startMadeFileCleanup();

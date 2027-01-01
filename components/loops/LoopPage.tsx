@@ -6,6 +6,8 @@ import { RelTime } from "../activity/Time";
 import { accountHref, hrefIn, requireAccount, requireWorkspace } from "../../lib/guard";
 import { fmtNum, kpiVerdict, slotKey, slotsOf, runsText, varsToSet, type LoopDefinition } from "../../lib/loops/definition";
 import { lapChanges, type LapChange } from "../../lib/loops/changes";
+import { atText, autoViews } from "../../lib/loops/auto/schedule";
+import { dollars } from "../../lib/paid/settings";
 import { cardsOf, inWorkspaces, kpiView, lapRuns, loopRights } from "../../lib/loops/pages";
 import { getLoopBySlug, lapsOf, lessonsOf, versionsOf, type LoopWithOwner } from "../../lib/loops/store";
 import { listUserWorkspaces } from "../../lib/workspace";
@@ -14,6 +16,7 @@ import { LessonCard } from "./LessonCard";
 import { LAP_STATE } from "./LapCard";
 import { LoopCard, OwnerAvatar } from "./LoopCard";
 import { LoopMap } from "./LoopMap";
+import { ScheduleBox, WaitingBox } from "./Schedule";
 import "./loops.css";
 
 const TABS = [
@@ -26,6 +29,8 @@ const TABS = [
 const ERRORS: Record<string, string> = {
   owner_only: "Only an owner of this account can do that.",
   no_access: "You can look at this loop but not change it.",
+  not_yours: "Only the person who set the schedule can do that.",
+  lap_open: "A lap is open already, or the loop is stopped.",
 };
 
 type Scope = "account" | "workspace";
@@ -50,7 +55,7 @@ export async function LoopPage({ slug, query, scope }: { slug: string; query: Re
     <div className="zq-lp-col">
       <CrumbLast text={l.name} />
       {error && <p className="zq-form-err">{error}</p>}
-      <LoopCard l={card} base={base} rights={rights} heading shareOpen={query.share === "1"} />
+      <LoopCard l={l.waiting ? { ...card, needs: null } : card} base={base} rights={rights} heading shareOpen={query.share === "1"} />
       {l.updateAvailable && (
         <div className="zq-lp-box is-row">
           <span>
@@ -67,6 +72,7 @@ export async function LoopPage({ slug, query, scope }: { slug: string; query: Re
           )}
         </div>
       )}
+      {l.waiting && <WaitingBox l={l} base={base} w={l.waiting} userId={user.id} prompt={card.prompt} />}
       <nav className="zq-lp-tabs" aria-label="Loop">
         {TABS.map(([t, label]) => (
           <a key={t} href={t === "loop" ? `${base}/${l.slug}` : `?tab=${t}`} className={tab === t ? "is-on" : undefined} aria-current={tab === t ? "page" : undefined}>
@@ -74,7 +80,7 @@ export async function LoopPage({ slug, query, scope }: { slug: string; query: Re
           </a>
         ))}
       </nav>
-      {tab === "loop" && <LoopTab l={l} editHref={rights.edit ? `${base}/${l.slug}/edit` : null} />}
+      {tab === "loop" && <LoopTab l={l} editHref={rights.edit ? `${base}/${l.slug}/edit` : null} schedule={<ScheduleBox l={l} base={base} edit={rights.edit} userId={user.id} />} />}
       {tab === "laps" && <LapsTab l={l} userId={user.id} />}
       {tab === "lessons" && <LessonsTab l={l} />}
       {tab === "versions" && <VersionsTab l={l} />}
@@ -133,16 +139,20 @@ export function StepList({ def }: { def: LoopDefinition }) {
   );
 }
 
-export function LoopFacts({ def, kind }: { def: LoopDefinition; kind: string }) {
+export function LoopFacts({ def, kind, own }: { def: LoopDefinition; kind: string; own?: boolean }) {
   const checks = def.steps.filter((s) => s.type === "check");
   const pause = def.pauseAfterBadLaps ?? 2;
   return (
     <>
-      <Box label="Runs">
-        <p>
-          {runsText(def)}.{def.runsNote ? ` ${def.runsNote}` : ""}
-        </p>
-      </Box>
+      {/* On the owner's page the schedule's own box says when it runs. */}
+      {(!own || def.runsNote) && (
+        <Box label={own ? "Why then" : "Runs"}>
+          <p>
+            {own ? "" : `${runsText(def)}. `}
+            {def.runsNote ?? ""}
+          </p>
+        </Box>
+      )}
       <Box label="Steps">
         <StepList def={def} />
       </Box>
@@ -166,7 +176,7 @@ export function LoopFacts({ def, kind }: { def: LoopDefinition; kind: string }) 
   );
 }
 
-function LoopTab({ l, editHref }: { l: LoopWithOwner; editHref: string | null }) {
+function LoopTab({ l, editHref, schedule }: { l: LoopWithOwner; editHref: string | null; schedule: React.ReactNode }) {
   const vars = Object.entries(l.def.vars ?? {});
   const blanks = varsToSet(l.def);
   const picks = slotsOf(l.def)
@@ -174,6 +184,7 @@ function LoopTab({ l, editHref }: { l: LoopWithOwner; editHref: string | null })
     .filter((k) => l.def.instances?.[k]);
   return (
     <div className="zq-lp-parts">
+      {schedule}
       <LoopMap def={l.def} kind={l.kind as "growth"} lap={l.lastLap?.number ?? null} kpi={kpiView(l)} />
       {(vars.length > 0 || picks.length > 0) && (
         <Box label="Your values">
@@ -194,7 +205,7 @@ function LoopTab({ l, editHref }: { l: LoopWithOwner; editHref: string | null })
           {blanks.length > 0 && <p>{editHref ? <a className="zq-textlink" href={editHref}>Set them</a> : "Someone has to set them"} or let your AI ask you on the first lap.</p>}
         </Box>
       )}
-      <LoopFacts def={l.def} kind={l.kind} />
+      <LoopFacts def={l.def} kind={l.kind} own />
     </div>
   );
 }
@@ -265,6 +276,7 @@ async function LapsTab({ l, userId }: { l: LoopWithOwner; userId: string }) {
   const mine = (await listUserWorkspaces(userId)).filter((w) => w.organizationId === l.organizationId).map((w) => w.workspaceId);
   const changes = await lapChanges(laps.map((x) => x.id), mine);
   const runs = await lapRuns(laps.map((x) => x.id));
+  const auto = await autoViews(laps.map((x) => x.id));
   if (laps.length === 0) return <p className="zq-lp-none">No laps yet. Press play on the card and paste the prompt into your AI.</p>;
   return (
     <div className="zq-lp-parts">
@@ -273,13 +285,16 @@ async function LapsTab({ l, userId }: { l: LoopWithOwner; userId: string }) {
         const value = lap.kpiValue === null ? null : Number(lap.kpiValue);
         const v = kpiVerdict(l.def.kpi, value, before ? Number(before.kpiValue) : null);
         const did = runs.get(lap.id) ?? [];
+        const own = auto.get(lap.id);
+        const waits = l.waiting?.lapId === lap.id;
+        const late = own && lap.startedAt.getTime() - own.dueAt.getTime() > 10 * 60_000;
         return (
           <article className="zq-lp-box" key={lap.id} id={`lap-${lap.number}`}>
             <div className="zq-lp-laphead">
               <b>Lap {lap.number}</b>
               <RelTime iso={lap.startedAt.toISOString()} />
               <By agent={lap.agent} model={lap.model} />
-              {LAP_STATE[lap.status] && <span className={`zq-lp-tag ${lap.status === "running" ? "is-goal" : "is-warn"}`}>{LAP_STATE[lap.status]}</span>}
+              {LAP_STATE[lap.status] && <span className={`zq-lp-tag ${lap.status === "running" && !waits ? "is-goal" : "is-warn"}`}>{waits ? "Waiting" : LAP_STATE[lap.status]}</span>}
               {value !== null && (
                 <b className={`zq-lp-lapkpi${v === "worse" ? " is-bad" : v === "better" ? " is-good" : ""}`}>
                   {fmtNum(value)}
@@ -288,6 +303,12 @@ async function LapsTab({ l, userId }: { l: LoopWithOwner; userId: string }) {
               )}
             </div>
             {lap.summary && <p>{lap.summary}</p>}
+            {own && (
+              <p className="zq-lp-dim">
+                Run by Zeqqat{own.payWith === "none" ? "" : `${lap.model ? ` on ${lap.model}` : ""}, ${own.spent ? dollars(own.spent) : "at no cost"}`}.
+                {late && l.schedule ? ` It was due ${atText(own.dueAt, l.schedule.timeZone)} and started late, because Zeqqat was off${own.missed ? `. ${own.missed} more ${own.missed === 1 ? "was" : "were"} missed` : ""}.` : ""}
+              </p>
+            )}
             {lap.humanCheck?.question && (
               <p>
                 Asked: {lap.humanCheck.question} {lap.humanCheck.answer ? <>You said: {lap.humanCheck.answer}</> : <b>Waiting for an answer.</b>}

@@ -1,6 +1,6 @@
-import { and, desc, eq, gt, sql } from "drizzle-orm";
+import { and, desc, eq, gt, inArray, sql } from "drizzle-orm";
 import { db } from "../../db";
-import { loop, loopLap, loopLesson, loopVersion, oauthClient, workflowRun, workspace } from "../../db/schema";
+import { loop, loopAutoLap, loopLap, loopLesson, loopVersion, oauthClient, workflowRun, workspace } from "../../db/schema";
 import { publicUrl } from "../env";
 import { cutText } from "../trim";
 import { toolError, toolOk, type ToolResult } from "../executor";
@@ -14,6 +14,7 @@ import { approve, changeKey, latestRun, readOnce, resolveCall, retry, settleUnsu
 import { changedSomething, outputsOf, stepReports } from "../workflows/report";
 import { readPath, toNumber, type TemplateScope } from "../workflows/template";
 import { changeLine, lapChanges } from "./changes";
+import { dueText, scheduleOf } from "./auto/schedule";
 import { LOOP_GUIDE } from "./guide";
 import {
   aimText,
@@ -56,9 +57,9 @@ import {
   type LoopWithOwner,
 } from "./store";
 
-// zeqqat_loop: how an AI agent runs a loop. Zeqqat has no scheduler or
-// model of its own, so the agent drives each lap and Zeqqat keeps the
-// record:
+// zeqqat_loop: how an AI agent runs a loop. The agent drives the lap and
+// Zeqqat keeps the record. A lap on a schedule is driven by lib/loops/auto
+// instead, through the same actions:
 //   open    starts a lap (copying someone's public loop into the caller's
 //           account first, checking its apps are connected and its values
 //           set) and returns the lap's instructions
@@ -182,6 +183,7 @@ function brief(l: LoopWithOwner) {
     version: l.version,
     laps: l.lapCount,
     runs: runsText(l.def),
+    startsItself: l.schedule?.active ? dueText(l.schedule) : false,
     kpi: { name: l.def.kpi.name, last: l.kpiNow?.value ?? null, lap: l.kpiNow?.lap ?? null },
     apps: loopApps(l.def),
     url: loopUrl(l.owner.slug, l.slug),
@@ -246,22 +248,36 @@ function howTo(def: LoopDefinition, step: LoopStep, i: number, scope: TemplateSc
   );
 }
 
-function lapLine(l: LapRow, unit?: string): string {
+export function lapLine(l: LapRow, unit?: string): string {
   const kpi = l.kpiValue !== null ? `${fmtNum(Number(l.kpiValue))}${unit ? ` ${unit}` : ""}` : "no KPI";
   return `Lap ${l.number} (v${l.version}, ${l.status}, ${kpi}${l.model ? `, ${l.model}` : ""}): ${l.summary ?? "no summary"}`;
 }
 
-// Starts a lap, or picks up the one this agent already has open. The loop's
+// A lap Zeqqat ran on its schedule until it needed the person or their AI.
+export type TookOver = { why: string };
+
+// Starts a lap, or picks up the one this agent already has open, or one that
+// Zeqqat runs itself and that waits for this person. The loop's
 // row is locked, so two agents opening it at once can't both get the same
 // lap number.
-async function startLap(ctx: Ctx, l: LoopWithOwner, anyway: boolean): Promise<{ lap: FullLapRow; resumed: boolean } | { busy: FullLapRow }> {
+export async function startLap(ctx: Ctx, l: LoopWithOwner, anyway: boolean): Promise<{ lap: FullLapRow; resumed: boolean; tookOver?: TookOver } | { busy: FullLapRow }> {
   const agent = await agentOf(ctx);
   const dropped: string[] = [];
   const started = await db.transaction(async (tx) => {
     await tx.select({ id: loop.id }).from(loop).where(eq(loop.id, l.id)).for("update");
     const running = await tx.select().from(loopLap).where(and(eq(loopLap.loopId, l.id), eq(loopLap.status, "running")));
     if (!anyway) {
+      const auto = running.length ? await tx.select().from(loopAutoLap).where(inArray(loopAutoLap.lapId, running.map((r) => r.id))) : [];
       for (const r of running) {
+        const own = auto.find((a) => a.lapId === r.id);
+        if (own?.status === "working") return { busy: r };
+        if (own?.status === "waiting") {
+          if (r.userId !== ctx.userId) return { busy: r };
+          await tx.update(loopAutoLap).set({ status: "handed", finishedAt: new Date(), ask: null, messages: [] }).where(eq(loopAutoLap.lapId, r.id));
+          const [lap] = await tx.update(loopLap).set({ oauthClientId: ctx.oauthClientId, connectionId: ctx.connectionId, workspaceId: ctx.workspaceId, agent }).where(eq(loopLap.id, r.id)).returning();
+          const ask = own.ask as { kind?: string; question?: string; why?: string } | null;
+          return { lap, resumed: true, tookOver: { why: ask?.kind === "your_ai" ? ask.why ?? "" : ask?.question ?? "" } };
+        }
         const age = Date.now() - r.startedAt.getTime();
         const mine = r.userId === ctx.userId && r.oauthClientId === ctx.oauthClientId;
         if (mine && age < STALE_LAP_MS) return { lap: r, resumed: true };
@@ -313,7 +329,7 @@ async function lapChangedSomething(lapId: string): Promise<boolean> {
 // What stands in the way of a lap: apps this MCP URL doesn't reach, an
 // instance that has to be picked, a tool that doesn't exist. And what the
 // loop's workflows would change, for the one time the user is asked.
-async function readiness(def: LoopDefinition, instances: ReachableInstance[]) {
+export async function readiness(def: LoopDefinition, instances: ReachableInstance[]) {
   const missing = loopApps(def).filter((a) => forApp(instances, a).length === 0);
   const picks = def.instances ?? {};
   const pick: { key: string; app: string; wrong?: string }[] = [];
@@ -412,11 +428,16 @@ async function toolOpen(ctx: Ctx, args: any): Promise<ToolResult> {
   const states = await statesOf(lap, def);
   const did = Object.entries(states).map(([id, st]) => `${id} (${st.status})`);
   const scope = scopeOf(lap, def, states);
+  const took = started.tookOver;
+  // The steps were done without this agent there, so it gets what they made.
+  const made = took ? Object.fromEntries(Object.entries(states).filter(([, st]) => Object.keys(st.saved ?? {}).length).map(([id, st]) => [id, st.saved])) : null;
 
   const lines = [
     note,
     `${resumed ? "Picked up" : "Started"} lap ${lap.number} of ${ref}, "${l.name}" (${KIND_TEXT[l.kind as LoopKind].label}, v${lap.version}). Lap id: ${lap.id}.`,
+    took ? `Zeqqat ran this lap itself on its schedule and stopped where it needs you or the user: ${took.why}` : "",
     resumed && did.length ? `Already done in this lap: ${did.join(", ")}. Go on from there.` : "",
+    made && Object.keys(made).length ? cutText("What those steps gave: ", JSON.stringify(made), undefined, 24_000) : "",
     l.description ? `What it's for: ${l.description}` : "",
     `KPI: ${kpi.name}. ${aimText(kpi)}.${kpi.read ? " Zeqqat reads it itself when you finish, so nobody grades their own work." : " You report its value when you finish."}`,
     appsLine ? `Apps: ${appsLine}.` : "",
@@ -456,6 +477,7 @@ async function toolOpen(ctx: Ctx, args: any): Promise<ToolResult> {
       })),
       lessons: lessons.map((x) => ({ title: x.title, note: x.note, afterLap: x.lapNumber })),
       recentLaps: laps.map((x) => ({ number: x.number, status: x.status, kpi: x.kpiValue, summary: x.summary })),
+      ...(made ? { soFar: made } : {}),
       // Clients that show only this object still get the order of work.
       howTo: lines.filter((x) => x).join("\n"),
     },
@@ -493,7 +515,7 @@ export async function loopReason(ctx: Ctx, args: any): Promise<string> {
 
 // The definition a lap runs: the version it started on, even when the loop
 // changes meanwhile.
-async function defAt(loopId: string, version: number): Promise<LoopDefinition | null> {
+export async function defAt(loopId: string, version: number): Promise<LoopDefinition | null> {
   const [v] = await db.select().from(loopVersion).where(and(eq(loopVersion.loopId, loopId), eq(loopVersion.version, version)));
   return v ? defOf({ definition: v.definition, kind: v.kind }) : null;
 }
@@ -510,7 +532,7 @@ async function lapForAgent(ctx: Ctx, id: unknown): Promise<{ lap: FullLapRow; l:
 // stand (from their runs). `saved` is what later steps read.
 type StepState = { status: "done" | "asked" | "answered" | RunStatus; at: string; saved: Record<string, unknown> };
 
-async function statesOf(lap: FullLapRow, def: LoopDefinition): Promise<Record<string, StepState>> {
+export async function statesOf(lap: FullLapRow, def: LoopDefinition): Promise<Record<string, StepState>> {
   const out = { ...((lap.steps ?? {}) as Record<string, StepState>) };
   for (const s of def.steps) {
     if (s.type !== "workflow") continue;
@@ -520,7 +542,7 @@ async function statesOf(lap: FullLapRow, def: LoopDefinition): Promise<Record<st
   return out;
 }
 
-function scopeOf(lap: FullLapRow, def: LoopDefinition, states: Record<string, StepState>): TemplateScope {
+export function scopeOf(lap: FullLapRow, def: LoopDefinition, states: Record<string, StepState>): TemplateScope {
   const steps: Record<string, Record<string, unknown>> = {};
   for (const [k, v] of Object.entries(states)) steps[k] = v?.saved ?? {};
   // Dates are the lap's, so every step of it means the same day.
@@ -764,6 +786,7 @@ async function toolFinish(ctx: Ctx, args: any): Promise<ToolResult> {
     }
   }
 
+  const schedule = await scheduleOf(l.id);
   const unit = def.kpi.unit ? ` ${def.kpi.unit}` : "";
   const kpiText =
     value === null
@@ -778,7 +801,11 @@ async function toolFinish(ctx: Ctx, args: any): Promise<ToolResult> {
     `Lap ${lap.number} of ${loopRef(l.owner.slug, l.slug)} is recorded as ${status}. ${kpiText}${lessons.length ? ` Kept ${lessons.length} lesson${lessons.length === 1 ? "" : "s"} for the next lap.` : ""}${after}\n` +
       (changed.length ? `What this lap changed:\n${changed.map((c) => `- ${c}`).join("\n")}\n` : "") +
       `Tell the user what happened in a sentence or two, with the link: ${url}.` +
-      (def.trigger.type === "interval" ? ` It should run again ${lower(runsText(def))}. Zeqqat doesn't start laps by itself: the user asks again, or sets a scheduled task in their AI with the same prompt.` : ""),
+      (schedule?.active && loopStatus === "active"
+        ? ` Zeqqat starts the next lap itself: ${dueText(schedule)}.`
+        : def.trigger.type === "interval" && loopStatus === "active"
+          ? ` It should run again ${lower(runsText(def))}. The user asks again, sets a scheduled task in their AI with the same prompt, or has Zeqqat run it: ${loopUrl(l.owner.slug, l.slug)}/schedule.`
+          : ""),
   );
 }
 
@@ -859,7 +886,7 @@ async function toolList(ctx: Ctx): Promise<ToolResult> {
     list
       .map((l) => {
         const kpi = l.kpiNow ? `${fmtNum(l.kpiNow.value)}${l.def.kpi.unit ? ` ${l.def.kpi.unit}` : ""}` : "no KPI yet";
-        return `- ${loopRef(l.owner.slug, l.slug)} "${l.name}": ${KIND_TEXT[l.kind as LoopKind].label}, ${l.status}, ${l.lapCount} laps, ${l.def.kpi.name}: ${kpi}, runs ${lower(runsText(l.def))}`;
+        return `- ${loopRef(l.owner.slug, l.slug)} "${l.name}": ${KIND_TEXT[l.kind as LoopKind].label}, ${l.status}, ${l.lapCount} laps, ${l.def.kpi.name}: ${kpi}, runs ${lower(runsText(l.def))}${l.schedule?.active ? `, started by Zeqqat, next ${dueText(l.schedule)}` : ""}`;
       })
       .join("\n"),
   );

@@ -14,7 +14,8 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import EmbeddedPostgres from "embedded-postgres";
 import { seedBusy } from "./busy";
-import { APPS_STATE, BUSY_STATE, E2E_BASE_URL, E2E_PORT, E2E_POSTGRES, FRESH_STATE, HALF_STATE, HARNESS_STATE, HARNESS_TOKEN, NEW_STATES, STORAGE_STATE, TIDY_STATE, TWO_STATE } from "./constants";
+import { APPS_STATE, BUSY_STATE, E2E_BASE_URL, E2E_PORT, E2E_POSTGRES, FRESH_STATE, HALF_STATE, HARNESS_STATE, HARNESS_TOKEN, NEW_STATES, SCHEDULE_STATE, STORAGE_STATE, TIDY_STATE, TWO_STATE } from "./constants";
+import { seedScheduled } from "./scheduled-seed";
 
 const PG_PORT = Number(new URL(E2E_POSTGRES).port);
 
@@ -128,6 +129,8 @@ async function signInTestUser() {
   await seedSecondWorkspace(two, await setUp(two));
   const harness = await writeSession("Harness User", "harness@example.com", HARNESS_STATE);
   await seedHarness(harness, await setUp(harness));
+  const planner = await writeSession("Plan User", "plan@example.com", SCHEDULE_STATE);
+  await seedScheduled(planner, await setUp(planner));
 }
 
 // T3 Code signed in to an MCP URL that reaches one app, for

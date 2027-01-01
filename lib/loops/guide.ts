@@ -60,7 +60,7 @@ Before you save: agree with the user on the KPI (one number) and the steps. Look
 kind: growth keeps moving the KPI and never stops. goal stops when it reaches kpi.target. guard holds it between kpi.min and kpi.max and acts when it slips.
 
 definition:
-- trigger: { type: "interval", every: "Every Monday 9:00" }, { type: "event", event: "After each deploy" } or { type: "manual" }. Zeqqat doesn't start laps by itself.
+- trigger: { type: "interval", every: "Every Monday 9:00" }, { type: "event", event: "After each deploy" } or { type: "manual" }. Saving it doesn't start laps: the user sets a schedule on the loop's page, and then Zeqqat runs them itself with a model they pick. Such a lap has the connected apps and nothing else (no browser, no files), so keep steps that need those apart from the rest.
 - runsNote: why that often.
 - steps, up to 12, in order, each with id, title (a few words), type and about (one plain sentence):
   - workflow: steps Zeqqat runs itself, in order, with no AI, passing one app's answer to the next. Put everything that is the same every lap here, reading and writing.

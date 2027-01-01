@@ -7,6 +7,7 @@ import { stepReports, type StepReport } from "../workflows/report";
 import { listUserWorkspaces, type UserWorkspace } from "../workspace";
 import { wsBase } from "../paths";
 import { fmtNum, KIND_TEXT, kpiVerdict, loopApps, runsText, type LoopDefinition, type LoopKind } from "./definition";
+import { askText, atText, scheduleText } from "./auto/schedule";
 import { publicLoopUrl, runPrompt } from "./runtime";
 import { loopRef, publicLoopPath, type LoopWithOwner } from "./store";
 
@@ -40,7 +41,10 @@ export type LoopCardData = {
   apps: AppInfo[];
   laps: number;
   steps: number;
+  // When its laps start: Zeqqat's schedule, or nothing set.
   runs: string;
+  // What the loop itself says ("Every Monday 9:00"), for its public page.
+  plan: string;
   copies: number;
   prompt: string;
   publicUrl: string;
@@ -101,7 +105,7 @@ export function cardOf(l: LoopWithOwner, apps: Map<string, AppInfo>): LoopCardDa
     isPublic: l.visibility === "public",
     version: l.version,
     status: l.status,
-    needs: l.status === "paused" ? `Paused. ${l.pausedReason ?? ""}`.trim() : l.asking ? `Your AI is asking: ${l.asking}` : null,
+    needs: l.status === "paused" ? `Paused. ${l.pausedReason ?? ""}`.trim() : l.waiting ? `Waiting for you. ${askText(l.waiting.ask)}` : l.schedule?.active && l.schedule.problem ? `Didn’t start ${atText(l.schedule.problemAt ?? l.schedule.updatedAt, l.schedule.timeZone)}. ${l.schedule.problem}` : l.asking ? `Your AI is asking: ${l.asking}` : null,
     owner: { name: l.owner.name, slug: l.owner.slug, image: l.owner.image, person: l.owner.kind === "personal" },
     workspace: null,
     needsYou: l.needsYou,
@@ -109,7 +113,8 @@ export function cardOf(l: LoopWithOwner, apps: Map<string, AppInfo>): LoopCardDa
     apps: loopApps(l.def).map((s) => apps.get(s) ?? { slug: s, name: words(s), logo: null }),
     laps: l.lapCount,
     steps: l.def.steps.length,
-    runs: runsText(l.def),
+    runs: l.schedule?.active ? scheduleText(l.schedule) : l.def.trigger.type === "interval" ? "Not scheduled" : runsText(l.def),
+    plan: runsText(l.def),
     copies: l.copyCount,
     prompt: runPrompt(l.name, l.owner.slug, l.slug),
     publicUrl: publicLoopUrl(l.owner.slug, l.slug),
@@ -216,7 +221,7 @@ export async function recentLaps(workspaceIds: string[], f: LapFilter): Promise<
 // A public loop as a stranger may see it: never its owner's laps, pauses or
 // questions, and never the KPI's number, which is the owner's own data.
 export function asPublic(c: LoopCardData): LoopCardData {
-  return { ...c, kpi: { name: c.kpi.name, value: null, change: null }, laps: 0, needs: null, needsYou: false, workspace: null, status: "active", copiedFrom: null, updateAvailable: null };
+  return { ...c, kpi: { name: c.kpi.name, value: null, change: null }, laps: 0, needs: null, needsYou: false, workspace: null, status: "active", copiedFrom: null, updateAvailable: null, runs: c.plan };
 }
 
 // Owners do everything. Members and admins of any of the account's

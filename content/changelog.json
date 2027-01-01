@@ -1,5 +1,19 @@
 [
   {
+    "version": "0.26.0",
+    "date": "2027-01-01",
+    "at": "2027-01-01T11:19:36Z",
+    "changes": [
+      "Loops can run on a schedule: Zeqqat starts each lap itself, with nothing of yours open",
+      "Pick the AI that does the thinking: DeepSeek, Claude Sonnet, a free model, or any other on OpenRouter that can use tools. A loop with only workflow steps needs no AI and costs nothing.",
+      "Pay with your own OpenRouter account, or with your Zeqqat balance where that is on.",
+      "You set the most a lap and a month may cost, and Zeqqat stops before going over.",
+      "A lap asks you on the loop's page before a change you haven't allowed, and hands a step that needs your browser to your own AI. Nothing is ever deleted.",
+      "A lap that couldn't start, started late or failed says so on the loop's page.",
+      "Privacy: what a scheduled loop reads goes to the model you pick, and Zeqqat removes its copy when the lap ends."
+    ]
+  },
+  {
     "version": "0.25.12",
     "date": "2027-01-01",
     "at": "2027-01-01T11:08:31Z",
