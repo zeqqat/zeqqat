@@ -30,7 +30,7 @@ export function AgentPicker({ mcpUrl, urlId }: { mcpUrl: string; urlId?: string 
   return (
     <div className="zq-agent-list">
       <ConnectPrompt mcpUrl={mcpUrl} />
-      {AGENTS.map((a) => {
+      {AGENTS.filter((a) => a.key !== "t3code").map((a) => {
         const href = links[a.key];
         const isOpen = open === a.key;
         const inner = (

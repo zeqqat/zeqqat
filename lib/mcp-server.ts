@@ -4,7 +4,7 @@ import { workspace } from "../db/schema";
 import type { McpContext } from "./mcp-auth";
 import { allowedKinds, buildContext, reachableInstances, type ZeqqatContext } from "./mcp-context";
 import { rateLimit } from "./rate-limit";
-import { CHAT_HEADER, chatIdFrom, newChatId } from "./chat-session";
+import { CHAT_HEADER, chatAppFrom, chatIdFrom, newChatId, withApp } from "./chat-session";
 import { MODEL_DESCRIPTION, normalizeModel, normalizeReason, REASON_DESCRIPTION, REASON_MISSING, REASON_REQUIRED, resolveRequest } from "./requests";
 import { builtinAction } from "./tool-names";
 import {
@@ -30,7 +30,7 @@ import {
 import { toolError, type ToolResult } from "./executor";
 import { loopReason, openLapFor } from "./loops/runtime";
 import { LOOP_INPUT_SCHEMA, LOOP_TOOL_TEXT } from "./loops/tool";
-import { noteClientInfo, recordAgentEvent } from "./agent-live";
+import { clientSays, noteClientInfo, recordAgentEvent } from "./agent-live";
 import { acceptsEventStream, agentLabel, behindNotice, noteCurrentTools, rememberToolsSeen, seenKeyFor, shouldAnnounce, startOnCurrentTools, toolParts, toolsFingerprint, withListChanged } from "./tools-changed";
 import { publicUrl } from "./env";
 import { APP_VERSION } from "./version";
@@ -630,6 +630,7 @@ async function handleToolsCall(base: McpContext, id: unknown, params: any) {
           connectionId: base.connectionId,
           reason,
           chatId: base.chatId,
+          clientApp: base.clientApp,
           model: normalizeModel(args.model),
         })
       : null;
@@ -789,10 +790,16 @@ export async function serveMcp(request: Request, ctx: McpContext, rateKey: strin
   const method: string | undefined = body?.method;
   const id = body?.id;
   const isNotification = id === undefined;
+  const says = clientSays(body?.params);
+  ctx = { ...ctx, clientApp: says.app ?? chatAppFrom(request) };
+  // Agents that never send initialize say it on every request: these two
+  // open a session, so it isn't written on every call.
+  if (ctx.grantId && (method === "initialize" || method === "server/discover" || method === "tools/list")) {
+    await noteClientInfo(ctx.grantId, says).catch(() => {});
+  }
 
   switch (method) {
     case "initialize": {
-      if (ctx.grantId) await noteClientInfo(ctx.grantId, body?.params).catch(() => {});
       // Legacy handshake (2025-11-25 and earlier), still answered for
       // dual-era compatibility.
       const requested = body?.params?.protocolVersion;
@@ -811,7 +818,7 @@ export async function serveMcp(request: Request, ctx: McpContext, rateKey: strin
             instructions: await buildInstructions(ctx),
           },
         },
-        { headers: { [CHAT_HEADER]: ctx.chatId ?? newChatId() } },
+        { headers: { [CHAT_HEADER]: withApp(ctx.chatId ?? newChatId(), says.app) } },
       );
     }
 

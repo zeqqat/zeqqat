@@ -14,7 +14,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import EmbeddedPostgres from "embedded-postgres";
 import { seedBusy } from "./busy";
-import { APPS_STATE, BUSY_STATE, E2E_BASE_URL, E2E_PORT, E2E_POSTGRES, FRESH_STATE, HALF_STATE, NEW_STATES, STORAGE_STATE, TIDY_STATE } from "./constants";
+import { APPS_STATE, BUSY_STATE, E2E_BASE_URL, E2E_PORT, E2E_POSTGRES, FRESH_STATE, HALF_STATE, HARNESS_STATE, HARNESS_TOKEN, NEW_STATES, STORAGE_STATE, TIDY_STATE } from "./constants";
 
 const PG_PORT = Number(new URL(E2E_POSTGRES).port);
 
@@ -124,6 +124,35 @@ async function signInTestUser() {
   await seedHalf(await writeSession("Half User", "half@example.com", HALF_STATE));
   const tidy = await writeSession("Tidy User", "tidy@example.com", TIDY_STATE);
   await seedThreeApps(tidy, await setUp(tidy));
+  const harness = await writeSession("Harness User", "harness@example.com", HARNESS_STATE);
+  await seedHarness(harness, await setUp(harness));
+}
+
+// T3 Code signed in to an MCP URL that reaches one app, for
+// tests/e2e/harness.spec.ts.
+async function seedHarness(userId: string, { orgId, ws }: { orgId: string; ws: string }) {
+  const { db } = await import("../../db");
+  const { instance, integration, oauthClient, oauthGrant, oauthToken, workspaceInstance } = await import("../../db/schema");
+  const { addInstanceToPrimaryConnection, primaryConnection } = await import("../../lib/connections");
+  const { encryptCredential } = await import("../../lib/crypto");
+  const { newId } = await import("../../lib/id");
+  const { sha256Hex } = await import("../../lib/oauth-crypto");
+  const { and, eq } = await import("drizzle-orm");
+  const conn = await primaryConnection({ organizationId: orgId, workspaceId: ws, workspaceSlug: "production" }, userId);
+  const [app] = await db.select({ id: integration.id }).from(integration).where(and(eq(integration.slug, "coolify"), eq(integration.official, true)));
+  const instanceId = newId();
+  await db.insert(instance).values({ id: instanceId, organizationId: orgId, integrationId: app.id, alias: "demo", baseUrl: "https://coolify.invalid", credential: encryptCredential("k"), lastStatus: "ok", createdByUserId: userId });
+  await db.insert(workspaceInstance).values({ workspaceId: ws, instanceId });
+  await addInstanceToPrimaryConnection(ws, instanceId);
+  const oauthClientId = newId();
+  await db.insert(oauthClient).values({ id: oauthClientId, clientId: "zq_t3_e2e", clientName: "T3 Code", redirectUris: ["http://127.0.0.1:56683/callback"] });
+  const grantId = newId();
+  await db.insert(oauthGrant).values({ id: grantId, oauthClientId, userId, organizationId: orgId, workspaceId: ws, connectionId: conn.id, scope: "mcp" });
+  const expiresAt = new Date(Date.now() + 86_400_000);
+  await db.insert(oauthToken).values([
+    { id: newId(), grantId, kind: "refresh", tokenHash: "harness-test", expiresAt },
+    { id: newId(), grantId, kind: "access", tokenHash: sha256Hex(HARNESS_TOKEN), expiresAt },
+  ]);
 }
 
 // Three apps, the one whose server is gone with a call in the log, for

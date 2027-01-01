@@ -16,6 +16,9 @@ export const HALF_STATE = join(__dirname, ".auth", "half.json");
 export const APPS_STATE = join(__dirname, ".auth", "apps.json");
 // Three apps connected, one of them not answering (tests/e2e/apps-list.spec.ts).
 export const TIDY_STATE = join(__dirname, ".auth", "tidy.json");
+// T3 Code connected, with a token the test uses as its agents (tests/e2e/harness.spec.ts).
+export const HARNESS_STATE = join(__dirname, ".auth", "harness.json");
+export const HARNESS_TOKEN = "e2e-t3-code-token";
 // Eight workspaces, loops, laps and calls (tests/e2e/busy.ts).
 export const BUSY_STATE = join(__dirname, ".auth", "busy.json");
 // The second install, zeqqat.com's edition with open sign-ups (tests/e2e/cloud-server.ts).

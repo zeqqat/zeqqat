@@ -1,4 +1,4 @@
-import { and, desc, eq, gt, isNull } from "drizzle-orm";
+import { and, desc, eq, gt, isNull, or } from "drizzle-orm";
 import { db } from "../db";
 import { agentRequest } from "../db/schema";
 import { UNKNOWN_MODEL } from "./activity-format";
@@ -68,24 +68,27 @@ export async function resolveRequest(params: {
   reason: string;
   chatId?: string | null;
   model?: string | null;
+  clientApp?: string | null;
 }): Promise<string> {
   const since = new Date(Date.now() - REQUEST_WINDOW_MS);
   const who = params.userId
     ? eq(agentRequest.userId, params.userId)
     : and(isNull(agentRequest.userId), eq(agentRequest.connectionId, params.connectionId));
   const client = params.oauthClientId ? eq(agentRequest.oauthClientId, params.oauthClientId) : isNull(agentRequest.oauthClientId);
+  // Two agents sharing one sign-in (lib/harness.ts) never share a request.
+  const app = params.clientApp ? or(isNull(agentRequest.clientApp), eq(agentRequest.clientApp, params.clientApp)) : undefined;
 
   const [open] = await db
     .select({ id: agentRequest.id, chatId: agentRequest.chatId, model: agentRequest.model })
     .from(agentRequest)
-    .where(and(who, client, eq(agentRequest.reason, params.reason), gt(agentRequest.lastCallAt, since)))
+    .where(and(who, client, app, eq(agentRequest.reason, params.reason), gt(agentRequest.lastCallAt, since)))
     .orderBy(desc(agentRequest.lastCallAt))
     .limit(1);
 
   if (open) {
     await db
       .update(agentRequest)
-      .set({ lastCallAt: new Date(), ...(params.chatId && !open.chatId ? { chatId: params.chatId } : {}), ...(params.model && (params.model !== UNKNOWN_MODEL || !open.model) ? { model: params.model } : {}) })
+      .set({ lastCallAt: new Date(), ...(params.chatId && !open.chatId ? { chatId: params.chatId } : {}), ...(params.clientApp ? { clientApp: params.clientApp } : {}), ...(params.model && (params.model !== UNKNOWN_MODEL || !open.model) ? { model: params.model } : {}) })
       .where(eq(agentRequest.id, open.id));
     return open.id;
   }
@@ -99,6 +102,7 @@ export async function resolveRequest(params: {
     reason: params.reason,
     chatId: params.chatId ?? null,
     model: params.model ?? null,
+    clientApp: params.clientApp ?? null,
   });
   return id;
 }

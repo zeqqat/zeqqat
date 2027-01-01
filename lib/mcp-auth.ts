@@ -44,6 +44,8 @@ export type McpContext = {
   requestId?: string | null;
   // The chat the call came from (lib/chat-session.ts), when the agent sends one.
   chatId?: string | null;
+  // The name the agent gave itself (lib/harness.ts), when it is known.
+  clientApp?: string | null;
   // The loop lap the agent is running (lib/loops/runtime.ts), so its calls
   // and Zeqqat's workflow calls are tied to the lap in Activity.
   loopLapId?: string | null;

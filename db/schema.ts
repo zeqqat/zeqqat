@@ -227,6 +227,10 @@ export const oauthGrant = pgTable("oauth_grant", {
   clientAppVersion: text("client_app_version"),
   protocolVersion: text("protocol_version"),
   lastSeenAt: timestamp("last_seen_at", { withTimezone: true }),
+  // Every name this sign-in has given itself. An app that runs several
+  // agents (T3 Code) signs in once, and each agent in it then says its own
+  // name here (lib/harness.ts).
+  apps: jsonb("apps").$type<Record<string, { version: string | null; protocol: string | null; at: string }>>(),
 });
 
 // What happened to an agent (one grant): connected, reconnected, fetched a
@@ -922,6 +926,9 @@ export const agentRequest = pgTable("agent_request", {
   // only ever a label: nothing is allowed or refused because of it. Null
   // when the agent didn't say. The latest answer wins within a request.
   model: text("model"),
+  // The name the agent gave itself (clientInfo), which says which agent
+  // inside an app like T3 Code asked (lib/harness.ts). Its own claim.
+  clientApp: text("client_app"),
   startedAt: timestamp("started_at", { withTimezone: true }).notNull().defaultNow(),
   lastCallAt: timestamp("last_call_at", { withTimezone: true }).notNull().defaultNow(),
 }, (t) => [

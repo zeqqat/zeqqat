@@ -1,5 +1,5 @@
 import { catalogFor } from "./catalog-owner";
-import { agentName } from "../components/Marks";
+import { agentFull } from "./harness";
 import { and, eq, ilike, inArray, isNull, or, sql } from "drizzle-orm";
 import { wsBase } from "./paths";
 import { db } from "../db";
@@ -658,7 +658,7 @@ function activityCard(c: RequestCard, base: string) {
     id: c.id,
     reason: c.reason,
     by: activityPerson(c),
-    agent: agentName(c.agent.host),
+    agent: agentFull(c.agent.host, c.app),
     // What the agent said, not something Zeqqat checked.
     model: c.model,
     startedAt: c.startedAt,

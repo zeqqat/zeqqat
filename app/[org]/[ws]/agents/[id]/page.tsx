@@ -193,7 +193,10 @@ export default async function AgentPage({ params, searchParams }: { params: Prom
                   : "Ran out"
               }
             />
-            {(agent.app.name || agent.app.protocol) && (
+            {agent.inside.length > 0 && (
+              <Row title="Agents in it" value={`${agent.inside.map((x) => `${agentName(x.app)}${x.version ? ` ${x.version}` : ""}`).join(", ")}. The name is what each agent says it is`} />
+            )}
+            {agent.inside.length === 0 && (agent.app.name || agent.app.protocol) && (
               <Row
                 title="App"
                 value={[agent.app.name && `${agent.app.name}${agent.app.version ? ` ${agent.app.version}` : ""}`, agent.app.protocol && `MCP ${agent.app.protocol}`].filter(Boolean).join(" · ")}
@@ -209,7 +212,7 @@ export default async function AgentPage({ params, searchParams }: { params: Prom
             </div>
             <ManageRow
               title="Disconnect"
-              value={`Signs ${name} out of this MCP URL. Its next call is refused`}
+              value={agent.harness ? `Signs ${name} and every agent in it out of this MCP URL. Their next call is refused` : `Signs ${name} out of this MCP URL. Its next call is refused`}
               button="Disconnect"
               submit={`Disconnect ${name}`}
               formId="ag-disconnect"

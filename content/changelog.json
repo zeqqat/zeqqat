@@ -1,5 +1,15 @@
 [
   {
+    "version": "0.25.10",
+    "date": "2027-01-01",
+    "at": "2027-01-01T10:57:31Z",
+    "changes": [
+      "The Agents page shows T3 Code with the agents it runs, such as Claude Code and Codex, each with its own calls.",
+      "Activity names the agent and the app it ran in, like Claude Code in T3 Code.",
+      "Connect an agent has T3 Code, with one line to paste."
+    ]
+  },
+  {
     "version": "0.25.9",
     "date": "2027-01-01",
     "at": "2027-01-01T10:51:56Z",

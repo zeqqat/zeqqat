@@ -219,6 +219,8 @@ export type RequestCard = {
   agent: Agent;
   // The LLM the agent said it runs on (lib/requests.ts), when it said.
   model: string | null;
+  // The name the agent gave itself, for an agent inside another app (lib/harness.ts).
+  app?: string | null;
   startedAt: string;
   lastAt: string;
   // Integration calls only; lookups don't count.
@@ -441,7 +443,7 @@ export async function listRequests(v: Viewer, opts: RequestFilter = {}): Promise
   const [reqRows, groupedCalls, legacyCalls] = await Promise.all([
     requestIds.length
       ? db
-          .select({ id: agentRequest.id, reason: agentRequest.reason, chatId: agentRequest.chatId, model: agentRequest.model })
+          .select({ id: agentRequest.id, reason: agentRequest.reason, chatId: agentRequest.chatId, model: agentRequest.model, clientApp: agentRequest.clientApp })
           .from(agentRequest)
           .where(inArray(agentRequest.id, requestIds))
       : Promise.resolve([]),
@@ -454,6 +456,7 @@ export async function listRequests(v: Viewer, opts: RequestFilter = {}): Promise
   const reasons = new Map(reqRows.map((r) => [r.id, r.reason]));
   const chats = new Map(reqRows.map((r) => [r.id, r.chatId]));
   const models = new Map(reqRows.map((r) => [r.id, r.model]));
+  const apps = new Map(reqRows.map((r) => [r.id, r.clientApp]));
   const sizes = await chatSizes([...new Set(reqRows.map((r) => r.chatId).filter((c): c is string => !!c))]);
   const byRequest = new Map<string, ActivityCall[]>();
   for (const r of groupedCalls) {
@@ -466,7 +469,7 @@ export async function listRequests(v: Viewer, opts: RequestFilter = {}): Promise
   const cards: RequestCard[] = [];
   for (const g of grouped) {
     const calls = byRequest.get(g.requestId!);
-    if (calls?.length) cards.push(withChat({ ...buildCard(g.requestId!, reasons.get(g.requestId!) ?? "", calls), model: models.get(g.requestId!) ?? null }, chats.get(g.requestId!), sizes));
+    if (calls?.length) cards.push(withChat({ ...buildCard(g.requestId!, reasons.get(g.requestId!) ?? "", calls), model: models.get(g.requestId!) ?? null, app: apps.get(g.requestId!) ?? null }, chats.get(g.requestId!), sizes));
   }
   for (const r of legacyCalls) {
     const c = toCall(r);
@@ -489,7 +492,7 @@ export async function getRequest(v: Viewer, requestId: string): Promise<{ card: 
   if (rows.length === 0) return null;
   const calls = rows.map(toCall);
   const sizes = await chatSizes(req.chatId ? [req.chatId] : []);
-  return { card: withChat({ ...buildCard(requestId, req.reason, calls), model: req.model }, req.chatId, sizes), calls };
+  return { card: withChat({ ...buildCard(requestId, req.reason, calls), model: req.model, app: req.clientApp }, req.chatId, sizes), calls };
 }
 
 // ---------- One call ----------

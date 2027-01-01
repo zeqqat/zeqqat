@@ -16,5 +16,7 @@ export function toCardItem(i: AgentItem, orgSlug: string): AgentCardItem {
     lastCall: i.lastCall,
     stale: i.stale,
     usage: i.usage,
+    harness: i.harness,
+    inside: i.inside.map((x) => ({ app: x.app, usage: x.usage })),
   };
 }
