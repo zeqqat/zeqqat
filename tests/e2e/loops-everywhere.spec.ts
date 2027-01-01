@@ -156,13 +156,10 @@ test("the account's overview: loops, laps, blocked and hidden calls, many worksp
   expect(last.y).toBeGreaterThanOrEqual(logos.y + logos.height);
   await expect(page.locator(".zq-acc-card")).toHaveCount(6);
   await expect(page.getByRole("link", { name: "All 8 workspaces" })).toBeVisible();
-  const uses = page.locator(".zq-ov-use");
-  await expect(uses.locator("li", { hasText: "Demo Mail" })).toContainText("All 8 workspaces");
-  await expect(uses.locator("li", { hasText: "Demo Tickets" })).toContainText("Support");
+  // The top bar says whose page it is, so the page doesn't again.
+  await expect(page.getByRole("main")).not.toContainText("Which workspaces use each app");
   await looks(page, "org-overview");
-  await uses.scrollIntoViewIfNeeded();
-  await page.locator(".zq-ov-cols").scrollIntoViewIfNeeded();
-  await uses.evaluate((e) => e.scrollIntoView({ block: "start" }));
+  await page.locator(".zq-ov-cols").evaluate((e) => e.scrollIntoView({ block: "start" }));
   await looks(page, "org-overview-below");
   const lap = page.locator(".zq-rc.is-lap").first();
   await expect(lap).toContainText("Inbox under control");

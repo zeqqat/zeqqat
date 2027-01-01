@@ -489,12 +489,12 @@ only; its first workspace comes from Setup (`/<username>/setup`) or the
 account page. `requireAccount` (`lib/guard.ts`) serves account pages
 whether or not a workspace exists; never create a placeholder workspace
 to satisfy a check. The top bar's path
-is the switcher (`components/PathSwitch.tsx`): one click on `@username` or
-the workspace opens a list whose first row opens it ("Open ›"), then the
-others to switch to, then + New. Your own account is first, with a "you"
+is the switcher (`components/PathSwitch.tsx`): `@username` and the workspace
+are links to their own pages, and only the arrow beside each opens its list:
+the ones to switch to, then + New. Your own account is first, with a "you"
 pill, then "Organizations". People are circles, organizations rounded
 squares. Each account has its own level at `/<username>` (Workspaces,
-Members, Settings, `lib/accounts.ts`), with its own side menu; everything
+Settings, `lib/accounts.ts`), with its own side menu; everything
 under `/<username>/<workspace>` is one workspace (see **Dashboard URLs**).
 Switching (`openAccountAction`, `switchWorkspaceAction`) just goes to the
 other URL; the `zq_org` / `zq_ws` cookies are only a fallback. A personal
@@ -505,7 +505,7 @@ A workspace's Settings (`app/[org]/[ws]/settings/page.tsx`, head in
 `components/SettingsHead.tsx`, `.zq-st-*` CSS) is one card: workspace name,
 `@account / workspace` (the lowercase address part) and icon counts
 (instances, MCP URLs, people, policies used; no graphs), then tabs: General
-(Workspace name, Address), Transfer (personal accounts only) and Delete
+(Workspace name, Address), Members, Transfer (personal accounts only) and Delete
 (owners, when the account has another workspace). The top path shows the
 workspace's address part (`slug`), not its display name.
 An account's Settings (`app/[org]/(account)/settings/page.tsx`) uses the same
@@ -515,6 +515,12 @@ one kept as a `username_alias`) and a Delete tab (`lib/actions/org-settings.ts`)
 delete is refused while the organization publishes integrations or other
 accounts' MCP URLs use its policies. A personal account's name and username
 link to /account.
+
+**Members is a tab in Settings**, not a menu item, at both levels. It keeps
+its own address (`/members`, a page per person under it): both pages draw the
+same head and tabs (`components/SettingsFrame.tsx`). Settings on zeqqat.com
+never suggests self-hosting; its Self-host tab shows only to someone with an
+install made from there. The gear on a workspace's card opens its settings.
 
 **Members pages** (`components/Members.tsx`, `components/members.css`,
 `lib/members.ts`, `lib/actions/members.ts`). A workspace member is always
@@ -1227,8 +1233,8 @@ the latest one again after a reload (claim link while unclaimed). On claim,
 the install posts only the token to `<zeqqat.com>/api/selfhost/claimed`
 (`seed.report`), which sets `claimed_at` and always answers 204. The account
 menu shows Self-host while an install is unclaimed and for 7 days after its
-claim; the account's Settings has a Self-host tab with every install (the
-claim link for unclaimed ones, Open for the rest) and Install another.
+claim; the account's Settings then has a Self-host tab with every install (the
+claim link for unclaimed ones, Open for the rest).
 `pnpm exec tsx tests/e2e/selfhost-saved-flow.ts` covers it.
 `deploy/dokploy/docker-compose.yml` (the Dokploy template) must equal
 `SELFHOST_COMPOSE` (a unit test checks), and the template follows `latest`,

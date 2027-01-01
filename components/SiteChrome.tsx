@@ -117,7 +117,7 @@ export function SiteFooter() {
       </div>
       <div className="zq-sitefoot-base">
         <span>&copy; {new Date().getFullYear()} Zeqqat</span>
-        <span>Free and open source</span>
+        <span>Open source</span>
       </div>
     </footer>
   );

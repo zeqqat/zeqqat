@@ -1,5 +1,18 @@
 [
   {
+    "version": "0.25.8",
+    "date": "2027-01-01",
+    "at": "2027-01-01T10:46:23Z",
+    "changes": [
+      "Names in the top bar open their page, and only the arrow beside them opens the list",
+      "Members moved into Settings, for an account and for a workspace.",
+      "Each workspace's card has a settings icon.",
+      "The account's overview is shorter: no title over it and no list of which workspaces use each app.",
+      "On zeqqat.com, Settings no longer suggests running your own.",
+      "zeqqat.com's front page shows how many tools Zeqqat has."
+    ]
+  },
+  {
     "version": "0.25.7",
     "date": "2026-12-31",
     "at": "2026-12-31T14:27:21Z",

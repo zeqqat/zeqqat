@@ -1,7 +1,7 @@
 import { and, eq } from "drizzle-orm";
 import { notFound } from "next/navigation";
 import { RequestCard } from "../../../../../components/activity/RequestCard";
-import { CrumbLast } from "../../../../../components/AppShell";
+import { CrumbTrail } from "../../../../../components/AppShell";
 import { ErrorNote, WsMemberPage } from "../../../../../components/Members";
 import { db } from "../../../../../db";
 import { workspaceMember } from "../../../../../db/schema";
@@ -43,7 +43,7 @@ export default async function WorkspaceMemberRoute({
 
   return (
     <div>
-      <CrumbLast text={p.name || `@${p.username}`} />
+      <CrumbTrail items={[{ text: "Members", href: hrefIn(ws, "/members") }, { text: p.name || `@${p.username}` }]} />
       <ErrorNote error={error} />
       <WsMemberPage
         p={p}

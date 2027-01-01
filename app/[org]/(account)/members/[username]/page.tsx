@@ -1,6 +1,6 @@
 import { asc, eq } from "drizzle-orm";
 import { notFound } from "next/navigation";
-import { CrumbLast } from "../../../../../components/AppShell";
+import { CrumbTrail } from "../../../../../components/AppShell";
 import { AccountPersonPage, ErrorNote } from "../../../../../components/Members";
 import { db } from "../../../../../db";
 import { workspace } from "../../../../../db/schema";
@@ -36,7 +36,7 @@ export default async function AccountPersonRoute({
   const adminOf = mine.filter((w) => w.organizationId === ws.organizationId && w.wsRole === "admin").map((w) => w.workspaceId);
   return (
     <div>
-      <CrumbLast text={person.name || `@${person.username}`} />
+      <CrumbTrail items={[{ text: "Members", href: accountHref(ws, "/members") }, { text: person.name || `@${person.username}` }]} />
       <ErrorNote error={error} />
       <AccountPersonPage
         p={person}

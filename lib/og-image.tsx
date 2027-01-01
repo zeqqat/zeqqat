@@ -57,7 +57,7 @@ export async function ogImage({ label, title }: { label: string; title: string }
         </div>
         <div style={{ display: "flex", justifyContent: "space-between", fontFamily: "Plex", fontSize: 24, color: "#7b8c99" }}>
           <div style={{ display: "flex" }}>zeqqat.com</div>
-          <div style={{ display: "flex" }}>Free and open source</div>
+          <div style={{ display: "flex" }}>Open source</div>
         </div>
       </div>
     ),

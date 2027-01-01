@@ -6,10 +6,10 @@ import type { ShellAccount } from "../lib/accounts";
 import { useBase } from "./DashboardBase";
 import { colorOf } from "../lib/avatar-color";
 
-// The top bar's path is also the switcher (Gaita, 2026-11-19, "B3"). One
-// click on @username or on the workspace opens its list. The first row is
-// the thing itself ("Open ›", to its page), then the others to switch to,
-// then + New. Your own account sits at the top with a "you" pill; people
+// The top bar's path is also the switcher. @username and the workspace's name
+// are links that open them; only the ⌄ beside a name opens its list (Gaita,
+// 2027-01-01): the ones to switch to, the current one ticked, then + New.
+// Your own account sits at the top with a "you" pill; people
 // are circles, organizations are rounded squares. Every row keeps room for
 // the tick so they line up however long a name is.
 
@@ -88,8 +88,8 @@ export function PathSwitch({
 }) {
   const base = useBase();
   const [open, setOpen] = useState<null | "account" | "workspace">(null);
-  const accRef = useRef<HTMLButtonElement>(null);
-  const wsRef = useRef<HTMLButtonElement>(null);
+  const accRef = useRef<HTMLSpanElement>(null);
+  const wsRef = useRef<HTMLSpanElement>(null);
   const popRef = useRef<HTMLDivElement>(null);
   const [pos, setPos] = useState<{ left: number; top: number } | null>(null);
 
@@ -112,7 +112,12 @@ export function PathSwitch({
 
   useEffect(() => {
     if (!open) return;
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(null);
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      // Back to the arrow that opened it, for people on a keyboard.
+      (open === "account" ? accRef : wsRef).current?.querySelector("button")?.focus();
+      setOpen(null);
+    };
     const onDown = (e: MouseEvent) => {
       const t = e.target as Node;
       if (popRef.current?.contains(t) || accRef.current?.contains(t) || wsRef.current?.contains(t)) return;
@@ -152,34 +157,42 @@ export function PathSwitch({
 
   return (
     <>
-      <button
-        ref={accRef}
-        type="button"
-        className={`zq-path-part${open === "account" ? " is-open" : ""}${currentWorkspace ? "" : " is-cur"}`}
-        aria-haspopup="menu"
-        aria-expanded={open === "account"}
-        onClick={() => toggle("account")}
-      >
-        <AccountAvatar account={current} image={imageOf(current)} size="sm" />
-        <span className="zq-path-n">@{current.slug}</span>
-        <Down />
-        {invites.length > 0 && <span className="zq-pl-dot zq-path-dot" aria-label="You have an invite" />}
-      </button>
+      <span ref={accRef} className={`zq-path-part${currentWorkspace ? "" : " is-cur"}`}>
+        <a className="zq-path-name" href={base.account}>
+          <AccountAvatar account={current} image={imageOf(current)} size="sm" />
+          <span className="zq-path-n">@{current.slug}</span>
+        </a>
+        <button
+          type="button"
+          className={`zq-path-more${open === "account" ? " is-open" : ""}`}
+          aria-haspopup="menu"
+          aria-expanded={open === "account"}
+          aria-label={invites.length > 0 ? "Switch account, you have an invite" : "Switch account"}
+          onClick={() => toggle("account")}
+        >
+          <Down />
+          {invites.length > 0 && <span className="zq-pl-dot zq-path-dot" aria-hidden="true" />}
+        </button>
+      </span>
       {currentWorkspace && (
         <>
           <span className="zq-bc-sep">/</span>
-          <button
-            ref={wsRef}
-            type="button"
-            className={`zq-path-part${open === "workspace" ? " is-open" : ""}`}
-            aria-haspopup="menu"
-            aria-expanded={open === "workspace"}
-            onClick={() => toggle("workspace")}
-          >
+          <span ref={wsRef} className="zq-path-part">
             {/* The path shows the workspace's address part, as in the URL (lowercase): Gaita, 2026-11-21. */}
-            <span className="zq-path-n">{currentWorkspace.slug ?? currentWorkspace.name}</span>
-            <Down />
-          </button>
+            <a className="zq-path-name" href={base.ws}>
+              <span className="zq-path-n">{currentWorkspace.slug ?? currentWorkspace.name}</span>
+            </a>
+            <button
+              type="button"
+              className={`zq-path-more${open === "workspace" ? " is-open" : ""}`}
+              aria-haspopup="menu"
+              aria-expanded={open === "workspace"}
+              aria-label="Switch workspace"
+              onClick={() => toggle("workspace")}
+            >
+              <Down />
+            </button>
+          </span>
         </>
       )}
 
@@ -210,12 +223,6 @@ export function PathSwitch({
                   <div className="zq-acc-div" />
                 </>
               )}
-              <a className="zq-acc-open" href={base.account} role="menuitem" onClick={() => setOpen(null)}>
-                <AccountAvatar account={current} image={imageOf(current)} />
-                <span className="zq-acc-n">@{current.slug}</span>
-                <span className="zq-acc-go">Open ›</span>
-              </a>
-              <div className="zq-acc-div" />
               {me && accountRow(me)}
               {orgs.length > 0 && (
                 <>
@@ -240,12 +247,6 @@ export function PathSwitch({
           ) : (
             currentWorkspace && (
               <>
-                <a className="zq-acc-open" href={base.ws} role="menuitem" onClick={() => setOpen(null)}>
-                  <WorkspaceAvatar name={currentWorkspace.name} />
-                  <span className="zq-acc-n">{currentWorkspace.name}</span>
-                  <span className="zq-acc-go">Open ›</span>
-                </a>
-                <div className="zq-acc-div" />
                 <div className="zq-acc-h">Workspaces in @{current.slug}</div>
                 {workspaces.map((w) => {
                   const cur = w.id === currentWorkspace.id;

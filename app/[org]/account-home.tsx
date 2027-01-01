@@ -53,7 +53,6 @@ export default async function AccountOverviewPage() {
     <OrgOverview
       name={acct.organizationName}
       slug={acct.organizationSlug}
-      isOwner={isOwner}
       accountBase={accountHref(acct)}
       activityBase={first ? hrefIn(first) : null}
       stats={stats}

@@ -1,22 +1,18 @@
+import { redirect } from "next/navigation";
 import { CopyButton } from "../../../../components/CopyButton";
 import { ManageRow } from "../../../../components/McpUrlPage";
-import { AccountAvatar } from "../../../../components/PathSwitch";
-import { SettingsCounts, SettingsTabs } from "../../../../components/SettingsHead";
-import { workspaceCards } from "../../../../lib/accounts";
+import { AccountSettingsHead, accountSettingsTabs } from "../../../../components/SettingsFrame";
 import { changeOrgUsernameAction, deleteOrgAction, renameOrgAction } from "../../../../lib/actions/org-settings";
 import { publicUrl } from "../../../../lib/env";
-import { edition, siteHost } from "../../../../lib/edition";
+import { siteHost } from "../../../../lib/edition";
 import { installsOf } from "../../../../lib/selfhost-installs";
 import { keyChoiceOpen } from "../../../../lib/cloud-key";
 import { CloudKeyPanel } from "../../../../components/SelfHostFlow";
-import { requireAccount } from "../../../../lib/guard";
-import { accountScope } from "../../../../lib/integration-scope";
-import { accountPeople } from "../../../../lib/members";
-import { policyCards } from "../../../../lib/policy-pages";
+import { accountHref, requireAccount } from "../../../../lib/guard";
 import { listUserWorkspaces } from "../../../../lib/workspace";
 
 // An account's Settings: the card (avatar, name, @username, counts), then
-// tabs. An organization's owners edit its name and username and can delete
+// tabs (components/SettingsFrame.tsx; Members is the page next door). An organization's owners edit its name and username and can delete
 // it. A personal account's name and username are its person's profile,
 // edited on /account (Gaita, 2026-11-21).
 
@@ -42,29 +38,17 @@ export default async function AccountSettingsPage({ searchParams }: { searchPara
   const errKey = typeof params.error === "string" ? params.error : "";
   const error = ERRORS[errKey];
 
-  const userWs = await listUserWorkspaces(user.id);
-  const { workspaceIds } = await accountScope(user.id, ws);
-  const [cards, people, policies] = await Promise.all([
-    workspaceCards(ws.organizationId, userWs),
-    accountPeople(ws.organizationId, user.id),
-    policyCards(ws.organizationId, workspaceIds, false),
-  ]);
-  const sum = (k: "instances" | "urls") => cards.reduce((n, c) => n + c[k], 0);
-
-  const tabs: [string, string][] = [["general", "General"]];
-  // Zeqqats installed from zeqqat.com (lib/selfhost-installs.ts): the
-  // claim link for any not claimed yet, the address for the rest.
-  const selfHost = edition() === "cloud" && isOwner;
-  const installs = selfHost ? await installsOf(ws.organizationId) : [];
-  if (selfHost) tabs.push(["self-host", "Self-host"]);
-  if (canEdit) tabs.push(["delete", "Delete"]);
+  const workspaces = (await listUserWorkspaces(user.id)).filter((w) => w.organizationId === ws.organizationId).length;
+  const tabs = await accountSettingsTabs(ws);
   const asked = typeof params.tab === "string" ? params.tab : error?.[0];
   const tab = tabs.some(([t]) => t === asked) ? asked! : "general";
+  if (tab === "members") redirect(accountHref(ws, "/members"));
 
   const name = mine ? user.name : ws.organizationName;
   const page = `${publicUrl()}/${ws.organizationSlug}`;
-  const account = { slug: ws.organizationSlug, name, kind: ws.organizationKind as "personal" | "organization" };
-  const role = isOwner ? "Owner" : "Member";
+  // Zeqqats installed from zeqqat.com (lib/selfhost-installs.ts): the
+  // claim link for any not claimed yet, the address for the rest.
+  const installs = tab === "self-host" ? await installsOf(ws.organizationId) : [];
 
   return (
     <div>
@@ -86,30 +70,7 @@ export default async function AccountSettingsPage({ searchParams }: { searchPara
       )}
 
       <div className="zq-in-card">
-        <div className="zq-mu-person zq-mb-row is-head zq-st-head">
-          <span className="zq-st-av">
-            <AccountAvatar account={account} image={mine ? user.image : null} size="lg" />
-          </span>
-          <div className="zq-mu-pt">
-            <div className="zq-mu-pl">
-              <span className="zq-mu-pn">
-                <b>{name}</b> <span>@{ws.organizationSlug}</span>
-              </span>
-              <span className="zq-mb-role">{role}</span>
-            </div>
-            <SettingsCounts
-              counts={[
-                { icon: "workspaces", n: cards.length, title: "Workspaces" },
-                { icon: "people", n: people.length, title: "People" },
-                { icon: "apps", n: sum("instances"), title: "Apps" },
-                { icon: "url", n: sum("urls"), title: "MCP URLs" },
-                { icon: "policy", n: policies.length, title: "Policies" },
-              ]}
-            />
-          </div>
-        </div>
-
-        <SettingsTabs tabs={tabs} tab={tab} />
+        <AccountSettingsHead user={user} acct={ws} tab={tab} />
 
         <div className="zq-mb-list">
           {tab === "general" && (
@@ -215,24 +176,13 @@ export default async function AccountSettingsPage({ searchParams }: { searchPara
                   )}
                 </div>
               ))}
-              <div className="zq-mu-mrow">
-                <div className="zq-mu-mrow-h">
-                  <span className="zq-mu-mrow-t">
-                    <b>{installs.length ? "Run another Zeqqat" : "Run your own Zeqqat"}</b>
-                    <small>On your own server, Coolify or Dokploy.</small>
-                  </span>
-                  <a className="zq-action zq-action-sm zq-mu-mbtn" href={`/${ws.organizationSlug}/self-host`}>
-                    Choose where
-                  </a>
-                </div>
-              </div>
             </>
           )}
 
           {tab === "delete" && (
             <ManageRow
               title="Delete this organization"
-              value={`Removes its ${cards.length === 1 ? "workspace" : `${cards.length} workspaces`}, their instances and keys, MCP URLs, policies and activity.`}
+              value={`Removes its ${workspaces === 1 ? "workspace" : `${workspaces} workspaces`}, their instances and keys, MCP URLs, policies and activity.`}
               button="Delete"
               submit="Delete organization"
               formId="st-odelete"

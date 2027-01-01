@@ -51,11 +51,12 @@ export function SettingsCounts({ counts }: { counts: Count[] }) {
   );
 }
 
-export function SettingsTabs({ tabs, tab }: { tabs: [string, string][]; tab: string }) {
+// `base` is the account or workspace. Members is a page of its own.
+export function SettingsTabs({ tabs, tab, base }: { tabs: [string, string][]; tab: string; base: string }) {
   return (
     <nav className="zq-mu-tabs zq-in-tabs" aria-label="Settings">
       {tabs.map(([t, label]) => (
-        <a key={t} href={`?tab=${t}`} className={`zq-mu-tab${tab === t ? " is-on" : ""}`} aria-current={tab === t ? "page" : undefined}>
+        <a key={t} href={t === "members" ? `${base}/members` : `${base}/settings?tab=${t}`} className={`zq-mu-tab${tab === t ? " is-on" : ""}`} aria-current={tab === t ? "page" : undefined}>
           {label}
         </a>
       ))}

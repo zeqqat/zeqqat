@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import type { WorkspaceCard } from "../lib/accounts";
 import { switchWorkspaceAction } from "../lib/actions/workspace";
 import { WorkspaceForm, type InstanceChoice } from "./WorkspaceForm";
+import { useBase } from "./DashboardBase";
 import { InviteForm } from "./InviteForm";
 import { LapIcon } from "./loops/LapCard";
 import { IntegrationMark } from "./Marks";
@@ -100,7 +101,18 @@ function LoopIcon() {
   );
 }
 
+function GearIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z" />
+      <circle cx="12" cy="12" r="3" />
+    </svg>
+  );
+}
+
+// The card opens the workspace; the gear in its corner opens its settings.
 export function WorkspaceGrid({ cards }: { cards: WorkspaceCard[] }) {
+  const { account } = useBase();
   return (
     <div className="zq-acc-grid">
       {cards.map((c) => {
@@ -147,6 +159,9 @@ export function WorkspaceGrid({ cards }: { cards: WorkspaceCard[] }) {
                 </span>
               </span>
             </button>
+            <a className="zq-acc-gear" href={`${account}/${c.slug}/settings`} aria-label={`Settings of ${c.name}`} title="Workspace settings">
+              <GearIcon />
+            </a>
           </form>
         );
       })}

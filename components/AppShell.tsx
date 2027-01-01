@@ -13,7 +13,7 @@ import { PathSwitch } from "./PathSwitch";
 import { ThemeToggle } from "./ThemeToggle";
 import { VersionPill } from "./VersionPill";
 
-type Pane = "overview" | "loops" | "mcp-urls" | "agents" | "apps" | "integrations" | "policies" | "activity" | "members" | "settings";
+type Pane = "overview" | "loops" | "mcp-urls" | "agents" | "apps" | "integrations" | "policies" | "activity" | "settings";
 
 // Paths are relative to the workspace (/<username>/<workspace>, see
 // lib/paths.ts). `also` lists other paths that belong to the same pane.
@@ -27,22 +27,21 @@ const ITEMS: { pane: Pane; label: string; href: string; also?: string[]; icon?: 
   { pane: "apps", label: "Apps", href: "/apps" },
   { pane: "policies", label: "Policies", href: "/policies" },
   { pane: "activity", label: "Activity", href: "/activity" },
-  { pane: "members", label: "Members", href: "/members" },
-  { pane: "settings", label: "Settings", href: "/settings" },
+  // Members is a tab in Settings (Gaita, 2027-01-01), at its own address.
+  { pane: "settings", label: "Settings", href: "/settings", also: ["/members"] },
 ];
 
 // The account level (/<username>): the account's own pages, with its own
 // menu. The same for your personal account and an organization. Relative
 // to the account.
-const ACCOUNT_ITEMS: { label: string; href: string; icon?: React.ReactNode }[] = [
+const ACCOUNT_ITEMS: { label: string; href: string; also?: string[]; icon?: React.ReactNode }[] = [
   { label: "Overview", href: "" },
   { label: "Loops", href: "/loops" },
   { label: "Workspaces", href: "/workspaces" },
   { label: "Apps", href: "/apps" },
   { label: "Agents", href: "/agents" },
   { label: "Policies", href: "/policies" },
-  { label: "Members", href: "/members" },
-  { label: "Settings", href: "/settings" },
+  { label: "Settings", href: "/settings", also: ["/members"] },
 ];
 
 const SELF_HOST_ITEM: (typeof ACCOUNT_ITEMS)[number] = { label: "Self-host", href: "/self-host" };
@@ -336,7 +335,7 @@ export function AppShell({
       : ITEMS.find((item) => (item.href === "" ? rel === "" : [item.href, ...(item.also ?? [])].some((h) => under(rel, h))));
   const otherHref = rel === null ? undefined : Object.keys(OTHER_PAGES).find((h) => under(rel, h));
   const accountPage =
-    accRel === null ? undefined : [...ACCOUNT_ITEMS, SELF_HOST_ITEM, BALANCE_ITEM].find((i) => (i.href === "" ? accRel === "" : under(accRel, i.href)));
+    accRel === null ? undefined : [...ACCOUNT_ITEMS, SELF_HOST_ITEM, BALANCE_ITEM].find((i) => (i.href === "" ? accRel === "" : [i.href, ...(i.also ?? [])].some((h) => under(accRel, h))));
   const page = atAccount
     ? accountPage
       ? { href: accountBase + accountPage.href, label: accountPage.label }

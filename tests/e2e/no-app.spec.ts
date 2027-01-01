@@ -4,7 +4,7 @@ import { openFirstWorkspace } from "./workspace";
 // The test user's workspace has no app and no AI yet. Its overview asks for
 // the AI, and nothing is held back. What comes after is tests/e2e/setup.spec.ts.
 
-const PAGES = ["Loops", "MCP URLs", "Agents", "Apps", "Policies", "Activity", "Members", "Settings"];
+const PAGES = ["Loops", "MCP URLs", "Agents", "Apps", "Policies", "Activity", "Settings"];
 
 test.beforeEach(async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
@@ -25,8 +25,8 @@ test("every menu page opens with no app connected", async ({ page }) => {
     await expect(page.getByRole("dialog")).toHaveCount(0);
     await expect(page.getByRole("main")).not.toContainText(/something went wrong|application error/i);
     await expect(page.getByRole("main")).not.toBeEmpty();
-    // No app is the default one. Settings lists the ways to self-host.
-    if (label !== "Settings") await expect(page.getByRole("main")).not.toContainText("Dokploy");
+    // No app is the default one.
+    await expect(page.getByRole("main")).not.toContainText("Dokploy");
   }
 });
 

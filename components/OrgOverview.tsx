@@ -13,13 +13,12 @@ import type { InstanceChoice } from "./WorkspaceForm";
 
 // The account's Overview (/<username>), the page its members land on:
 // today's numbers across its workspaces, what needs a person, the
-// workspaces, which workspaces use each app, recent activity and people.
+// workspaces, recent activity and people.
 // Built from the org dashboard mockup (v3), with only what the app has.
 
 const MAX_FACES = 4;
 // More than this many workspaces go to their own page, behind a link.
 const MAX_CARDS = 6;
-const MAX_NAMES = 8;
 
 const BROKEN: Record<string, string> = {
   bad_key: "rejects its key",
@@ -31,7 +30,6 @@ const BROKEN: Record<string, string> = {
 export function OrgOverview({
   name,
   slug,
-  isOwner,
   accountBase,
   activityBase,
   stats,
@@ -45,7 +43,6 @@ export function OrgOverview({
 }: {
   name: string;
   slug: string;
-  isOwner: boolean;
   accountBase: string; // /<username>
   activityBase: string | null; // a workspace the viewer can open, for activity links
   stats: TodayStats;
@@ -78,15 +75,8 @@ export function OrgOverview({
 
   return (
     <div className="zq-ov">
-      <div className="zq-ov-hero">
-        <span className="zq-ov-av" aria-hidden="true">
-          {(name.trim().charAt(0) || "?").toUpperCase()}
-        </span>
-        <div>
-          <h1>{name}</h1>
-          <p>@{slug}</p>
-        </div>
-      </div>
+      {/* The top bar already shows whose page this is. */}
+      <h1 className="zq-visually-hidden">{name}</h1>
 
       <div className="zq-stats zq-kpis">
         <Box href={activity}>
@@ -175,46 +165,6 @@ export function OrgOverview({
           </a>
         )}
       </section>
-
-      {apps.length > 0 && cards.length > 0 && (
-        <section className="zq-block">
-          <div className="zq-block-h">
-            <h2 className="zq-block-t">Which workspaces use each app</h2>
-            <a className="zq-block-a" href={`${accountBase}/apps`}>
-              All apps
-            </a>
-          </div>
-          <ul className="zq-ov-box zq-ov-use">
-            {apps.map((a) => {
-              const used = cards.filter((c) => a.workspaceIds.includes(c.id));
-              const every = used.length === cards.length && cards.length > 3;
-              return (
-                <li key={a.slug}>
-                  <a className="zq-ov-use-app" href={appHref(a)}>
-                    <IntegrationMark slug={a.slug} name={a.name} logo={a.logo} size={16} />
-                    <b>{a.name}</b>
-                  </a>
-                  <span className="zq-ov-use-ws">
-                    {used.length === 0 && <small>No workspace</small>}
-                    {every && <small>All {cards.length} workspaces</small>}
-                    {!every &&
-                      used.slice(0, MAX_NAMES).map((c) => (
-                        <span key={c.id} className="zq-ov-use-w">
-                          <WorkspaceAvatar name={c.name} />
-                          <span>{c.name}</span>
-                        </span>
-                      ))}
-                    {!every && used.length > MAX_NAMES && <a href={appHref(a)}>+{used.length - MAX_NAMES} more</a>}
-                  </span>
-                </li>
-              );
-            })}
-          </ul>
-          <p className="zq-ov-note">
-            {isOwner ? "Choose the workspaces on an app's page. Which MCP URLs reach it, and with which policy, is set inside each workspace." : "Owners choose which workspaces use an app."}
-          </p>
-        </section>
-      )}
 
       <div className="zq-ov-cols">
         <section className="zq-block">

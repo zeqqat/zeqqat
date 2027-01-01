@@ -2,8 +2,8 @@ import { asc, eq, inArray } from "drizzle-orm";
 import { db } from "../db";
 import { instance, integration, workspaceInstance } from "../db/schema";
 
-// The account's Overview (/<username>): the account's apps with the
-// workspaces that use each. Today's numbers are lib/overview.ts, summed over
+// The account's Overview (/<username>): the account's apps, and which
+// workspaces a broken one is used in. Today's numbers are lib/overview.ts, summed over
 // the workspaces the viewer can open.
 
 export type OverviewApp = {
@@ -12,8 +12,6 @@ export type OverviewApp = {
   logo: string | null;
   // Every instance of the app, so "needs you" can name the one that broke.
   instances: { id: string; alias: string; status: string | null; keyDeleted: boolean; workspaceIds: string[] }[];
-  // Workspaces that can reach at least one of the app's instances.
-  workspaceIds: string[];
 };
 
 // The account's apps, grouped from its instances. An owner sees every
@@ -45,9 +43,8 @@ export async function accountApps(organizationId: string, workspaceIds: string[]
   for (const r of rows) {
     const wsOf = links.filter((l) => l.instanceId === r.id && visible.has(l.workspaceId)).map((l) => l.workspaceId);
     if (!isOwner && wsOf.length === 0) continue;
-    const app = apps.get(r.slug) ?? { slug: r.slug, name: r.name, logo: r.logo, instances: [], workspaceIds: [] };
+    const app = apps.get(r.slug) ?? { slug: r.slug, name: r.name, logo: r.logo, instances: [] };
     app.instances.push({ id: r.id, alias: r.alias, status: r.status, keyDeleted: Boolean(r.keyDeletedAt), workspaceIds: wsOf });
-    app.workspaceIds = [...new Set([...app.workspaceIds, ...wsOf])];
     apps.set(r.slug, app);
   }
   return [...apps.values()];

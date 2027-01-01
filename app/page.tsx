@@ -10,6 +10,7 @@ import { edition } from "../lib/edition";
 import { connectPrompt, DIAGRAM_GROUPS } from "../lib/ipages";
 import { pageMeta, SITE_URL } from "../lib/seo";
 import { getServerSession } from "../lib/session";
+import { catalogToolCount } from "../lib/tool-count";
 import { homePathFor } from "../lib/workspace";
 import "./i/(site)/site.css";
 
@@ -90,6 +91,7 @@ export default async function LandingPage() {
   const session = await getServerSession();
   const dashboard = session?.user ? await homePathFor(session.user.id) : null;
 
+  const tools = await catalogToolCount();
   const prompt = connectPrompt(MCP_URL);
   // The picture: your AIs, Zeqqat in the middle, the apps you can connect.
   const diagram = <GatewayDiagram groups={DIAGRAM_GROUPS} apps={GRID_APPS} addHref="#apps" />;
@@ -103,10 +105,12 @@ export default async function LandingPage() {
       <div className="ip-wide lp">
         {/* Hero: one line to give your AI. */}
         <section className="lp-hero">
-          <p className="lp-badge">
-            <span className="lp-live" aria-hidden="true" />
-            Open source · Free
-          </p>
+          {tools !== null && (
+            <p className="lp-badge">
+              <span className="lp-live" aria-hidden="true" />
+              {tools.toLocaleString("en-US")} tools
+            </p>
+          )}
           <h1 className="ip-h1 lp-h1">
             One connection from your AI
             <br />
@@ -199,7 +203,7 @@ export default async function LandingPage() {
         {/* One last way in. */}
         <section className="ip-section lp-end">
           <h2 className="ip-h1 lp-end-h">Connect your AI to your apps.</h2>
-          <p className="ip-lede ip-center">Free and open source. Your AI signs you in and sets things up with you.</p>
+          <p className="ip-lede ip-center">Open source. Your AI signs you in and sets things up with you.</p>
           <GiveBox prompt={prompt} ais={GIVE_AIS} place="bottom" />
           <p className="lp-or">
             <a href="https://github.com/zeqqat/zeqqat">Star it on GitHub →</a>

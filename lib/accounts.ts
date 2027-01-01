@@ -34,6 +34,7 @@ function dayStart(d = new Date()) {
 
 export type WorkspaceCard = {
   id: string;
+  slug: string;
   name: string;
   instances: number;
   // The apps it can use, one each however many instances (for its logos).
@@ -95,6 +96,7 @@ export async function workspaceCards(orgId: string, mine: UserWorkspace[]): Prom
       const people = new Set([...ownerIds, ...members.filter((m) => m.ws === w.workspaceId).map((m) => m.userId)]);
       return {
         id: w.workspaceId,
+        slug: w.workspaceSlug,
         name: w.workspaceName,
         instances: inst.find((r) => r.ws === w.workspaceId)?.n ?? 0,
         apps: appRows.filter((r) => r.ws === w.workspaceId).map(({ slug, name, logo }) => ({ slug, name, logo })),

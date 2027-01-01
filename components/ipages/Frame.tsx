@@ -81,7 +81,7 @@ export async function SiteFrame({
       </header>
       <main className="bl-main">{children}</main>
       <footer className="bl-foot">
-        <span>© {new Date().getFullYear()} Zeqqat · free and open source</span>
+        <span>© {new Date().getFullYear()} Zeqqat · open source</span>
         <span className="bl-foot-links">
           <Link href="/i/docs">Docs</Link>
           {cloud && (

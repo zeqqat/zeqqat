@@ -6214,7 +6214,8 @@ button.zq-look:focus-visible {
   min-width: 0;
   font-size: 12.5px;
   white-space: nowrap;
-  margin-left: 4px;
+  /* as tall as the biggest part, without making the bar taller */
+  margin: -12px 0 -12px 4px;
   overflow-x: auto;
   overflow-y: hidden;
   scrollbar-width: none;
@@ -6686,33 +6687,57 @@ button.zq-look:focus-visible {
 .zq-ip-amber { color: var(--amber); }
 .zq-ip-note { margin: 0; font-size: 12px; color: var(--dim); line-height: 1.5; }
 
-/* path switcher (components/PathSwitch.tsx): @username ▾ / workspace ▾.
-   One click opens the list; its first row opens the account or workspace. */
+/* path switcher (components/PathSwitch.tsx): @username ⌄ / workspace ⌄.
+   The name opens the account or workspace, the arrow beside it its list. */
 .zq-side-top {
   height: 6px;
 }
-.zq .zq-path-part {
+.zq-path-part {
+  display: inline-flex;
+  align-items: stretch;
+  flex: 0 0 auto;
+  margin: 0 -2px;
+  color: var(--dim);
+}
+.zq .zq-bc .zq-path-name,
+.zq .zq-path-more {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  flex: 0 0 auto;
-  padding: 4px 6px;
-  margin: -4px -2px;
+  padding: 4px 3px 4px 6px;
   border: 0;
   border-radius: 6px;
   background: none;
-  color: var(--dim);
+  color: inherit;
   font: inherit;
   font-size: inherit;
   cursor: pointer;
 }
-.zq .zq-path-part:hover,
-.zq .zq-path-part.is-open {
+.zq .zq-path-more {
+  justify-content: center;
+  min-width: 24px;
+  padding: 4px;
+}
+.zq .zq-bc .zq-path-name:hover,
+.zq .zq-path-more:hover,
+.zq .zq-path-more.is-open {
   color: var(--fg);
   background: color-mix(in srgb, var(--fg) 6%, var(--bg));
 }
-.zq .zq-path-part.is-cur {
-  color: var(--fg);
+.zq .zq-bc .zq-path-name:focus-visible,
+.zq .zq-path-more:focus-visible {
+  outline: 2px solid var(--cobalt);
+  outline-offset: -2px;
+}
+/* A finger needs more room than a pointer, above all on the arrow. */
+@media (pointer: coarse), (max-width: 600px) {
+  .zq .zq-bc .zq-path-name,
+  .zq .zq-path-more {
+    min-height: 40px;
+  }
+  .zq .zq-path-more {
+    min-width: 36px;
+  }
 }
 /* never cut short: the whole path scrolls instead (.zq-bc) */
 .zq-path-n {
@@ -6748,8 +6773,7 @@ button.zq-look:focus-visible {
 .zq-path-pop form {
   margin: 0;
 }
-.zq .zq-acc-row,
-.zq .zq-acc-open {
+.zq .zq-acc-row {
   display: flex;
   align-items: center;
   gap: 10px;
@@ -6771,21 +6795,6 @@ button.zq-look:focus-visible {
 }
 .zq .zq-acc-row.is-cur {
   background: color-mix(in srgb, var(--fg) 4%, var(--panel));
-}
-.zq .zq-acc-open {
-  padding: 9px 8px;
-  font-weight: 600;
-}
-.zq .zq-acc-open:hover {
-  background: color-mix(in srgb, var(--cobalt) 10%, var(--panel));
-}
-.zq-acc-go {
-  flex: 0 0 auto;
-  margin-left: auto;
-  padding-left: 8px;
-  color: var(--faint);
-  font-size: 12px;
-  font-weight: 400;
 }
 .zq-acc-n {
   flex: 0 1 auto;
@@ -6950,7 +6959,9 @@ button.zq-look:focus-visible {
   grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
   gap: 12px;
 }
+/* The gear sits on top of the card, in line with its name. */
 .zq-acc-grid form {
+  position: relative;
   margin: 0;
   display: flex;
 }
@@ -6978,8 +6989,44 @@ button.zq-look:focus-visible {
   align-items: center;
   gap: 10px;
   min-width: 0;
+  padding-right: 30px;
   font-size: 14px;
   font-weight: 600;
+}
+.zq .zq-acc-gear {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+  color: var(--dim);
+}
+.zq .zq-acc-gear:hover {
+  color: var(--fg);
+  background: color-mix(in srgb, var(--fg) 7%, var(--panel));
+}
+.zq .zq-acc-gear:focus-visible {
+  outline: 2px solid var(--cobalt);
+}
+.zq-acc-gear svg {
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+@media (pointer: coarse), (max-width: 600px) {
+  .zq .zq-acc-gear {
+    top: 6px;
+    right: 6px;
+    width: 40px;
+    height: 40px;
+  }
 }
 .zq-acc-card .r1 .t {
   min-width: 0;
@@ -7333,6 +7380,9 @@ button.zq-look:focus-visible {
    the card on top, then tabs, inside one .zq-in-card (Gaita, 2026-11-21). */
 .zq-st-msg { margin-bottom: 14px; }
 .zq-st-head { align-items: flex-start; }
+/* The Members tab: the card ends at its tabs, the lists follow it. */
+.zq-st-top { margin-bottom: 20px; }
+.zq-st-top > .zq-mu-tabs { border-bottom: 0; }
 .zq-st-mark {
   width: 42px; height: 42px; flex: 0 0 auto; display: grid; place-items: center;
   border-radius: 10px; color: #fff; font-size: 16px; font-weight: 600;
@@ -7369,7 +7419,7 @@ button.zq-look:focus-visible {
 .zq .zq-invite-decline { width: 100%; margin-top: 10px; justify-content: center; }
 /* An invite waiting: a steady blue dot on the account's ⌄ in the path, and
    its row at the top of the account list. */
-.zq .zq-path-part .zq-path-dot { margin-left: -4px; align-self: flex-start; margin-top: 1px; vertical-align: 0; }
+.zq .zq-path-more .zq-path-dot { margin-left: -4px; align-self: flex-start; margin-top: 1px; vertical-align: 0; }
 .zq .zq-acc-inv { display: flex; align-items: flex-start; gap: 10px; padding: 8px; border-radius: 8px; color: var(--fg); text-decoration: none; }
 .zq .zq-acc-inv:hover { background: color-mix(in srgb, var(--fg) 5%, transparent); }
 .zq .zq-acc-inv .t { flex: auto; min-width: 0; display: flex; flex-direction: column; }
@@ -8190,36 +8240,6 @@ span.zq-pill-app {
 }
 
 /* The account's Overview (components/OrgOverview.tsx, /<username>). */
-.zq-ov-hero {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  margin-bottom: 20px;
-}
-.zq-ov-av {
-  width: 40px;
-  height: 40px;
-  flex: 0 0 auto;
-  display: grid;
-  place-items: center;
-  border-radius: 10px;
-  background: var(--cobalt);
-  color: var(--bg);
-  font-family: var(--font-display);
-  font-size: 20px;
-}
-.zq-ov-hero h1 {
-  margin: 0;
-  font-family: var(--font-display);
-  font-size: 24px;
-  line-height: 1.1;
-  color: var(--fg);
-}
-.zq-ov-hero p {
-  margin: 3px 0 0;
-  color: var(--dim);
-  font-size: 12.5px;
-}
 .zq-ov-marks {
   display: inline-flex;
   align-items: center;
@@ -8295,80 +8315,11 @@ span.zq-pill-app {
 .zq-ov-need .zq-action {
   flex: 0 0 auto;
 }
-.zq-ov-use {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.zq-ov-use li {
-  display: flex;
-  align-items: flex-start;
-  gap: 8px 16px;
-  padding: 11px 16px;
-}
-.zq-ov-use li + li {
-  border-top: 1px solid var(--line);
-}
-.zq .zq-ov-use-app {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  flex: 0 0 220px;
-  min-width: 0;
-  min-height: 22px;
-  font-size: 13px;
-  color: var(--fg);
-  text-decoration: none;
-}
-.zq .zq-ov-use-app:hover b {
-  text-decoration: underline;
-}
-.zq-ov-use-app b {
-  font-weight: 600;
-}
-.zq-ov-use-ws {
-  flex: 1 1 auto;
-  min-width: 0;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px 14px;
-  min-height: 22px;
-  font-size: 12px;
-  color: var(--dim);
-}
-.zq-ov-use-ws small {
-  font-size: 12px;
-}
-.zq-ov-use-w {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-width: 0;
-}
-.zq-ov-use-w .zq-acc-ws {
-  width: 18px;
-  height: 18px;
-  font-size: 9.5px;
-}
-@media (max-width: 600px) {
-  .zq-ov-use li {
-    flex-direction: column;
-  }
-  .zq .zq-ov-use-app {
-    flex-basis: auto;
-  }
-}
 .zq .zq-ov-rest {
   display: inline-block;
   margin-top: 12px;
   font-size: 12.5px;
   color: var(--cobalt);
-}
-.zq-ov-note {
-  margin: 8px 2px 0;
-  color: var(--faint);
-  font-size: 11.5px;
 }
 .zq-ov-cols {
   display: grid;

@@ -1,10 +1,12 @@
 import { CountHead, InviteButton } from "../../../../components/AccountPages";
+import { CrumbLast } from "../../../../components/AppShell";
 import { AccountMemberList, ErrorNote, InvitedList } from "../../../../components/Members";
+import { AccountSettingsHead } from "../../../../components/SettingsFrame";
 import { accountHref, requireAccount } from "../../../../lib/guard";
 import { accountPeople, pendingInvites } from "../../../../lib/members";
 import { listUserWorkspaces } from "../../../../lib/workspace";
 
-// Everyone in this account: you first, then the other owners, then the
+// Settings' Members tab. Everyone in this account: you first, then the other owners, then the
 // rest, each with the workspaces they're in (owners are in all of them).
 // A personal account has members too (the people in its workspaces), but
 // nobody else can ever own it. Roles live on each person's page.
@@ -25,7 +27,11 @@ export default async function AccountMembersPage({ searchParams }: { searchParam
   const visible = owner ? invites : invites.filter((i) => i.wsId && adminOf.some((w) => w.workspaceId === i.wsId));
   return (
     <div>
+      <CrumbLast text="Members" />
       <ErrorNote error={error} />
+      <div className="zq-in-card zq-st-top">
+        <AccountSettingsHead user={user} acct={ws} tab="members" />
+      </div>
       <CountHead n={people.length} one="member" many="members">
         {canInviteTo.length > 0 && <InviteButton workspaces={canInviteTo} />}
       </CountHead>

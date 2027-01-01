@@ -82,6 +82,12 @@ export const listUserWorkspaces = cache(async function listUserWorkspaces(userId
 // An account (personal or organization) the user belongs to. Accounts come
 // from membership alone: an account with no workspace yet (a new person
 // before Setup, an organization just made) is still theirs to open.
+// How many workspaces the account has, whoever can open them.
+export async function siblingCount(organizationId: string): Promise<number> {
+  const [row] = await db.select({ n: sql<number>`count(*)::int` }).from(workspace).where(eq(workspace.organizationId, organizationId));
+  return row?.n ?? 0;
+}
+
 export type UserAccount = {
   organizationId: string;
   organizationSlug: string;
