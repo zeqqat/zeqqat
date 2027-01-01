@@ -1,5 +1,13 @@
 [
   {
+    "version": "0.25.11",
+    "date": "2027-01-01",
+    "at": "2027-01-01T11:04:50Z",
+    "changes": [
+      "Your balance is in the top bar on every page: tap it to add money. It turns amber when it is running low, and says so while a payment is still going through"
+    ]
+  },
+  {
     "version": "0.25.10",
     "date": "2027-01-01",
     "at": "2027-01-01T10:57:31Z",

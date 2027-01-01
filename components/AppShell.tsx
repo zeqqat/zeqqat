@@ -5,7 +5,9 @@ import { createContext, Fragment, useContext, useEffect, useRef, useState } from
 import { authClient } from "../lib/auth-client";
 import { startOverAction, switchToPastUserAction } from "../lib/actions/dev-tools";
 import type { ShellAccount } from "../lib/accounts";
+import type { BalancePill as Pill } from "../lib/paid/pill";
 import { PROFILE_PATH } from "../lib/paths";
+import { BalancePill } from "./BalancePill";
 import { CreateOrgForm } from "./ConnectionForms";
 import { WorkspaceForm, type InstanceChoice } from "./WorkspaceForm";
 import { BaseContext } from "./DashboardBase";
@@ -111,6 +113,7 @@ export function AppShell({
   invites = [],
   selfHost = false,
   balance = false,
+  pill = null,
   level = "workspace",
   wsBase,
   accountBase,
@@ -143,6 +146,8 @@ export function AppShell({
   selfHost?: boolean;
   // This Zeqqat takes payments, so the account has a Balance page.
   balance?: boolean;
+  // And what it says in the top bar (lib/paid/pill.ts).
+  pill?: Pill | null;
   // Which menu shows (components/AppFrame.tsx).
   level?: "workspace" | "account" | "profile";
   wsBase: string; // /<username>/<workspace>
@@ -408,6 +413,7 @@ export function AppShell({
           </nav>
         </div>
         <div className="zq-appbar-r">
+          {pill && gate !== "setup" && <BalancePill pill={pill} href={`${accountBase}${BALANCE_ITEM.href}`} />}
           <div className="zq-user">
             <button
               className="zq-avatar"
