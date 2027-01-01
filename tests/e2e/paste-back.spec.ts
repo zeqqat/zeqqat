@@ -124,6 +124,22 @@ test("Done offers a new address once this one has expired", async ({ page, reque
   await page.waitForURL((u) => /^\/[a-z0-9_]+$/.test(u.pathname));
 });
 
+test("a refreshed page still finds T3 Code connected", async ({ page, request }) => {
+  const t3 = await start(request, "T3 Code", 45234);
+  await page.goto(t3.link);
+  await page.getByRole("button", { name: "Allow" }).click();
+  await expect(page.getByRole("button", { name: "Done" })).toBeVisible();
+  const first = await shownCode(page);
+  // Refreshed before pasting, and allowed again: a second address, never used.
+  await page.reload();
+  await page.getByRole("button", { name: "Allow" }).click();
+  await expect(page.getByRole("button", { name: "Done" })).toBeVisible();
+  expect(await shownCode(page)).not.toBe(first);
+  expect((await t3.exchange(first)).ok()).toBe(true);
+  await page.getByRole("button", { name: "Done" }).click();
+  await page.waitForURL((u) => /^\/[a-z0-9_]+$/.test(u.pathname), { timeout: 15_000 });
+});
+
 test("Cancel for T3 Code says so, and opens nothing", async ({ page, request }) => {
   const t3 = await start(request, "T3 Code", 41234);
   await page.goto(t3.link);
