@@ -6,6 +6,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { db } from "../../db";
 import { instance, membership, organization, workspace } from "../../db/schema";
+import { deleteWorkspace } from "../deleted-workspaces";
 import { publicUrl } from "../env";
 import { hrefIn, requireOrgOwner, requireOwner, requireUser, requireWorkspaceOrgOwner } from "../guard";
 import { accountBase, isReservedWorkspaceSlug, wsBase } from "../paths";
@@ -161,19 +162,20 @@ export async function renameWorkspaceAction(formData: FormData) {
   redirect(hrefIn(ws, "/settings?saved=1"));
 }
 
-// Deletes a workspace and everything in it (instances, keys, connections).
-// Never the org's last workspace.
+// Deletes a workspace: its MCP URLs and everyone's way in go at once, its
+// activity stays for 90 days (lib/deleted-workspaces.ts). Never the org's last
+// workspace.
 export async function deleteWorkspaceAction(formData: FormData) {
-  const { ws } = await requireWorkspaceOrgOwner();
+  const { user, ws } = await requireWorkspaceOrgOwner();
   if (formData.get("confirm")?.toString() !== ws.workspaceSlug) redirect(hrefIn(ws, "/settings?error=confirm"));
   const siblings = await db.select({ id: workspace.id, slug: workspace.slug }).from(workspace).where(eq(workspace.organizationId, ws.organizationId));
   if (siblings.length <= 1) redirect(hrefIn(ws, "/settings?error=last"));
   // The account's instances stay: only this workspace's use of them goes.
-  await db.delete(workspace).where(eq(workspace.id, ws.workspaceId));
+  await deleteWorkspace(ws.workspaceId, user.id);
   const next = siblings.find((s) => s.id !== ws.workspaceId)!;
   await setCurrent(ws.organizationId, next.id);
   // The workspace's own pages are gone: on to the next one.
-  redirect(wsBase(ws.organizationSlug, next.slug) + "/settings?deleted=1");
+  redirect(wsBase(ws.organizationSlug, next.slug) + `/settings?deleted=${ws.workspaceId}`);
 }
 
 // Moves this workspace (instances, connections, policies it uses) from

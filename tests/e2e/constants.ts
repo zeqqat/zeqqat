@@ -21,6 +21,8 @@ export const HARNESS_STATE = join(__dirname, ".auth", "harness.json");
 export const HARNESS_TOKEN = "e2e-t3-code-token";
 // Eight workspaces, loops, laps and calls (tests/e2e/busy.ts).
 export const BUSY_STATE = join(__dirname, ".auth", "busy.json");
+// Two workspaces, one to delete (tests/e2e/deleted-workspace.spec.ts).
+export const TWO_STATE = join(__dirname, ".auth", "two.json");
 // The second install, zeqqat.com's edition with open sign-ups (tests/e2e/cloud-server.ts).
 export const CLOUD_PORT = 3101;
 export const CLOUD_BASE_URL = `http://localhost:${CLOUD_PORT}`;

@@ -14,7 +14,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import EmbeddedPostgres from "embedded-postgres";
 import { seedBusy } from "./busy";
-import { APPS_STATE, BUSY_STATE, E2E_BASE_URL, E2E_PORT, E2E_POSTGRES, FRESH_STATE, HALF_STATE, HARNESS_STATE, HARNESS_TOKEN, NEW_STATES, STORAGE_STATE, TIDY_STATE } from "./constants";
+import { APPS_STATE, BUSY_STATE, E2E_BASE_URL, E2E_PORT, E2E_POSTGRES, FRESH_STATE, HALF_STATE, HARNESS_STATE, HARNESS_TOKEN, NEW_STATES, STORAGE_STATE, TIDY_STATE, TWO_STATE } from "./constants";
 
 const PG_PORT = Number(new URL(E2E_POSTGRES).port);
 
@@ -124,6 +124,8 @@ async function signInTestUser() {
   await seedHalf(await writeSession("Half User", "half@example.com", HALF_STATE));
   const tidy = await writeSession("Tidy User", "tidy@example.com", TIDY_STATE);
   await seedThreeApps(tidy, await setUp(tidy));
+  const two = await writeSession("Two User", "two@example.com", TWO_STATE);
+  await seedSecondWorkspace(two, await setUp(two));
   const harness = await writeSession("Harness User", "harness@example.com", HARNESS_STATE);
   await seedHarness(harness, await setUp(harness));
 }
@@ -153,6 +155,24 @@ async function seedHarness(userId: string, { orgId, ws }: { orgId: string; ws: s
     { id: newId(), grantId, kind: "refresh", tokenHash: "harness-test", expiresAt },
     { id: newId(), grantId, kind: "access", tokenHash: sha256Hex(HARNESS_TOKEN), expiresAt },
   ]);
+}
+
+// A second workspace, Marketing, with a call through its own MCP URL, next to
+// one in production, for tests/e2e/deleted-workspace.spec.ts.
+async function seedSecondWorkspace(userId: string, { orgId, ws }: { orgId: string; ws: string }) {
+  const { db } = await import("../../db");
+  const { agentRequest, callLog, connection, workspace } = await import("../../db/schema");
+  const { newId } = await import("../../lib/id");
+  const marketing = newId();
+  await db.insert(workspace).values({ id: marketing, organizationId: orgId, slug: "marketing", name: "Marketing", setupCompletedAt: new Date() });
+  const url = newId();
+  await db.insert(connection).values({ id: url, organizationId: orgId, workspaceId: marketing, name: "campaigns", shortId: "mk01" });
+  for (const [workspaceId, connectionId, reason] of [[ws, null, "Restart My App"], [marketing, url, "Count last week's visitors"]] as const) {
+    const at = new Date(Date.now() - 3_600_000);
+    const requestId = newId();
+    await db.insert(agentRequest).values({ id: requestId, userId, reason, startedAt: at, lastCallAt: at });
+    await db.insert(callLog).values({ id: newId(), organizationId: orgId, workspaceId, userId, connectionId, requestId, toolName: "@zeqqat/demo.http.run", outcome: "ok", httpStatus: 200, durationMs: 90, responseBody: { visitors: 42 }, createdAt: at });
+  }
 }
 
 // Three apps, the one whose server is gone with a call in the log, for

@@ -117,6 +117,22 @@ export const workspace = pgTable("workspace", {
   unique("workspace_org_slug_unique").on(t.organizationId, t.slug),
 ]);
 
+// A workspace someone deleted (lib/deleted-workspaces.ts). Its own row goes,
+// and with it its MCP URLs and every way in; this keeps its id, which call_log
+// and loop_lap still have, so its activity can be seen for 90 days. Then the
+// activity goes, and this row with it. urls: its MCP URLs' names, for the
+// calls that came through them. Never a key.
+export const deletedWorkspace = pgTable("deleted_workspace", {
+  id: uuid("id").primaryKey(), // the workspace's
+  organizationId: uuid("organization_id")
+    .notNull()
+    .references(() => organization.id, { onDelete: "cascade" }),
+  name: text("name").notNull(),
+  urls: jsonb("urls").notNull().$type<{ id: string; name: string; shortId: string }[]>(),
+  deletedByUserId: uuid("deleted_by_user_id").references(() => user.id, { onDelete: "set null" }),
+  deletedAt: timestamp("deleted_at", { withTimezone: true }).notNull().defaultNow(),
+}, (t) => [index("deleted_workspace_org_idx").on(t.organizationId, t.deletedAt)]);
+
 export const membership = pgTable("membership", {
   id: uuid("id").primaryKey(),
   userId: uuid("user_id")
@@ -937,18 +953,19 @@ export const agentRequest = pgTable("agent_request", {
 ]);
 
 // Append-only: rows are inserted, and a running call's row is updated once
-// when it finishes. Nothing edits or deletes history.
+// when it finishes. Nothing edits history, and only deleting the account, or
+// 90 days after deleting the workspace (lib/deleted-workspaces.ts), removes it.
 export const callLog = pgTable("call_log", {
   id: uuid("id").primaryKey(),
   organizationId: uuid("organization_id")
     .notNull()
     .references(() => organization.id, { onDelete: "cascade" }),
-  workspaceId: uuid("workspace_id")
-    .notNull()
-    .references(() => workspace.id, { onDelete: "cascade" }),
+  // No foreign key on these two: a deleted workspace's calls keep its id and
+  // its MCP URLs' ids, which are then in deleted_workspace.
+  workspaceId: uuid("workspace_id").notNull(),
   oauthClientId: uuid("oauth_client_id").references(() => oauthClient.id),
   userId: uuid("user_id").references(() => user.id),
-  connectionId: uuid("connection_id").references(() => connection.id, { onDelete: "set null" }),
+  connectionId: uuid("connection_id"),
   toolName: text("tool_name").notNull(),
   // No foreign key: a disconnected instance's calls keep its id, which is
   // then in disconnected_instance.
@@ -1362,7 +1379,9 @@ export const loopLap = pgTable("loop_lap", {
   version: integer("version").notNull(),
   // 'running' | 'done' | 'failed' | 'stopped' | 'abandoned'
   status: text("status").notNull().default("running"),
-  workspaceId: uuid("workspace_id").references(() => workspace.id, { onDelete: "set null" }),
+  // No foreign key, like call_log: Activity still shows a deleted
+  // workspace's laps. Null once its 90 days are over.
+  workspaceId: uuid("workspace_id"),
   connectionId: uuid("connection_id").references(() => connection.id, { onDelete: "set null" }),
   userId: uuid("user_id").references(() => user.id, { onDelete: "set null" }),
   oauthClientId: uuid("oauth_client_id").references(() => oauthClient.id, { onDelete: "set null" }),

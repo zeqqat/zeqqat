@@ -435,6 +435,20 @@ Activity shows Connected, Disconnected and Reconnected with the date and who
 did it (`lib/app-events.ts`, `AppEventCard`). `tests/e2e/activity-seed.ts`
 and `tests/e2e/apps-list.spec.ts` check it.
 
+**Deleting a workspace** (`deleteWorkspace` in `lib/deleted-workspaces.ts`,
+the only way to delete one, besides deleting its whole organization) ends
+everything it could do at once and keeps its activity for 90 days. The
+`workspace` row goes, with its MCP URLs, sign-ins and people; a
+`deleted_workspace` row keeps its id, name, MCP URL names and who deleted it
+when. `call_log` and `loop_lap` have no foreign key to `workspace` and keep the
+id, so nothing cascades to them: whatever deletes a workspace or an
+organization has to call `forgetActivity` itself when the activity should go.
+The account's owners (nobody else) still see it in Activity of the workspaces
+that are left, with a card for the deletion and a "Deleted workspaces" filter
+(`?workspace=<id>`). `startDeletedWorkspaceCleanup` removes the activity and the
+row after 90 days, on start and once a day, on self-hosted installs too.
+`tests/e2e/deleted-workspace.spec.ts` checks it.
+
 **Integrations.** An integration is the list of tools that reach an
 instance (`@zeqqat/coolify`), so its pages never show an instance name on
 the card: several instances can use one. The workspace's page
@@ -1128,9 +1142,9 @@ still uses the button list (`components/AgentPicker.tsx`).
 then the filter row (`components/activity/ActivityFilters.tsx`, the
 instance Calls tab's pattern): All, the picks as removable pills, and the
 sliders icon with Show (Calls, or Lookups only), Status (Blocked, Failed,
-Secrets hidden), Agents, MCP URLs and People. Picks live in the address
-(`?type=`, `?status=`, `?agent=` by name, `?url=`, `?person=` by username,
-comma separated) and `listRequests` filters in SQL: a request shows when
+Secrets hidden), Agents, MCP URLs, People and, when there are any, Deleted
+workspaces. Picks live in the address (`?type=`, `?status=`, `?agent=` by name,
+`?url=`, `?person=` by username, `?workspace=`, comma separated) and `listRequests` filters in SQL: a request shows when
 one of its calls matches every group with picks; Lookups only is a request
 made only of Zeqqat's own tools.
 

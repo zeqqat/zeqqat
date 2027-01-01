@@ -89,7 +89,8 @@ export default function Privacy() {
             <li>
               <b>How long we keep your data.</b> We keep your data for as long as you have an account. You can disconnect
               Google at any time, which deletes your sign-in token. Your past activity remains available in your
-              Activity log. Deleting your organization or account deletes all the data in it. To delete your account,
+              Activity log. When you delete a workspace, its activity stays there for 90 days and is then deleted.
+              Deleting your organization or account deletes all the data in it. To delete your account,
               email <a href="mailto:gaita@zeqqat.com">gaita@zeqqat.com</a>.
             </li>
             <li>

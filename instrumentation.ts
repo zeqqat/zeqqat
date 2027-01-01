@@ -32,6 +32,9 @@ export async function register() {
       // What YouTube answered is kept for 30 days (lib/youtube-data.ts).
       const { startYoutubeCleanup } = await import("./lib/youtube-data");
       startYoutubeCleanup();
+      // A deleted workspace's activity is kept for 90 days (lib/deleted-workspaces.ts).
+      const { startDeletedWorkspaceCleanup } = await import("./lib/deleted-workspaces");
+      startDeletedWorkspaceCleanup();
       // Which account each connection really is (lib/instance-account.ts).
       const { startAccountChecks } = await import("./lib/instance-account");
       startAccountChecks();

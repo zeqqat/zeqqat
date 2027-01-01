@@ -7,7 +7,8 @@ import { AgentMark } from "../Marks";
 
 // Activity's filter row, the same pattern as an instance's Calls tab: "All",
 // then each pick as a removable pill, then the sliders icon with the groups.
-// Picks live in the address (?type=, ?status=, ?agent=, ?url=, ?person=), so
+// Picks live in the address (?type=, ?status=, ?agent=, ?url=, ?person=,
+// ?workspace=), so
 // the server reads them and a filtered view can be shared. Within a group
 // picks add up ("any of these"); groups narrow each other. "Calls",
 // "Lookups only" and "Loop laps" are one choice, never two.
@@ -16,10 +17,11 @@ export type FilterChoices = {
   agents: { name: string; host: string }[];
   people: { id: string; username: string; name: string; image: string | null }[];
   urls: { id: string; name: string; shortId: string }[];
+  deleted: { id: string; name: string }[];
 };
 
-type Group = "type" | "status" | "agent" | "url" | "person";
-const MULTI: Group[] = ["status", "agent", "url", "person"];
+type Group = "type" | "status" | "agent" | "url" | "person" | "workspace";
+const MULTI: Group[] = ["status", "agent", "url", "person", "workspace"];
 const TYPES = [
   ["calls", "Calls"],
   ["lookups", "Lookups only"],
@@ -75,7 +77,7 @@ export function ActivityFilters({ choices }: { choices: FilterChoices }) {
   const today = params.get("when") === "today";
   const tile = params.get("show");
   const chat = params.get("chat");
-  const picked: Record<Group, string[]> = { type: list("type").slice(0, 1), status: list("status"), agent: list("agent"), url: list("url"), person: list("person") };
+  const picked: Record<Group, string[]> = { type: list("type").slice(0, 1), status: list("status"), agent: list("agent"), url: list("url"), person: list("person"), workspace: list("workspace") };
   const any = today || !!tile || !!chat || Object.values(picked).some((v) => v.length);
 
   function go(next: URLSearchParams) {
@@ -112,6 +114,7 @@ export function ActivityFilters({ choices }: { choices: FilterChoices }) {
       const u = choices.urls.find((x) => x.id === v);
       return <code>{u ? `${u.name}/${u.shortId}` : "MCP URL"}</code>;
     }
+    if (g === "workspace") return choices.deleted.find((x) => x.id === v)?.name ?? "Workspace";
     const p = choices.people.find((x) => x.username === v);
     return p ? (
       <>
@@ -129,6 +132,7 @@ export function ActivityFilters({ choices }: { choices: FilterChoices }) {
     ["agent", "Agents", choices.agents.map((a) => a.name)],
     ["url", "MCP URLs", choices.urls.map((u) => u.id)],
     ["person", "People", choices.people.map((p) => p.username)],
+    ...(choices.deleted.length ? [["workspace", "Deleted workspaces", choices.deleted.map((w) => w.id)] as [Group, string, string[]]] : []),
   ];
 
   const pill = (key: string, content: React.ReactNode, onRemove: () => void) => (

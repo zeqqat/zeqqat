@@ -156,6 +156,7 @@ function call(over: Partial<ActivityCall>): ActivityCall {
     connectionShortId: "a39f",
     connectionUrl: "http://localhost/gaita/mcp/deployment/a39f",
     workspaceName: "Default",
+    workspaceDeleted: false,
     account: { username: "gaita", type: "personal" },
     inputs: {},
     response: {},
@@ -187,8 +188,14 @@ describe("a request card", () => {
     expect(card.instances).toEqual([
       { id: "i1", alias: "dokploy-production", calls: 2, appSlug: "dokploy", appName: "Dokploy", appLogo: null },
     ]);
-    expect(card.connections).toEqual([{ id: "k1", name: "deployment", shortId: "a39f", calls: 2 }]);
+    expect(card.connections).toEqual([{ id: "k1", name: "deployment", shortId: "a39f", calls: 2, gone: false }]);
     expect(card.href).toBe("/activity/r1");
+  });
+
+  it("has nothing to review or open once its workspace is deleted", () => {
+    const card = buildCard("r1", "Fix the 502s", [call({ state: "blocked", op: "application.stop", workspaceName: "Default (deleted)", workspaceDeleted: true })]);
+    expect(card.blocked).toBeNull();
+    expect(card.connections).toEqual([{ id: "k1", name: "deployment", shortId: "a39f", calls: 1, gone: true }]);
   });
 
   it("gives each instance its own app's logo, not Dokploy's", () => {

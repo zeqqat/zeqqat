@@ -21,11 +21,13 @@ export function RequestCard({ card, linked, heading, base }: { card: Card; linke
   const p = card.person;
   const firstName = p?.name.split(" ")[0] ?? null;
 
+  const urls = card.connections.filter((c) => !c.gone);
+
   const views = [
-    card.connections.length > 0 && {
-      label: plural(card.connections.length, "View MCP URL", "View MCP URLs"),
-      count: card.connections.length,
-      href: card.connections.length === 1 ? `${base}/mcp-urls/${card.connections[0].id}` : `${base}/mcp-urls`,
+    urls.length > 0 && {
+      label: plural(urls.length, "View MCP URL", "View MCP URLs"),
+      count: urls.length,
+      href: urls.length === 1 ? `${base}/mcp-urls/${urls[0].id}` : `${base}/mcp-urls`,
     },
     card.integrations.length > 0 && {
       label: plural(card.integrations.length, "View integration", "View integrations"),
@@ -101,7 +103,7 @@ export function RequestCard({ card, linked, heading, base }: { card: Card; linke
             key: c.id,
             label: c.shortId ? `${c.name}/${c.shortId}` : c.name,
             calls: c.calls,
-            href: `${base}/mcp-urls/${c.id}`,
+            href: c.gone ? null : `${base}/mcp-urls/${c.id}`,
           }))}
           chat={
             card.chat && card.chat.requests > 1

@@ -3,6 +3,7 @@ import { CopyButton } from "../../../../components/CopyButton";
 import { ManageRow } from "../../../../components/McpUrlPage";
 import { WorkspaceSettingsHead, workspaceSettingsTabs } from "../../../../components/SettingsFrame";
 import { deleteWorkspaceAction, renameWorkspaceAction, transferWorkspaceAction } from "../../../../lib/actions/workspace";
+import { KEEP_DAYS } from "../../../../lib/deleted-workspaces";
 import { publicUrl } from "../../../../lib/env";
 import { hrefIn, requireWorkspace } from "../../../../lib/guard";
 import { listUserAccounts } from "../../../../lib/workspace";
@@ -43,6 +44,8 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
   const tab = tabs.some(([t]) => t === asked) ? asked! : "general";
   if (tab === "members") redirect(hrefIn(ws, "/members"));
 
+  // The workspace just deleted: deleting one lands on the account's next one.
+  const deletedId = typeof params.deleted === "string" && /^[0-9a-f-]{36}$/.test(params.deleted) ? params.deleted : null;
   const address = `${publicUrl()}/${ws.organizationSlug}/${ws.workspaceSlug}`;
 
   return (
@@ -53,11 +56,16 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
             ✓
           </span>
           <span>
-            {params.deleted
-              ? "Workspace deleted."
-              : params.transferred
-                ? "Workspace transferred. Its MCP URLs have new addresses; the old ones keep working and tell agents the new one."
-                : "Saved."}
+            {params.deleted ? (
+              <>
+                Workspace deleted. You can still see what it did in{" "}
+                <a href={`${hrefIn(ws)}/activity${deletedId ? `?workspace=${deletedId}` : ""}`}>Activity</a> for {KEEP_DAYS} days.
+              </>
+            ) : params.transferred ? (
+              "Workspace transferred. Its MCP URLs have new addresses; the old ones keep working and tell agents the new one."
+            ) : (
+              "Saved."
+            )}
           </span>
         </div>
       )}
@@ -140,7 +148,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
           {tab === "delete" && (
             <ManageRow
               title="Delete this workspace"
-              value="Removes its instances and their keys, its MCP URLs and its activity."
+              value={`Its MCP URLs stop working at once. Your apps and loops stay in your account. You can still see what it did in Activity for ${KEEP_DAYS} days. After that, its activity is deleted for good.`}
               button="Delete"
               submit="Delete workspace"
               formId="st-delete"

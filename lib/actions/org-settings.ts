@@ -4,7 +4,8 @@ import { and, eq, inArray, ne } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { db } from "../../db";
-import { connection, connectionGrant, instance, integration, organization, policy, usernameAlias, workspace } from "../../db/schema";
+import { connection, connectionGrant, deletedWorkspace, instance, integration, organization, policy, usernameAlias, workspace } from "../../db/schema";
+import { forgetActivity } from "../deleted-workspaces";
 import { requireOrgOwner } from "../guard";
 import { disconnectInstances } from "../instance-ops";
 import { accountBase } from "../paths";
@@ -86,6 +87,10 @@ export async function deleteOrgAction(formData: FormData) {
   const wss = await db.select({ id: workspace.id }).from(workspace).where(eq(workspace.organizationId, orgId));
   const ids = (await db.select({ id: instance.id }).from(instance).where(eq(instance.organizationId, orgId))).map((r) => r.id);
   await disconnectInstances(orgId, ids, user.id);
+  // Everything they did too, at once: also the calls a workspace made before
+  // it moved here, which are logged under its old account.
+  const past = await db.select({ id: deletedWorkspace.id }).from(deletedWorkspace).where(eq(deletedWorkspace.organizationId, orgId));
+  await forgetActivity([...wss, ...past].map((w) => w.id));
   if (wss.length) await db.delete(workspace).where(inArray(workspace.id, wss.map((w) => w.id)));
   await db.delete(organization).where(eq(organization.id, orgId));
   revalidatePath("/", "layout");

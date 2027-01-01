@@ -6,6 +6,7 @@ import {
   apiEndpoint,
   callLog,
   connection,
+  deletedWorkspace,
   instance,
   integration,
   oauthClient,
@@ -16,6 +17,7 @@ import {
 import { chatLabel } from "./chat-session";
 import { callState, lookupText, policyShortName, type CallState } from "./activity-format";
 import { connectionUrl } from "./connections";
+import { deletedWorkspaces } from "./deleted-workspaces";
 import { agentHost } from "./permissions";
 import { appCallsOnly } from "./overview";
 import { builtinAction, builtinToolName } from "./tool-names";
@@ -24,7 +26,8 @@ import { listUserWorkspaces, type UserWorkspace } from "./workspace";
 // The Activity screens (project doc activity-request-card-v1): requests
 // on the list, a request's calls on its page, one call on the call page.
 // Everything is read per viewer: only calls in workspaces the viewer can
-// open in the current organization (org owners: all of them).
+// open in the current organization (org owners: all of them, and for 90 days
+// the ones that were deleted, lib/deleted-workspaces.ts).
 
 const NO_ID = "00000000-0000-0000-0000-000000000000";
 
@@ -33,6 +36,13 @@ export type Viewer = { userId: string; ws: UserWorkspace };
 export async function visibleWorkspaceIds(v: Viewer): Promise<string[]> {
   const all = await listUserWorkspaces(v.userId);
   const ids = all.filter((w) => w.organizationId === v.ws.organizationId).map((w) => w.workspaceId);
+  if (v.ws.orgRole === "owner") ids.push(...(await deletedWorkspaces(v.ws.organizationId)).map((w) => w.id));
+  return ids.length ? ids : [NO_ID];
+}
+
+// The ones picked in Activity's filter, never more than the viewer may see.
+export async function onlyVisible(v: Viewer, picked: string[]): Promise<string[]> {
+  const ids = (await visibleWorkspaceIds(v)).filter((id) => picked.includes(id));
   return ids.length ? ids : [NO_ID];
 }
 
@@ -68,6 +78,8 @@ const CALL_COLUMNS = {
   clientId: oauthClient.clientId,
   clientName: oauthClient.clientName,
   workspaceName: workspace.name,
+  deletedName: deletedWorkspace.name,
+  deletedUrls: deletedWorkspace.urls,
   instanceId: callLog.instanceId,
   instanceAlias: instance.alias,
   instanceBaseUrl: instance.baseUrl,
@@ -96,7 +108,8 @@ function callsQuery() {
     .select(CALL_COLUMNS)
     .from(callLog)
     .innerJoin(organization, eq(organization.id, callLog.organizationId))
-    .innerJoin(workspace, eq(workspace.id, callLog.workspaceId))
+    .leftJoin(workspace, eq(workspace.id, callLog.workspaceId))
+    .leftJoin(deletedWorkspace, eq(deletedWorkspace.id, callLog.workspaceId))
     .leftJoin(user, eq(user.id, callLog.userId))
     .leftJoin(personalOrg, and(eq(personalOrg.ownerUserId, callLog.userId), eq(personalOrg.kind, "personal")))
     .leftJoin(oauthClient, eq(oauthClient.id, callLog.oauthClientId))
@@ -144,6 +157,8 @@ export type ActivityCall = {
   connectionShortId: string | null;
   connectionUrl: string | null;
   workspaceName: string;
+  // Its workspace was deleted, and its MCP URL with it: nothing to link to.
+  workspaceDeleted: boolean;
   account: { username: string; type: string };
   inputs: unknown;
   response: unknown;
@@ -164,6 +179,7 @@ const REDACTED_MARK = "[redacted by zeqqat]";
 function toCall(r: CallRow): ActivityCall {
   const action = builtinAction(r.toolName);
   const responseText = r.responseBody == null ? "" : JSON.stringify(r.responseBody);
+  const deletedUrl = r.deletedUrls?.find((u) => u.id === r.connectionId);
   return {
     id: r.id,
     requestId: r.requestId,
@@ -187,11 +203,12 @@ function toCall(r: CallRow): ActivityCall {
     instanceAlias: r.loggedAlias ?? r.instanceAlias,
     instanceBaseUrl: r.instanceBaseUrl,
     connectionId: r.connectionId,
-    connectionName: r.connectionName,
-    connectionShortId: r.connectionShortId,
+    connectionName: r.connectionName ?? deletedUrl?.name ?? null,
+    connectionShortId: r.connectionShortId ?? deletedUrl?.shortId ?? null,
     connectionUrl:
       r.connectionOrgSlug && r.connectionName && r.connectionShortId ? connectionUrl(r.connectionOrgSlug, r.connectionName, r.connectionShortId) : null,
-    workspaceName: r.workspaceName,
+    workspaceName: r.workspaceName ?? (r.deletedName ? `${r.deletedName} (deleted)` : "Deleted workspace"),
+    workspaceDeleted: r.workspaceName === null,
     account: { username: r.accountSlug, type: r.accountKind === "personal" ? "personal" : "organization" },
     inputs: r.requestArgs,
     response: r.responseBody,
@@ -227,9 +244,11 @@ export type RequestCard = {
   states: CallState[];
   lookups: number;
   note: { tone: "blocked" | "error"; text: string } | null;
+  // Null too when its MCP URL went with a deleted workspace: nothing to review.
   blocked: { op: string; instanceAlias: string | null; connectionId: string | null } | null;
   // Each with how many of the request's integration calls went through it.
-  connections: { id: string; name: string; shortId: string | null; calls: number }[];
+  // `gone`: its workspace was deleted, so it has no page any more.
+  connections: { id: string; name: string; shortId: string | null; calls: number; gone: boolean }[];
   integrations: { ref: string }[];
   instances: { id: string; alias: string; calls: number; appSlug: string; appName: string; appLogo: string | null }[];
   // The chat it came from (lib/chat-session.ts), when the agent sends one,
@@ -300,7 +319,7 @@ export function buildCard(id: string, reason: string, calls: ActivityCall[], leg
     states: work.map((c) => c.state),
     lookups: calls.length - work.length,
     note: noteFor(work),
-    blocked: blocked ? { op: blocked.op ?? blocked.toolName, instanceAlias: blocked.instanceAlias, connectionId: blocked.connectionId } : null,
+    blocked: blocked && !blocked.workspaceDeleted ? { op: blocked.op ?? blocked.toolName, instanceAlias: blocked.instanceAlias, connectionId: blocked.connectionId } : null,
     connections: uniqBy(
       calls
         .filter((c) => c.connectionId && c.connectionName)
@@ -309,6 +328,7 @@ export function buildCard(id: string, reason: string, calls: ActivityCall[], leg
           name: c.connectionName!,
           shortId: c.connectionShortId,
           calls: perConnection.get(c.connectionId!) ?? 0,
+          gone: c.workspaceDeleted,
         })),
       (c) => c.id,
     ),
@@ -367,6 +387,8 @@ export type RequestFilter = {
   chat?: string | null;
   // Only requests that reached this instance, connected still or not.
   instanceId?: string;
+  // Only these workspaces, of the ones the viewer may see.
+  workspaceIds?: string[];
 };
 
 export async function userIdsOf(usernames: string[]): Promise<string[]> {
@@ -380,7 +402,7 @@ export async function userIdsOf(usernames: string[]): Promise<string[]> {
 export async function listRequests(v: Viewer, opts: RequestFilter = {}): Promise<RequestCard[]> {
   const limit = opts.limit ?? 50;
   const narrowed = Boolean(opts.since || opts.show);
-  const wsIds = narrowed ? [v.ws.workspaceId] : await visibleWorkspaceIds(v);
+  const wsIds = opts.workspaceIds?.length ? await onlyVisible(v, opts.workspaceIds) : narrowed ? [v.ws.workspaceId] : await visibleWorkspaceIds(v);
   const inView = inArray(callLog.workspaceId, wsIds);
   const redacted = sql`position(${REDACTED_MARK} in ${callLog.responseBody}::text) > 0`;
   const statusConds = (opts.statuses ?? []).map((st) => (st === "hidden" ? redacted : eq(callLog.outcome, st)));
@@ -539,12 +561,14 @@ export type ActivityFacets = {
   agents: { name: string; host: string; clientIds: string[] }[];
   people: { username: string; name: string; image: string | null; id: string }[];
   urls: { id: string; name: string; shortId: string }[];
+  // Deleted in the last 90 days, for the account's owners.
+  deleted: { id: string; name: string }[];
 };
 
 export async function activityFacets(v: Viewer, agentNameOf: (host: string) => string): Promise<ActivityFacets> {
   const wsIds = await visibleWorkspaceIds(v);
   const inView = inArray(callLog.workspaceId, wsIds);
-  const [clients, people, urls] = await Promise.all([
+  const [clients, people, urls, deleted] = await Promise.all([
     db
       .selectDistinct({ id: oauthClient.id, clientId: oauthClient.clientId, clientName: oauthClient.clientName })
       .from(callLog)
@@ -561,6 +585,7 @@ export async function activityFacets(v: Viewer, agentNameOf: (host: string) => s
       .from(callLog)
       .innerJoin(connection, eq(connection.id, callLog.connectionId))
       .where(inView),
+    v.ws.orgRole === "owner" ? deletedWorkspaces(v.ws.organizationId) : [],
   ]);
   const agents = new Map<string, ActivityFacets["agents"][number]>();
   for (const c of clients) {
@@ -574,5 +599,6 @@ export async function activityFacets(v: Viewer, agentNameOf: (host: string) => s
     agents: [...agents.values()].sort((a, b) => a.name.localeCompare(b.name)),
     people: people.sort((a, b) => a.name.localeCompare(b.name)),
     urls: urls.sort((a, b) => a.name.localeCompare(b.name) || a.shortId.localeCompare(b.shortId)),
+    deleted: deleted.map(({ id, name }) => ({ id, name })),
   };
 }

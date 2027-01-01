@@ -330,6 +330,13 @@
       "when": 1798800791532,
       "tag": "0046_agents_inside",
       "breakpoints": true
+    },
+    {
+      "idx": 47,
+      "version": "7",
+      "when": 1798801362182,
+      "tag": "0047_deleted_workspace",
+      "breakpoints": true
     }
   ]
 }

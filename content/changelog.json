@@ -1,5 +1,15 @@
 [
   {
+    "version": "0.25.11",
+    "date": "2027-01-01",
+    "at": "2027-01-01T11:02:42Z",
+    "changes": [
+      "A deleted workspace's activity is kept for 90 days",
+      "The account's owners still see what it did in Activity, with its own filter. After 90 days it is deleted for good.",
+      "The delete screen says what goes at once and what stays: MCP URLs stop working, apps and loops stay in your account."
+    ]
+  },
+  {
     "version": "0.25.10",
     "date": "2027-01-01",
     "at": "2027-01-01T10:57:31Z",
