@@ -1377,7 +1377,8 @@ without a `live` check.
   identifiers survive).
 - Rate limiting is Postgres-backed (`rate_limit_bucket`, fixed-window,
   atomic upsert) — durable across replicas and deploys, not an in-memory
-  `Map`.
+  `Map`. All limits share one sweep of old windows, which goes by the longest
+  window, never by the caller's.
 - CSP is nonce-based per request (`proxy.ts`), not `'unsafe-inline'`.
 - Connection URLs require a valid bearer token on **every** method,
   `initialize` included (public connections and cut-off ones excepted) — there is no free preview, since every tool needs

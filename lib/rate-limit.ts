@@ -2,11 +2,16 @@ import { lt, sql } from "drizzle-orm";
 import { db } from "../db";
 import { rateLimitBucket } from "../db/schema";
 
+// The longest window any limit uses. The sweep below is shared by all of them,
+// so it must never go by the window of the call that happens to run it.
+const LONGEST_WINDOW_MS = 60 * 60_000;
+
 // One atomic upsert per check: the insert either creates this window's row
 // or increments it, and returns the post-increment count. No read-then-write
 // race, so two replicas hitting the same key at once can't both see "under
 // the limit" and let a request through.
 export async function rateLimit(key: string, limit: number, windowMs: number): Promise<boolean> {
+  if (windowMs > LONGEST_WINDOW_MS) throw new Error("Raise LONGEST_WINDOW_MS for a limit this long");
   const windowStart = new Date(Math.floor(Date.now() / windowMs) * windowMs);
 
   try {
@@ -19,7 +24,7 @@ export async function rateLimit(key: string, limit: number, windowMs: number): P
       })
       .returning({ count: rateLimitBucket.count });
 
-    if (Math.random() < 0.01) await sweep(windowMs);
+    if (Math.random() < 0.01) await sweep();
 
     return (row?.count ?? 1) <= limit;
   } catch {
@@ -31,8 +36,8 @@ export async function rateLimit(key: string, limit: number, windowMs: number): P
 
 // Expired windows are dead weight; clear them on roughly one call in a
 // hundred rather than running a scheduler for one table.
-async function sweep(windowMs: number) {
-  const cutoff = new Date(Date.now() - Math.max(windowMs, 60_000) * 10);
+async function sweep() {
+  const cutoff = new Date(Date.now() - 2 * LONGEST_WINDOW_MS);
   await db.delete(rateLimitBucket).where(lt(rateLimitBucket.windowStart, cutoff));
 }
 

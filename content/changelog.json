@@ -1,5 +1,13 @@
 [
   {
+    "version": "0.26.4",
+    "date": "2027-01-02",
+    "at": "2027-01-02T03:06:25Z",
+    "changes": [
+      "Security: the hourly limits on signing up an AI app can no longer reset early"
+    ]
+  },
+  {
     "version": "0.26.3",
     "date": "2027-01-01",
     "at": "2027-01-01T22:38:55Z",
