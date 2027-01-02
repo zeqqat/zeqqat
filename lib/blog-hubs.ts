@@ -124,6 +124,7 @@ export const POST_HUB: Record<string, string> = {
   "umami-vs-plausible": "alternatives",
   "openseo-vs-semrush": "alternatives",
   "openseo-vs-ahrefs": "alternatives",
+  "useful-github-repos": "alternatives",
 };
 
 export function hubOf(slug: string): string | null {
